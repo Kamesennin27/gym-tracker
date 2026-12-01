@@ -662,3 +662,11 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .ws.plan { box-shadow: 0 0 0 1.5px rgba(74, 222, 128, .6) inset; color: var(--accent); }
 .ws.miss { box-shadow: 0 0 0 1.5px rgba(248, 113, 113, .45) inset; color: #fca5a5; }
 .ws.today { outline: 2px solid var(--text); outline-offset: 1px; }
+
+/* Cycle */
+.cyc-row { display: grid; grid-template-columns: 30px 1fr 40px 40px; gap: 6px; align-items: center; padding: 4px 0; }
+.cyc-n { font-weight: 800; color: var(--muted); text-align: center; }
+.cyc-row select { padding: 9px 10px; font-size: 16px; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
+.cyc-row.next select { border-color: var(--accent); box-shadow: 0 0 10px rgba(74, 222, 128, .25); }
+.cyc-row.next .cyc-n { color: var(--accent); }
+.hero-after { color: var(--muted); font-size: 13px; margin-top: 10px; }

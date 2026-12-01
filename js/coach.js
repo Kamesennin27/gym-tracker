@@ -96,15 +96,28 @@ function presetFor(name, isMain) {
 }
 
 /** Fréquence (passages / semaine) et séries prévues par muscle, d'après les programmes et l'objectif de séances. */
-/** Nombre de fois par semaine où revient un programme : planning > réglage du programme > répartition de l'objectif. */
+/** Cycle : ordre dans lequel on enchaîne ses séances (un programme peut y figurer plusieurs fois), sans jour fixe. */
+const planCycle = () => ((state.plan && state.plan.cycle) || []).filter(id => state.programs.some(p => p.id === id));
+/** Nombre de fois par semaine où revient un programme : cycle > réglage du programme > répartition de l'objectif. */
 function perWeekOf(p) {
-  const days = planDays();
-  if (Object.keys(days).length) return Object.values(days).filter(id => id === p.id).length;
+  const c = planCycle();
+  if (c.length) return c.filter(id => id === p.id).length * (state.settings.weeklyGoal || c.length) / c.length;
   if (p.perWeek) return p.perWeek;
   const nP = state.programs.length || 1;
   return (state.settings.weeklyGoal || nP) / nP;
 }
-const planDays = () => (state.plan && state.plan.days) || {};
+/** Séance suivante du cycle, déduite de ce qui a réellement été fait (on suit l'utilisateur s'il change l'ordre). */
+function cycleNext() {
+  const c = planCycle();
+  if (!c.length) return null;
+  let pos = -1;
+  [...state.sessions].sort((a, b) => a.start - b.start).forEach(s => {
+    if (!c.includes(s.programId)) return;
+    for (let k = 1; k <= c.length; k++) { const j = (pos + k) % c.length; if (c[j] === s.programId) { pos = j; break; } }
+  });
+  const i = (pos + 1) % c.length;
+  return { i, pid: c[i], after: [1, 2].map(k => c[(i + k) % c.length]) };
+}
 
 function muscleFrequency() {
   const freq = {}, sets = {};

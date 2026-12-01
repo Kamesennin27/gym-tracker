@@ -78,17 +78,17 @@ function guideSections() {
       <p>La carte <b>Volume prévu par semaine</b> (onglet Programmes) montre la fréquence et le total de séries de chaque muscle par rapport à la zone visée.</p>
       <p class="tip">💡 Moins de séries ne veut pas dire moins d'efforts : chaque série doit compter. Note ton RPE honnêtement, le coach ajuste les charges.</p>`],
 
-    ['planning', '📅 Planning et calendrier', `
-      <p>Dans l'onglet <b>Programmes</b>, carte <b>Ma semaine</b> : choisis la séance de chaque jour (ou Repos).</p>
+    ['planning', '🔁 Cycle de séances', `
+      <p>Pas besoin de jours fixes. Dans <b>Programmes → Mon cycle</b>, range tes séances dans l'ordre où tu les enchaînes. Une séance peut apparaître plusieurs fois :</p>
+      <p class="ex-box">1 Pecs → 2 Dos → 3 Épaules-bras → 4 Pecs → 5 Dos → 6 Jambes → on recommence</p>
       <ul>
-        <li><b>Le calendrier de l'app</b> (Progrès → Séances) affiche tes séances faites (vert plein), prévues (contour vert) et manquées (contour rouge). Touche un jour pour le planifier : changer la séance de ce jour-là, mettre repos, ou lancer la séance si c'est aujourd'hui. Ta semaine type n'est pas modifiée.</li>
-        <li><b>La bande « cette semaine »</b> sur l'accueil résume tes 7 jours ; touche un jour pour l'ouvrir dans le calendrier.</li>
-        <li><b>L'accueil</b> te propose la séance du jour (« Aujourd'hui : Pecs »), ou la prochaine si tu es au repos.</li>
-        <li><b>Le coach</b> sait combien de fois par semaine tu fais chaque séance, donc chaque muscle (pas besoin de dupliquer un programme fait 2 fois).</li>
-        <li><b>Ton objectif hebdo</b> se met à jour avec le nombre de jours planifiés.</li>
+        <li><b>L'accueil</b> te propose toujours la séance suivante du cycle, quel que soit le jour, puis les deux d'après.</li>
+        <li>Si tu fais une autre séance que prévu, l'app <b>suit ce que tu as réellement fait</b> et repart de là.</li>
+        <li><b>Le coach</b> en déduit la fréquence de chaque muscle : Pecs 2 fois dans un cycle de 6 avec 6 séances par semaine, c'est 2×/semaine. Il adapte le nombre de séries en conséquence.</li>
+        <li>Indique ton nombre moyen de <b>séances par semaine</b> sous le cycle : il sert au calcul de fréquence et à ton objectif hebdo.</li>
+        <li><b>Le calendrier</b> (Progrès → Séances) et la bande de la semaine sur l'accueil montrent les séances faites ; touche un jour pour voir le détail.</li>
       </ul>
-      <p>Sans planning, tu peux aussi régler « Je fais cette séance 2× par semaine » dans chaque programme.</p>
-`],
+      <p>Sans cycle, tu peux aussi régler « Je fais cette séance 2× par semaine » dans chaque programme.</p>`],
 
     ['forme', '🔋 Bilan de forme et cycles', `
       <p><b>Bilan de forme</b> : avant chaque séance, 3 touches (sommeil, énergie, courbatures).</p>
