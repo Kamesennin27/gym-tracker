@@ -97,9 +97,7 @@ Ensuite, ouvrir http://localhost:8000.
 
 ## Feuille de route
 
-- [ ] Alimentation : objectifs calories / protéines, favoris, repas récurrents
-- [ ] Scan de code-barres (Open Food Facts)
-- [ ] Tableau de bord croisant force, poids de corps et apports
+- L'alimentation est volontairement laissée aux applis spécialisées (Yazio, MyFitnessPal…).
 
 ## Synchro entre amis (optionnelle)
 
