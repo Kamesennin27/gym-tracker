@@ -252,7 +252,7 @@ function programArt(p) {
 
 function viewCheckin() {
   const c = ui.checkin, p = state.programs.find(x => x.id === c.pid), rf = readinessFactor(ckValues());
-  return `<div class="card checkin art-card">${art('visage-casque', 'soft')}
+  return `<div class="card checkin art-card">${art('tete-casque', 'top')}
     <div class="summary-title">Comment tu te sens ?</div>
     <div class="muted">${p ? esc(p.name) : 'Séance libre'} · le coach ajuste les charges du jour ${helpLink('forme')}</div>
     ${READINESS.map(([k, l, opts]) => `<span class="label">${l}</span>
@@ -581,7 +581,7 @@ function viewProgres() {
       <button class="${ui.progMode === 'exos' ? 'on' : ''}" data-action="prog-mode" data-m="exos">Exercices</button>
       <button class="${ui.progMode === 'badges' ? 'on' : ''}" data-action="prog-mode" data-m="badges">Badges</button>
     </div>`;
-  if (ui.progMode === 'vue') return banner('cercle', 'Tes progrès', 'Force, régularité, niveaux', 'sm') + seg + viewOverview();
+  if (ui.progMode === 'vue') return banner('double-biceps-casque', 'Tes progrès', 'Force, régularité, niveaux', 'sm', '20%') + seg + viewOverview();
   if (ui.progMode === 'badges') return seg + viewBadges();
   if (ui.progMode === 'exos') return seg + (ui.exDetail ? viewExDetail(ui.exDetail) : viewExList());
   if (ui.progMode === 'seances') return seg + viewSeances();
