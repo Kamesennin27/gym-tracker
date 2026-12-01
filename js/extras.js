@@ -124,45 +124,57 @@ const readyIn = (last, m) => {
   return h >= 24 ? `prêt dans ${String(Math.round(h / 24 * 10) / 10).replace('.', ',')} j` : `prêt dans ${h} h`;
 };
 
-/* Silhouette anatomique (moitié gauche, miroir pour la droite) */
-const ANAT_BASE = `
-  <circle cx="60" cy="20" r="12.5"/>
-  <path d="M54 30 h12 v12 h-12z"/>
-  <path d="M36 46 C46 41 74 41 84 46 C91 58 89 92 83 122 L77 130 H43 L37 122 C31 92 29 58 36 46Z"/>
-  <path id="armL" d="M35 50 C27 50 22 58 22 70 L20 102 C17 116 16 128 17 140 L25 142 C29 128 33 114 35 102 L38 66Z"/>
-  <use href="#armL" transform="translate(120 0) scale(-1 1)"/>
-  <circle cx="20" cy="148" r="6"/><circle cx="100" cy="148" r="6"/>
-  <path id="legL" d="M43 126 H60 L59 140 C58 168 57 186 56 198 C55 214 54 228 53 242 H42 C41 226 40 212 40 198 C37 172 38 146 43 126Z"/>
-  <use href="#legL" transform="translate(120 0) scale(-1 1)"/>
-  <ellipse cx="47" cy="247" rx="8" ry="4"/><ellipse cx="73" cy="247" rx="8" ry="4"/>`;
+/* Silhouette anatomique : viewBox 200×420, moitié gauche dessinée puis miroir */
+const ANAT_SIL = 'M100 72 L88 68 C76 71 60 72 49 79 C38 86 34 99 34 114 C32 134 33 152 35 168 C29 186 25 202 25 220 L28 238 C30 246 38 246 40 238 C44 216 50 198 55 180 C59 168 62 152 64 138 C67 154 68 174 67 198 C62 218 59 244 60 270 C60 292 62 306 64 318 C60 340 61 362 66 382 L62 396 C70 402 82 400 86 394 L86 382 C90 360 92 338 90 318 C94 298 96 278 96 258 L100 236 Z';
 const ANAT = {
   front: [
-    ['Épaules', 'M41 48 C33 47 25 53 24 63 C23 70 25 76 28 79 C30 70 34 62 42 57Z', true],
-    ['Pectoraux', 'M43 55 C49 50 56 50 59.5 52 L59.5 72 C53 76 45 75 40 70 C38 64 39 59 43 55Z', true],
-    ['Biceps', 'M27 82 C24 90 24 98 27 104 C31 106 35 104 36 97 C37 90 36 84 33 80 C31 78 29 79 27 82Z', true],
-    ['Abdos', 'M50 76 H70 C71 90 71 104 69 116 C63 120 57 120 51 116 C49 104 49 90 50 76Z', false],
-    ['Quadriceps', 'M43 130 C39 144 39 164 42 182 C45 189 52 190 56 186 C58.5 170 59.5 150 58.5 132 C53 128 47 128 43 130Z', true],
-    ['Mollets', 'M44 202 C42 213 43 226 45 236 H51 C53.5 225 54 212 52 202 C49 199 46 199 44 202Z', true],
+    // [muscle, chemin, miroir]
+    ['Épaules', 'M72 78 C58 76 45 84 42 100 C40 112 43 121 48 126 C50 110 57 97 72 90Z', true],
+    ['Pectoraux', 'M74 88 C83 81 94 80 99 82 L99 120 C90 126 77 124 69 116 C64 106 66 95 74 88Z', true],
+    ['Biceps', 'M45 128 C40 139 40 153 44 163 C50 168 57 164 59 153 C60 141 58 131 53 124 C50 121 47 123 45 128Z', true],
+    ['Avant-bras', 'M41 169 C35 183 32 199 33 215 L41 218 C47 201 52 185 55 171 C51 166 45 165 41 169Z', true],
+    ['Abdos', 'M86 126 H98 V141 H86Z M86 144 H98 V159 H86Z M86 162 H98 V177 H86Z M87 180 H98 V200 C93 199 89 192 87 180Z', true],
+    ['Abdos', 'M70 122 C74 140 77 162 81 186 L85 196 L84 128 C79 126 74 124 70 122Z', true],
+    ['Quadriceps', 'M73 214 C64 234 62 264 66 293 C70 305 80 307 86 300 C90 279 92 249 90 222 C85 214 79 211 73 214Z', true],
+    ['Quadriceps', 'M91 262 C97 270 99 285 95 299 C91 301 88 297 88 290Z', true],
+    ['Quadriceps', 'M93 214 C98 221 99 237 98 253 C94 248 91 237 91 223Z', true],
+    ['Mollets', 'M74 320 C70 338 71 361 76 379 L84 379 C88 361 89 339 86 320 C82 315 77 315 74 320Z', true],
   ],
   back: [
-    ['Dos', 'M49 38 C53 43 56 45 59.5 45 L59.5 62 C53 58 46 54 40 50 C42 45 45 41 49 38Z', true],
-    ['Épaules', 'M41 48 C33 47 25 53 24 63 C23 70 25 76 28 79 C30 70 34 62 42 57Z', true],
-    ['Dos', 'M41 62 C47 59 54 61 59.5 64 L59.5 104 C52 102 46 96 42 86 C39 78 39 70 41 62Z', true],
-    ['Dos', 'M52 106 H68 V122 H52Z', false],
-    ['Triceps', 'M27 80 C24 88 24 98 27 104 C31 106 35 104 36 97 C37 89 36 83 34 79 C31 77 29 78 27 80Z', true],
-    ['Fessiers', 'M43 124 C40 133 42 143 50 147 C56 148 59.5 144 59.5 137 L59.5 124 C54 121 48 121 43 124Z', true],
-    ['Ischios', 'M43 151 C40 162 40 176 43 188 C47 192 53 191 56 187 C58 175 58 162 57 151 C52 148 47 148 43 151Z', true],
-    ['Mollets', 'M43 199 C40 209 41 223 44 234 H52 C56 223 56 209 53 199 C50 196 46 196 43 199Z', true],
+    ['Dos', 'M88 62 C93 70 96 74 99.5 74 L99.5 124 C90 111 80 98 66 88 C70 77 78 69 88 62Z', true],
+    ['Épaules', 'M72 78 C58 76 45 84 42 100 C40 112 43 121 48 126 C50 110 57 97 72 90Z', true],
+    ['Dos', 'M68 106 C78 112 90 119 99.5 124 L99.5 178 C90 174 80 162 74 148 C68 134 66 120 68 106Z', true],
+    ['Dos', 'M88 180 C92 188 96 193 99.5 195 L99.5 214 C93 212 88 205 86 195Z', true],
+    ['Triceps', 'M45 126 C39 138 39 153 43 163 C49 169 57 165 59 153 C61 141 59 129 53 121 C50 119 47 121 45 126Z', true],
+    ['Avant-bras', 'M41 169 C35 183 32 199 33 215 L41 218 C47 201 52 185 55 171 C51 166 45 165 41 169Z', true],
+    ['Fessiers', 'M70 207 C63 222 66 242 78 249 C88 253 99.5 247 99.5 235 L99.5 207 C90 200 78 200 70 207Z', true],
+    ['Ischios', 'M70 255 C64 273 64 291 68 305 C74 311 84 311 90 305 C94 291 94 271 92 255 C84 251 76 251 70 255Z', true],
+    ['Mollets', 'M70 318 C64 332 66 352 72 364 C78 368 86 364 88 354 C90 340 88 324 84 316 C80 312 74 312 70 318Z', true],
   ],
 };
+let anatSeq = 0;
 function anatomy(side, lvl) {
+  const id = 'a' + (++anatSeq);
+  const mir = d => `<path d="${d}" transform="translate(200 0) scale(-1 1)"`;
   const parts = ANAT[side].map(([m, d, mirror]) => {
-    const v = lvl[m], cls = `mz${v != null && v < 0.5 ? ' tired' : ''}`;
-    const attrs = `fill="${recColor(v)}" class="${cls}" data-action="recov-info" data-m="${m}"`;
-    return `<path d="${d}" ${attrs}/>${mirror ? `<path d="${d}" transform="translate(120 0) scale(-1 1)" ${attrs}/>` : ''}`;
+    const v = lvl[m], tracked = MUSCLES.includes(m);
+    const fill = tracked ? recColor(v) : 'rgba(70,82,75,1)';
+    const attrs = tracked ? `class="mz${v != null && v < 0.5 ? ' tired' : ''}" data-action="recov-info" data-m="${m}"` : 'class="mz-n"';
+    const one = dd => `<path d="${dd}" fill="${fill}" ${attrs}/><path d="${dd}" fill="url(#${id}g)" class="gloss"/>`;
+    return one(d) + (mirror ? `${mir(d)} fill="${fill}" ${attrs}/>${mir(d)} fill="url(#${id}g)" class="gloss"/>` : '');
   }).join('');
-  const lines = side === 'front' ? '<path d="M60 78 V116 M51 89 H69 M51 102 H69" class="anat-line"/>' : '<path d="M60 46 V104" class="anat-line"/>';
-  return `<svg viewBox="0 0 120 256" class="anat"><g class="anat-base">${ANAT_BASE}</g>${parts}${lines}</svg>`;
+  return `<svg viewBox="0 0 200 420" class="anat">
+    <defs>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="0.35" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/>
+      </linearGradient>
+      <filter id="${id}r" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
+    </defs>
+    <g class="anat-rim" filter="url(#${id}r)"><ellipse cx="100" cy="34" rx="17" ry="21"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/></g>
+    <g class="anat-base"><ellipse cx="100" cy="34" rx="17" ry="21"/><path d="M90 50 H110 V72 H90Z"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/></g>
+    ${parts}
+    <path d="M100 82 V120 M100 126 V200" class="anat-line"/>
+  </svg>`;
 }
 
 function recoveryCard() {
