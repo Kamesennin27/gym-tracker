@@ -124,7 +124,7 @@ function viewAmis() {
     ui.friend = null;
   }
   const me = buildProfile(), st = pStats(me);
-  let h = `<div class="card profile">
+  let h = `${banner('duo-bras-croises', 'Entraînez-vous ensemble', 'Records, défis et classements entre potes')}<div class="card profile">
       <div class="prof-row">
         <button class="avatar big" data-action="pick-emoji" aria-label="Changer d'avatar">${esc(state.profile.emoji)}</button>
         <div style="flex:1;min-width:0">
@@ -218,7 +218,7 @@ function viewCompare(f) {
   const gA = GOALS[me.goal] || GOALS.mixte, gB = GOALS[f.goal] || GOALS.mixte;
 
   let h = `<button class="back" data-action="close-friend">‹ Amis</button>
-    <div class="vs-head">
+    <div class="vs-head vs-art" style="background-image:url(img/duo-dos.jpg)">
       <div>${avatar(me)}<b>${esc(me.name)}</b></div><div class="vs">VS</div><div>${avatar(f)}<b>${esc(f.name)}</b></div>
     </div>
     <p class="muted" style="text-align:center;margin-top:-6px">Données de ${esc(f.name)} mises à jour ${daysAgo(f.at)}</p>

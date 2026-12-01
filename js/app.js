@@ -202,7 +202,7 @@ function weekStats() {
 }
 
 function viewOnboarding() {
-  return `<div class="card onboard">
+  return `${banner('duo-bras-croises', 'Bienvenue 💪', 'Ta machine de guerre pour la salle')}<div class="card onboard">
       <h2>Bienvenue 👋</h2>
       <p class="muted">Trois choix et le coach s'occupe du reste : charges, reps, échauffement, progression.</p>
       <span class="label">1 · Ton pseudo</span>
@@ -222,7 +222,7 @@ function viewSummary(s) {
   const pvol = prev ? sessionVolume(prev) : 0;
   const byEx = new Map();
   s.exercises.forEach(e => e.sets.filter(x => x.pr).forEach(x => { if (!byEx.has(e.name) || e1rm(x) > e1rm(byEx.get(e.name))) byEx.set(e.name, x); }));
-  return `<div class="card summary">
+  return `<div class="card summary art-card">${art('flex', 'soft')}
       <div class="summary-title">Séance terminée 💪</div>
       <div class="muted">${esc(s.name)} · ${fmtDate(s.start)}</div>
       <div class="sum-grid">
@@ -287,7 +287,7 @@ function viewSeanceIdle() {
     if (cy) nextIdx = state.programs.indexOf(np);
     const doneToday = state.sessions.some(s => isoOf(s.start) === td0);
     const restToday = pr && pr.get(td0) === 'rest';
-    h += `<div class="card hero">
+    h += `<div class="card hero art-card">${art(restToday && !doneToday ? 'repos' : 'double-biceps')}
         <div class="hero-k">${doneToday ? 'Prochaine séance · ' + nextDayLabel() : restToday ? 'Repos conseillé aujourd\'hui 😴 · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
         ${restToday && !doneToday ? `<div class="hero-why">${esc(pr.why.get(td0) || '')}. Tu peux quand même lancer la séance si tu te sens prêt.</div>` : ''}
         <div class="hero-name">${esc(np.name)}</div>
@@ -714,7 +714,7 @@ function viewOverview() {
   // Stagnations
   const stuck = [...freq.values()].filter(x => plateauOf(x.name));
   if (stuck.length) {
-    h += `<span class="label">Stagnations détectées</span><div class="card">
+    h += `<span class="label">Stagnations détectées</span><div class="card art-card">${art('tete-baissee', 'faint')}
       <p class="muted" style="margin-top:0;font-size:14px">Pas de record depuis 3 séances. Le coach proposera un deload à −10 % si tu rates le bas de la fourchette. Vérifie aussi sommeil, protéines et calories.${stuck.length >= 4 ? ' <b style="color:var(--warn)">Beaucoup d\'exercices bloqués en même temps : une semaine de deload complète (−40 % de volume) est probablement le meilleur choix.</b>' : ''}</p>
       <div class="chips">${stuck.map(x => `<button class="chip" data-action="open-ex" data-name="${esc(x.name)}">${esc(x.name)} ›</button>`).join('')}</div></div>`;
   }
@@ -984,7 +984,7 @@ function weightGoalCard(W) {
   }[I.mode];
   const fmtW = v => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${fmt(Math.abs(Math.round(v * 100) / 100))} kg/sem`;
   return `<span class="label">🎯 Objectif de poids</span>
-    <div class="card wgoal${I.reached ? ' reached' : ''}">
+    <div class="card wgoal art-card${I.reached ? ' reached' : ''}">${art('shaker', 'faint')}
       <div class="ex-head"><div><div class="muted" style="font-size:13px">${MODE_LABEL[I.mode]}</div><b style="font-size:20px">${fmt1(I.G.start)} → ${fmt1(I.G.target)} kg</b></div>
         <button class="btn small ghost" data-action="wg-edit">Modifier</button></div>
       <div class="wg-bar"><div style="width:${(I.pct * 100).toFixed(0)}%"></div><span style="left:${(I.pct * 100).toFixed(0)}%"></span></div>
@@ -1262,7 +1262,7 @@ Object.assign(actions, {
     else if (nxtSet && !nxtSet.done && nxtSet.t === 'rp') startTimer(20);
     else if (chained) { stopTimer(); toast(`⇄ Enchaîne : ${next.name}`); }
     else startTimer(ex.rest || state.settings.defaultRest);
-    if (s.pr) { toast(`🏆 Nouveau record ! 1RM estimé ${fmt(round(e1rm(s), 0.5))} kg`, 3500); confetti(); }
+    if (s.pr) { prFlash('NOUVEAU RECORD', `${ex.name} · ${fmt(s.w)} kg × ${s.r} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); }
     const target = nextTarget(ei);
     ui.nextEi = target >= 0 ? target : null;
     if (ui.focus && !state.settings.askRPE && target >= 0) ui.focusEi = target;
@@ -1281,7 +1281,7 @@ Object.assign(actions, {
     if (ui.focus && target >= 0) ui.focusEi = target;
     save(); render();
     if (nw) toast(`RPE ${d.v} → séries suivantes à ${fmt(nw)} kg ${nw > s.w ? '⬆️' : '⬇️'}`, 3200);
-    else if (s.pr && !wasPR) { toast(`🏆 Record ! 1RM estimé ${fmt(round(e1rm(s), 0.5))} kg`, 3500); confetti(); }
+    else if (s.pr && !wasPR) { prFlash('NOUVEAU RECORD', `${ex.name} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); }
     if (ui.focus) window.scrollTo(0, 0); else scrollToEx(target);
   },
   'add-set'(d) {

@@ -2,7 +2,7 @@
    Stratégie « stale-while-revalidate » : on sert le cache tout de suite,
    puis on met à jour en arrière-plan (la nouvelle version s'affiche au lancement suivant).
    Change CACHE si tu ajoutes/renommes des fichiers. */
-const CACHE = 'gym-tracker-v24';
+const CACHE = 'gym-tracker-v25';
 const ASSETS = [
   './',
   './index.html',
@@ -23,6 +23,15 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
+  './img/double-biceps.jpg',
+  './img/duo-bras-croises.jpg',
+  './img/duo-dos.jpg',
+  './img/flex.jpg',
+  './img/haltere.jpg',
+  './img/logo-v.jpg',
+  './img/repos.jpg',
+  './img/shaker.jpg',
+  './img/tete-baissee.jpg',
 ];
 
 self.addEventListener('install', e => {

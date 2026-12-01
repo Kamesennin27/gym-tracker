@@ -707,3 +707,69 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .feed-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .feed-row:last-child { border-bottom: 0; }
 .challenge { border-color: rgba(250, 204, 21, .3); }
+
+/* =========================================================
+   v0.13 — illustrations & animations
+   ========================================================= */
+.art-card { position: relative; overflow: hidden; }
+.art-card > *:not(.art) { position: relative; z-index: 1; }
+.art { position: absolute; top: 0; right: 0; bottom: 0; width: 62%; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center 25%; opacity: .55;
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 95%); mask-image: linear-gradient(to left, #000 35%, transparent 95%);
+  animation: kenburns 16s ease-in-out infinite alternate; }
+.art.soft { opacity: .35; }
+.art.faint { opacity: .18; width: 50%; }
+@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.12) translateX(-2%); } }
+.hero .art { opacity: .5; }
+.hero-ex span { position: relative; background: rgba(24, 28, 31, .85); }
+
+.banner { position: relative; height: 150px; border-radius: var(--radius); margin-bottom: 12px; overflow: hidden;
+  background-size: cover; background-position: center 30%; border: 1px solid rgba(74, 222, 128, .25); animation: kenburns-bg 18s ease-in-out infinite alternate; }
+.banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5, 6, 7, .92) 5%, rgba(5, 6, 7, .1) 65%); }
+.banner-txt { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; display: flex; flex-direction: column; }
+.banner-txt b { font-size: 22px; font-weight: 900; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
+.banner-txt span { color: #b7c9bf; font-size: 14px; }
+@keyframes kenburns-bg { from { background-size: 100%; } to { background-size: 112%; } }
+
+.vs-art { position: relative; background-size: cover; background-position: center 30%; border-radius: var(--radius); padding: 18px 8px 14px; overflow: hidden; }
+.vs-art::before { content: ''; position: absolute; inset: 0; background: rgba(5, 6, 7, .55); }
+.vs-art > * { position: relative; }
+.vs-art .vs { text-shadow: 0 0 18px rgba(250, 204, 21, .6); }
+
+.card.empty { padding-top: 96px; background: url(img/haltere.jpg) center 12px / 80px no-repeat, var(--card); }
+
+/* Apparition en cascade */
+#view.enter { animation: none; }
+#view.enter > * { animation: rise .42s cubic-bezier(.2, .8, .2, 1) both; }
+#view.enter > *:nth-child(2) { animation-delay: .04s; } #view.enter > *:nth-child(3) { animation-delay: .08s; }
+#view.enter > *:nth-child(4) { animation-delay: .12s; } #view.enter > *:nth-child(5) { animation-delay: .16s; }
+#view.enter > *:nth-child(6) { animation-delay: .2s; }  #view.enter > *:nth-child(n+7) { animation-delay: .24s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+
+/* Barres qui se remplissent */
+#view.enter .progress > div, #view.enter .wg-bar > div, #view.enter .mfill, #view.enter .lvl-bar span.full { animation: grow-x .9s cubic-bezier(.2, .8, .2, 1) both .15s; transform-origin: left; }
+#view.enter .bar { animation: grow-y .8s cubic-bezier(.2, .8, .2, 1) both .15s; transform-origin: bottom; }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+
+/* Icône d'onglet qui rebondit */
+.tabbar button.active svg.ti { animation: tab-bounce .4s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes tab-bounce { 0% { transform: scale(.8); } 60% { transform: scale(1.15) translateY(-2px); } 100% { transform: translateY(-1px); } }
+
+/* Reflet sur le bilan */
+.summary::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; z-index: 2; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .12), transparent); animation: shine 1.4s .5s ease-out; }
+@keyframes shine { to { left: 130%; } }
+
+/* Flash « nouveau record » */
+.pr-flash { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .55);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: fade-in .2s; }
+.pr-flash.out { animation: fade-out .5s forwards; }
+.pr-box { width: min(82vw, 320px); text-align: center; border-radius: 22px; padding: 0 0 18px; overflow: hidden; background: #0b0f0c;
+  border: 1px solid rgba(74, 222, 128, .6); box-shadow: 0 0 60px rgba(74, 222, 128, .45); animation: pr-pop .55s cubic-bezier(.2, 1.5, .4, 1); }
+.pr-img { height: 190px; background-size: cover; background-position: center 30%; -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent); mask-image: linear-gradient(to bottom, #000 60%, transparent); }
+.pr-t { font-size: 26px; font-weight: 900; color: var(--warn); letter-spacing: .02em; margin-top: -10px; text-shadow: 0 0 20px rgba(250, 204, 21, .6); }
+.pr-d { color: #cbd5d1; font-size: 14px; margin: 6px 14px 0; }
+@keyframes pr-pop { from { transform: scale(.6) rotate(-3deg); opacity: 0; } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }

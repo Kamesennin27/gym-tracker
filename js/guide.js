@@ -232,7 +232,7 @@ function guideSections() {
 
 function viewGuide() {
   const open = ui.guideOpen;
-  return `<div class="card guide-intro">
+  return `<div class="card guide-intro art-card">${art('logo-v', 'soft')}
       <b>Mode d'emploi</b>
       <p class="muted" style="margin:4px 0 0">Tout ce qu'il faut savoir pour tirer le maximum de l'app. Touche une rubrique pour l'ouvrir.</p>
     </div>
