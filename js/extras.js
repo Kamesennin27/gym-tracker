@@ -128,6 +128,12 @@ const readyIn = (last, m) => {
 const ANAT_SIL = 'M100 72 L88 68 C76 71 60 72 49 79 C38 86 34 99 34 114 C32 134 33 152 35 168 C29 186 25 202 25 220 L28 238 C30 246 38 246 40 238 C44 216 50 198 55 180 C59 168 62 152 64 138 C67 154 68 174 67 198 C62 218 59 244 60 270 C60 292 62 306 64 318 C60 340 61 362 66 382 L62 396 C70 402 82 400 86 394 L86 382 C90 360 92 338 90 318 C94 298 96 278 96 258 L100 236 Z';
 /* [muscle, chemin, miroir, angle des fibres] — muscles non suivis : Cou, Avant-bras, Adducteurs */
 /* Main gauche (paume vers la cuisse, pouce côté corps), miroir pour la droite */
+const ANAT_HEAD = 'M100 4 C115 4 123 15 123 30 C123 41 120 49 114 55 C110 59 105 61 100 61 C95 61 90 59 86 55 C80 49 77 41 77 30 C77 15 85 4 100 4Z';
+const ANAT_EARS = '<ellipse cx="76.5" cy="33" rx="3.5" ry="7"/><ellipse cx="123.5" cy="33" rx="3.5" ry="7"/>';
+const ANAT_NECK = 'M88 52 H112 L113 74 H87Z';
+/* Pied gauche (vu de face / de dos), miroir pour le droit */
+const ANAT_FOOT = 'M64 380 C63 389 60 397 57 403 C55 408 58 413 66 413 L84 413 C89 413 91 410 89 404 C88 398 87 390 86 380Z';
+const ANAT_TOES = 'M66 406 V412.5 M71 405.5 V412.5 M76 405.5 V412.5 M81 405.5 V412.5';
 const ANAT_HAND = 'M27 222 C24 229 23 237 24 245 C25 251 27 257 30 259 C32 260 34 258 34 255 L35 259 C36 261 39 260 39 257 L39.5 251 C41 247 42 241 41.5 235 L44 238 C46 240 48.5 238 47.5 235 C46 231 44.5 227 42.5 223 C39 219 31 218 27 222Z';
 const ANAT_FINGERS = 'M29.5 244 L30.5 256 M33.5 245 L34.2 256 M37.2 244 L37.8 254 M41.5 235 C40 232 38.5 230 37 229';
 const ANAT = {
@@ -183,20 +189,20 @@ function anatomy(side, lvl) {
     const layerM = dd => `${mir(dd)} fill="${fill}" ${attrs}/>${mir(dd)} fill="url(#${id}f${ang})" class="gloss"/>${mir(dd)} fill="url(#${id}g)" class="gloss"/>`;
     return layer(d) + (mirror ? layerM(d) : '');
   }).join('');
-  return `<svg viewBox="0 0 200 420" class="anat">
+  return `<svg viewBox="0 -2 200 418" class="anat">
     <defs>
       <linearGradient id="${id}g" x1="0" y1="0" x2="0.35" y2="1">
         <stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/>
       </linearGradient>${pats}
       <filter id="${id}r" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
     </defs>
-    <g class="anat-rim" filter="url(#${id}r)"><ellipse cx="100" cy="32" rx="16" ry="20"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/><path d="${ANAT_HAND}"/>${mir(ANAT_HAND)}/></g>
-    <g class="anat-base"><ellipse cx="100" cy="32" rx="16" ry="20"/><path d="M90 48 H110 V72 H90Z"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/>
+    <g class="anat-rim" filter="url(#${id}r)"><path d="${ANAT_HEAD}"/><path d="${ANAT_FOOT}"/>${mir(ANAT_FOOT)}/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/><path d="${ANAT_HAND}"/>${mir(ANAT_HAND)}/></g>
+    <g class="anat-base">${ANAT_EARS}<path d="${ANAT_NECK}"/><path d="${ANAT_HEAD}"/><path d="${ANAT_FOOT}"/>${mir(ANAT_FOOT)}/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/>
       <path d="${ANAT_HAND}"/>${mir(ANAT_HAND)}/>
       <ellipse cx="88" cy="310" rx="7" ry="6"/><ellipse cx="112" cy="310" rx="7" ry="6"/></g>
     ${parts}
     <path d="M100 78 V114 M100 120 V206" class="anat-line"/>
-    <path d="${ANAT_FINGERS}" class="anat-finger"/>${mir(ANAT_FINGERS)} class="anat-finger"/>
+    <path d="${ANAT_FINGERS}" class="anat-finger"/><path d="${side === 'front' ? ANAT_TOES : 'M64 402 C70 406 80 406 88 402'}" class="anat-finger"/>${mir(side === 'front' ? ANAT_TOES : 'M64 402 C70 406 80 406 88 402')} class="anat-finger"/>${mir(ANAT_FINGERS)} class="anat-finger"/>
   </svg>`;
 }
 
