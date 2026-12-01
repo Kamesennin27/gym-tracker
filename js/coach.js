@@ -96,11 +96,21 @@ function presetFor(name, isMain) {
 }
 
 /** Fréquence (passages / semaine) et séries prévues par muscle, d'après les programmes et l'objectif de séances. */
-function muscleFrequency() {
+/** Nombre de fois par semaine où revient un programme : planning > réglage du programme > répartition de l'objectif. */
+function perWeekOf(p) {
+  const days = planDays();
+  if (Object.keys(days).length) return Object.values(days).filter(id => id === p.id).length;
+  if (p.perWeek) return p.perWeek;
   const nP = state.programs.length || 1;
-  const k = (state.settings.weeklyGoal || nP) / nP;   // nombre de fois que chaque programme revient par semaine
+  return (state.settings.weeklyGoal || nP) / nP;
+}
+const planDays = () => (state.plan && state.plan.days) || {};
+
+function muscleFrequency() {
   const freq = {}, sets = {};
   state.programs.forEach(p => {
+    const k = perWeekOf(p);
+    if (!k) return;
     const seen = new Set();
     p.exercises.forEach(x => {
       const m = muscleOf(x.name);

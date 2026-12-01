@@ -278,10 +278,12 @@ function viewSeanceIdle() {
   } else {
     const lastS = state.sessions[state.sessions.length - 1];
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
-    const nextIdx = lastIdx >= 0 ? (lastIdx + 1) % state.programs.length : 0;
-    const np = state.programs[nextIdx], nl = lastSessionOf(np.id);
+    let nextIdx = lastIdx >= 0 ? (lastIdx + 1) % state.programs.length : 0;
+    const pl = plannedNext();
+    const np = pl ? state.programs.find(p => p.id === pl.pid) : state.programs[nextIdx], nl = lastSessionOf(np.id);
+    if (pl) nextIdx = state.programs.indexOf(np);
     h += `<div class="card hero">
-        <div class="hero-k">Prochaine séance</div>
+        <div class="hero-k">${pl ? (pl.i === 0 ? "Aujourd'hui" : pl.restToday ? `Repos aujourd'hui 😴 · ${pl.label}` : `Prochaine · ${pl.label}`) : 'Prochaine séance'}</div>
         <div class="hero-name">${esc(np.name)}</div>
         <div class="hero-meta">${plural(np.exercises.length, 'exercice')} · ~${estMinutes(np)} min · ${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</div>
         <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}</div>
@@ -450,10 +452,11 @@ function viewProgrammes() {
   }
   let h = state.programs.map(p => `
     <div class="card">
-      <div class="ex-head"><h2>${esc(p.name)}</h2><button class="btn small" data-action="edit-program" data-id="${p.id}">Modifier</button></div>
+      <div class="ex-head"><h2>${esc(p.name)} <span class="pill">${fmt(Math.round(perWeekOf(p) * 10) / 10)}×/sem</span></h2><button class="btn small" data-action="edit-program" data-id="${p.id}">Modifier</button></div>
       <div class="muted" style="margin-top:6px">${p.exercises.map(e => `${esc(e.name)}${e.sets && e.reps ? ` <span style="opacity:.7">${e.sets}×${repsLabel(parseReps(e.reps))}</span>` : ''}${e.superset ? ' ⇄' : ''}`).join(' · ') || 'Aucun exercice'}</div>
     </div>`).join('');
   if (state.programs.length) {
+    h = planCard() + h;
     h += volumeCard();
     h += `<button class="btn" data-action="apply-goal">${goal().icon} Adapter séries / reps / repos (${goal().label} · volume ${vol().label.toLowerCase()})</button>`;
   } else {
@@ -462,6 +465,63 @@ function viewProgrammes() {
   h += `<button class="btn big" data-action="new-program">+ Nouveau programme</button>`;
   if (state.programs.length) h += `<details class="card"><summary>Ajouter un modèle complet</summary><div style="margin-top:10px">${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div></details>`;
   return h;
+}
+
+const DAYS = [[1, 'Lun', 'lundi'], [2, 'Mar', 'mardi'], [3, 'Mer', 'mercredi'], [4, 'Jeu', 'jeudi'], [5, 'Ven', 'vendredi'], [6, 'Sam', 'samedi'], [0, 'Dim', 'dimanche']];
+function planCard() {
+  const days = planDays(), n = Object.keys(days).length, td = new Date().getDay();
+  return `<span class="label">📅 Ma semaine ${helpLink('planning')}</span>
+    <div class="card plan">
+      ${DAYS.map(([d, short]) => `<div class="plan-row${d === td ? ' today' : ''}">
+        <span class="plan-d">${short}</span>
+        <select data-plan-day="${d}"><option value="">😴 Repos</option>${state.programs.map(p => `<option value="${p.id}" ${days[d] === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
+      </div>`).join('')}
+      <div class="plan-row"><span class="plan-d">Heure</span><input type="time" id="plan-time" value="${esc((state.plan && state.plan.time) || '18:00')}"></div>
+      ${n ? `<button class="btn primary" data-action="plan-export" style="margin:12px 0 6px">📅 Ajouter à mon calendrier iPhone</button>
+        <p class="muted" style="font-size:13px;margin:0">${plural(n, 'séance')} par semaine · rappel 30 min avant · les séances se répètent chaque semaine.</p>`
+        : `<p class="muted" style="font-size:13px;margin:10px 0 0">Place tes séances sur les jours de la semaine : l'accueil te proposera la bonne séance chaque jour, et le coach saura combien de fois tu travailles chaque muscle.</p>`}
+    </div>`;
+}
+const pad2 = n => String(n).padStart(2, '0');
+const icsDate = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+function icsFold(line) {
+  const out = [];
+  while (line.length > 70) { out.push(line.slice(0, 70)); line = ' ' + line.slice(70); }
+  out.push(line);
+  return out.join('\r\n');
+}
+function buildICS() {
+  const [hh, mm] = ((state.plan && state.plan.time) || '18:00').split(':').map(Number);
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gym Tracker//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Gym Tracker'];
+  Object.entries(planDays()).forEach(([dow, pid]) => {
+    const p = state.programs.find(x => x.id === pid);
+    if (!p) return;
+    const d = new Date(); d.setHours(hh, mm, 0, 0);
+    d.setDate(d.getDate() + ((+dow - d.getDay() + 7) % 7));
+    const end = new Date(d.getTime() + estMinutes(p) * 60000);
+    L.push('BEGIN:VEVENT', `UID:gymtracker-${state.profile.id}-${dow}@gym-tracker`, `DTSTAMP:${stamp}`,
+      `DTSTART:${icsDate(d)}`, `DTEND:${icsDate(end)}`, 'RRULE:FREQ=WEEKLY',
+      `SUMMARY:${icsEsc('🏋️ ' + p.name)}`,
+      `DESCRIPTION:${icsEsc(p.exercises.map(e => `${e.name} ${e.sets || ''}×${e.reps || ''}`).join('\n'))}`,
+      'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(p.name + ' dans 30 min 💪')}`, 'END:VALARM', 'END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n');
+}
+/** Séance prévue : celle d'aujourd'hui si pas encore faite, sinon la prochaine du planning. */
+function plannedNext() {
+  const days = planDays();
+  if (!Object.keys(days).length) return null;
+  const td = new Date().getDay(), today = todayISO();
+  for (let i = 0; i < 7; i++) {
+    const dow = (td + i) % 7, pid = days[dow];
+    if (!pid || !state.programs.some(p => p.id === pid)) continue;
+    if (i === 0 && state.sessions.some(s => isoOf(s.start) === today && s.programId === pid)) continue;
+    return { pid, i, label: i === 0 ? "Aujourd'hui" : i === 1 ? 'Demain' : DAYS.find(x => x[0] === dow)[2].replace(/^./, c => c.toUpperCase()), restToday: !days[td] };
+  }
+  return null;
 }
 
 function volumePicker() {
@@ -490,6 +550,8 @@ function viewEditor(p) {
   return `
     <span class="label">Nom du programme</span>
     <input class="txt big" data-pfield="name" value="${esc(p.name)}" placeholder="ex. Push">
+    ${Object.keys(planDays()).length ? `<p class="muted" style="font-size:14px">Fréquence : ${plural(perWeekOf(p), 'fois')} par semaine (d'après ton planning).</p>`
+      : `<label class="check-line" style="color:var(--muted)">Je fais cette séance <select data-pfreq style="width:auto;margin:0 6px"><option value="">auto</option>${[1, 2, 3, 4].map(n => `<option value="${n}" ${p.perWeek === n ? 'selected' : ''}>${n}×</option>`).join('')}</select> par semaine</label>`}
     <span class="label">Exercices</span>
     ${p.exercises.map((x, xi) => `
       <div class="card${x.superset ? ' ss' : ''}">
@@ -961,6 +1023,17 @@ Object.assign(actions, {
     save(); render(); window.scrollTo(0, 0);
     toast(`${t.label} créé, adapté à l'objectif ${goal().label} 💪`, 3000);
   },
+  async 'plan-export'() {
+    const file = new File([buildICS()], 'seances-gym.ics', { type: 'text/calendar' });
+    const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+    if (standalone && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(file);
+    const a = document.createElement('a'); a.href = url; a.download = 'seances-gym.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 20000);
+  },
   'set-volume'(d) {
     if (d.v === volKey()) return;
     state.settings.volume = d.v; save();
@@ -1301,6 +1374,16 @@ document.addEventListener('change', e => {
   }
   if (d.pfield || d.xfield === 'name') { if (d.xfield === 'name') render(); }
   if (t.id === 'import-file' && t.files[0]) { importFile(t.files[0]); t.value = ''; }
+  if (d.planDay != null) {
+    state.plan = state.plan || { days: {}, time: '18:00' };
+    if (t.value) state.plan.days[d.planDay] = t.value; else delete state.plan.days[d.planDay];
+    const n = Object.keys(state.plan.days).length;
+    if (n) state.settings.weeklyGoal = n;
+    save(); render();
+    toast(n ? `${plural(n, 'séance')} par semaine · objectif hebdo mis à jour` : 'Planning vidé');
+  }
+  if (t.id === 'plan-time') { state.plan = state.plan || { days: {}, time: '18:00' }; state.plan.time = t.value || '18:00'; save(); }
+  if (d.pfreq != null) { const p = editedProgram(); if (p) { p.perWeek = t.value ? +t.value : null; save(); } }
 });
 
 document.addEventListener('focusin', e => {

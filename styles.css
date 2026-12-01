@@ -627,3 +627,10 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .focus-btn { min-height: 42px; padding: 8px 12px; font-size: 15px; font-weight: 600; }
 
 .mname small { display: block; color: var(--muted); font-size: 11px; }
+
+/* Planning de la semaine */
+.plan-row { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 10px; padding: 4px 0; }
+.plan-row.today .plan-d { color: var(--accent); }
+.plan-d { font-weight: 700; color: var(--muted); }
+.plan-row select, .plan-row input[type=time] { padding: 9px 10px; font-size: 16px; width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
+.plan-row select:has(option[value=""]:checked) { color: var(--muted); }

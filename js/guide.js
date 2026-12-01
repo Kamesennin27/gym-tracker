@@ -78,6 +78,17 @@ function guideSections() {
       <p>La carte <b>Volume prévu par semaine</b> (onglet Programmes) montre la fréquence et le total de séries de chaque muscle par rapport à la zone visée.</p>
       <p class="tip">💡 Moins de séries ne veut pas dire moins d'efforts : chaque série doit compter. Note ton RPE honnêtement, le coach ajuste les charges.</p>`],
 
+    ['planning', '📅 Planning et calendrier', `
+      <p>Dans l'onglet <b>Programmes</b>, carte <b>Ma semaine</b> : choisis la séance de chaque jour (ou Repos) et l'heure.</p>
+      <ul>
+        <li><b>L'accueil</b> te propose la séance du jour (« Aujourd'hui : Pecs »), ou la prochaine si tu es au repos.</li>
+        <li><b>Le coach</b> sait combien de fois par semaine tu fais chaque séance, donc chaque muscle (pas besoin de dupliquer un programme fait 2 fois).</li>
+        <li><b>Ton objectif hebdo</b> se met à jour avec le nombre de jours planifiés.</li>
+        <li><b>📅 Ajouter à mon calendrier iPhone</b> crée tes séances dans l'app Calendrier, chaque semaine, avec un rappel 30 min avant. Si tu modifies ton planning, supprime les anciens événements avant de réimporter.</li>
+      </ul>
+      <p>Sans planning, tu peux aussi régler « Je fais cette séance 2× par semaine » dans chaque programme.</p>
+      <p class="tip">💡 L'app ne peut pas lire ton calendrier (Apple ne le permet pas aux web-apps), elle peut seulement y ajouter tes séances.</p>`],
+
     ['forme', '🔋 Bilan de forme et cycles', `
       <p><b>Bilan de forme</b> : avant chaque séance, 3 touches (sommeil, énergie, courbatures).</p>
       <ul>
