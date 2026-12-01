@@ -79,7 +79,7 @@ function shape(s, fill, m) {
   return `<rect x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="${s[5]}" fill="${fill}"${a}/>`;
 }
 function bodyMap(counts) {
-  const [lo, hi] = goal().weekly;
+  const [lo, hi] = weeklyZone();
   const fig = (parts, label) => `<div class="body-fig"><svg viewBox="0 0 120 252">
       ${BODY_COMMON.map(s => shape(s, '#1f232c')).join('')}
       ${parts.map(([m, ...s]) => shape(s, muscleColor(counts[m] || 0, lo, hi), m)).join('')}
@@ -140,7 +140,7 @@ Object.assign(actions, {
       ${lines.slice(1).map(([col, t], i) => `<circle cx="${bx + 11}" cy="${33 + i * 15}" r="3.5" fill="${col}"/><text x="${bx + 19}" y="${37 + i * 15}" style="fill:#f2f4f8">${esc(t)}</text>`).join('')}`;
   },
   'muscle-info'(d) {
-    const v = weeklyMuscleSets()[d.m] || 0, [lo, hi] = goal().weekly;
+    const v = weeklyMuscleSets()[d.m] || 0, [lo, hi] = weeklyZone();
     toast(`${d.m} : ${plural(v, 'série')} cette semaine (zone ${lo}–${hi})`, 2600);
   },
 });

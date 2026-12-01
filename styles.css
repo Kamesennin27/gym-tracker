@@ -625,3 +625,5 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .focus-btn { min-height: 42px; padding: 8px 12px; font-size: 15px; font-weight: 600; }
+
+.mname small { display: block; color: var(--muted); font-size: 11px; }

@@ -70,9 +70,47 @@ function muscleOf(name) {
   return r ? r[0] : 'Autre';
 }
 
+/* ---------- Volume (indépendant de l'objectif) ---------- */
+const VOLUMES = {
+  faible: { label: 'Faible', icon: '🎯', rpe: 1, clamp: [2, 3],
+    desc: '2-3 séries par exercice, poussées très près de l\'échec. Moins de fatigue, plus de récupération.' },
+  modere: { label: 'Modéré', icon: '⚖️', rpe: 0, clamp: [2, 5],
+    desc: 'Le volume standard de ton objectif.' },
+  eleve: { label: 'Élevé', icon: '📈', rpe: -0.5, clamp: [2, 6],
+    desc: 'Plus de séries, un peu plus loin de l\'échec. Si tu récupères très bien.' },
+};
+const volKey = () => (VOLUMES[state.settings.volume] ? state.settings.volume : 'modere');
+const vol = () => VOLUMES[volKey()];
+/** Zone de séries par muscle et par semaine, selon l'objectif et le volume choisi. */
+function weeklyZone() {
+  const [lo, hi] = goal().weekly;
+  return volKey() === 'faible' ? [6, 12] : volKey() === 'eleve' ? [lo + 4, hi + 5] : [lo, hi];
+}
+
 function presetFor(name, isMain) {
-  const g = goal();
-  return isMain ? g.main : isCompound(name) ? g.compound : g.isolation;
+  const g = goal(), p = isMain ? g.main : isCompound(name) ? g.compound : g.isolation;
+  const v = volKey();
+  if (v === 'faible') return { ...p, sets: isMain ? 3 : 2 };
+  if (v === 'eleve') return { ...p, sets: p.sets + 1 };
+  return p;
+}
+
+/** Fréquence (passages / semaine) et séries prévues par muscle, d'après les programmes et l'objectif de séances. */
+function muscleFrequency() {
+  const nP = state.programs.length || 1;
+  const k = (state.settings.weeklyGoal || nP) / nP;   // nombre de fois que chaque programme revient par semaine
+  const freq = {}, sets = {};
+  state.programs.forEach(p => {
+    const seen = new Set();
+    p.exercises.forEach(x => {
+      const m = muscleOf(x.name);
+      if (m === 'Autre' || !x.name.trim()) return;
+      sets[m] = (sets[m] || 0) + (x.sets || 0) * k;
+      seen.add(m);
+    });
+    seen.forEach(m => { freq[m] = (freq[m] || 0) + k; });
+  });
+  return { freq, sets };
 }
 
 /* ---------- Disques ---------- */
@@ -236,10 +274,24 @@ function buildProgram(name, exNames) {
   };
 }
 /** Adapte séries / reps / repos de tous les programmes à l'objectif actuel. */
+/**
+ * Adapte reps / repos à l'objectif, et les séries à la FRÉQUENCE de chaque muscle :
+ * séries par séance = (milieu de la zone hebdo ÷ passages par semaine) ÷ nb d'exercices du muscle dans la séance.
+ */
 function applyGoalToPrograms() {
+  const { freq } = muscleFrequency();
+  const [lo, hi] = weeklyZone(), target = (lo + hi) / 2, [cmin, cmax] = vol().clamp;
   state.programs.forEach(p => {
     const firstComp = p.exercises.findIndex(x => isCompound(x.name));
-    p.exercises.forEach((x, i) => { const pr = presetFor(x.name, i === firstComp); x.sets = pr.sets; x.reps = pr.reps; x.rest = pr.rest; });
+    const byM = {};
+    p.exercises.forEach(x => { const m = muscleOf(x.name); byM[m] = (byM[m] || 0) + 1; });
+    p.exercises.forEach((x, i) => {
+      const pr = presetFor(x.name, i === firstComp), m = muscleOf(x.name);
+      x.reps = pr.reps; x.rest = pr.rest;
+      if (m === 'Autre') { x.sets = pr.sets; return; }
+      const per = target / (freq[m] || 1) / byM[m];
+      x.sets = Math.max(cmin, Math.min(cmax, i === firstComp ? Math.ceil(per) : Math.round(per)));
+    });
   });
   save();
 }
@@ -257,7 +309,7 @@ function cycleInfo() {
 /** RPE visé aujourd'hui : celui de l'objectif, modulé par la semaine du cycle. */
 function targetRPE() {
   const c = cycleInfo();
-  return Math.min(9.5, goal().rpe + (c ? c.off : 0));
+  return Math.min(9.5, goal().rpe + vol().rpe + (c ? c.off : 0));
 }
 
 /* ---------- Bilan de forme ---------- */

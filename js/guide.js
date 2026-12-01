@@ -66,6 +66,18 @@ function guideSections() {
       <p>Le coach <b>propose</b>, tu décides : si la charge te paraît trop lourde ou trop légère, modifie-la simplement dans la série.</p>
       <p>L'incrément (2,5 kg par défaut) se règle dans ⚙︎. Mets 1 ou 2 kg si ta salle a des petits disques ou des haltères de 2 en 2.</p>`],
 
+    ['volume', '🎚️ Volume et fréquence', `
+      <p>Le <b>volume</b> (nombre de séries) se règle à part de l'objectif, dans Programmes ou ⚙︎ :</p>
+      <ul>
+        <li><b>🎯 Faible</b> : 2-3 séries par exercice, poussées très près de l'échec (RPE cible +1). Zone : 6 à 12 séries par muscle et par semaine. Idéal si tu t'entraînes souvent ou si tu progresses mieux avec moins de séries.</li>
+        <li><b>⚖️ Modéré</b> : le volume standard de l'objectif.</li>
+        <li><b>📈 Élevé</b> : plus de séries, un peu plus loin de l'échec, si tu récupères très bien.</li>
+      </ul>
+      <p><b>Le coach tient compte de ta fréquence.</b> Avec « Adapter séries / reps / repos », il compte combien de fois par semaine chaque muscle est travaillé (d'après tes programmes et ton objectif de séances), puis répartit les séries :</p>
+      <p class="ex-box">Volume faible, zone 6-12 → ~9 séries / semaine visées.<br>Pecs 2×/sem avec 3 exercices → 2 séries chacun (12 / semaine).<br>Épaules 1×/sem avec 2 exercices → 3 séries chacun (6 / semaine).</p>
+      <p>La carte <b>Volume prévu par semaine</b> (onglet Programmes) montre la fréquence et le total de séries de chaque muscle par rapport à la zone visée.</p>
+      <p class="tip">💡 Moins de séries ne veut pas dire moins d'efforts : chaque série doit compter. Note ton RPE honnêtement, le coach ajuste les charges.</p>`],
+
     ['forme', '🔋 Bilan de forme et cycles', `
       <p><b>Bilan de forme</b> : avant chaque séance, 3 touches (sommeil, énergie, courbatures).</p>
       <ul>

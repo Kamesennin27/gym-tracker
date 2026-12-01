@@ -454,13 +454,36 @@ function viewProgrammes() {
       <div class="muted" style="margin-top:6px">${p.exercises.map(e => `${esc(e.name)}${e.sets && e.reps ? ` <span style="opacity:.7">${e.sets}×${repsLabel(parseReps(e.reps))}</span>` : ''}${e.superset ? ' ⇄' : ''}`).join(' · ') || 'Aucun exercice'}</div>
     </div>`).join('');
   if (state.programs.length) {
-    h += `<button class="btn" data-action="apply-goal">${goal().icon} Adapter séries/reps/repos à l'objectif ${goal().label}</button>`;
+    h += volumeCard();
+    h += `<button class="btn" data-action="apply-goal">${goal().icon} Adapter séries / reps / repos (${goal().label} · volume ${vol().label.toLowerCase()})</button>`;
   } else {
     h += `<span class="label">Partir d'un modèle</span>` + Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc}</span></button>`).join('');
   }
   h += `<button class="btn big" data-action="new-program">+ Nouveau programme</button>`;
   if (state.programs.length) h += `<details class="card"><summary>Ajouter un modèle complet</summary><div style="margin-top:10px">${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div></details>`;
   return h;
+}
+
+function volumePicker() {
+  return `<div class="seg seg3">${Object.entries(VOLUMES).map(([k, v]) => `<button class="${volKey() === k ? 'on' : ''}" data-action="set-volume" data-v="${k}">${v.icon} ${v.label}</button>`).join('')}</div>`;
+}
+function volumeCard() {
+  const { freq, sets } = muscleFrequency(), [lo, hi] = weeklyZone();
+  const ms = MUSCLES.filter(m => m !== 'Autre' && sets[m]);
+  if (!ms.length) return '';
+  const max = Math.max(hi * 1.3, ...ms.map(m => sets[m]));
+  return `<span class="label">Volume prévu par semaine ${helpLink('volume')}</span>
+    <div class="card">
+      ${volumePicker()}
+      <p class="muted" style="font-size:14px;margin:0 0 8px">${vol().desc} Zone visée : <b style="color:var(--text)">${lo}–${hi} séries par muscle et par semaine</b>, calculé avec tes programmes et ${plural(state.settings.weeklyGoal || state.programs.length, 'séance')} par semaine.</p>
+      ${ms.map(m => {
+        const v = Math.round(sets[m]), st = v < lo ? 'low' : v > hi ? 'high' : 'ok', f = Math.round(freq[m] * 10) / 10;
+        return `<div class="mbar"><span class="mname">${m}<small>${fmt(f)}×/sem</small></span>
+          <div class="mtrack"><div class="mzone" style="left:${100 * lo / max}%;width:${100 * (hi - lo) / max}%"></div><div class="mfill ${st}" style="width:${100 * v / max}%"></div></div>
+          <span class="mval">${v}${st === 'ok' ? ' ✓' : st === 'high' ? ' ⚠' : ''}</span></div>`;
+      }).join('')}
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Seul le muscle principal de chaque exercice est compté (le développé couché compte pour les pecs, pas pour les triceps).</p>
+    </div>`;
 }
 
 function viewEditor(p) {
@@ -517,7 +540,9 @@ function goalCard() {
       <div><small>Mouvement principal</small><b>${g.main.sets} × ${g.main.reps}</b></div>
       <div><small>Polyarticulaires</small><b>${g.compound.sets} × ${g.compound.reps}</b></div>
       <div><small>Isolation</small><b>${g.isolation.sets} × ${g.isolation.reps}</b></div>
-      <div><small>Effort cible</small><b>RPE ${fmt(g.rpe)}</b></div>
+      <div><small>Effort cible</small><b>RPE ${fmt(targetRPE())}</b></div>
+      <div><small>Volume</small><b>${vol().icon} ${vol().label}</b></div>
+      <div><small>Zone hebdo / muscle</small><b>${weeklyZone().join('–')} séries</b></div>
     </div>
     ${ui.goalPick ? goalPicker() : ''}
     ${cycleBlock()}
@@ -622,13 +647,13 @@ function viewOverview() {
   const counts = weeklyMuscleSets();
   const used = new Set(Object.keys(counts));
   state.programs.forEach(p => p.exercises.forEach(e => used.add(muscleOf(e.name))));
-  const [lo, hi] = g.weekly;
+  const [lo, hi] = weeklyZone();
   const muscles = MUSCLES.filter(m => m !== 'Autre' && used.has(m));
   if (muscles.length) {
     const max = Math.max(hi * 1.3, ...muscles.map(m => counts[m] || 0));
     h += `<span class="label">Séries par muscle · cette semaine ${helpLink('progres')}</span><div class="card">
       ${bodyMap(counts)}
-      <p class="muted" style="font-size:14px">Zone verte = ${lo} à ${hi} séries par semaine, recommandé pour l'objectif ${g.label}. Touche un muscle pour le détail.</p>
+      <p class="muted" style="font-size:14px">Zone verte = ${lo} à ${hi} séries par semaine (objectif ${g.label}, volume ${vol().label.toLowerCase()}). Touche un muscle pour le détail.</p>
       ${muscles.map(m => {
         const v = counts[m] || 0, st = v < lo ? 'low' : v > hi ? 'high' : 'ok';
         return `<div class="mbar"><span class="mname">${m}</span>
@@ -864,6 +889,7 @@ function viewReglages() {
   const st = state.settings;
   return `<button class="btn" data-action="help">📖 Mode d'emploi</button>
     <span class="label">Objectif</span>${goalPicker()}
+    <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
     <span class="label">Séance</span>
     <div class="card">
       <div class="setting"><span>Repos par défaut (s)</span><input data-sfield="defaultRest" inputmode="numeric" value="${st.defaultRest}"></div>
@@ -935,8 +961,16 @@ Object.assign(actions, {
     save(); render(); window.scrollTo(0, 0);
     toast(`${t.label} créé, adapté à l'objectif ${goal().label} 💪`, 3000);
   },
+  'set-volume'(d) {
+    if (d.v === volKey()) return;
+    state.settings.volume = d.v; save();
+    if (state.programs.length && confirm(`Volume ${VOLUMES[d.v].label} ${VOLUMES[d.v].icon}\n\nRecalculer le nombre de séries de tes programmes selon la fréquence de chaque muscle ?`)) {
+      applyGoalToPrograms(); toast('Programmes recalculés ✅');
+    }
+    render();
+  },
   'apply-goal'() {
-    if (!confirm(`Adapter séries, reps et temps de repos de tous tes programmes à l'objectif ${goal().label} ?`)) return;
+    if (!confirm(`Adapter tes programmes à l'objectif ${goal().label} (volume ${vol().label.toLowerCase()}) ?\n\nReps et repos selon l'objectif, nombre de séries selon le nombre de fois où tu travailles chaque muscle dans la semaine.`)) return;
     applyGoalToPrograms(); render(); toast('Programmes adaptés ✅');
   },
   'new-program'() {
