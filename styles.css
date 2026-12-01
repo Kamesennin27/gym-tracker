@@ -881,7 +881,6 @@ body::before { content: ''; position: fixed; z-index: -1; pointer-events: none; 
 /* v0.16 — extras */
 .toast.has-undo { display: flex; align-items: center; gap: 14px; pointer-events: auto; }
 .undo-btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 800; }
-.story-btn { background: linear-gradient(90deg, #f472b6, #fb923c, #facc15); color: #1a0d05; font-weight: 800; }
 .ex-name { cursor: pointer; }
 .ex-chev { color: var(--muted); font-weight: 400; font-size: 18px; }
 .recap { border-color: rgba(74, 222, 128, .3); }

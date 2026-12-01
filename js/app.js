@@ -243,7 +243,6 @@ function viewSummary(s) {
       ${byEx.size ? `<div class="pr-list">${[...byEx].map(([n, x]) => `<div>🏆 <b>${esc(n)}</b> : ${fmt(x.w)} × ${x.r} <span class="muted">(1RM ≈ ${fmt(round(e1rm(x), 0.5))} kg)</span></div>`).join('')}</div>` : ''}
       ${(ui.summaryBadges || []).length ? `<div class="pr-list" style="background:rgba(96,165,250,.12)">${ui.summaryBadges.map(id => { const b = badgeById(id); return b ? `<div>${b[1]} Badge débloqué : <b>${b[2]}</b> <span class="muted">· ${b[3]}</span></div>` : ''; }).join('')}</div>` : ''}
       ${state.friends.length ? `<button class="btn primary" data-action="share-profile" style="margin:12px 0 0">📤 Envoyer à mes amis</button>` : ''}
-      <button class="btn story-btn" data-action="share-story" data-id="${s.id}" style="margin:10px 0 0">📸 Partager en story</button>
       <button class="btn" data-action="close-summary" style="margin:10px 0 0">OK</button>
     </div>`;
 }
@@ -763,7 +762,7 @@ function sessionCard(s, compact) {
       ${compact ? '' : `<span class="muted">${open ? '▴' : '▾'}</span>`}
     </button>
     ${open ? `<div class="hist-body">${s.exercises.map(e => `<div class="hist-ex" data-action="open-ex" data-name="${esc(e.name)}"><div>${esc(e.name)} <span class="muted">›</span></div><div class="muted">${setsStr(e.sets)}</div></div>`).join('')}
-      ${compact ? '' : `<div class="row"><button class="btn small" data-action="share-story" data-id="${s.id}" style="flex:1">📸 Story</button><button class="btn small ghost danger" data-action="del-session" data-id="${s.id}">Supprimer cette séance</button></div>`}</div>` : ''}
+      ${compact ? '' : `<button class="btn small ghost danger" data-action="del-session" data-id="${s.id}">Supprimer cette séance</button>`}</div>` : ''}
   </div>`;
 }
 

@@ -1,7 +1,7 @@
 'use strict';
 
 /* =========================================================
-   Extras : annulation, story de séance, récap de la semaine,
+   Extras : annulation, récap de la semaine,
    historique express en séance, rappel de sauvegarde.
    ========================================================= */
 
@@ -30,61 +30,6 @@ function removeWithUndo(getArr, setArr, pred, msg) {
   setArr(arr.filter((_, i) => i !== idx));
   save(); render();
   toastUndo(msg, () => { const a = getArr().slice(); a.splice(Math.min(idx, a.length), 0, item); setArr(a); });
-}
-
-/* ---------- Story de séance (image 1080×1920 à partager) ---------- */
-const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
-function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
-
-async function sessionStory(s) {
-  const W = 1080, H = 1920, c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const x = c.getContext('2d');
-  x.fillStyle = '#050607'; x.fillRect(0, 0, W, H);
-  const prog = state.programs.find(p => p.id === s.programId);
-  const hasPR = sessionPRs(s) > 0;
-  try {
-    const img = await loadImg(`img/${hasPR ? 'flex' : programArt(prog)}.jpg`);
-    x.drawImage(img, -60, 0, W + 120, W + 120);
-  } catch (e) { /* pas d'image */ }
-  const g = x.createLinearGradient(0, 620, 0, 1240);
-  g.addColorStop(0, 'rgba(5,6,7,0)'); g.addColorStop(1, 'rgba(5,6,7,1)');
-  x.fillStyle = g; x.fillRect(0, 600, W, 660);
-  const F = (w, size) => `${w} ${size}px ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif`;
-  const gt = x.createLinearGradient(0, 0, 0, 260);
-  gt.addColorStop(0, 'rgba(5,6,7,.9)'); gt.addColorStop(1, 'rgba(5,6,7,0)');
-  x.fillStyle = gt; x.fillRect(0, 0, W, 260);
-  // en-tête
-  x.fillStyle = '#4ade80'; x.font = F(800, 40); x.fillText('GYM TRACKER', 72, 110);
-  x.fillStyle = 'rgba(255,255,255,.7)'; x.font = F(600, 36);
-  x.fillText(fmtDate(s.start, { weekday: 'long', day: 'numeric', month: 'long' }), 72, 165);
-  // titre
-  x.fillStyle = '#fff'; x.font = F(900, 128);
-  x.fillText(s.name.length > 14 ? s.name.slice(0, 13) + '…' : s.name, 72, 1130);
-  // statistiques
-  const stats = [[fmtDur(s.end - s.start), 'durée'], [String(sessionSets(s)), 'séries'], [fmtK(sessionVolume(s)), 'soulevés']];
-  stats.forEach(([v, l], i) => {
-    const cx = 72 + i * 320;
-    roundRect(x, cx, 1200, 290, 190, 32); x.fillStyle = 'rgba(255,255,255,.07)'; x.fill();
-    x.fillStyle = '#fff'; x.font = F(800, 62); x.fillText(v, cx + 28, 1300);
-    x.fillStyle = 'rgba(255,255,255,.55)'; x.font = F(600, 32); x.fillText(l, cx + 28, 1350);
-  });
-  // records ou meilleurs exercices
-  const prs = [];
-  s.exercises.forEach(e => e.sets.filter(t => t.pr).forEach(t => prs.push([e.name, t])));
-  const lines = prs.length ? prs.slice(0, 4).map(([n, t]) => ['🏆 ' + n, `${fmt(t.w)} kg × ${t.r}`])
-    : s.exercises.slice(0, 4).map(e => { const b = e.sets.reduce((a, t) => ((t.w || 0) > (a.w || 0) ? t : a), e.sets[0]); return [e.name, b.w ? `${fmt(b.w)} kg × ${b.r}` : `${b.r} reps`]; });
-  x.fillStyle = hasPR ? '#facc15' : '#4ade80'; x.font = F(800, 38);
-  x.fillText(hasPR ? `${plural(prs.length, 'NOUVEAU RECORD').toUpperCase()}` : 'AU PROGRAMME', 72, 1480);
-  lines.forEach(([n, v], i) => {
-    const y = 1560 + i * 82;
-    x.fillStyle = '#fff'; x.font = F(700, 44); x.fillText(n.length > 24 ? n.slice(0, 23) + '…' : n, 72, y);
-    x.fillStyle = 'rgba(255,255,255,.75)'; x.font = F(700, 44); x.textAlign = 'right'; x.fillText(v, W - 72, y); x.textAlign = 'left';
-  });
-  // pied
-  x.fillStyle = 'rgba(255,255,255,.4)'; x.font = F(600, 30);
-  x.fillText(`${state.profile.emoji || '💪'} ${state.profile.name || ''}`, 72, H - 70);
-  return new Promise(res => c.toBlob(res, 'image/png'));
 }
 
 /* ---------- Récap de la semaine ---------- */
@@ -148,21 +93,6 @@ function backupNudge() {
 }
 
 Object.assign(actions, {
-  async 'share-story'(d) {
-    const s = state.sessions.find(x => x.id === d.id);
-    if (!s) return;
-    toast('Création de l\'image…');
-    const blob = await sessionStory(s);
-    const file = new File([blob], `seance-${isoOf(s.start)}.png`, { type: 'image/png' });
-    hideToast();
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = file.name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 20000);
-  },
   'recap-close'(d) { state.seen = { ...(state.seen || {}), [d.k]: Date.now() }; save(); render(); },
   'nudge-later'() { state.seen = { ...(state.seen || {}), backupNudge: Date.now() }; save(); render(); },
   'ex-quick'(d) { exQuick(d.name); },
