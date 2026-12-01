@@ -275,13 +275,13 @@ Object.assign(actions, {
       try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
     try { await navigator.clipboard.writeText(text); toast('Copié ! Colle-le dans un message 📋'); }
-    catch (e) { prompt('Copie ce texte et envoie-le à ton ami :', text); }
+    catch (e) { await askPrompt('Copie ce texte et envoie-le à ton ami :', text); }
   },
   async invite() {
     const url = location.href.split('#')[0];
     const text = `Viens t'entraîner avec moi sur Gym Tracker 💪\n${url}\n\nSur iPhone : ouvre le lien dans Safari → Partager → « Sur l'écran d'accueil ».`;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(text); toast('Lien copié 📋'); } catch (e) { prompt('Envoie ce lien :', url); }
+    try { await navigator.clipboard.writeText(text); toast('Lien copié 📋'); } catch (e) { await askPrompt('Envoie ce lien :', url); }
   },
   async 'paste-code'() {
     try { $('#friend-code').value = await navigator.clipboard.readText(); }
@@ -300,19 +300,19 @@ Object.assign(actions, {
   'open-friend'(d) { ui.friend = d.id; ui.cmpEx = null; render(); window.scrollTo(0, 0); },
   'close-friend'() { ui.friend = null; render(); window.scrollTo(0, 0); },
   'cmp-ex'(d) { ui.cmpEx = d.k; render(); },
-  'del-friend'(d) {
+  async 'del-friend'(d) {
     const f = state.friends.find(x => x.id === d.id);
-    if (!f || !confirm(`Retirer ${f.name} de tes amis ?`)) return;
+    if (!f || !await askConfirm(`Retirer ${f.name} de tes amis ?`)) return;
     state.friends = state.friends.filter(x => x.id !== d.id); ui.friend = null; save(); render();
   },
   'rank-mode'(d) { ui.rankRel = d.rel === '1'; render(); },
   'rank-ex'(d) { openExercise(pName(people().find(P => P.ex[d.k]), d.k)); },
   'pick-emoji'() { ui.emojiPick = !ui.emojiPick; render(); },
   'set-emoji'(d) { state.profile.emoji = d.e; ui.emojiPick = false; save(); render(); },
-  'set-goal'(d) {
+  async 'set-goal'(d) {
     if (d.g === goalKey()) return;
     state.profile.goal = d.g; save();
-    if (state.programs.length && confirm(`Objectif ${GOALS[d.g].label} ${GOALS[d.g].icon}\n\nAdapter les séries, reps et temps de repos de tes programmes à cet objectif ?`)) {
+    if (state.programs.length && await askConfirm(`Objectif ${GOALS[d.g].label} ${GOALS[d.g].icon}\n\nAdapter les séries, reps et temps de repos de tes programmes à cet objectif ?`)) {
       applyGoalToPrograms(); toast('Programmes adaptés ✅');
     }
     render();

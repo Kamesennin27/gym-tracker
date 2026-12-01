@@ -177,8 +177,8 @@ Object.assign(actions, {
     if (ex) Object.assign(ex.v, v); else state.measures.push({ date, v });
     save(); checkBadges(); render(); toast('Mensurations enregistrées 📏');
   },
-  'del-measure'(d) {
-    if (!confirm(`Supprimer les mesures du ${fmtDate(d.date)} ?`)) return;
+  async 'del-measure'(d) {
+    if (!await askConfirm(`Supprimer les mesures du ${fmtDate(d.date)} ?`)) return;
     state.measures = state.measures.filter(m => m.date !== d.date); save(); render();
   },
   'pick-measure'(d) { ui.measure = d.k; render(); },
@@ -190,7 +190,7 @@ Object.assign(actions, {
   },
   'photo-clear'() { ui.phSel = []; fillPhotos(); },
   async 'photo-del'(d) {
-    if (!confirm('Supprimer cette photo ?')) return;
+    if (!await askConfirm('Supprimer cette photo ?')) return;
     await PhotoDB.del(d.id);
     if (photoURLs.has(d.id)) { URL.revokeObjectURL(photoURLs.get(d.id)); photoURLs.delete(d.id); }
     ui.phSel = []; fillPhotos();

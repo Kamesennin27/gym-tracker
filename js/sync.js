@@ -214,7 +214,7 @@ Object.assign(actions, {
     toast(state.sync.error ? '⚠️ ' + state.sync.error : 'Synchro activée ✅ Envoie ton code à tes amis', 3000);
   },
   async 'sync-off'() {
-    if (!confirm('Désactiver la synchro et effacer ta fiche du serveur ? Tes amis ne verront plus tes mises à jour.')) return;
+    if (!await askConfirm('Désactiver la synchro et effacer ta fiche du serveur ? Tes amis ne verront plus tes mises à jour.')) return;
     try { await sb(`/rest/v1/profiles?id=eq.${state.sync.code}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); } catch (e) { /* hors ligne : tant pis */ }
     state.sync = { enabled: false, code: null, auth: state.sync.auth };
     save(); render(); toast('Synchro désactivée');
@@ -225,7 +225,7 @@ Object.assign(actions, {
     const url = location.href.split('#')[0];
     const text = `💪 Ajoute-moi sur Gym Tracker !\nMon code ami : ${fmtCode(state.sync.code)}\n\nL'app : ${url}\n(Amis → Synchro → Ajouter un ami par son code)`;
     if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(text); toast('Code copié 📋'); } catch (e) { prompt('Envoie ce code :', fmtCode(state.sync.code)); }
+    try { await navigator.clipboard.writeText(text); toast('Code copié 📋'); } catch (e) { await askPrompt('Envoie ce code :', fmtCode(state.sync.code)); }
   },
 });
 
@@ -287,7 +287,7 @@ async function cloudRestore(rawKey) {
   catch (e) { toast(e.message, 3500); return; }
   if (!rows.length || !rows[0].data || !rows[0].data.state) { toast('Aucune sauvegarde avec cette clé', 3500); return; }
   const S = rows[0].data.state;
-  if (!confirm(`Sauvegarde du ${fmtDate(rows[0].updated_at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} :\n${plural((S.sessions || []).length, 'séance')}, ${plural((S.programs || []).length, 'programme')}, ${plural((S.weights || []).length, 'pesée')}.\n\nRemplacer les données de ce téléphone ?`)) return;
+  if (!await askConfirm(`Sauvegarde du ${fmtDate(rows[0].updated_at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} :\n${plural((S.sessions || []).length, 'séance')}, ${plural((S.programs || []).length, 'programme')}, ${plural((S.weights || []).length, 'pesée')}.\n\nRemplacer les données de ce téléphone ?`)) return;
   const auth = state.sync && state.sync.auth;
   state = hydrate(S);
   state.cloud = { key, at: Date.now() };
@@ -330,17 +330,17 @@ Object.assign(actions, {
     state.cloud = { key: newRecoveryKey(), at: null };
     ui.showKey = true; save(); render();
     await cloudBackup(true); render();
-    alert(`☁️ Sauvegarde cloud activée.\n\nTa clé de récupération :\n${fmtKey(state.cloud.key)}\n\nFais une capture d'écran ou note-la : c'est le seul moyen de retrouver tes données sur un autre téléphone.`);
+    await askAlert(`☁️ Sauvegarde cloud activée.\n\nTa clé de récupération :\n${fmtKey(state.cloud.key)}\n\nFais une capture d'écran ou note-la : c'est le seul moyen de retrouver tes données sur un autre téléphone.`);
   },
   'cloud-show'() { ui.showKey = !ui.showKey; render(); },
-  async 'cloud-copy'() { try { await navigator.clipboard.writeText(fmtKey(state.cloud.key)); toast('Clé copiée 📋'); } catch (e) { prompt('Ta clé :', fmtKey(state.cloud.key)); } },
+  async 'cloud-copy'() { try { await navigator.clipboard.writeText(fmtKey(state.cloud.key)); toast('Clé copiée 📋'); } catch (e) { await askPrompt('Ta clé :', fmtKey(state.cloud.key)); } },
   async 'cloud-now'() { await cloudBackup(true); render(); toast(state.cloud.error ? '⚠️ ' + state.cloud.error : 'Sauvegardé ☁️'); },
-  'cloud-off'() {
-    if (!confirm('Désactiver la sauvegarde automatique ? (La dernière copie reste récupérable avec ta clé.)')) return;
+  async 'cloud-off'() {
+    if (!await askConfirm('Désactiver la sauvegarde automatique ? (La dernière copie reste récupérable avec ta clé.)')) return;
     state.cloud = null; save(); render();
   },
   async 'cloud-restore'() {
-    const k = prompt('Entre ta clé de récupération (XXXX-XXXX-XXXX-XXXX) :');
+    const k = await askPrompt('Entre ta clé de récupération (XXXX-XXXX-XXXX-XXXX) :');
     if (k) await cloudRestore(k);
   },
 });

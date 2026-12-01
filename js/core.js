@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.14.0';
+const APP_VERSION = '0.15.0';
 const KEY = 'gymtracker:v1';
 
 /* ---------- Utilitaires ---------- */
@@ -121,8 +121,13 @@ function hydrate(s) {
   };
 }
 function load() {
-  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return hydrate(s); }
-  catch (e) { /* données corrompues : on repart de zéro */ }
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); const s = JSON.parse(raw); if (s) return hydrate(s); }
+  catch (e) {
+    // données illisibles : on garde une copie brute pour pouvoir les récupérer
+    try { if (raw) localStorage.setItem(KEY + ':corrompu:' + Date.now(), raw); } catch (_) { /* plein */ }
+    setTimeout(() => toast('⚠️ Données illisibles mises de côté. Restaure ta sauvegarde (⚙︎).', 6000), 800);
+  }
   return defaultState();
 }
 function save() {

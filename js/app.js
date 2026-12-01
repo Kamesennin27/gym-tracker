@@ -149,8 +149,16 @@ function render() {
   for (const k in CHART_REG) delete CHART_REG[k];
   const view = $('#view');
   const key = [ui.tab, ui.progMode, ui.bodyMode, ui.exDetail, ui.friend, ui.editing, !!state.active, ui.focus, !!ui.checkin, ui.summary].join('|');
-  if (key !== render.key) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); render.key = key; }
+  if (key !== render.key) {
+    const order = ['seance', 'programmes', 'progres', 'amis', 'poids', 'reglages', 'guide'];
+    const dir = render.tab && render.tab !== ui.tab ? (order.indexOf(ui.tab) > order.indexOf(render.tab) ? 'from-r' : 'from-l') : '';
+    view.classList.remove('enter', 'from-r', 'from-l'); void view.offsetWidth;
+    view.classList.add('enter'); if (dir) view.classList.add(dir);
+    render.key = key; render.tab = ui.tab;
+  }
+  try {
   $('#view').innerHTML = (ui.tab === 'guide' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]();
+  } catch (err) { console.error(err); crashScreen(err); }
   updateTimerUI();
   $('#timer-next').textContent = nextInfo();
   if (ui.justDone) { const el = document.getElementById('set-' + ui.justDone); if (el) el.classList.add('pop'); ui.justDone = null; }
@@ -1169,16 +1177,16 @@ Object.assign(actions, {
     save(); render(); window.scrollTo(0, 0);
     toast(`${t.label} créé, adapté à l'objectif ${goal().label} 💪`, 3000);
   },
-  'set-volume'(d) {
+  async 'set-volume'(d) {
     if (d.v === volKey()) return;
     state.settings.volume = d.v; save();
-    if (state.programs.length && confirm(`Volume ${VOLUMES[d.v].label} ${VOLUMES[d.v].icon}\n\nRecalculer le nombre de séries de tes programmes selon la fréquence de chaque muscle ?`)) {
+    if (state.programs.length && await askConfirm(`Volume ${VOLUMES[d.v].label} ${VOLUMES[d.v].icon}\n\nRecalculer le nombre de séries de tes programmes selon la fréquence de chaque muscle ?`)) {
       applyGoalToPrograms(); toast('Programmes recalculés ✅');
     }
     render();
   },
-  'apply-goal'() {
-    if (!confirm(`Adapter tes programmes à l'objectif ${goal().label} (volume ${vol().label.toLowerCase()}) ?\n\nReps et repos selon l'objectif, nombre de séries selon le nombre de fois où tu travailles chaque muscle dans la semaine.`)) return;
+  async 'apply-goal'() {
+    if (!await askConfirm(`Adapter tes programmes à l'objectif ${goal().label} (volume ${vol().label.toLowerCase()}) ?\n\nReps et repos selon l'objectif, nombre de séries selon le nombre de fois où tu travailles chaque muscle dans la semaine.`)) return;
     applyGoalToPrograms(); render(); toast('Programmes adaptés ✅');
   },
   'new-program'() {
@@ -1194,10 +1202,10 @@ Object.assign(actions, {
     const inputs = document.querySelectorAll('[data-xfield="name"]');
     inputs[inputs.length - 1]?.focus();
   },
-  'del-ex'(d) {
+  async 'del-ex'(d) {
     const p = editedProgram(); if (!p) return;
     const x = p.exercises[+d.xi];
-    if (x.name && !confirm(`Retirer « ${x.name} » du programme ?`)) return;
+    if (x.name && !await askConfirm(`Retirer « ${x.name} » du programme ?`)) return;
     p.exercises.splice(+d.xi, 1); save(); render();
   },
   'move-ex'(d) {
@@ -1216,9 +1224,9 @@ Object.assign(actions, {
     }
     ui.editing = null; render(); window.scrollTo(0, 0);
   },
-  'del-program'() {
+  async 'del-program'() {
     const p = editedProgram(); if (!p) return;
-    if (!confirm(`Supprimer le programme « ${p.name || 'Sans nom'} » ? L'historique des séances est conservé.`)) return;
+    if (!await askConfirm(`Supprimer le programme « ${p.name || 'Sans nom'} » ? L'historique des séances est conservé.`)) return;
     state.programs = state.programs.filter(x => x.id !== p.id); ui.editing = null; save(); render();
   },
 
@@ -1252,14 +1260,14 @@ Object.assign(actions, {
     save(); render(); toast('⏸ Rest-pause ajouté : 15-20 s de pause puis max de reps', 2800);
   },
   'ex-replace-with'(d) { replaceEx(+d.ei, d.name); },
-  'ex-replace-custom'(d) {
-    const name = (prompt('Nom de l\'exercice') || '').trim();
+  async 'ex-replace-custom'(d) {
+    const name = (await askPrompt('Nom de l\'exercice') || '').trim();
     if (name) replaceEx(+d.ei, name);
   },
   'ex-replace-cancel'(d) { activeEx(d).replace = false; render(); },
   'addex-muscle'(d) { ui.addMuscle = d.m; render(); },
   'addex-pick'(d) { addActiveExercise(d.name); },
-  'addex-custom'() { const name = (prompt("Nom de l'exercice") || '').trim(); if (name) addActiveExercise(name); },
+  async 'addex-custom'() { const name = (await askPrompt("Nom de l'exercice") || '').trim(); if (name) addActiveExercise(name); },
   'addex-cancel'() { ui.addEx = false; render(); },
   'toggle-set'(d) {
     const ei = +d.ei, si = +d.si, ex = activeEx(d), s = ex.sets[si];
@@ -1303,9 +1311,9 @@ Object.assign(actions, {
     const ex = activeEx(d), prev = ex.sets[ex.sets.length - 1], rr = exReps(ex);
     ex.sets.push({ w: prev ? prev.w : null, r: prev ? prev.r : (rr ? rr.min : null), done: false }); save(); render();
   },
-  'del-set'(d) {
+  async 'del-set'(d) {
     const ex = activeEx(d); if (!ex.sets.length) return;
-    if (ex.sets[ex.sets.length - 1].done && !confirm('Supprimer cette série validée ?')) return;
+    if (ex.sets[ex.sets.length - 1].done && !await askConfirm('Supprimer cette série validée ?')) return;
     ex.sets.pop(); recomputePR(ex); save(); render();
   },
   'rest-now'(d) { startTimer(activeEx(d).rest || state.settings.defaultRest); },
@@ -1329,32 +1337,32 @@ Object.assign(actions, {
     [exs[i], exs[j]] = [exs[j], exs[i]]; save(); render(); scrollToEx(j);
   },
   'ex-rename'(d) { const ex = activeEx(d); ex.replace = !ex.replace; render(); },
-  'ex-note'(d) {
+  async 'ex-note'(d) {
     const ex = activeEx(d);
-    const v = prompt(`Note pour « ${ex.name} » (réglage machine, prise, sensations…)`, meta(ex.name).note || '');
+    const v = await askPrompt(`Note pour « ${ex.name} » (réglage machine, prise, sensations…)`, meta(ex.name).note || '');
     if (v == null) return;
     setMeta(ex.name, { note: v.trim() }); render();
   },
   'ex-plates'(d) { const ex = activeEx(d); setMeta(ex.name, { plates: !usesPlates(ex.name) }); render(); },
   'ex-ss'(d) { const ex = activeEx(d); ex.superset = !ex.superset; save(); render(); },
   'ex-progress'(d) { const ex = activeEx(d); ex.menu = false; openExercise(ex.name); },
-  'ex-remove'(d) {
+  async 'ex-remove'(d) {
     const ex = activeEx(d);
-    if (ex.sets.some(s => s.done) && !confirm(`Retirer « ${ex.name} » et ses séries validées ?`)) return;
+    if (ex.sets.some(s => s.done) && !await askConfirm(`Retirer « ${ex.name} » et ses séries validées ?`)) return;
     state.active.exercises.splice(+d.ei, 1); save(); render();
   },
   'add-ex-active'() { ui.addEx = true; render(); scrollToSel('.alt-panel'); },
-  finish() {
+  async finish() {
     const a = state.active;
     const exs = a.exercises
       .map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(({ w, r, rpe, pr, t }) => ({ w, r, ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}) })) }))
       .filter(e => e.sets.length);
     if (!exs.length) {
-      if (confirm('Aucune série validée. Abandonner la séance ?')) { state.active = null; stopTimer(); releaseWakeLock(); save(); render(); }
+      if (await askConfirm('Aucune série validée. Abandonner la séance ?')) { state.active = null; stopTimer(); releaseWakeLock(); save(); render(); }
       return;
     }
     const pending = sum(a.exercises.map(e => e.sets.filter(s => !s.done).length));
-    if (!confirm(pending ? `Terminer la séance ? (${plural(pending, 'série')} non validée${pending > 1 ? 's' : ''} ignorée${pending > 1 ? 's' : ''})` : 'Terminer la séance ?')) return;
+    if (!await askConfirm(pending ? `Terminer la séance ? (${plural(pending, 'série')} non validée${pending > 1 ? 's' : ''} ignorée${pending > 1 ? 's' : ''})` : 'Terminer la séance ?')) return;
     state.sessions.push({ id: a.id, programId: a.programId, name: a.name, start: a.start, end: Date.now(), exercises: exs, ...(a.readiness ? { ready: a.readiness } : {}) });
     state.active = null; stopTimer(); releaseWakeLock(); save();
     ui.summaryBadges = checkBadges();
@@ -1363,8 +1371,8 @@ Object.assign(actions, {
     if (ui.summaryBadges.length || exs.some(e => e.sets.some(x => x.pr))) confetti();
   },
   'close-summary'() { ui.summary = null; render(); },
-  cancel() {
-    if (!confirm('Abandonner la séance en cours ? Rien ne sera enregistré.')) return;
+  async cancel() {
+    if (!await askConfirm('Abandonner la séance en cours ? Rien ne sera enregistré.')) return;
     state.active = null; stopTimer(); releaseWakeLock(); save(); render();
   },
 
@@ -1393,11 +1401,11 @@ Object.assign(actions, {
     state.weightGoal = { target, date: $('#wg-date').value || null, start: keepStart ? old.start : Math.round(cur * 10) / 10, startDate: keepStart ? old.startDate : todayISO() };
     ui.goalEdit = false; save(); render(); toast('Objectif enregistré 🎯');
   },
-  'wg-del'() { if (!confirm('Supprimer ton objectif de poids ?')) return; state.weightGoal = null; ui.goalEdit = false; save(); render(); },
+  async 'wg-del'() { if (!await askConfirm('Supprimer ton objectif de poids ?')) return; state.weightGoal = null; ui.goalEdit = false; save(); render(); },
   async 'health-import'() {
     let text = '';
     try { text = await navigator.clipboard.readText(); } catch (e) { /* refusé ou indisponible */ }
-    if (!parseHealthWeights(text).length) text = prompt('Colle ici les pesées copiées par le raccourci Santé :') || '';
+    if (!parseHealthWeights(text).length) text = await askPrompt('Colle ici les pesées copiées par le raccourci Santé :') || '';
     const list = parseHealthWeights(text);
     if (!list.length) { toast('Aucune pesée trouvée. Lance d\'abord le raccourci « Poids → Gym ».', 3500); return; }
     let added = 0, updated = 0;
@@ -1421,8 +1429,8 @@ Object.assign(actions, {
     render(); toast(nb.includes('wgoal') ? '🎯 Objectif de poids atteint !' : 'Pesée enregistrée');
     if (nb.length) confetti();
   },
-  'del-weight'(d) {
-    if (!confirm(`Supprimer la pesée du ${fmtDate(d.date)} ?`)) return;
+  async 'del-weight'(d) {
+    if (!await askConfirm(`Supprimer la pesée du ${fmtDate(d.date)} ?`)) return;
     state.weights = state.weights.filter(w => w.date !== d.date); save(); render();
   },
 
@@ -1434,11 +1442,11 @@ Object.assign(actions, {
     state.settings.cycle = { start: dayN(mondayOf(todayISO())), weeks: +d.w }; save(); render();
     toast(`Cycle de ${d.w} semaines lancé 🔄`);
   },
-  'cycle-stop'() { if (!confirm('Arrêter le cycle de progression ?')) return; state.settings.cycle = null; save(); render(); },
+  async 'cycle-stop'() { if (!await askConfirm('Arrêter le cycle de progression ?')) return; state.settings.cycle = null; save(); render(); },
   'toggle-goalpick'() { ui.goalPick = !ui.goalPick; render(); },
   'toggle-hist'(d) { ui.openSession = ui.openSession === d.id ? null : d.id; render(); },
-  'del-session'(d) {
-    if (!confirm('Supprimer définitivement cette séance ?')) return;
+  async 'del-session'(d) {
+    if (!await askConfirm('Supprimer définitivement cette séance ?')) return;
     state.sessions = state.sessions.filter(s => s.id !== d.id); save(); render();
   },
   'cal-shift'(d) {
@@ -1496,9 +1504,9 @@ Object.assign(actions, {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   },
-  reset() {
-    if (!confirm('Effacer TOUTES les données (programmes, séances, pesées, amis) ?')) return;
-    if (!confirm('Vraiment ? Cette action est irréversible.')) return;
+  async reset() {
+    if (!await askConfirm('Effacer TOUTES les données (programmes, séances, pesées, amis) ?')) return;
+    if (!await askConfirm('Vraiment ? Cette action est irréversible.')) return;
     state = defaultState(); stopTimer(); releaseWakeLock(); save(); ui.tab = 'seance'; render();
   },
 });
@@ -1508,7 +1516,7 @@ async function importFile(file) {
     const obj = JSON.parse(await file.text());
     const data = obj && obj.data ? obj.data : obj;
     if (!data || !Array.isArray(data.programs) || !Array.isArray(data.sessions)) throw new Error('format');
-    if (!confirm(`Importer ${data.programs.length} programmes, ${data.sessions.length} séances et ${(data.weights || []).length} pesées ? Les données actuelles seront remplacées.`)) return;
+    if (!await askConfirm(`Importer ${data.programs.length} programmes, ${data.sessions.length} séances et ${(data.weights || []).length} pesées ? Les données actuelles seront remplacées.`)) return;
     state = hydrate(data);
     state.sessions.sort((a, b) => a.start - b.start);
     save(); render(); toast('Données importées');
@@ -1526,6 +1534,7 @@ document.addEventListener('click', e => {
     const ex = state.active.exercises[+b.dataset.ei]; if (ex) ex.menu = false;
   }
   if (/^(tab|help|prog-mode|close-summary|open-friend|close-friend)$/.test(act)) hideToast();
+  if (/^(toggle-set|set-rpe|step|timer-|start|ck-go|focus-|warm-done|add-set|rest-now|tab$|finish)/.test(act)) haptic();
   const fn = actions[act];
   if (fn) fn(b.dataset, b, e);
 });
