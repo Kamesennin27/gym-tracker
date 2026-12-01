@@ -103,28 +103,99 @@ Object.assign(actions, {
    ========================================================= */
 /** % de récupération par muscle (0 → 1) d'après la fin réelle des séances. */
 function recoveryLevels() {
-  const last = {};
-  state.sessions.forEach(s => s.exercises.forEach(e => musclesOfEx(e.name).forEach(m => { last[m] = Math.max(last[m] || 0, s.end || s.start); })));
+  const last = {}, by = {};
+  state.sessions.forEach(s => s.exercises.forEach(e => musclesOfEx(e.name).forEach(m => {
+    const t = s.end || s.start;
+    if (!last[m] || t > last[m]) { last[m] = t; by[m] = s.name; }
+  })));
   const H = RECOVERY_DAYS * 24 * 3600e3, now = Date.now(), out = {};
   Object.entries(last).forEach(([m, t]) => { out[m] = Math.max(0, Math.min(1, (now - t) / H)); });
-  return { lvl: out, last };
+  return { lvl: out, last, by };
 }
-const recColor = v => v == null || v >= 1 ? '#4ade80' : v >= 0.5 ? '#fb923c' : '#ef4444';
+/** Rouge (0) → orange (0,5) → vert (1), en continu ; gris si jamais travaillé. */
+function recColor(v, a = 1) {
+  if (v == null) return `rgba(60,70,64,${a})`;
+  const h = v >= 1 ? 142 : v < 0.5 ? v * 2 * 32 : 32 + Math.pow((v - 0.5) * 2, 1.8) * 70;
+  return `hsla(${h.toFixed(0)}, 82%, ${v >= 1 ? 52 : 56}%, ${a})`;
+}
+const readyIn = (last, m) => {
+  const h = Math.ceil((last[m] + RECOVERY_DAYS * 24 * 3600e3 - Date.now()) / 3600e3);
+  if (h <= 0) return 'prêt';
+  return h >= 24 ? `prêt dans ${String(Math.round(h / 24 * 10) / 10).replace('.', ',')} j` : `prêt dans ${h} h`;
+};
+
+/* Silhouette anatomique (moitié gauche, miroir pour la droite) */
+const ANAT_BASE = `
+  <circle cx="60" cy="20" r="12.5"/>
+  <path d="M54 30 h12 v12 h-12z"/>
+  <path d="M36 46 C46 41 74 41 84 46 C91 58 89 92 83 122 L77 130 H43 L37 122 C31 92 29 58 36 46Z"/>
+  <path id="armL" d="M35 50 C27 50 22 58 22 70 L20 102 C17 116 16 128 17 140 L25 142 C29 128 33 114 35 102 L38 66Z"/>
+  <use href="#armL" transform="translate(120 0) scale(-1 1)"/>
+  <circle cx="20" cy="148" r="6"/><circle cx="100" cy="148" r="6"/>
+  <path id="legL" d="M43 126 H60 L59 140 C58 168 57 186 56 198 C55 214 54 228 53 242 H42 C41 226 40 212 40 198 C37 172 38 146 43 126Z"/>
+  <use href="#legL" transform="translate(120 0) scale(-1 1)"/>
+  <ellipse cx="47" cy="247" rx="8" ry="4"/><ellipse cx="73" cy="247" rx="8" ry="4"/>`;
+const ANAT = {
+  front: [
+    ['Épaules', 'M41 48 C33 47 25 53 24 63 C23 70 25 76 28 79 C30 70 34 62 42 57Z', true],
+    ['Pectoraux', 'M43 55 C49 50 56 50 59.5 52 L59.5 72 C53 76 45 75 40 70 C38 64 39 59 43 55Z', true],
+    ['Biceps', 'M27 82 C24 90 24 98 27 104 C31 106 35 104 36 97 C37 90 36 84 33 80 C31 78 29 79 27 82Z', true],
+    ['Abdos', 'M50 76 H70 C71 90 71 104 69 116 C63 120 57 120 51 116 C49 104 49 90 50 76Z', false],
+    ['Quadriceps', 'M43 130 C39 144 39 164 42 182 C45 189 52 190 56 186 C58.5 170 59.5 150 58.5 132 C53 128 47 128 43 130Z', true],
+    ['Mollets', 'M44 202 C42 213 43 226 45 236 H51 C53.5 225 54 212 52 202 C49 199 46 199 44 202Z', true],
+  ],
+  back: [
+    ['Dos', 'M49 38 C53 43 56 45 59.5 45 L59.5 62 C53 58 46 54 40 50 C42 45 45 41 49 38Z', true],
+    ['Épaules', 'M41 48 C33 47 25 53 24 63 C23 70 25 76 28 79 C30 70 34 62 42 57Z', true],
+    ['Dos', 'M41 62 C47 59 54 61 59.5 64 L59.5 104 C52 102 46 96 42 86 C39 78 39 70 41 62Z', true],
+    ['Dos', 'M52 106 H68 V122 H52Z', false],
+    ['Triceps', 'M27 80 C24 88 24 98 27 104 C31 106 35 104 36 97 C37 89 36 83 34 79 C31 77 29 78 27 80Z', true],
+    ['Fessiers', 'M43 124 C40 133 42 143 50 147 C56 148 59.5 144 59.5 137 L59.5 124 C54 121 48 121 43 124Z', true],
+    ['Ischios', 'M43 151 C40 162 40 176 43 188 C47 192 53 191 56 187 C58 175 58 162 57 151 C52 148 47 148 43 151Z', true],
+    ['Mollets', 'M43 199 C40 209 41 223 44 234 H52 C56 223 56 209 53 199 C50 196 46 196 43 199Z', true],
+  ],
+};
+function anatomy(side, lvl) {
+  const parts = ANAT[side].map(([m, d, mirror]) => {
+    const v = lvl[m], cls = `mz${v != null && v < 0.5 ? ' tired' : ''}`;
+    const attrs = `fill="${recColor(v)}" class="${cls}" data-action="recov-info" data-m="${m}"`;
+    return `<path d="${d}" ${attrs}/>${mirror ? `<path d="${d}" transform="translate(120 0) scale(-1 1)" ${attrs}/>` : ''}`;
+  }).join('');
+  const lines = side === 'front' ? '<path d="M60 78 V116 M51 89 H69 M51 102 H69" class="anat-line"/>' : '<path d="M60 46 V104" class="anat-line"/>';
+  return `<svg viewBox="0 0 120 256" class="anat"><g class="anat-base">${ANAT_BASE}</g>${parts}${lines}</svg>`;
+}
+
 function recoveryCard() {
   if (!state.sessions.length) return '';
   const { lvl, last } = recoveryLevels();
-  const fig = (parts, label) => `<div class="body-fig"><svg viewBox="0 0 120 252">
-      ${BODY_COMMON.map(s => shape(s, '#1f232c')).join('')}
-      ${parts.map(([m, ...s]) => shape(s, recColor(lvl[m]), m)).join('')}
-    </svg><span>${label}</span></div>`;
-  const tired = Object.entries(lvl).filter(([, v]) => v < 1).sort((a, b) => a[1] - b[1]);
-  const readyIn = m => { const h = Math.max(1, Math.ceil((last[m] + RECOVERY_DAYS * 24 * 3600e3 - Date.now()) / 3600e3)); return h >= 24 ? `${Math.round(h / 24 * 10) / 10} j`.replace('.', ',') : `${h} h`; };
+  const trained = Object.keys(lvl);
+  // prochaine séance prévue et état de ses muscles principaux
+  const pr = planCycle().length ? projection(7) : null;
+  const nextIso = pr ? [...pr.keys()].find(k => pr.get(k) !== 'rest') : null;
+  const np = nextIso ? state.programs.find(p => p.id === pr.get(nextIso)) : null;
+  const ms = np ? [...primaryOfProgram(np)] : trained;
+  const ready = ms.length ? Math.min(...ms.map(m => lvl[m] ?? 1)) : 1;
+  const r = 40, C = 2 * Math.PI * r;
+  const tiredN = trained.filter(m => lvl[m] < 1).length;
+  const rows = trained.sort((a, b) => lvl[a] - lvl[b]);
   return `<div class="card recov-card">
-    <div class="ex-head"><div><div class="hero-k">Récupération</div><b style="font-size:18px">${tired.length ? `${plural(tired.length, 'muscle')} en récupération` : 'Tout est prêt 💪'}</b></div>
-      <button class="icon-sm" data-action="recov-toggle" aria-label="Afficher">${ui.recovOpen ? '▴' : '▾'}</button></div>
-    ${ui.recovOpen ? `<div class="body-map recov-map">${fig(BODY_FRONT, 'Face')}${fig(BODY_BACK, 'Dos')}</div>
-      <div class="legend" style="justify-content:center"><span><span class="lg-dot" style="background:#ef4444"></span>fatigué</span><span><span class="lg-dot" style="background:#fb923c"></span>presque prêt</span><span><span class="lg-dot" style="background:#4ade80"></span>prêt</span></div>` : ''}
-    ${tired.length ? `<div class="recov-chips">${tired.slice(0, 6).map(([m, v]) => `<span style="border-color:${recColor(v)}">${m} <b>${Math.round(v * 100)} %</b> · prêt dans ${readyIn(m)}</span>`).join('')}</div>` : ''}
+    <div class="recov-top">
+      <svg class="recov-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="${r}" class="gr-bg"/>
+        <circle cx="50" cy="50" r="${r}" class="gr-fg" style="stroke:${recColor(ready)};stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - ready)).toFixed(1)}"/>
+        <text x="50" y="55" class="gr-t">${Math.round(ready * 100)}%</text></svg>
+      <div style="flex:1;min-width:0">
+        <div class="hero-k">Récupération</div>
+        <b style="font-size:18px">${np ? `Prêt pour ${esc(np.name)}` : tiredN ? `${plural(tiredN, 'muscle')} en récupération` : 'Tout est prêt'}</b>
+        <div class="muted" style="font-size:13px">${ready >= 1 ? 'Muscles reposés : fonce 💪' : ready >= 0.5 ? 'Presque prêt : échauffe-toi bien' : 'Encore fatigué : séance légère ou autre groupe'}</div>
+      </div>
+    </div>
+    <div class="recov-bodies">${anatomy('front', lvl)}${anatomy('back', lvl)}</div>
+    <div class="recov-scale"><span>Fatigué</span><i></i><span>Prêt</span></div>
+    <button class="recov-more" data-action="recov-toggle">${ui.recovOpen ? 'Masquer le détail ▴' : `Détail par muscle ▾`}</button>
+    ${ui.recovOpen ? `<div class="recov-list">${rows.map(m => `
+      <div class="recov-row" data-action="recov-info" data-m="${m}"><span>${m}</span>
+        <div class="recov-bar"><div style="width:${Math.max(4, lvl[m] * 100).toFixed(0)}%;background:${recColor(lvl[m])}"></div></div>
+        <b style="color:${recColor(lvl[m])}">${Math.round(lvl[m] * 100)}%</b><small>${readyIn(last, m)}</small></div>`).join('')}</div>` : ''}
   </div>`;
 }
 
@@ -196,4 +267,10 @@ function countdownTick(rem) {
 
 Object.assign(actions, {
   'recov-toggle'() { ui.recovOpen = !ui.recovOpen; render(); },
+  'recov-info'(d) {
+    const { lvl, last, by } = recoveryLevels(), v = lvl[d.m];
+    if (v == null) { toast(`${d.m} : pas encore travaillé`); return; }
+    const when = new Date(last[d.m]), dd = today() - dayN(isoOf(last[d.m]));
+    toast(`${d.m} · ${Math.round(v * 100)} % · ${by[d.m]} ${dd === 0 ? "aujourd'hui" : dd === 1 ? 'hier' : fmtDate(when, { weekday: 'long' })} · ${readyIn(last, d.m)}`, 3500);
+  },
 });

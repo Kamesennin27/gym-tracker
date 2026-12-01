@@ -904,3 +904,29 @@ body::before { content: ''; position: fixed; z-index: -1; pointer-events: none; 
   text-shadow: 0 0 40px rgba(74, 222, 128, .8); animation: count .9s ease-out forwards; }
 .countdown.go { color: #fff; font-size: 120px; text-shadow: 0 0 50px rgba(74, 222, 128, 1); }
 @keyframes count { from { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1); } to { opacity: 0; transform: translate(-50%, -50%) scale(.7); } }
+
+/* v0.18 — récupération visuelle */
+.recov-card { border-color: rgba(74, 222, 128, .22); }
+.recov-top { display: flex; align-items: center; gap: 14px; }
+.recov-ring { width: 78px; height: 78px; flex: none; }
+.recov-ring .gr-bg { fill: none; stroke: var(--card2); stroke-width: 9; }
+.recov-ring .gr-fg { fill: none; stroke-width: 9; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; filter: drop-shadow(0 0 5px currentColor); transition: stroke-dashoffset 1s cubic-bezier(.2, .8, .2, 1); }
+.recov-ring .gr-t { fill: var(--text); font: 800 22px ui-rounded, "SF Pro Rounded", system-ui, sans-serif; text-anchor: middle; }
+.recov-bodies { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 12px 0 4px; padding: 10px 0 4px;
+  background: radial-gradient(60% 70% at 50% 45%, rgba(74, 222, 128, .07), transparent 70%); border-radius: 14px; }
+.anat { width: 100%; max-height: 230px; }
+.anat-base > * { fill: #161b18; stroke: #2a312d; stroke-width: .8; }
+.anat .mz { stroke: rgba(0, 0, 0, .45); stroke-width: .6; cursor: pointer; transition: fill .8s, filter .3s; filter: drop-shadow(0 0 2.5px rgba(0, 0, 0, .6)); }
+.anat .mz.tired { animation: tired-pulse 2.2s ease-in-out infinite; }
+@keyframes tired-pulse { 50% { filter: drop-shadow(0 0 6px rgba(239, 68, 68, .9)); opacity: .82; } }
+.anat-line { fill: none; stroke: rgba(0, 0, 0, .5); stroke-width: .8; pointer-events: none; }
+.recov-scale { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); padding: 0 6px; }
+.recov-scale i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, hsl(0,82%,56%), hsl(32,82%,56%), hsl(142,82%,52%)); }
+.recov-more { width: 100%; background: none; border: 0; color: var(--muted); font-size: 13px; font-weight: 600; padding: 10px 0 0; }
+.recov-list { margin-top: 6px; }
+.recov-row { display: grid; grid-template-columns: 82px 1fr 40px 86px; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; cursor: pointer; }
+.recov-row small { color: var(--muted); font-size: 11px; text-align: right; }
+.recov-row b { text-align: right; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
+.recov-bar { height: 8px; border-radius: 4px; background: var(--card2); overflow: hidden; }
+.recov-bar div { height: 100%; border-radius: 4px; }
+#view.enter .recov-bar div { animation: grow-x .9s cubic-bezier(.2, .8, .2, 1) both .2s; transform-origin: left; }
