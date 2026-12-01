@@ -35,6 +35,7 @@ function chart({ series, aria = '', yFmt = fmt1, height = 180 }) {
     if (s.kind === 'dots') return s.pts.map(p => `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="2.6" fill="${c}" opacity=".55"/>`).join('');
     const d = s.pts.map((p, j) => `${j ? 'L' : 'M'}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join('');
     const pts = s.pts.length < 30 ? s.pts.map(p => `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3" fill="${c}"/>`).join('') : '';
+    if (s.dash) return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round"/>`;
     return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts}`;
   }).join('');
   const id = 'c' + (++chartSeq);

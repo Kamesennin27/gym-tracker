@@ -684,3 +684,17 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .prog-muscles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
 .prog-muscles span { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(74, 222, 128, .14); color: var(--accent); }
 .prog-muscles span.sec { background: var(--card2); color: var(--muted); font-weight: 600; }
+
+/* Objectif de poids */
+.wg-bar { position: relative; height: 12px; border-radius: 6px; background: var(--card2); margin: 14px 0 6px; overflow: visible; }
+.wg-bar > div { height: 100%; border-radius: 6px; background: linear-gradient(90deg, #22c55e, var(--accent)); box-shadow: 0 0 10px rgba(74, 222, 128, .4); }
+.wg-bar > span { position: absolute; top: -4px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--text); border: 3px solid var(--accent); }
+.wg-bar.small { display: block; height: 6px; margin: 8px 0; }
+.wg-bar.small span { display: block; height: 100%; border-radius: 3px; background: var(--accent); position: static; width: auto; margin: 0; border: 0; }
+.wg-legend { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.wg-legend b { color: var(--text); }
+.wg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.wg-grid div { background: var(--card2); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; }
+.wg-grid small { color: var(--muted); font-size: 12px; }
+.wgoal.reached { border-color: rgba(250, 204, 21, .5); box-shadow: 0 0 24px rgba(250, 204, 21, .12); }
+.wg-mini { display: flex; flex-direction: column; width: 100%; text-align: left; border: 1px solid rgba(255,255,255,.045); }

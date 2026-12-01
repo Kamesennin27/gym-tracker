@@ -173,6 +173,7 @@ function guideSections() {
         <li>Regarde la <b>moyenne sur 7 jours</b>, pas la pesée du jour : l'eau et le sel font varier le poids de ±1 kg.</li>
         <li>Repères : prise de masse ≈ <b>+0,25 à 0,5 %</b> du poids par semaine ; sèche ≈ <b>−0,5 à 1 %</b>.</li>
       </ul>
+      <p><b>Objectif de poids</b> : fixe un poids cible (et une date si tu veux). L'app affiche ta progression sur la moyenne 7 jours, ton rythme réel (tendance des 4 dernières semaines) comparé au rythme conseillé (prise ≈ +0,25 à 0,5 %/sem, sèche ≈ −0,5 à 1 %/sem), et la date d'arrivée estimée. Le graphique montre l'objectif (jaune) et la tendance (bleu).</p>
       <p><b>Mensurations</b> : bras, épaules, poitrine, taille, hanches, cuisse, mollet, cou. Mesure toutes les 2 à 4 semaines, à froid, au même endroit. La taille qui reste stable pendant que les bras grossissent, c'est une prise de masse propre.</p>
       <p><b>Photos</b> : face, profil, dos. Même lumière, même endroit, même heure. Touche 2 photos pour les comparer avec le curseur avant / après. Le miroir ment moins que la balance 😉</p>`],
 

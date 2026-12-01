@@ -492,7 +492,8 @@ function badgeStats() {
     }
   }
   return { n: ss.length, streak: best, prs, vol, top, bw: bodyweightNow(), early, night,
-    friends: state.friends.length, weighs: state.weights.length, measures: (state.measures || []).length };
+    friends: state.friends.length, weighs: state.weights.length, measures: (state.measures || []).length,
+    wgoal: typeof weightGoalInfo === 'function' && !!(weightGoalInfo() || {}).reached };
 }
 /** Débloque les nouveaux badges ; renvoie leurs ids (vide si silent). */
 function checkBadges(silent) {

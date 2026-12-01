@@ -674,6 +674,11 @@ function viewOverview() {
     }).join('')}</div>`;
   }
 
+  const wgi = weightGoalInfo();
+  if (wgi && wgi.cur != null) h += `<button class="card wg-mini" data-action="tab" data-tab="poids">
+      <span>🎯 ${MODE_LABEL[wgi.mode]} · <b>${fmt1(wgi.cur)} → ${fmt1(wgi.G.target)} kg</b></span>
+      <span class="wg-bar small"><span style="width:${(wgi.pct * 100).toFixed(0)}%"></span></span>
+      <span class="muted" style="font-size:13px">${wgi.reached ? 'Objectif atteint 🎉' : `${fmt1(Math.abs(wgi.remaining))} kg restants${wgi.tr ? ` · ${wgi.tr.perWeek > 0 ? '+' : '−'}${fmt(Math.abs(Math.round(wgi.tr.perWeek * 100) / 100))} kg/sem` : ''}`}</span></button>`;
   h += levelsCard();
   h += `<span class="label">Régularité</span><div class="card">${heatmap()}</div>`;
 
@@ -919,6 +924,84 @@ function viewExDetail(name) {
 }
 
 /* ---------- Poids de corps ---------- */
+/* ---------- Objectif de poids ---------- */
+/** Tendance sur les 28 derniers jours (régression linéaire) : {perWeek} en kg/semaine. */
+function weightTrend(W = sortedWeights()) {
+  const t = today(), pts = W.filter(w => dayN(w.date) > t - 28).map(w => [dayN(w.date), w.kg]);
+  if (pts.length < 4 || pts[pts.length - 1][0] - pts[0][0] < 7) return null;
+  const n = pts.length, mx = sum(pts.map(p => p[0])) / n, my = sum(pts.map(p => p[1])) / n;
+  const slope = sum(pts.map(([x, y]) => (x - mx) * (y - my))) / sum(pts.map(([x]) => (x - mx) ** 2));
+  return { perWeek: slope * 7 };
+}
+function weightGoalInfo(W = sortedWeights()) {
+  const G = state.weightGoal;
+  if (!G) return null;
+  const t = today(), cur = avgBetween(W, t - 6, t) ?? (W.length ? W[W.length - 1].kg : null);
+  if (cur == null) return { G, cur: null };
+  const dir = Math.sign(G.target - G.start) || 0;               // +1 prise, −1 perte, 0 maintien
+  const mode = Math.abs(G.target - G.start) < 0.5 ? 'maintien' : dir > 0 ? 'prise' : 'perte';
+  const total = Math.abs(G.target - G.start), done = (cur - G.start) * (dir || 1);
+  const pct = total ? Math.max(0, Math.min(1, done / total)) : 1;
+  const remaining = G.target - cur;
+  const reached = mode === 'maintien' ? Math.abs(remaining) <= 1 : dir * remaining <= 0.1;
+  const tr = weightTrend(W);
+  // rythmes conseillés (% du poids par semaine)
+  const [lo, hi] = mode === 'prise' ? [0.0025 * cur, 0.005 * cur] : mode === 'perte' ? [0.005 * cur, 0.01 * cur] : [0, 0.002 * cur];
+  let pace = null;
+  if (tr) {
+    const v = tr.perWeek * (dir || 1);
+    pace = mode === 'maintien' ? (Math.abs(tr.perWeek) <= hi ? 'ok' : 'drift')
+      : v < 0 ? 'wrong' : v < lo * 0.7 ? 'slow' : v > hi * 1.3 ? 'fast' : 'ok';
+  }
+  const eta = tr && !reached && tr.perWeek * remaining > 0 ? Math.round(t + remaining / (tr.perWeek / 7)) : null;
+  const need = G.date && !reached ? remaining / Math.max(1, (dayN(G.date) - t) / 7) : null;
+  return { G, cur, mode, dir, pct, remaining, reached, tr, lo, hi, pace, eta, need };
+}
+const MODE_LABEL = { prise: '📈 Prise de masse', perte: '📉 Sèche', maintien: '⚖️ Maintien' };
+function weightGoalCard(W) {
+  const I = weightGoalInfo(W);
+  if (!I || ui.goalEdit) {
+    const G = state.weightGoal, last = W[W.length - 1];
+    return `<span class="label">🎯 Objectif de poids</span><div class="card">
+      ${!G ? '<p class="muted" style="margin-top:0">Fixe un poids cible : l\'app suit ta progression, ton rythme et estime la date d\'arrivée.</p>' : ''}
+      <div class="grid2" style="margin:0">
+        <label>Poids cible (kg)<input id="wg-target" class="txt" inputmode="decimal" value="${G ? inVal(G.target) : ''}" placeholder="${last ? inVal(Math.round(last.kg + 3)) : '80'}"></label>
+        <label>Pour le (optionnel)<input id="wg-date" type="date" class="txt" value="${G && G.date ? G.date : ''}" min="${todayISO()}" style="padding:10px"></label>
+      </div>
+      <button class="btn primary" data-action="wg-save" style="margin:10px 0 0">Enregistrer l'objectif</button>
+      ${G ? `<div class="row"><button class="btn small ghost" data-action="wg-cancel" style="flex:1">Annuler</button><button class="btn small ghost danger" data-action="wg-del">Supprimer l'objectif</button></div>` : ''}
+    </div>`;
+  }
+  if (I.cur == null) return `<span class="label">🎯 Objectif de poids</span><div class="card muted">Note une pesée pour suivre ton objectif de ${fmt1(I.G.target)} kg.</div>`;
+  const paceTxt = {
+    ok: ['down', '✅ Bon rythme'], slow: ['up', '🐢 Un peu lent'], fast: ['up', '⚡ Trop rapide'],
+    wrong: ['up', '↩︎ Dans le mauvais sens'], drift: ['up', '⚠️ Ça bouge un peu'],
+  };
+  const advice = {
+    prise: { slow: 'ajoute ~150-200 kcal par jour', fast: 'enlève ~150-200 kcal par jour pour limiter le gras', wrong: 'mange davantage : vise un léger surplus calorique' },
+    perte: { slow: 'enlève ~200 kcal par jour ou bouge un peu plus', fast: 'remonte un peu les calories pour garder ta force et ton muscle', wrong: 'vise un léger déficit calorique' },
+    maintien: { drift: 'ajuste légèrement tes apports pour revenir vers ta cible' },
+  }[I.mode];
+  const fmtW = v => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${fmt(Math.abs(Math.round(v * 100) / 100))} kg/sem`;
+  return `<span class="label">🎯 Objectif de poids</span>
+    <div class="card wgoal${I.reached ? ' reached' : ''}">
+      <div class="ex-head"><div><div class="muted" style="font-size:13px">${MODE_LABEL[I.mode]}</div><b style="font-size:20px">${fmt1(I.G.start)} → ${fmt1(I.G.target)} kg</b></div>
+        <button class="btn small ghost" data-action="wg-edit">Modifier</button></div>
+      <div class="wg-bar"><div style="width:${(I.pct * 100).toFixed(0)}%"></div><span style="left:${(I.pct * 100).toFixed(0)}%"></span></div>
+      <div class="wg-legend"><span>${fmt1(I.G.start)}</span><span><b>${fmt1(I.cur)} kg</b> (moy. 7 j)</span><span>${fmt1(I.G.target)}</span></div>
+      ${I.reached ? `<p style="margin:10px 0 0"><b>🎯 Objectif atteint !</b> <span class="muted">Fixe-toi le suivant ou passe en maintien.</span></p>`
+        : `<div class="wg-grid">
+          <div><small>Reste</small><b>${fmt1(Math.abs(I.remaining))} kg</b></div>
+          <div><small>Ton rythme</small><b>${I.tr ? fmtW(I.tr.perWeek) : '–'}</b></div>
+          <div><small>Conseillé</small><b>${I.mode === 'maintien' ? 'stable' : `${fmt(Math.round(I.lo * 10) / 10)}–${fmt(Math.round(I.hi * 10) / 10)}`}</b></div>
+          <div><small>${I.G.date ? 'Rythme nécessaire' : 'Arrivée estimée'}</small><b>${I.G.date ? (I.need != null ? fmtW(I.need) : '–') : I.eta ? fmtDay(I.eta, { day: 'numeric', month: 'short', year: '2-digit' }) : '–'}</b></div>
+        </div>
+        ${I.pace ? `<p class="${paceTxt[I.pace][0]}" style="margin:10px 0 0;font-size:14px">${paceTxt[I.pace][1]}${advice && advice[I.pace] ? ` : ${advice[I.pace]}.` : '.'}</p>`
+          : '<p class="muted" style="font-size:13px;margin:10px 0 0">Le rythme s\'affichera après ~1 semaine de pesées régulières.</p>'}
+        ${I.G.date && I.eta ? `<p class="muted" style="font-size:13px;margin:4px 0 0">À ce rythme, arrivée vers le ${fmtDay(I.eta, { day: 'numeric', month: 'long' })} (objectif : ${fmtDate(I.G.date, { day: 'numeric', month: 'long' })}).</p>` : ''}`}
+    </div>`;
+}
+
 /**
  * Lit les pesées copiées depuis Santé (raccourci iOS). Formats acceptés par ligne ou séparés par « ; » :
  * « 2026-12-01=78,4 », « 01/12/2026 78.4 kg »… Plusieurs pesées le même jour → moyenne.
@@ -958,13 +1041,21 @@ function viewPoids() {
       <div class="stat"><div class="muted">Moyenne 7 jours</div><div class="big-num">${a7 != null ? fmt1(a7) : '–'}</div>${deltaHtml(a7 != null && p7 != null ? a7 - p7 : null, 'vs 7 j préc.')}</div>
       <div class="stat"><div class="muted">Dernière pesée</div><div class="big-num">${last ? fmt1(last.kg) : '–'}</div><div class="muted" style="font-size:14px">${last ? fmtDate(last.date) : 'aucune'}</div></div>
     </div>`;
+  h += weightGoalCard(W);
   const pts = W.filter(w => dayN(w.date) > t - periodDays());
-  const c = chart({
-    series: [
-      { label: 'pesées', kind: 'dots', pts: pts.map(p => ({ x: dayN(p.date), y: p.kg })), color: '#9aa3b2' },
-      { label: 'moyenne 7 jours', pts: pts.map(p => ({ x: dayN(p.date), y: avgBetween(W, dayN(p.date) - 6, dayN(p.date)) })) }],
-    aria: 'Évolution du poids',
-  });
+  const G = state.weightGoal, tr = weightTrend(W);
+  const series = [
+    { label: 'pesées', kind: 'dots', pts: pts.map(p => ({ x: dayN(p.date), y: p.kg })), color: '#9aa3b2' },
+    { label: 'moyenne 7 jours', pts: pts.map(p => ({ x: dayN(p.date), y: avgBetween(W, dayN(p.date) - 6, dayN(p.date)) })) }];
+  if (G && pts.length) {
+    const x0 = dayN(pts[0].date), x1 = Math.max(t + 21, G.date ? Math.min(dayN(G.date), t + 120) : 0);
+    series.push({ label: `objectif ${fmt1(G.target)} kg`, pts: [{ x: x0, y: G.target }, { x: x1, y: G.target }], color: '#facc15', dash: true });
+    if (tr && a7 != null) {
+      const days = tr.perWeek ? Math.min(120, Math.max(14, Math.abs((G.target - a7) / tr.perWeek * 7))) : 21;
+      series.push({ label: 'tendance', pts: [{ x: t, y: a7 }, { x: t + Math.round(days), y: a7 + tr.perWeek / 7 * days }], color: '#60a5fa', dash: true });
+    }
+  }
+  const c = chart({ series, aria: 'Évolution du poids' });
   h += c ? `<div class="card">${periodSeg()}${c}</div>` : `<div class="card muted" style="text-align:center">Le graphique apparaîtra après 2 pesées.</div>`;
 
   const weeks = new Map();
@@ -1273,6 +1364,19 @@ Object.assign(actions, {
   'timer-skip'() { stopTimer(); },
 
   /* Poids */
+  'wg-edit'() { ui.goalEdit = true; render(); },
+  'wg-cancel'() { ui.goalEdit = false; render(); },
+  'wg-save'() {
+    const target = num($('#wg-target').value);
+    if (target == null || target < 30 || target > 300) { toast('Poids cible invalide'); return; }
+    const W = sortedWeights(), t = today();
+    const cur = avgBetween(W, t - 6, t) ?? (W.length ? W[W.length - 1].kg : target);
+    const old = state.weightGoal;
+    const keepStart = old && Math.sign(old.target - old.start) === Math.sign(target - old.start);
+    state.weightGoal = { target, date: $('#wg-date').value || null, start: keepStart ? old.start : Math.round(cur * 10) / 10, startDate: keepStart ? old.startDate : todayISO() };
+    ui.goalEdit = false; save(); render(); toast('Objectif enregistré 🎯');
+  },
+  'wg-del'() { if (!confirm('Supprimer ton objectif de poids ?')) return; state.weightGoal = null; ui.goalEdit = false; save(); render(); },
   async 'health-import'() {
     let text = '';
     try { text = await navigator.clipboard.readText(); } catch (e) { /* refusé ou indisponible */ }
@@ -1295,7 +1399,10 @@ Object.assign(actions, {
     state.weights = state.weights.filter(w => w.date !== date);
     state.weights.push({ date, kg: Math.round(kg * 100) / 100 });
     state.weights.sort((a, b) => (a.date < b.date ? -1 : 1));
-    save(); render(); toast('Pesée enregistrée');
+    save();
+    const nb = checkBadges();
+    render(); toast(nb.includes('wgoal') ? '🎯 Objectif de poids atteint !' : 'Pesée enregistrée');
+    if (nb.length) confetti();
   },
   'del-weight'(d) {
     if (!confirm(`Supprimer la pesée du ${fmtDate(d.date)} ?`)) return;
