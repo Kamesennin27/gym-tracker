@@ -116,7 +116,6 @@ function perWeekOf(p) {
   return (state.settings.weeklyGoal || nP) / nP;
 }
 /* ---------- Récupération musculaire ---------- */
-const RECOVERY_DAYS = 2;   // un muscle sollicité un jour J est de nouveau prêt à J+2
 /** Muscles sollicités par un exercice : muscle principal + muscles secondaires évidents. */
 function musclesOfEx(name) {
   const m = muscleOf(name), s = new Set([m]);
@@ -140,20 +139,51 @@ function primaryOfProgram(p) {
   p.exercises.forEach(x => { const m = muscleOf(x.name); if (m !== 'Autre' && m !== 'Abdos') s.add(m); });
   return s;
 }
-/** Dernière sollicitation (principale ou secondaire) de chaque muscle : {day, by: nom de la séance}. */
-function lastHitDays() {
-  const h = {};
-  [...state.sessions].sort((a, b) => a.start - b.start).forEach(s => {
-    const d = dayN(isoOf(s.start));
-    s.exercises.forEach(e => musclesOfEx(e.name).forEach(m => { if (!h[m] || d >= h[m].day) h[m] = { day: d, by: s.name }; }));
+/* ---------- Modèle de récupération ----------
+   Durée de base (h) pour une séance « standard » (~6 séries effectives sur le muscle),
+   modulée par le volume (séries) et l'effort (RPE). Muscles secondaires comptés pour moitié. */
+const RECOVERY_BASE = { Quadriceps: 72, Ischios: 72, Fessiers: 60, Dos: 60, Pectoraux: 54, Épaules: 42, Biceps: 40, Triceps: 40, Mollets: 36, Abdos: 30 };
+const READY_PLAN = 0.8;          // seuil pour programmer une séance (80 % récupéré)
+const rpeFactor = r => (!r ? 1 : r >= 10 ? 1.2 : r >= 9 ? 1.1 : r >= 8 ? 1 : r >= 7 ? 0.85 : 0.7);
+/** Charge par muscle d'une liste d'exercices [{name, sets:[{rpe}]}] ou d'un programme ({name, sets: n}). */
+function muscleLoads(exercises) {
+  const L = {};
+  exercises.forEach(e => {
+    const prim = muscleOf(e.name);
+    const n = Array.isArray(e.sets) ? sum(e.sets.map(x => rpeFactor(x.rpe))) : (e.sets || 3);
+    musclesOfEx(e.name).forEach(m => { L[m] = (L[m] || 0) + n * (m === prim ? 1 : 0.5); });
   });
-  return h;
+  return L;
 }
-const notReady = (muscles, day, hits) => [...muscles].filter(m => hits[m] && day - hits[m].day < RECOVERY_DAYS);
+/** Durée de récupération (ms) d'un muscle après une charge donnée. */
+function recoveryMs(m, load) {
+  const f = Math.max(0.7, Math.min(1.45, 0.55 + 0.075 * load));
+  return (RECOVERY_BASE[m] || 48) * f * 3600e3;
+}
+/** Sollicitations récentes : muscle → [{t: fin de séance, T: durée, by: séance}]. */
+function recoveryHits() {
+  const H = {}, since = Date.now() - 10 * 864e5;
+  state.sessions.forEach(s => {
+    const t = s.end || s.start;
+    if (t < since) return;
+    Object.entries(muscleLoads(s.exercises)).forEach(([m, load]) => (H[m] = H[m] || []).push({ t, T: recoveryMs(m, load), by: s.name, load }));
+  });
+  return H;
+}
+/** Récupération d'un muscle (0 → 1) à l'instant `at` : la sollicitation la plus contraignante l'emporte. */
+function readinessAt(hits, m, at) {
+  const hs = hits[m];
+  if (!hs || !hs.length) return null;
+  return Math.min(1, ...hs.map(h => Math.max(0, (at - h.t) / h.T)));
+}
+const readyAtMs = (hits, m) => Math.max(0, ...(hits[m] || []).map(h => h.t + h.T));
+const dayAt18 = d => Date.parse(isoFromDayN(d) + 'T18:00:00');
+const notReady = (muscles, day, hits) => [...muscles].filter(m => { const r = readinessAt(hits, m, dayAt18(day)); return r != null && r < READY_PLAN; });
 function tiredText(muscles, day, hits) {
   return muscles.map(m => {
-    const dd = day - hits[m].day;
-    return `${m} (${hits[m].by}, ${dd <= 0 ? "aujourd'hui" : dd === 1 ? 'la veille' : fmtDay(hits[m].day, { weekday: 'long' })})`;
+    const h = hits[m].reduce((a, x) => ((x.t + x.T) > (a.t + a.T) ? x : a));
+    const dd = day - dayN(isoOf(h.t));
+    return `${m} (${h.by}, ${dd <= 0 ? "aujourd'hui" : dd === 1 ? 'la veille' : fmtDay(dayN(isoOf(h.t)), { weekday: 'long' })})`;
   }).join(', ') + ' en récupération';
 }
 
@@ -182,17 +212,26 @@ function projection(days = 60) {
   if (!c.length) return out;
   const pl = state.plan || {}, restD = pl.restDates || [], workD = pl.workDates || [];
   const prog = id => state.programs.find(p => p.id === id);
-  const hits = lastHitDays(), t0 = today();
+  const hits = recoveryHits(), t0 = today();
   const ids = [...new Set(c)], floating = new Set(ids.filter(id => {
     const mine = musclesOfProgram(prog(id));
     return !ids.some(o => o !== id && [...musclesOfProgram(prog(o))].some(m => mine.has(m)));
   }));
   let rem = remainingSlots();
+  const goalN = state.settings.weeklyGoal || 0;
+  const trainDays = new Set(state.sessions.map(x => dayN(isoOf(x.start))));
   const doneToday = state.sessions.some(s => isoOf(s.start) === todayISO());
   for (let k = doneToday ? 1 : 0; k < days; k++) {
     const d = t0 + k, iso = isoFromDayN(d);
     if (!rem.length) rem = c.map((_, i) => i);
     if (restD.includes(iso)) { out.set(iso, 'rest'); out.why.set(iso, 'repos choisi'); continue; }
+    if (goalN && goalN < 7 && !workD.includes(iso)) {
+      let n = 0; for (let j = d - 6; j < d; j++) if (trainDays.has(j)) n++;
+      if (n >= goalN) { out.set(iso, 'rest'); out.why.set(iso, `Repos planifié : ${goalN} séances sur 7 jours atteintes`); continue; }
+      const maxRow = goalN >= 6 ? 5 : goalN >= 5 ? 3 : 2;
+      let row = 0; for (let j = d - 1; trainDays.has(j); j--) row++;
+      if (row >= maxRow) { out.set(iso, 'rest'); out.why.set(iso, `Repos planifié après ${row} jours d'entraînement d'affilée`); continue; }
+    }
     const first = rem[0], fp = prog(c[first]), block = primaryOfProgram(fp);
     const tired = notReady(block, d, hits);
     let pick = tired.length ? null : first;
@@ -202,8 +241,10 @@ function projection(days = 60) {
     if (pick == null && workD.includes(iso)) pick = first;
     if (pick == null) { out.set(iso, 'rest'); out.why.set(iso, tiredText(tired, d, hits)); continue; }
     out.set(iso, c[pick]); out.slot.set(iso, pick);
+    trainDays.add(d);
     rem = rem.filter(i => i !== pick);
-    musclesOfProgram(prog(c[pick])).forEach(m => { hits[m] = { day: d, by: prog(c[pick]).name }; });
+    const pp = prog(c[pick]), tEnd = dayAt18(d) + 3600e3;
+    Object.entries(muscleLoads(pp.exercises)).forEach(([m, load]) => (hits[m] = hits[m] || []).push({ t: tEnd, T: recoveryMs(m, load), by: pp.name, load }));
   }
   return out;
 }

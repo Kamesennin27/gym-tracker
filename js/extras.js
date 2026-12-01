@@ -103,14 +103,14 @@ Object.assign(actions, {
    ========================================================= */
 /** % de récupération par muscle (0 → 1) d'après la fin réelle des séances. */
 function recoveryLevels() {
-  const last = {}, by = {};
-  state.sessions.forEach(s => s.exercises.forEach(e => musclesOfEx(e.name).forEach(m => {
-    const t = s.end || s.start;
-    if (!last[m] || t > last[m]) { last[m] = t; by[m] = s.name; }
-  })));
-  const H = RECOVERY_DAYS * 24 * 3600e3, now = Date.now(), out = {};
-  Object.entries(last).forEach(([m, t]) => { out[m] = Math.max(0, Math.min(1, (now - t) / H)); });
-  return { lvl: out, last, by };
+  const hits = recoveryHits(), now = Date.now(), lvl = {}, last = {}, by = {}, load = {};
+  Object.keys(hits).forEach(m => {
+    lvl[m] = readinessAt(hits, m, now);
+    last[m] = readyAtMs(hits, m);
+    const h = hits[m].reduce((a, x) => ((x.t + x.T) > (a.t + a.T) ? x : a));
+    by[m] = h.by; load[m] = h.load;
+  });
+  return { lvl, last, by, load, hits };
 }
 /** Rouge (0) → orange (0,5) → vert (1), en continu ; gris si jamais travaillé. */
 function recColor(v, a = 1) {
@@ -119,7 +119,7 @@ function recColor(v, a = 1) {
   return `hsla(${h.toFixed(0)}, 82%, ${v >= 1 ? 52 : 56}%, ${a})`;
 }
 const readyIn = (last, m) => {
-  const h = Math.ceil((last[m] + RECOVERY_DAYS * 24 * 3600e3 - Date.now()) / 3600e3);
+  const h = Math.ceil((last[m] - Date.now()) / 3600e3);
   if (h <= 0) return 'prêt';
   return h >= 24 ? `prêt dans ${String(Math.round(h / 24 * 10) / 10).replace('.', ',')} j` : `prêt dans ${h} h`;
 };
@@ -311,7 +311,8 @@ Object.assign(actions, {
   'recov-info'(d) {
     const { lvl, last, by } = recoveryLevels(), v = lvl[d.m];
     if (v == null) { toast(`${d.m} : pas encore travaillé`); return; }
-    const when = new Date(last[d.m]), dd = today() - dayN(isoOf(last[d.m]));
-    toast(`${d.m} · ${Math.round(v * 100)} % · ${by[d.m]} ${dd === 0 ? "aujourd'hui" : dd === 1 ? 'hier' : fmtDate(when, { weekday: 'long' })} · ${readyIn(last, d.m)}`, 3500);
+    const R = recoveryLevels(), hh = R.hits[d.m].reduce((a, x) => ((x.t + x.T) > (a.t + a.T) ? x : a));
+    const dd = today() - dayN(isoOf(hh.t));
+    toast(`${d.m} · ${Math.round(v * 100)} % · ${hh.by} ${dd === 0 ? "aujourd'hui" : dd === 1 ? 'hier' : fmtDate(hh.t, { weekday: 'long' })} (${String(Math.round(hh.load * 10) / 10).replace('.', ',')} séries · ${Math.round(hh.T / 3600e3)} h de récup) · ${readyIn(last, d.m)}`, 4500);
   },
 });

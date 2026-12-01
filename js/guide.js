@@ -86,8 +86,8 @@ function guideSections() {
       <p class="ex-box">Pecs → Dos → Épaules-bras → Pecs → Dos → Jambes</p>
       <p><b>Chaque jour, l'app choisit selon la récupération de tes muscles :</b></p>
       <ul>
-        <li>Un muscle sollicité un jour est de nouveau prêt <b>2 jours plus tard</b>. Une sollicitation secondaire compte aussi : les triceps pendant les développés, les biceps pendant les tirages et rowings, les fessiers pendant les squats.</li>
-        <li>Si les <b>muscles principaux</b> de la séance suivante du cycle sont prêts, c'est elle. Exemple : Dos le lendemain de Pecs, aucun problème.</li>
+        <li><b>Récupération par muscle</b> : durée de base pour une séance standard (~6 séries) — jambes ~72 h, dos et fessiers ~60 h, pecs ~54 h, épaules ~42 h, bras ~40 h, mollets ~36 h. Plus de séries ou un RPE élevé l'allongent (jusqu'à +45 %), peu de séries la raccourcissent. Les muscles secondaires (triceps aux développés, biceps aux tirages, fessiers aux squats) comptent pour moitié.</li>
+        <li>Si les <b>muscles principaux</b> de la séance suivante du cycle sont récupérés à 80 %, c'est elle. Exemple : Dos le lendemain de Pecs, aucun problème.</li>
         <li>Sinon, l'app intercale une séance « flottante », c'est-à-dire sans aucun muscle en commun avec tes autres séances (en pratique <b>Jambes</b>). Sinon, elle te conseille le <b>repos</b>. Les séances du haut du corps gardent toujours leur ordre.</li>
         <li>Séance ratée ou faite dans un autre ordre ? Tout se recalcule à partir de ce que tu as réellement fait.</li>
       </ul>
