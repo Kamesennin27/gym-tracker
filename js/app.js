@@ -476,7 +476,7 @@ function viewProgrammes() {
       <div class="muted" style="margin-top:6px">${p.exercises.map(e => `${esc(e.name)}${e.sets && e.reps ? ` <span style="opacity:.7">${e.sets}×${repsLabel(parseReps(e.reps))}</span>` : ''}${e.superset ? ' ⇄' : ''}`).join(' · ') || 'Aucun exercice'}</div>
     </div>`).join('');
   if (state.programs.length) {
-    h = banner('barre-sol', 'Tes programmes', 'Cycle, volume et séances', 'sm') + cycleCard() + h;
+    h = banner('barre-sol', 'Tes programmes', 'Cycle, volume et séances', 'sm', '62%') + cycleCard() + h;
     h += volumeCard();
     h += `<button class="btn" data-action="apply-goal">${goal().icon} Adapter séries / reps / repos (${goal().label} · volume ${vol().label.toLowerCase()})</button>`;
   } else {
@@ -581,7 +581,7 @@ function viewProgres() {
       <button class="${ui.progMode === 'exos' ? 'on' : ''}" data-action="prog-mode" data-m="exos">Exercices</button>
       <button class="${ui.progMode === 'badges' ? 'on' : ''}" data-action="prog-mode" data-m="badges">Badges</button>
     </div>`;
-  if (ui.progMode === 'vue') return banner('double-biceps-casque', 'Tes progrès', 'Force, régularité, niveaux', 'sm', '20%') + seg + viewOverview();
+  if (ui.progMode === 'vue') return banner('double-biceps-casque', 'Tes progrès', 'Force, régularité, niveaux', 'sm', '22%') + seg + viewOverview();
   if (ui.progMode === 'badges') return seg + viewBadges();
   if (ui.progMode === 'exos') return seg + (ui.exDetail ? viewExDetail(ui.exDetail) : viewExList());
   if (ui.progMode === 'seances') return seg + viewSeances();
@@ -1091,7 +1091,7 @@ function viewPoids() {
 /* ---------- Réglages ---------- */
 function viewReglages() {
   const st = state.settings;
-  return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm')}<button class="btn" data-action="help">📖 Mode d'emploi</button>
+  return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button>
     <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
     <span class="label">Séance</span>

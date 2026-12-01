@@ -792,3 +792,6 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .banner.sm::after { background: linear-gradient(to right, #050607 40%, rgba(5, 6, 7, .55) 62%, rgba(5, 6, 7, 0) 85%); }
 .banner.sm .banner-txt { right: 40%; top: 0; bottom: 0; justify-content: center; }
 .banner.sm::after { background: linear-gradient(to right, #050607 62%, rgba(5, 6, 7, .65) 70%, rgba(5, 6, 7, 0) 90%); }
+/* Bannières d'onglets : compromis taille / fondu */
+.banner.sm { background-size: 68% auto; }
+.banner.sm::after { background: linear-gradient(to right, #050607 25%, rgba(5, 6, 7, .55) 48%, rgba(5, 6, 7, 0) 75%), linear-gradient(to top, rgba(5, 6, 7, .5), transparent 40%); }
