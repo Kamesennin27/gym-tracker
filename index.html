@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gym">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Gym Tracker</title>
+</head>
+<body>
+  <header class="topbar">
+    <h1 id="title">Séance</h1>
+    <button class="icon-btn" data-action="tab" data-tab="reglages" aria-label="Réglages">⚙︎</button>
+  </header>
+
+  <main id="view"></main>
+
+  <div id="timer" class="timer hidden" role="timer">
+    <div class="timer-bar"><div id="timer-fill"></div></div>
+    <div class="timer-row">
+      <button class="tbtn" data-action="timer-add" data-s="-15">−15</button>
+      <div id="timer-time" class="timer-time">0:00</div>
+      <button class="tbtn" data-action="timer-add" data-s="15">+15</button>
+      <button class="tbtn" data-action="timer-skip">Passer</button>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <button data-action="tab" data-tab="seance"><span class="ti">🏋️</span>Séance</button>
+    <button data-action="tab" data-tab="programmes"><span class="ti">📋</span>Programmes</button>
+    <button data-action="tab" data-tab="poids"><span class="ti">⚖️</span>Poids</button>
+    <button data-action="tab" data-tab="historique"><span class="ti">📅</span>Historique</button>
+  </nav>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
