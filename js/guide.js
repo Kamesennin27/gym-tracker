@@ -38,6 +38,9 @@ function guideSections() {
       <ul>
         <li><b>Encadré vert 🎯</b> : la charge et les reps du jour, déjà pré-remplies dans les séries.</li>
         <li><b>Série surlignée en vert</b> = celle à faire. Après ✓, l'app défile toute seule vers la suivante.</li>
+        <li><b>Gestes</b> : glisse une série vers la <b>droite pour la valider</b>, vers la <b>gauche pour la supprimer</b> (avec Annuler).</li>
+        <li><b>Stats en direct</b> sous la barre de progression : volume soulevé, heure de fin estimée, records du jour.</li>
+        <li><b>Historique express</b> : touche le nom d'un exercice pour voir ta courbe et tes 5 dernières séances.</li>
         <li><b>Boutons − / +</b> sous la série à faire : ±${fmt(state.settings.increment || 2.5)} kg ou ±1 rep sans ouvrir le clavier. Les séries suivantes identiques suivent automatiquement.</li>
         <li><b>🎯 Mode focus</b> : une seule série à l'écran, chiffres géants et gros boutons. Parfait téléphone posé sur le banc. L'app passe toute seule à la série et à l'exercice suivants.</li>
         <li><b>Toucher un champ</b> sélectionne la valeur : tape directement la nouvelle.</li>
@@ -90,6 +93,7 @@ function guideSections() {
       </ul>
       <p class="ex-box">Lun Pecs · Mar Dos · Mer Jambes (biceps fatigués) · Jeu Épaules-bras · Ven repos (triceps) · Sam Pecs · Dim Dos…</p>
       <ul>
+        <li><b>Carte Récupération</b> (accueil) : chaque muscle en rouge (fatigué), orange (presque prêt) ou vert (prêt), avec le temps restant. Touche ▾ pour voir la silhouette.</li>
         <li><b>Muscles de chaque séance</b> : affichés dans Programmes (en vert les principaux, en gris les secondaires). Si un exercice est mal classé, corrige son muscle dans Modifier. La prévision se met à jour aussitôt.</li>
         <li><b>Un repos te paraît bizarre ?</b> Touche le jour dans le calendrier : l'app dit quel muscle bloque et pourquoi.</li>
         <li><b>Le calendrier</b> (Progrès → Séances) et la bande de la semaine montrent les séances faites et prévues. Touche un jour pour forcer un repos ou une séance.</li>

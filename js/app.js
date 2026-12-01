@@ -115,6 +115,7 @@ function updateTimerUI() {
   if (rem === 0) {
     el.classList.add('over');
     $('#timer-time').textContent = 'GO';
+    if (!timerFired) countdownTick(0);
     $('#ring-fg').style.strokeDashoffset = RING_C;
     el.classList.remove('ending');
     if (!timerFired) { timerFired = true; beep(); if (navigator.vibrate) navigator.vibrate([250, 100, 250]); }
@@ -123,6 +124,7 @@ function updateTimerUI() {
     $('#timer-time').textContent = fmtClock(rem);
     $('#ring-fg').style.strokeDashoffset = RING_C * (1 - Math.min(1, (timerEnd - now) / (timerTotal * 1000)));
     el.classList.toggle('ending', rem <= 5);
+    countdownTick(rem);
   }
 }
 
@@ -318,6 +320,7 @@ function viewSeanceIdle() {
         ${cy ? `<div class="hero-after">Ensuite : ${cy.after.map(id => esc(state.programs.find(p => p.id === id).name)).join(' → ')}</div>` : ''}
         <button class="btn primary big glow" data-action="start" data-id="${np.id}" style="margin:14px 0 0">Commencer 💪</button>
       </div>`;
+    h += recoveryCard();
     const others = state.programs.filter((_, i) => i !== nextIdx);
     if (others.length) h += '<span class="label">Autres séances</span>' + others.map(p => {
       const last = lastSessionOf(p.id);
@@ -393,6 +396,7 @@ function viewSeanceActive() {
       <button class="btn primary" data-action="finish">Terminer</button>
     </div>
     <div class="progress"><div style="width:${total ? 100 * done / total : 0}%"></div></div>
+    ${liveStats()}
     ${a.exercises.length ? `<button class="btn focus-btn" data-action="focus-on">🎯 Mode focus : une série à la fois, gros boutons</button>` : ''}`;
 
   a.exercises.forEach((ex, ei) => {

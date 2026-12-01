@@ -97,3 +97,103 @@ Object.assign(actions, {
   'nudge-later'() { state.seen = { ...(state.seen || {}), backupNudge: Date.now() }; save(); render(); },
   'ex-quick'(d) { exQuick(d.name); },
 });
+
+/* =========================================================
+   Carte de récupération musculaire (accueil)
+   ========================================================= */
+/** % de récupération par muscle (0 → 1) d'après la fin réelle des séances. */
+function recoveryLevels() {
+  const last = {};
+  state.sessions.forEach(s => s.exercises.forEach(e => musclesOfEx(e.name).forEach(m => { last[m] = Math.max(last[m] || 0, s.end || s.start); })));
+  const H = RECOVERY_DAYS * 24 * 3600e3, now = Date.now(), out = {};
+  Object.entries(last).forEach(([m, t]) => { out[m] = Math.max(0, Math.min(1, (now - t) / H)); });
+  return { lvl: out, last };
+}
+const recColor = v => v == null || v >= 1 ? '#4ade80' : v >= 0.5 ? '#fb923c' : '#ef4444';
+function recoveryCard() {
+  if (!state.sessions.length) return '';
+  const { lvl, last } = recoveryLevels();
+  const fig = (parts, label) => `<div class="body-fig"><svg viewBox="0 0 120 252">
+      ${BODY_COMMON.map(s => shape(s, '#1f232c')).join('')}
+      ${parts.map(([m, ...s]) => shape(s, recColor(lvl[m]), m)).join('')}
+    </svg><span>${label}</span></div>`;
+  const tired = Object.entries(lvl).filter(([, v]) => v < 1).sort((a, b) => a[1] - b[1]);
+  const readyIn = m => { const h = Math.max(1, Math.ceil((last[m] + RECOVERY_DAYS * 24 * 3600e3 - Date.now()) / 3600e3)); return h >= 24 ? `${Math.round(h / 24 * 10) / 10} j`.replace('.', ',') : `${h} h`; };
+  return `<div class="card recov-card">
+    <div class="ex-head"><div><div class="hero-k">Récupération</div><b style="font-size:18px">${tired.length ? `${plural(tired.length, 'muscle')} en récupération` : 'Tout est prêt 💪'}</b></div>
+      <button class="icon-sm" data-action="recov-toggle" aria-label="Afficher">${ui.recovOpen ? '▴' : '▾'}</button></div>
+    ${ui.recovOpen ? `<div class="body-map recov-map">${fig(BODY_FRONT, 'Face')}${fig(BODY_BACK, 'Dos')}</div>
+      <div class="legend" style="justify-content:center"><span><span class="lg-dot" style="background:#ef4444"></span>fatigué</span><span><span class="lg-dot" style="background:#fb923c"></span>presque prêt</span><span><span class="lg-dot" style="background:#4ade80"></span>prêt</span></div>` : ''}
+    ${tired.length ? `<div class="recov-chips">${tired.slice(0, 6).map(([m, v]) => `<span style="border-color:${recColor(v)}">${m} <b>${Math.round(v * 100)} %</b> · prêt dans ${readyIn(m)}</span>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+/* =========================================================
+   Gestes sur les séries : → valider, ← supprimer
+   ========================================================= */
+let sw = null;
+document.addEventListener('touchstart', e => {
+  const row = e.target.closest('.set');
+  if (!row || e.target.closest('input') || !row.id) { sw = null; return; }
+  const t = e.touches[0];
+  sw = { row, x: t.clientX, y: t.clientY, dx: 0, lock: null };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!sw) return;
+  const t = e.touches[0], dx = t.clientX - sw.x, dy = t.clientY - sw.y;
+  if (sw.lock == null && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) sw.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+  if (sw.lock !== 'x') return;
+  sw.dx = dx;
+  sw.row.style.transform = `translateX(${dx}px)`;
+  sw.row.classList.toggle('sw-ok', dx > 70);
+  sw.row.classList.toggle('sw-del', dx < -70);
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (!sw) return;
+  const { row, dx, lock } = sw; sw = null;
+  row.style.transform = ''; row.classList.remove('sw-ok', 'sw-del');
+  if (lock !== 'x' || !state.active) return;
+  const [, ei, si] = row.id.split('-').map(Number);
+  if (dx > 70) { haptic(); actions['toggle-set']({ ei: String(ei), si: String(si) }); }
+  else if (dx < -70) {
+    haptic();
+    const ex = state.active.exercises[ei], set = ex.sets[si];
+    ex.sets.splice(si, 1); recomputePR(ex); save(); render();
+    toastUndo(`Série ${si + 1} supprimée`, () => { if (state.active && state.active.exercises[ei] === ex) { ex.sets.splice(si, 0, set); recomputePR(ex); } });
+  }
+});
+
+/* =========================================================
+   Stats de séance en direct
+   ========================================================= */
+function liveStats() {
+  const a = state.active;
+  const vol = sum(a.exercises.map(e => volumeOf(e.sets.filter(s => s.done))));
+  const left = sum(a.exercises.map(e => e.sets.filter(s => !s.done).length * ((e.rest || state.settings.defaultRest) + 45)));
+  const end = new Date(Date.now() + left * 1000);
+  return `<div class="live-stats">
+    <div><b>${fmtK(vol)}</b><span>soulevés</span></div>
+    <div><b>${left ? end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '✓'}</b><span>${left ? 'fin estimée' : 'terminé'}</span></div>
+    <div><b>${sum(a.exercises.map(e => e.sets.filter(s => s.pr).length))}</b><span>records</span></div>
+  </div>`;
+}
+
+/* =========================================================
+   Compte à rebours 3-2-1 en fin de repos
+   ========================================================= */
+let lastCount = null;
+function countdownTick(rem) {
+  if (rem === lastCount) return;
+  lastCount = rem;
+  if (rem > 3 || rem < 0 || document.visibilityState !== 'visible' || document.querySelector('.sheet-bg,.pr-flash')) return;
+  const el = document.createElement('div');
+  el.className = 'countdown' + (rem === 0 ? ' go' : '');
+  el.textContent = rem === 0 ? 'GO' : rem;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+  if (rem > 0) haptic();
+}
+
+Object.assign(actions, {
+  'recov-toggle'() { ui.recovOpen = !ui.recovOpen; render(); },
+});
