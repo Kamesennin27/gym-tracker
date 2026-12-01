@@ -939,3 +939,6 @@ body::before { content: ''; position: fixed; z-index: -1; pointer-events: none; 
 .anat .mz-n { opacity: .55; }
 .anat .gloss { pointer-events: none; }
 .anat-line { stroke: rgba(0, 0, 0, .55); stroke-width: 1.2; }
+.anat-base > * { fill: #232b27; stroke: #36403a; }
+.anat .mz, .anat .mz-n { stroke: rgba(0, 0, 0, .5); stroke-width: .8; stroke-linejoin: round; }
+.anat .mz-n { opacity: .9; }

@@ -126,54 +126,72 @@ const readyIn = (last, m) => {
 
 /* Silhouette anatomique : viewBox 200×420, moitié gauche dessinée puis miroir */
 const ANAT_SIL = 'M100 72 L88 68 C76 71 60 72 49 79 C38 86 34 99 34 114 C32 134 33 152 35 168 C29 186 25 202 25 220 L28 238 C30 246 38 246 40 238 C44 216 50 198 55 180 C59 168 62 152 64 138 C67 154 68 174 67 198 C62 218 59 244 60 270 C60 292 62 306 64 318 C60 340 61 362 66 382 L62 396 C70 402 82 400 86 394 L86 382 C90 360 92 338 90 318 C94 298 96 278 96 258 L100 236 Z';
+/* [muscle, chemin, miroir, angle des fibres] — muscles non suivis : Cou, Avant-bras, Adducteurs */
 const ANAT = {
   front: [
-    // [muscle, chemin, miroir]
-    ['Épaules', 'M72 78 C58 76 45 84 42 100 C40 112 43 121 48 126 C50 110 57 97 72 90Z', true],
-    ['Pectoraux', 'M74 88 C83 81 94 80 99 82 L99 120 C90 126 77 124 69 116 C64 106 66 95 74 88Z', true],
-    ['Biceps', 'M45 128 C40 139 40 153 44 163 C50 168 57 164 59 153 C60 141 58 131 53 124 C50 121 47 123 45 128Z', true],
-    ['Avant-bras', 'M41 169 C35 183 32 199 33 215 L41 218 C47 201 52 185 55 171 C51 166 45 165 41 169Z', true],
-    ['Abdos', 'M86 126 H98 V141 H86Z M86 144 H98 V159 H86Z M86 162 H98 V177 H86Z M87 180 H98 V200 C93 199 89 192 87 180Z', true],
-    ['Abdos', 'M70 122 C74 140 77 162 81 186 L85 196 L84 128 C79 126 74 124 70 122Z', true],
-    ['Quadriceps', 'M73 214 C64 234 62 264 66 293 C70 305 80 307 86 300 C90 279 92 249 90 222 C85 214 79 211 73 214Z', true],
-    ['Quadriceps', 'M91 262 C97 270 99 285 95 299 C91 301 88 297 88 290Z', true],
-    ['Quadriceps', 'M93 214 C98 221 99 237 98 253 C94 248 91 237 91 223Z', true],
-    ['Mollets', 'M74 320 C70 338 71 361 76 379 L84 379 C88 361 89 339 86 320 C82 315 77 315 74 320Z', true],
+    ['Cou', 'M92 48 C90 56 88 63 84 70 L90 72 C94 64 96 56 97 50Z', true, 70],
+    ['Dos', 'M86 58 C80 64 72 68 63 71 C72 73 80 73 88 70Z', true, 20],
+    ['Épaules', 'M66 70 C54 70 44 78 41 92 C39 104 42 116 46 124 C49 112 54 100 62 92 C66 86 70 80 72 76Z', true, 75],
+    ['Pectoraux', 'M74 76 C84 72 94 74 99.5 78 L99.5 114 C92 120 80 122 70 116 C64 110 62 100 64 92 C66 84 70 79 74 76Z', true, 15],
+    ['Abdos', 'M66 118 L73 122 L71 128 L67 125Z M68 129 L75 133 L73 139 L69 135Z M70 140 L77 144 L75 150 L71 146Z', true, 30],
+    ['Abdos', 'M86 120 H98.5 V136 H86Z M86 138 H98.5 V154 H86Z M86 156 H98.5 V172 H86Z M86.5 174 H98.5 V206 C92 204 88 194 86.5 174Z', true, 90],
+    ['Abdos', 'M72 124 C74 142 76 162 80 184 C82 194 84 200 85 204 L84.5 132 C80 128 76 125 72 124Z', true, 60],
+    ['Biceps', 'M44 126 C40 138 40 152 44 162 C50 167 57 163 59 152 C60 141 58 131 54 124 C51 121 47 122 44 126Z', true, 95],
+    ['Avant-bras', 'M41 168 C35 182 32 198 33 214 L38 215 C42 199 46 184 49 171 C47 167 44 166 41 168Z', true, 100],
+    ['Avant-bras', 'M50 170 C46 186 42 202 39 216 L42 217 C47 201 52 186 55 171 C53 168 52 168 50 170Z', true, 100],
+    ['Quadriceps', 'M72 212 C64 232 62 260 66 288 C68 296 72 300 76 300 C76 270 78 240 82 216 C78 211 75 210 72 212Z', true, 95],
+    ['Quadriceps', 'M83 214 C79 240 78 270 80 296 C84 302 88 300 89 292 C92 268 92 240 88 216 C86 212 84 212 83 214Z', true, 90],
+    ['Quadriceps', 'M90 268 C96 276 98 290 94 302 C90 304 88 298 88 292Z', true, 60],
+    ['Adducteurs', 'M75 208 C85 234 92 262 96 300 L93.5 302 C89 266 81 238 72.5 212Z', true, 70],
+    ['Adducteurs', 'M92 212 C98 220 99 238 98 256 C94 250 91 238 90 222Z', true, 80],
+    ['Mollets', 'M78 320 C76 340 77 360 80 380 L84 380 C86 360 86 340 84 320 C82 316 80 316 78 320Z', true, 90],
+    ['Mollets', 'M86 320 C92 332 93 350 89 366 C86 360 85 340 86 320Z', true, 90],
+    ['Mollets', 'M67 322 C62 338 63 356 69 372 C73 360 76 342 76 322 C73 316 69 316 67 322Z', true, 90],
   ],
   back: [
-    ['Dos', 'M88 62 C93 70 96 74 99.5 74 L99.5 124 C90 111 80 98 66 88 C70 77 78 69 88 62Z', true],
-    ['Épaules', 'M72 78 C58 76 45 84 42 100 C40 112 43 121 48 126 C50 110 57 97 72 90Z', true],
-    ['Dos', 'M68 106 C78 112 90 119 99.5 124 L99.5 178 C90 174 80 162 74 148 C68 134 66 120 68 106Z', true],
-    ['Dos', 'M88 180 C92 188 96 193 99.5 195 L99.5 214 C93 212 88 205 86 195Z', true],
-    ['Triceps', 'M45 126 C39 138 39 153 43 163 C49 169 57 165 59 153 C61 141 59 129 53 121 C50 119 47 121 45 126Z', true],
-    ['Avant-bras', 'M41 169 C35 183 32 199 33 215 L41 218 C47 201 52 185 55 171 C51 166 45 165 41 169Z', true],
-    ['Fessiers', 'M70 207 C63 222 66 242 78 249 C88 253 99.5 247 99.5 235 L99.5 207 C90 200 78 200 70 207Z', true],
-    ['Ischios', 'M70 255 C64 273 64 291 68 305 C74 311 84 311 90 305 C94 291 94 271 92 255 C84 251 76 251 70 255Z', true],
-    ['Mollets', 'M70 318 C64 332 66 352 72 364 C78 368 86 364 88 354 C90 340 88 324 84 316 C80 312 74 312 70 318Z', true],
+    ['Dos', 'M100 48 C96 56 92 62 82 66 C74 70 66 72 62 74 C76 80 88 96 99.5 128Z', true, 35],
+    ['Épaules', 'M66 70 C54 70 44 78 41 92 C39 104 42 116 46 124 C49 112 54 100 62 92 C66 86 70 80 72 76Z', true, 75],
+    ['Dos', 'M68 84 C76 86 84 94 88 104 C82 108 74 108 68 104 C64 98 64 90 68 84Z', true, 25],
+    ['Dos', 'M66 108 C76 114 88 122 99.5 134 L99.5 182 C90 178 80 166 74 152 C68 138 65 124 66 108Z', true, 55],
+    ['Dos', 'M92 140 C95 160 97 180 99.5 200 L99.5 214 C94 212 90 196 88 176 C88 160 89 150 92 140Z', true, 90],
+    ['Triceps', 'M44 124 C39 136 39 150 42 160 C46 164 50 162 51 154 C52 142 51 130 49 122 C47 120 45 121 44 124Z', true, 95],
+    ['Triceps', 'M52 122 C55 132 57 144 56 156 C55 162 57 164 59 158 C61 146 60 132 56 122 C54 119 53 119 52 122Z', true, 95],
+    ['Avant-bras', 'M41 168 C35 182 32 198 33 214 L41 216 C47 200 52 184 55 170 C51 165 45 165 41 168Z', true, 100],
+    ['Fessiers', 'M70 200 C66 206 66 213 69 217 C78 211 88 209 99.5 209 L99.5 200 C90 197 78 197 70 200Z', true, 20],
+    ['Fessiers', 'M69 219 C63 232 66 248 78 254 C88 258 99.5 252 99.5 240 L99.5 212 C90 211 78 213 69 219Z', true, 40],
+    ['Ischios', 'M70 260 C64 278 64 294 68 308 C72 312 78 312 80 306 C80 286 80 272 82 260 C78 256 74 256 70 260Z', true, 95],
+    ['Ischios', 'M84 260 C82 276 82 294 84 308 C88 312 92 308 93 302 C95 286 94 270 92 260 C89 256 86 256 84 260Z', true, 85],
+    ['Mollets', 'M70 318 C64 332 66 352 72 364 C76 366 80 362 81 354 C82 340 81 326 80 316 C77 312 73 312 70 318Z', true, 90],
+    ['Mollets', 'M82 316 C84 328 85 344 84 356 C86 364 90 362 91 352 C92 338 90 324 86 316 C85 312 83 312 82 316Z', true, 90],
+    ['Mollets', 'M74 366 C76 373 79 380 82 384 L86 384 C88 376 88 368 87 362 C84 368 78 368 74 366Z', true, 90],
   ],
 };
 let anatSeq = 0;
 function anatomy(side, lvl) {
   const id = 'a' + (++anatSeq);
   const mir = d => `<path d="${d}" transform="translate(200 0) scale(-1 1)"`;
-  const parts = ANAT[side].map(([m, d, mirror]) => {
+  const angles = [...new Set(ANAT[side].map(x => x[3]))];
+  const pats = angles.map(a => `<pattern id="${id}f${a}" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#000" stroke-opacity=".28" stroke-width=".7"/></pattern>`).join('');
+  const parts = ANAT[side].map(([m, d, mirror, ang]) => {
     const v = lvl[m], tracked = MUSCLES.includes(m);
-    const fill = tracked ? recColor(v) : 'rgba(70,82,75,1)';
+    const fill = tracked ? recColor(v) : '#46524b';
     const attrs = tracked ? `class="mz${v != null && v < 0.5 ? ' tired' : ''}" data-action="recov-info" data-m="${m}"` : 'class="mz-n"';
-    const one = dd => `<path d="${dd}" fill="${fill}" ${attrs}/><path d="${dd}" fill="url(#${id}g)" class="gloss"/>`;
-    return one(d) + (mirror ? `${mir(d)} fill="${fill}" ${attrs}/>${mir(d)} fill="url(#${id}g)" class="gloss"/>` : '');
+    const layer = dd => `<path d="${dd}" fill="${fill}" ${attrs}/><path d="${dd}" fill="url(#${id}f${ang})" class="gloss"/><path d="${dd}" fill="url(#${id}g)" class="gloss"/>`;
+    const layerM = dd => `${mir(dd)} fill="${fill}" ${attrs}/>${mir(dd)} fill="url(#${id}f${ang})" class="gloss"/>${mir(dd)} fill="url(#${id}g)" class="gloss"/>`;
+    return layer(d) + (mirror ? layerM(d) : '');
   }).join('');
   return `<svg viewBox="0 0 200 420" class="anat">
     <defs>
       <linearGradient id="${id}g" x1="0" y1="0" x2="0.35" y2="1">
-        <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".38"/>
-      </linearGradient>
+        <stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/>
+      </linearGradient>${pats}
       <filter id="${id}r" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
     </defs>
-    <g class="anat-rim" filter="url(#${id}r)"><ellipse cx="100" cy="34" rx="17" ry="21"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/></g>
-    <g class="anat-base"><ellipse cx="100" cy="34" rx="17" ry="21"/><path d="M90 50 H110 V72 H90Z"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/></g>
+    <g class="anat-rim" filter="url(#${id}r)"><ellipse cx="100" cy="32" rx="16" ry="20"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/></g>
+    <g class="anat-base"><ellipse cx="100" cy="32" rx="16" ry="20"/><path d="M90 48 H110 V72 H90Z"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/>
+      <ellipse cx="88" cy="310" rx="7" ry="6"/><ellipse cx="112" cy="310" rx="7" ry="6"/></g>
     ${parts}
-    <path d="M100 82 V120 M100 126 V200" class="anat-line"/>
+    <path d="M100 78 V114 M100 120 V206" class="anat-line"/>
   </svg>`;
 }
 
