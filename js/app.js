@@ -279,6 +279,7 @@ function viewSeanceIdle() {
     const lastS = state.sessions[state.sessions.length - 1];
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
     let nextIdx = lastIdx >= 0 ? (lastIdx + 1) % state.programs.length : 0;
+    h += weekStrip();
     const pl = plannedNext();
     const np = pl ? state.programs.find(p => p.id === pl.pid) : state.programs[nextIdx], nl = lastSessionOf(np.id);
     if (pl) nextIdx = state.programs.indexOf(np);
@@ -477,8 +478,8 @@ function planCard() {
         <select data-plan-day="${d}"><option value="">😴 Repos</option>${state.programs.map(p => `<option value="${p.id}" ${days[d] === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
       </div>`).join('')}
       <div class="plan-row"><span class="plan-d">Heure</span><input type="time" id="plan-time" value="${esc((state.plan && state.plan.time) || '18:00')}"></div>
-      ${n ? `<button class="btn primary" data-action="plan-export" style="margin:12px 0 6px">📅 Ajouter à mon calendrier iPhone</button>
-        <p class="muted" style="font-size:13px;margin:0">${plural(n, 'séance')} par semaine · rappel 30 min avant · les séances se répètent chaque semaine.</p>`
+      ${n ? `<p class="muted" style="font-size:13px;margin:10px 0 8px">${plural(n, 'séance')} par semaine. Tes séances apparaissent dans le calendrier de l'app (Progrès → Séances) : touche un jour pour le déplacer ou le changer.</p>
+        <button class="btn small ghost" data-action="plan-export">Exporter aussi vers Calendrier iPhone</button>`
         : `<p class="muted" style="font-size:13px;margin:10px 0 0">Place tes séances sur les jours de la semaine : l'accueil te proposera la bonne séance chaque jour, et le coach saura combien de fois tu travailles chaque muscle.</p>`}
     </div>`;
 }
@@ -512,14 +513,15 @@ function buildICS() {
 }
 /** Séance prévue : celle d'aujourd'hui si pas encore faite, sinon la prochaine du planning. */
 function plannedNext() {
-  const days = planDays();
-  if (!Object.keys(days).length) return null;
-  const td = new Date().getDay(), today = todayISO();
-  for (let i = 0; i < 7; i++) {
-    const dow = (td + i) % 7, pid = days[dow];
-    if (!pid || !state.programs.some(p => p.id === pid)) continue;
-    if (i === 0 && state.sessions.some(s => isoOf(s.start) === today && s.programId === pid)) continue;
-    return { pid, i, label: i === 0 ? "Aujourd'hui" : i === 1 ? 'Demain' : DAYS.find(x => x[0] === dow)[2].replace(/^./, c => c.toUpperCase()), restToday: !days[td] };
+  const ov = (state.plan && state.plan.overrides) || {};
+  if (!Object.keys(planDays()).length && !Object.keys(ov).length) return null;
+  const t0 = today(), iso0 = todayISO(), p0 = plannedFor(iso0);
+  for (let i = 0; i < 14; i++) {
+    const iso = isoFromDayN(t0 + i), p = plannedFor(iso);
+    if (!p || p === 'rest') continue;
+    if (i === 0 && state.sessions.some(s => isoOf(s.start) === iso && s.programId === p.id)) continue;
+    const dow = new Date(iso + 'T12:00:00').getDay();
+    return { pid: p.id, i, label: i === 0 ? "Aujourd'hui" : i === 1 ? 'Demain' : DAYS.find(x => x[0] === dow)[2].replace(/^./, c => c.toUpperCase()), restToday: !p0 || p0 === 'rest' };
   }
   return null;
 }
@@ -748,12 +750,32 @@ function sessionCard(s, compact) {
   const open = compact || ui.openSession === s.id;
   return `<div class="card" id="s-${s.id}">
     <button class="hist-head" ${compact ? '' : `data-action="toggle-hist" data-id="${s.id}"`}>
-      <div><b>${esc(s.name)}</b>${nPR ? ` <span class="pill">🏆 ${nPR}</span>` : ''}<div class="muted">${fmtDate(s.start)} · ${fmtDur(s.end - s.start)} · ${sessionSets(s)} séries${vol ? ` · ${fmtK(vol)}` : ''}</div></div>
+      <div><b>${esc(s.name)}</b>${nPR ? ` <span class="pill">🏆 ${nPR}</span>` : ''}<div class="muted">${fmtDate(s.start)} · ${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')}${vol ? ` · ${fmtK(vol)}` : ''}</div></div>
       ${compact ? '' : `<span class="muted">${open ? '▴' : '▾'}</span>`}
     </button>
     ${open ? `<div class="hist-body">${s.exercises.map(e => `<div class="hist-ex" data-action="open-ex" data-name="${esc(e.name)}"><div>${esc(e.name)} <span class="muted">›</span></div><div class="muted">${setsStr(e.sets)}</div></div>`).join('')}
       ${compact ? '' : `<button class="btn small ghost danger" data-action="del-session" data-id="${s.id}">Supprimer cette séance</button>`}</div>` : ''}
   </div>`;
+}
+
+/** Séance prévue un jour donné : exception ponctuelle > semaine type. Renvoie un programme, 'rest' ou null. */
+function plannedFor(iso) {
+  const ov = state.plan && state.plan.overrides && state.plan.overrides[iso];
+  if (ov === 'rest') return 'rest';
+  const pid = ov || planDays()[new Date(iso + 'T12:00:00').getDay()];
+  return pid ? (state.programs.find(p => p.id === pid) || null) : null;
+}
+function sessionsByDay() {
+  const m = new Map();
+  state.sessions.forEach(s => { const k = isoOf(s.start); (m.get(k) || m.set(k, []).get(k)).push(s); });
+  return m;
+}
+/** État d'un jour : done (séance faite), plan (prévue), miss (prévue et ratée), rest, none. */
+function dayStatus(iso, byDay = sessionsByDay()) {
+  const ss = byDay.get(iso), p = plannedFor(iso), td = todayISO();
+  if (ss) return { k: 'done', ss, p };
+  if (p && p !== 'rest') return { k: iso < td ? 'miss' : 'plan', p };
+  return { k: p === 'rest' ? 'rest' : 'none', p };
 }
 
 function calendar() {
@@ -762,29 +784,66 @@ function calendar() {
   const first = Date.UTC(Y, M - 1, 1);
   const nDays = new Date(Date.UTC(Y, M, 0)).getUTCDate();
   const offset = (new Date(first).getUTCDay() + 6) % 7;
-  const byDay = new Map();
-  state.sessions.forEach(s => { const k = isoOf(s.start); (byDay.get(k) || byDay.set(k, []).get(k)).push(s); });
-  const td = todayISO();
+  const byDay = sessionsByDay(), td = todayISO();
   let cells = '';
   for (let i = 0; i < offset; i++) cells += '<span></span>';
   for (let d = 1; d <= nDays; d++) {
-    const iso = `${m}-${String(d).padStart(2, '0')}`, ss = byDay.get(iso);
-    cells += ss
-      ? `<button class="day has${iso === td ? ' today' : ''}" data-action="cal-open" data-id="${ss[ss.length - 1].id}"><b>${d}</b><small>${esc(ss.map(s => s.name.slice(0, 4)).join('+'))}</small></button>`
-      : `<span class="day${iso === td ? ' today' : ''}"><b>${d}</b></span>`;
+    const iso = `${m}-${String(d).padStart(2, '0')}`, st = dayStatus(iso, byDay);
+    const label = st.k === 'done' ? st.ss.map(s => s.name.slice(0, 4)).join('+') : st.k === 'plan' || st.k === 'miss' ? st.p.name.slice(0, 4) : '';
+    cells += `<button class="day ${st.k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}" data-action="cal-day" data-iso="${iso}">
+      <b>${d}</b>${label ? `<small>${esc(label)}</small>` : ''}${st.k === 'miss' ? '<i>✕</i>' : ''}</button>`;
   }
   const label = new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const count = state.sessions.filter(s => isoOf(s.start).startsWith(m)).length;
+  const planned = Array.from({ length: nDays }, (_, i) => `${m}-${String(i + 1).padStart(2, '0')}`).filter(iso => iso >= td && dayStatus(iso, byDay).k === 'plan').length;
   return `<div class="card cal">
     <div class="cal-head"><button class="icon-sm" data-action="cal-shift" data-d="-1">‹</button>
-      <div><b style="text-transform:capitalize">${label}</b><div class="muted" style="font-size:13px;text-align:center">${plural(count, 'séance')}</div></div>
+      <div><b style="text-transform:capitalize">${label}</b><div class="muted" style="font-size:13px;text-align:center">${plural(count, 'séance')} faite${count > 1 ? 's' : ''}${planned ? ` · ${planned} prévue${planned > 1 ? 's' : ''}` : ''}</div></div>
       <button class="icon-sm" data-action="cal-shift" data-d="1">›</button></div>
     <div class="cal-grid">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="dow">${x}</span>`).join('')}${cells}</div>
-  </div>`;
+    <div class="cal-legend"><span><i class="lg done"></i>faite</span><span><i class="lg plan"></i>prévue</span><span><i class="lg miss"></i>manquée</span><span class="muted">Touche un jour pour le planifier</span></div>
+  </div>
+  ${ui.calDay ? dayPanel(ui.calDay, byDay) : ''}`;
+}
+
+function dayPanel(iso, byDay) {
+  const st = dayStatus(iso, byDay), td = todayISO();
+  const ov = state.plan && state.plan.overrides && state.plan.overrides[iso];
+  const usual = planDays()[new Date(iso + 'T12:00:00').getDay()];
+  const usualP = usual && state.programs.find(p => p.id === usual);
+  const title = fmtDate(iso, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
+  let h = `<div class="card day-panel" id="day-panel">
+    <div class="ex-head"><h2>${title}${iso === td ? ' · aujourd\'hui' : ''}</h2><button class="icon-sm" data-action="cal-day" data-iso="${iso}" aria-label="Fermer">✕</button></div>`;
+  if (st.ss) h += st.ss.map(s => `<button class="prog-row" data-action="cal-open" data-id="${s.id}" style="margin-top:8px">
+      <div><b>✅ ${esc(s.name)}</b><div class="muted" style="font-size:13px">${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')} · ${fmtK(sessionVolume(s))}</div></div><span class="muted">›</span></button>`).join('');
+  if (st.k === 'miss') h += `<p class="muted" style="margin:8px 0 0">Séance prévue non faite : <b style="color:var(--text)">${esc(st.p.name)}</b></p>`;
+  if (iso >= td && state.programs.length) {
+    h += `<label class="plan-pick"><span class="muted">Séance prévue</span>
+      <select data-day-plan="${iso}">
+        <option value="__usual" ${!ov ? 'selected' : ''}>${usualP ? `Semaine type : ${esc(usualP.name)}` : 'Semaine type : repos'}</option>
+        <option value="rest" ${ov === 'rest' ? 'selected' : ''}>😴 Repos ce jour-là</option>
+        ${state.programs.map(p => `<option value="${p.id}" ${ov === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+      </select></label>`;
+    if (iso === td && st.p && st.p !== 'rest' && st.k !== 'done' && !state.active) h += `<button class="btn primary glow" data-action="start" data-id="${st.p.id}" style="margin:10px 0 0">Commencer ${esc(st.p.name)} 💪</button>`;
+  }
+  if (!Object.keys(planDays()).length) h += `<p class="muted" style="font-size:13px;margin:10px 0 0">Astuce : règle ta semaine type dans Programmes → Ma semaine, elle se remplira toute seule dans le calendrier.</p>`;
+  return h + '</div>';
+}
+
+/** Bande des 7 jours de la semaine en cours (accueil). */
+function weekStrip() {
+  const byDay = sessionsByDay(), mon = dayN(mondayOf(todayISO())), td = todayISO();
+  if (!Object.keys(planDays()).length && !state.sessions.length) return '';
+  return `<div class="week-strip">${Array.from({ length: 7 }, (_, i) => {
+    const iso = isoFromDayN(mon + i), st = dayStatus(iso, byDay);
+    const txt = st.k === 'done' ? '✓' : st.k === 'plan' || st.k === 'miss' ? st.p.name.slice(0, 3) : '·';
+    return `<button class="ws ${st.k}${iso === td ? ' today' : ''}" data-action="week-day" data-iso="${iso}">
+      <span class="ws-d">${['L', 'M', 'M', 'J', 'V', 'S', 'D'][i]}</span><span class="ws-n">${+iso.slice(8)}</span><span class="ws-t">${esc(txt)}</span></button>`;
+  }).join('')}</div>`;
 }
 
 function viewSeances() {
-  if (!state.sessions.length) return `<div class="card empty"><p>Aucune séance enregistrée pour l'instant.</p></div>`;
+  if (!state.sessions.length) return calendar() + `<div class="card empty"><p>Aucune séance enregistrée pour l'instant.</p></div>`;
   const t = today();
   const n7 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 7).length;
   const n30 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 30).length;
@@ -992,6 +1051,7 @@ Object.assign(VIEWS, {
 const activeEx = d => state.active.exercises[+d.ei];
 const editedProgram = () => state.programs.find(x => x.id === ui.editing);
 function beginSession(pid) {
+  ui.tab = 'seance'; ui.calDay = null;
   if (state.settings.checkin === false) { startSession(pid); return; }
   ui.checkin = { pid, sel: { sleep: 1, energy: 1, sore: 1 } };
   render(); window.scrollTo(0, 0);
@@ -1278,6 +1338,14 @@ Object.assign(actions, {
     const [Y, M] = (ui.calMonth || todayISO().slice(0, 7)).split('-').map(Number);
     ui.calMonth = new Date(Date.UTC(Y, M - 1 + +d.d, 1)).toISOString().slice(0, 7); render();
   },
+  'cal-day'(d) {
+    ui.calDay = ui.calDay === d.iso ? null : d.iso; render();
+    if (ui.calDay) requestAnimationFrame(() => document.getElementById('day-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  },
+  'week-day'(d) {
+    ui.tab = 'progres'; ui.progMode = 'seances'; ui.calMonth = d.iso.slice(0, 7); ui.calDay = d.iso;
+    render(); requestAnimationFrame(() => document.getElementById('day-panel')?.scrollIntoView({ block: 'center' }));
+  },
   'cal-open'(d) {
     ui.openSession = d.id; render();
     requestAnimationFrame(() => document.getElementById('s-' + d.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
@@ -1381,6 +1449,14 @@ document.addEventListener('change', e => {
     if (n) state.settings.weeklyGoal = n;
     save(); render();
     toast(n ? `${plural(n, 'séance')} par semaine · objectif hebdo mis à jour` : 'Planning vidé');
+  }
+  if (d.dayPlan) {
+    state.plan = state.plan || { days: {}, time: '18:00' };
+    state.plan.overrides = state.plan.overrides || {};
+    if (t.value === '__usual') delete state.plan.overrides[d.dayPlan]; else state.plan.overrides[d.dayPlan] = t.value;
+    // on nettoie les exceptions passées
+    Object.keys(state.plan.overrides).forEach(k => { if (k < todayISO()) delete state.plan.overrides[k]; });
+    save(); render(); toast('Calendrier mis à jour 📅');
   }
   if (t.id === 'plan-time') { state.plan = state.plan || { days: {}, time: '18:00' }; state.plan.time = t.value || '18:00'; save(); }
   if (d.pfreq != null) { const p = editedProgram(); if (p) { p.perWeek = t.value ? +t.value : null; save(); } }

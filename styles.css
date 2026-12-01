@@ -634,3 +634,31 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .plan-d { font-weight: 700; color: var(--muted); }
 .plan-row select, .plan-row input[type=time] { padding: 9px 10px; font-size: 16px; width: 100%; background: var(--card2); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
 .plan-row select:has(option[value=""]:checked) { color: var(--muted); }
+
+/* Calendrier : planning */
+.day { position: relative; cursor: pointer; }
+.day.plan { box-shadow: 0 0 0 1.5px rgba(74, 222, 128, .7) inset; color: var(--accent); background: rgba(74, 222, 128, .06); }
+.day.plan small { color: var(--accent); }
+.day.miss { box-shadow: 0 0 0 1.5px rgba(248, 113, 113, .45) inset; color: #fca5a5; }
+.day.miss i { position: absolute; top: 2px; right: 4px; font-size: 9px; font-style: normal; }
+.day.done { background: var(--accent); color: var(--accent-ink); }
+.day.done small { font-size: 9px; font-weight: 700; line-height: 1; max-width: 100%; overflow: hidden; }
+.day small { font-size: 9px; font-weight: 700; line-height: 1; max-width: 100%; overflow: hidden; }
+.day.sel { outline: 2px solid var(--text); outline-offset: 1px; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 12px; margin-top: 10px; color: var(--muted); }
+.cal-legend .lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.lg.done { background: var(--accent); } .lg.plan { box-shadow: 0 0 0 1.5px var(--accent) inset; } .lg.miss { box-shadow: 0 0 0 1.5px #f87171 inset; }
+.day-panel { animation: view-in .2s; }
+.plan-pick { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.plan-pick select { padding: 11px 10px; font-size: 16px; }
+
+/* Bande de la semaine (accueil) */
+.week-strip { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 12px; }
+.ws { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 0; border-radius: 12px; border: 0; background: var(--card); color: var(--muted); }
+.ws-d { font-size: 11px; font-weight: 600; }
+.ws-n { font-size: 16px; font-weight: 800; color: var(--text); }
+.ws-t { font-size: 10px; font-weight: 700; max-width: 100%; overflow: hidden; white-space: nowrap; }
+.ws.done { background: var(--accent); color: var(--accent-ink); } .ws.done .ws-n { color: var(--accent-ink); }
+.ws.plan { box-shadow: 0 0 0 1.5px rgba(74, 222, 128, .6) inset; color: var(--accent); }
+.ws.miss { box-shadow: 0 0 0 1.5px rgba(248, 113, 113, .45) inset; color: #fca5a5; }
+.ws.today { outline: 2px solid var(--text); outline-offset: 1px; }
