@@ -680,3 +680,7 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 
 .recov-note { background: rgba(74, 222, 128, .07); border: 1px solid rgba(74, 222, 128, .2); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #cbd5d1; margin-top: 12px; }
 .hero-why { color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+.prog-muscles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.prog-muscles span { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(74, 222, 128, .14); color: var(--accent); }
+.prog-muscles span.sec { background: var(--card2); color: var(--muted); font-weight: 600; }

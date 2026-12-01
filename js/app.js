@@ -460,6 +460,7 @@ function viewProgrammes() {
   let h = state.programs.map(p => `
     <div class="card">
       <div class="ex-head"><h2>${esc(p.name)} <span class="pill">${fmt(Math.round(perWeekOf(p) * 10) / 10)}×/sem</span></h2><button class="btn small" data-action="edit-program" data-id="${p.id}">Modifier</button></div>
+      <div class="prog-muscles">${[...primaryOfProgram(p)].map(m => `<span>${m}</span>`).join('')}${[...musclesOfProgram(p)].filter(m => !primaryOfProgram(p).has(m)).map(m => `<span class="sec">${m}</span>`).join('')}</div>
       <div class="muted" style="margin-top:6px">${p.exercises.map(e => `${esc(e.name)}${e.sets && e.reps ? ` <span style="opacity:.7">${e.sets}×${repsLabel(parseReps(e.reps))}</span>` : ''}${e.superset ? ' ⇄' : ''}`).join(' · ') || 'Aucun exercice'}</div>
     </div>`).join('');
   if (state.programs.length) {

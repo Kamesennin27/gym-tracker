@@ -40,7 +40,7 @@ const goal = () => GOALS[goalKey()];
 const rirTxt = rir => rir <= 0 ? 'aucune rep' : `${fmt(rir)} rep${rir > 1 ? 's' : ''}`;
 
 /* ---------- Types d'exercices ---------- */
-const ISO_RE = /curl|extension|[ée]l[ée]vation|[ée]cart[ée]|oiseau|face ?pull|mollet|calf|crunch|abdo|kickback|pull[- ]?over|shrug|gainage|adduct|abduct|butterfly|pec ?deck|lat[ée]ral|relev[ée]/i;
+const ISO_RE = /lombaire|hyper ?extension|curl|extension|[ée]l[ée]vation|[ée]cart[ée]|oiseau|face ?pull|mollet|calf|crunch|abdo|kickback|pull[- ]?over|shrug|gainage|adduct|abduct|butterfly|pec ?deck|lat[ée]ral|relev[ée]/i;
 const COMP_RE = /couch[ée]|squat|soulev|militaire|deadlift|rowing|traction|dips|presse|fente|hip ?thrust|d[ée]velopp[ée]|tirage|pompe|overhead|bench|press|row|pull[- ]?up|chin|good ?morning/i;
 function isCompound(name) {
   const m = meta(name);
@@ -52,6 +52,7 @@ const MUSCLES = ['Pectoraux', 'Dos', 'Épaules', 'Quadriceps', 'Ischios', 'Fessi
 const MUSCLE_RULES = [
   ['Mollets', /mollet|calf/i],
   ['Abdos', /crunch|abdo|gainage|planche|relev[ée] de jambe|ab wheel/i],
+  ['Dos', /lombaire|hyper ?extension|extension (du |de |des )?(dos|lombaires?)|back extension|superman/i],
   ['Fessiers', /hip ?thrust|fessier|glute|abduct|kickback fessier/i],
   ['Ischios', /leg ?curl|roumain|rdl|good ?morning|ischio|nordic/i],
   ['Quadriceps', /squat|presse|leg ?ext|fente|hack|goblet|quadri/i],
@@ -133,16 +134,28 @@ function musclesOfProgram(p) {
   p.exercises.forEach(x => musclesOfEx(x.name).forEach(m => s.add(m)));
   return s;
 }
-/** Dernier jour (dayN) où chaque muscle a été sollicité, d'après l'historique. */
+/** Muscles principaux d'une séance (ceux qu'elle cible vraiment). */
+function primaryOfProgram(p) {
+  const s = new Set();
+  p.exercises.forEach(x => { const m = muscleOf(x.name); if (m !== 'Autre' && m !== 'Abdos') s.add(m); });
+  return s;
+}
+/** Dernière sollicitation (principale ou secondaire) de chaque muscle : {day, by: nom de la séance}. */
 function lastHitDays() {
   const h = {};
-  state.sessions.forEach(s => {
+  [...state.sessions].sort((a, b) => a.start - b.start).forEach(s => {
     const d = dayN(isoOf(s.start));
-    s.exercises.forEach(e => musclesOfEx(e.name).forEach(m => { h[m] = Math.max(h[m] || -1e9, d); }));
+    s.exercises.forEach(e => musclesOfEx(e.name).forEach(m => { if (!h[m] || d >= h[m].day) h[m] = { day: d, by: s.name }; }));
   });
   return h;
 }
-const notReady = (muscles, day, hits) => [...muscles].filter(m => hits[m] != null && day - hits[m] < RECOVERY_DAYS);
+const notReady = (muscles, day, hits) => [...muscles].filter(m => hits[m] && day - hits[m].day < RECOVERY_DAYS);
+function tiredText(muscles, day, hits) {
+  return muscles.map(m => {
+    const dd = day - hits[m].day;
+    return `${m} (${hits[m].by}, ${dd <= 0 ? "aujourd'hui" : dd === 1 ? 'la veille' : fmtDay(hits[m].day, { weekday: 'long' })})`;
+  }).join(', ') + ' en récupération';
+}
 
 /** Créneaux du cycle restant à faire dans le tour en cours (indices, dans l'ordre du cycle). */
 function remainingSlots() {
@@ -170,24 +183,27 @@ function projection(days = 60) {
   const pl = state.plan || {}, restD = pl.restDates || [], workD = pl.workDates || [];
   const prog = id => state.programs.find(p => p.id === id);
   const hits = lastHitDays(), t0 = today();
+  const ids = [...new Set(c)], floating = new Set(ids.filter(id => {
+    const mine = musclesOfProgram(prog(id));
+    return !ids.some(o => o !== id && [...musclesOfProgram(prog(o))].some(m => mine.has(m)));
+  }));
   let rem = remainingSlots();
   const doneToday = state.sessions.some(s => isoOf(s.start) === todayISO());
   for (let k = doneToday ? 1 : 0; k < days; k++) {
     const d = t0 + k, iso = isoFromDayN(d);
     if (!rem.length) rem = c.map((_, i) => i);
     if (restD.includes(iso)) { out.set(iso, 'rest'); out.why.set(iso, 'repos choisi'); continue; }
-    const first = rem[0], fp = prog(c[first]), block = musclesOfProgram(fp);
+    const first = rem[0], fp = prog(c[first]), block = primaryOfProgram(fp);
     const tired = notReady(block, d, hits);
     let pick = tired.length ? null : first;
-    if (pick == null) pick = rem.slice(1).find(i => {
-      const ms = musclesOfProgram(prog(c[i]));
-      return !notReady(ms, d, hits).length && ![...ms].some(m => block.has(m));
-    }) ?? null;
+    // séance intercalée : seulement une séance « flottante » (aucun muscle en commun avec le reste du cycle,
+    // ex. jambes) dont les muscles sont prêts ; les autres gardent leur ordre
+    if (pick == null) pick = rem.slice(1).find(i => floating.has(c[i]) && !notReady(primaryOfProgram(prog(c[i])), d, hits).length) ?? null;
     if (pick == null && workD.includes(iso)) pick = first;
-    if (pick == null) { out.set(iso, 'rest'); out.why.set(iso, tired.join(', ') + ' en récupération'); continue; }
+    if (pick == null) { out.set(iso, 'rest'); out.why.set(iso, tiredText(tired, d, hits)); continue; }
     out.set(iso, c[pick]); out.slot.set(iso, pick);
     rem = rem.filter(i => i !== pick);
-    musclesOfProgram(prog(c[pick])).forEach(m => { hits[m] = d; });
+    musclesOfProgram(prog(c[pick])).forEach(m => { hits[m] = { day: d, by: prog(c[pick]).name }; });
   }
   return out;
 }

@@ -83,13 +83,15 @@ function guideSections() {
       <p class="ex-box">Pecs → Dos → Épaules-bras → Pecs → Dos → Jambes</p>
       <p><b>Chaque jour, l'app choisit selon la récupération de tes muscles :</b></p>
       <ul>
-        <li>Un muscle sollicité un jour est de nouveau prêt <b>2 jours plus tard</b>. Les muscles secondaires comptent : triceps pendant les pecs et les épaules, biceps pendant le dos, fessiers pendant les jambes.</li>
-        <li>Si les muscles de la séance suivante du cycle sont prêts, c'est elle.</li>
-        <li>Sinon, l'app intercale une séance du tour qui ne touche pas ces muscles (en général <b>Jambes</b>), ou te conseille le <b>repos</b>.</li>
+        <li>Un muscle sollicité un jour est de nouveau prêt <b>2 jours plus tard</b>. Une sollicitation secondaire compte aussi : les triceps pendant les développés, les biceps pendant les tirages et rowings, les fessiers pendant les squats.</li>
+        <li>Si les <b>muscles principaux</b> de la séance suivante du cycle sont prêts, c'est elle. Exemple : Dos le lendemain de Pecs, aucun problème.</li>
+        <li>Sinon, l'app intercale une séance « flottante », c'est-à-dire sans aucun muscle en commun avec tes autres séances (en pratique <b>Jambes</b>). Sinon, elle te conseille le <b>repos</b>. Les séances du haut du corps gardent toujours leur ordre.</li>
         <li>Séance ratée ou faite dans un autre ordre ? Tout se recalcule à partir de ce que tu as réellement fait.</li>
       </ul>
       <p class="ex-box">Lun Pecs · Mar Dos · Mer Jambes (biceps fatigués) · Jeu Épaules-bras · Ven repos (triceps) · Sam Pecs · Dim Dos…</p>
       <ul>
+        <li><b>Muscles de chaque séance</b> : affichés dans Programmes (en vert les principaux, en gris les secondaires). Si un exercice est mal classé, corrige son muscle dans Modifier. La prévision se met à jour aussitôt.</li>
+        <li><b>Un repos te paraît bizarre ?</b> Touche le jour dans le calendrier : l'app dit quel muscle bloque et pourquoi.</li>
         <li><b>Le calendrier</b> (Progrès → Séances) et la bande de la semaine montrent les séances faites et prévues. Touche un jour pour forcer un repos ou une séance.</li>
         <li><b>Le coach</b> déduit la fréquence de chaque muscle de cette prévision et adapte le nombre de séries.</li>
       </ul>`],
