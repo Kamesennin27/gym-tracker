@@ -31,7 +31,7 @@ function viewFocus() {
   const plates = usesPlates(ex.name);
   const next = a.exercises[ei + 1];
 
-  let h = `<div class="focus">
+  let h = `<div class="focus"><div class="focus-bg" style="background-image:url(img/tete-casque.jpg)"></div>
     <div class="progress"><div style="width:${total ? 100 * done / total : 0}%"></div></div>
     <div class="focus-top">
       <button class="icon-sm" data-action="focus-nav" data-d="-1" ${ei === 0 ? 'disabled' : ''} aria-label="Exercice précédent">‹</button>

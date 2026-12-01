@@ -174,7 +174,7 @@ function syncCard() {
       <button class="btn primary" data-action="sync-on" style="margin:0">Activer la synchro</button>
     </div>`;
   const ago = s.pushedAt ? daysAgo(s.pushedAt) : 'jamais';
-  return `<div class="card sync-card on">
+  return `<div class="card sync-card on art-card">${art('duo-proche', 'faint')}
       <div class="ex-head"><b>🔄 Synchro activée</b><span class="muted" style="font-size:13px">${s.error ? '⚠️ ' + esc(s.error) : 'envoi : ' + ago}</span></div>
       <div class="code-box"><span class="muted" style="font-size:13px">Ton code ami</span><b>${fmtCode(s.code)}</b></div>
       <div class="row">

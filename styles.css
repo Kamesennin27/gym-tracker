@@ -773,3 +773,13 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 @keyframes pr-pop { from { transform: scale(.6) rotate(-3deg); opacity: 0; } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
+.banner.sm { height: 108px; }
+.banner.sm .banner-txt b { font-size: 20px; }
+.friends-empty { min-height: 150px; display: flex; align-items: center; }
+.friends-empty p { max-width: 55%; color: #cbd5d1; margin: 0; }
+.friends-empty .art { opacity: .7; width: 70%; }
+.focus { position: relative; }
+.focus > *:not(.focus-bg) { position: relative; z-index: 1; }
+.focus-bg { position: absolute; left: -16px; right: -16px; top: -12px; height: 420px; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center 20%; opacity: .16;
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent); mask-image: linear-gradient(to bottom, #000 40%, transparent); }

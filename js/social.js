@@ -161,7 +161,7 @@ function viewAmis() {
     h += socialFeedHtml();
     h += viewRankings();
   } else {
-    h += `<div class="card empty"><p>Ajoute un ami pour comparer vos records, vos courbes et vos classements 🏆</p></div>`;
+    h += `<div class="card art-card friends-empty">${art('duo-banc')}<p>Ajoute un ami pour comparer vos records, vos courbes et vos classements 🏆</p></div>`;
   }
   return h;
 }

@@ -238,9 +238,21 @@ function viewSummary(s) {
     </div>`;
 }
 
+/** Illustration d'une séance selon ses muscles principaux. */
+function programArt(p) {
+  if (!p) return 'double-biceps';
+  const m = primaryOfProgram(p);
+  if (m.has('Dos')) return 'traction';
+  if (m.has('Quadriceps') || m.has('Ischios') || m.has('Fessiers')) return 'rack';
+  if (m.has('Épaules')) return 'double-biceps-casque';
+  if (m.has('Pectoraux')) return 'double-biceps';
+  if (m.has('Biceps') || m.has('Triceps')) return 'curl';
+  return 'double-biceps';
+}
+
 function viewCheckin() {
   const c = ui.checkin, p = state.programs.find(x => x.id === c.pid), rf = readinessFactor(ckValues());
-  return `<div class="card checkin">
+  return `<div class="card checkin art-card">${art('visage-casque', 'soft')}
     <div class="summary-title">Comment tu te sens ?</div>
     <div class="muted">${p ? esc(p.name) : 'Séance libre'} · le coach ajuste les charges du jour ${helpLink('forme')}</div>
     ${READINESS.map(([k, l, opts]) => `<span class="label">${l}</span>
@@ -287,7 +299,7 @@ function viewSeanceIdle() {
     if (cy) nextIdx = state.programs.indexOf(np);
     const doneToday = state.sessions.some(s => isoOf(s.start) === td0);
     const restToday = pr && pr.get(td0) === 'rest';
-    h += `<div class="card hero art-card">${art(restToday && !doneToday ? 'repos' : 'double-biceps')}
+    h += `<div class="card hero art-card">${art(restToday && !doneToday ? 'repos' : programArt(np))}
         <div class="hero-k">${doneToday ? 'Prochaine séance · ' + nextDayLabel() : restToday ? 'Repos conseillé aujourd\'hui 😴 · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
         ${restToday && !doneToday ? `<div class="hero-why">${esc(pr.why.get(td0) || '')}. Tu peux quand même lancer la séance si tu te sens prêt.</div>` : ''}
         <div class="hero-name">${esc(np.name)}</div>
@@ -464,7 +476,7 @@ function viewProgrammes() {
       <div class="muted" style="margin-top:6px">${p.exercises.map(e => `${esc(e.name)}${e.sets && e.reps ? ` <span style="opacity:.7">${e.sets}×${repsLabel(parseReps(e.reps))}</span>` : ''}${e.superset ? ' ⇄' : ''}`).join(' · ') || 'Aucun exercice'}</div>
     </div>`).join('');
   if (state.programs.length) {
-    h = cycleCard() + h;
+    h = banner('barre-sol', 'Tes programmes', 'Cycle, volume et séances', 'sm') + cycleCard() + h;
     h += volumeCard();
     h += `<button class="btn" data-action="apply-goal">${goal().icon} Adapter séries / reps / repos (${goal().label} · volume ${vol().label.toLowerCase()})</button>`;
   } else {
@@ -569,6 +581,7 @@ function viewProgres() {
       <button class="${ui.progMode === 'exos' ? 'on' : ''}" data-action="prog-mode" data-m="exos">Exercices</button>
       <button class="${ui.progMode === 'badges' ? 'on' : ''}" data-action="prog-mode" data-m="badges">Badges</button>
     </div>`;
+  if (ui.progMode === 'vue') return banner('cercle', 'Tes progrès', 'Force, régularité, niveaux', 'sm') + seg + viewOverview();
   if (ui.progMode === 'badges') return seg + viewBadges();
   if (ui.progMode === 'exos') return seg + (ui.exDetail ? viewExDetail(ui.exDetail) : viewExList());
   if (ui.progMode === 'seances') return seg + viewSeances();
@@ -628,7 +641,7 @@ function levelsCard() {
 function viewBadges() {
   checkBadges(true);
   const B = state.badges || {}, n = BADGES.filter(b => B[b[0]]).length;
-  return `<div class="card badge-sum"><div class="big-num">${n}<span class="muted" style="font-size:20px"> / ${BADGES.length}</span></div><div class="muted">badges débloqués</div>
+  return `<div class="card badge-sum art-card">${art('cercle', 'soft')}<div class="big-num">${n}<span class="muted" style="font-size:20px"> / ${BADGES.length}</span></div><div class="muted">badges débloqués</div>
       <div class="progress" style="margin:10px 0 0"><div style="width:${100 * n / BADGES.length}%"></div></div></div>
     <div class="badges">${BADGES.map(([id, ic, name, desc]) => `<div class="badge${B[id] ? ' on' : ''}">
       <span class="b-ic">${B[id] ? ic : '🔒'}</span><b>${name}</b><small>${desc}</small>
@@ -1078,7 +1091,7 @@ function viewPoids() {
 /* ---------- Réglages ---------- */
 function viewReglages() {
   const st = state.settings;
-  return `<button class="btn" data-action="help">📖 Mode d'emploi</button>
+  return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm')}<button class="btn" data-action="help">📖 Mode d'emploi</button>
     <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
     <span class="label">Séance</span>

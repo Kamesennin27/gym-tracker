@@ -18,7 +18,7 @@ function viewCorps() {
       <button class="${m === 'mesures' ? 'on' : ''}" data-action="body-mode" data-m="mesures">Mensurations</button>
       <button class="${m === 'photos' ? 'on' : ''}" data-action="body-mode" data-m="photos">Photos</button>
     </div>`;
-  return seg + (m === 'mesures' ? viewMesures() : m === 'photos' ? viewPhotos() : viewPoids());
+  return banner('sweat', 'Ton corps', 'Poids, mensurations, photos', 'sm') + seg + (m === 'mesures' ? viewMesures() : m === 'photos' ? viewPhotos() : viewPoids());
 }
 
 /* ---------- Mensurations ---------- */
