@@ -216,3 +216,63 @@ main { padding: 12px 16px; max-width: 640px; margin: 0 auto; }
   padding: 10px 16px; border-radius: 999px; transition: .2s; max-width: 90vw; text-align: center;
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* =========================================================
+   v0.2 — mode « machine de guerre »
+   ========================================================= */
+.progress { height: 6px; background: var(--card2); border-radius: 3px; overflow: hidden; margin: -4px 0 14px; }
+.progress div { height: 100%; background: var(--accent); transition: width .3s; }
+
+.ex-tools { display: flex; align-items: center; gap: 6px; }
+.icon-sm { background: var(--card2); border: 0; border-radius: 10px; min-width: 40px; height: 36px; font-size: 20px; font-weight: 800; color: var(--muted); }
+.ex-menu { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; padding: 10px; background: var(--bg); border-radius: 12px; }
+.card.ex-done { opacity: .6; }
+.card.ss { border-left: 4px solid #60a5fa; }
+.ss-label { color: #93c5fd; font-size: 14px; margin-top: 6px; }
+.note { background: rgba(96, 165, 250, .1); color: #bfdbfe; border-radius: 10px; padding: 8px 10px; margin-top: 8px; font-size: 15px; }
+
+.set.next { box-shadow: 0 0 0 2px var(--accent) inset; }
+.set .sn { font-size: 15px; }
+.plates { margin-top: 8px; font-size: 15px; color: var(--muted); }
+.plates b { color: var(--text); }
+.warm { background: rgba(251, 146, 60, .1); border: 1px solid rgba(251, 146, 60, .3); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.warm-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.warm-row .muted { font-size: 14px; }
+
+.check-line { display: flex; align-items: center; gap: 10px; margin-top: 10px; color: #93c5fd; font-size: 15px; }
+.check-line input { width: 22px; height: 22px; accent-color: #60a5fa; }
+
+/* Objectif hebdo */
+.goal { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.goal-num { font-size: 28px; font-weight: 800; }
+.goal-num .muted { font-size: 18px; }
+.goal-dots { display: flex; gap: 6px; }
+.goal-dots span { width: 14px; height: 14px; border-radius: 50%; background: var(--card2); }
+.goal-dots span.on { background: var(--accent); }
+.streak { width: 100%; color: var(--warn); font-weight: 600; font-size: 15px; }
+
+/* Bilan de séance */
+.summary { border: 1px solid rgba(74, 222, 128, .4); }
+.summary-title { font-size: 22px; font-weight: 800; }
+.sum-grid { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin: 14px 0 10px; }
+.sum-grid .big-num { font-size: 22px; }
+.pr-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; background: rgba(251, 191, 36, .1); border-radius: 10px; padding: 10px 12px; }
+
+/* Historique */
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--card); border-radius: 12px; padding: 4px; margin-bottom: 12px; }
+.seg button { background: none; border: 0; border-radius: 9px; padding: 10px; font-weight: 600; color: var(--muted); }
+.seg button.on { background: var(--card2); color: var(--text); }
+.cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.cal-grid .dow { color: var(--muted); font-size: 12px; font-weight: 600; }
+.day { aspect-ratio: 1; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; color: var(--muted); background: none; border: 0; padding: 0; }
+.day.has { background: var(--accent); color: var(--accent-ink); }
+.day.has small { font-size: 9px; font-weight: 700; line-height: 1; max-width: 100%; overflow: hidden; }
+.day.today { box-shadow: 0 0 0 2px var(--text) inset; }
+.hist-ex { cursor: pointer; }
+.ex-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; }
+.back { background: none; border: 0; color: var(--accent); font-weight: 600; padding: 4px 0 8px; font-size: 17px; }
+.detail-title { margin: 0 0 10px; font-size: 24px; }
+.chart .lpt { fill: var(--accent); }
+.setting.col { flex-direction: column; align-items: stretch; }
+.setting.col .txt { width: 100%; text-align: left; }

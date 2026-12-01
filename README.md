@@ -2,16 +2,21 @@
 
 Une PWA perso pour suivre la musculation et le poids de corps sur iPhone. Elle fonctionne **hors connexion** et toutes les données restent sur le téléphone.
 
-## Fonctionnalités (v0.1)
+## Fonctionnalités (v0.2)
 
 **Musculation**
-- Programmes / séances (Push, Pull, Jambes… avec un modèle prêt à l'emploi), exercices avec séries × reps cible et temps de repos
-- Séance en cours : poids et reps de chaque série sont pré-remplis avec la dernière fois, et un ✓ valide la série
-- « Dernière fois » affiché sur chaque exercice
-- Suggestion de progression : si toutes les reps cibles ont été faites la dernière fois, l'app propose +2,5 kg (incrément réglable)
-- Minuteur de repos qui démarre automatiquement après chaque série validée (−15 / +15 / Passer, bip à la fin)
-- L'écran reste allumé pendant la séance (désactivable)
-- Historique des séances avec durée, nombre de séries et volume
+- Programmes / séances (modèle Push / Pull / Jambes prêt à l'emploi) : séries × reps (nombre ou fourchette « 8-12 »), repos, supersets
+- Séance en cours : charges et reps pré-remplies avec la dernière fois, un ✓ valide la série, l'app fait défiler jusqu'à la série suivante (surlignée)
+- **Double progression** : quand toutes les séries atteignent le haut de la fourchette, l'app propose +2,5 kg (incrément réglable)
+- **Records en direct** : 🏆 dès qu'une série bat ton meilleur 1RM estimé (Epley)
+- **Échauffement** calculé automatiquement à partir de la charge de travail
+- **Calculateur de disques** : disques à mettre de chaque côté (barre et disques réglables)
+- **Supersets** : pas de repos entre les exercices enchaînés, le minuteur démarre après le dernier
+- Notes par exercice (réglage machine, prise…), menu ⋯ pour déplacer, remplacer ou retirer un exercice en pleine séance
+- Minuteur de repos automatique (−15 / +15 / Passer, bip à la fin), écran maintenu allumé
+- Bilan de fin de séance : durée, volume vs la séance précédente, records battus
+- Objectif de séances par semaine et série de semaines réussies 🔥
+- Historique : calendrier mensuel, détail des séances, **fiche par exercice** (graphique du 1RM estimé, records, historique complet)
 
 **Poids de corps**
 - Saisie rapide de la pesée du jour
@@ -54,8 +59,6 @@ Ensuite, ouvrir http://localhost:8000.
 
 ## Feuille de route
 
-- [ ] Graphiques de progression par exercice, records perso, 1RM estimé
-- [ ] Calendrier, échauffements, supersets
 - [ ] Alimentation : objectifs calories / protéines, favoris, repas récurrents
 - [ ] Scan de code-barres (Open Food Facts)
 - [ ] Tableau de bord croisant force, poids de corps et apports
