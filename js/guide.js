@@ -152,6 +152,13 @@ function guideSections() {
       <p class="tip">💡 Le muscle et le type (poly / isolation) sont devinés à partir du nom. Corrige-les dans <i>Programmes → Modifier</i> si besoin.</p>`],
 
     ['amis', '🤝 Amis, duels et classements', `
+      <p><b>🔄 Synchro en temps réel (recommandé)</b> : Amis → <b>Activer la synchro</b>, puis envoie ton <b>code ami</b> (ex. TXE2-MZ3H-HC). Ton pote l'entre dans « Ajouter un ami par son code ». Ensuite tout se met à jour seul : tes progrès partent après chaque séance, ceux de tes amis arrivent quand tu ouvres l'onglet Amis (et toutes les minutes tant qu'il est ouvert).</p>
+      <ul>
+        <li><b>Fil d'activité</b> : les séances et records de tes amis des 2 dernières semaines.</li>
+        <li><b>Défi de la semaine</b> : le plus de séances, le plus gros volume ou le plus de records, en alternance chaque semaine.</li>
+        <li><b>Vie privée</b> : seul un résumé est partagé (pseudo, records, volume, séances), jamais tes photos ni tes mensurations, et seulement avec ceux qui ont ton code. « Désactiver » efface ta fiche du serveur.</li>
+      </ul>
+      <p><b>📨 Sans synchro</b>, avec un message :</p>
       <ol>
         <li>Ton ami installe l'app : <b>Amis → Inviter un ami</b> lui envoie le lien.</li>
         <li>Chacun choisit un pseudo, puis touche <b>Envoyer mes progrès</b> et envoie le message (WhatsApp, iMessage…).</li>

@@ -1144,6 +1144,7 @@ Object.assign(actions, {
     if (d.tab !== 'programmes') ui.editing = null;
     if (d.tab !== 'reglages') safeSet(KEY + ':tab', d.tab);
     render(); window.scrollTo(0, 0);
+    if (d.tab === 'amis') syncTick();
   },
 
   /* Programmes */
@@ -1342,6 +1343,7 @@ Object.assign(actions, {
     state.sessions.push({ id: a.id, programId: a.programId, name: a.name, start: a.start, end: Date.now(), exercises: exs, ...(a.readiness ? { ready: a.readiness } : {}) });
     state.active = null; stopTimer(); releaseWakeLock(); save();
     ui.summaryBadges = checkBadges();
+    pushProfile();
     ui.tab = 'seance'; ui.summary = a.id; ui.focusEi = null; ui.nextEi = null; ui.countUp = true; render(); window.scrollTo(0, 0);
     if (ui.summaryBadges.length || exs.some(e => e.sets.some(x => x.pr))) confetti();
   },
@@ -1594,6 +1596,7 @@ if (state.plan && (state.plan.days || state.plan.overrides)) {
 }
 if (state.plan && state.plan.restDays) { delete state.plan.restDays; save(); }
 if (!state.badges) checkBadges(true);
+setTimeout(() => { pushProfile(); syncTick(); }, 1500);
 render();
 if (state.active) requestWakeLock();
 

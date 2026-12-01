@@ -32,7 +32,7 @@ function buildProfile() {
   return {
     v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪',
     goal: goalKey(), at: Date.now(), bw, ex,
-    s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s)]),
+    s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
   };
 }
@@ -133,30 +133,32 @@ function viewAmis() {
         </div>
       </div>
       ${ui.emojiPick ? `<div class="emoji-grid">${EMOJIS.map(e => `<button data-action="set-emoji" data-e="${e}">${e}</button>`).join('')}</div>` : ''}
-      <button class="btn primary big" data-action="share-profile" style="margin:12px 0 8px">📤 Envoyer mes progrès</button>
+      <button class="btn ${syncOn() ? '' : 'primary big'}" data-action="share-profile" style="margin:12px 0 8px">📤 Envoyer mes progrès</button>
       <button class="btn" data-action="invite" style="margin:0">📲 Inviter un ami à installer l'app</button>
     </div>
 
-    <span class="label">Ajouter / mettre à jour un ami ${helpLink('amis')}</span>
-    <div class="card">
+    ${syncCard()}
+    <details class="card manual-add"${syncOn() ? '' : ' open'}><summary>📨 Ajouter un ami avec un message ${helpLink('amis')}</summary>
+    <div style="margin-top:10px">
       <p class="muted" style="margin-top:0">Ton ami touche « Envoyer mes progrès » et t'envoie le message. Copie-le en entier et colle-le ici. Refais-le quand tu veux pour mettre ses données à jour.</p>
       <textarea id="friend-code" class="txt" rows="3" placeholder="Colle ici le message de ton ami (GT1.…)"></textarea>
       <div class="row">
         <button class="btn small" data-action="paste-code">📋 Coller</button>
         <button class="btn small primary" data-action="add-friend" style="flex:1">Ajouter</button>
       </div>
-    </div>`;
+    </div></details>`;
 
   if (state.friends.length) {
     h += `<span class="label">Mes amis</span>` + state.friends.map(f => {
       const fs = pStats(f);
       return `<button class="card friend" data-action="open-friend" data-id="${esc(f.id)}">
         ${avatar(f)}
-        <div style="flex:1;text-align:left;min-width:0"><b>${esc(f.name)}</b>
+        <div style="flex:1;text-align:left;min-width:0"><b>${esc(f.name)}</b>${f.syncCode ? ' <span class="pill" style="font-size:11px">🔄 auto</span>' : ''}
           <div class="muted" style="font-size:14px">${(GOALS[f.goal] || GOALS.mixte).icon} ${(GOALS[f.goal] || GOALS.mixte).label} · ${plural(fs.n, 'séance')} / 30 j · màj ${daysAgo(f.at)}</div></div>
         <span class="muted">›</span>
       </button>`;
     }).join('');
+    h += socialFeedHtml();
     h += viewRankings();
   } else {
     h += `<div class="card empty"><p>Ajoute un ami pour comparer vos records, vos courbes et vos classements 🏆</p></div>`;

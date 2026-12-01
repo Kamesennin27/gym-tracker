@@ -698,3 +698,12 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .wg-grid small { color: var(--muted); font-size: 12px; }
 .wgoal.reached { border-color: rgba(250, 204, 21, .5); box-shadow: 0 0 24px rgba(250, 204, 21, .12); }
 .wg-mini { display: flex; flex-direction: column; width: 100%; text-align: left; border: 1px solid rgba(255,255,255,.045); }
+
+/* Synchro amis */
+.sync-card.on { border-color: rgba(74, 222, 128, .3); }
+.code-box { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--bg); border: 1px dashed rgba(74, 222, 128, .4); border-radius: 12px; padding: 12px; margin-top: 10px; }
+.code-box b { font-size: 26px; letter-spacing: .08em; font-variant-numeric: tabular-nums; color: var(--accent); }
+.manual-add summary { font-weight: 600; }
+.feed-row { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.feed-row:last-child { border-bottom: 0; }
+.challenge { border-color: rgba(250, 204, 21, .3); }

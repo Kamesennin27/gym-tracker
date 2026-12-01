@@ -100,3 +100,14 @@ Ensuite, ouvrir http://localhost:8000.
 - [ ] Alimentation : objectifs calories / protéines, favoris, repas récurrents
 - [ ] Scan de code-barres (Open Food Facts)
 - [ ] Tableau de bord croisant force, poids de corps et apports
+
+## Synchro entre amis (optionnelle)
+
+La synchro en temps réel utilise [Supabase](https://supabase.com) (offre gratuite) :
+
+1. Créer un projet Supabase.
+2. **Authentication → Sign In / Providers → Allow anonymous sign-ins** : activer.
+3. **SQL Editor** : coller le contenu de `supabase.sql`, puis **Run**.
+4. **Project Settings → API** : copier l'URL du projet et la clé `anon` `public` dans `js/config.js`.
+
+La clé `anon` est publique par conception. La sécurité vient des règles RLS : chacun n'écrit que sa fiche, et ne lit celles des autres que s'il connaît leur code ami.

@@ -2,17 +2,19 @@
    Stratégie « stale-while-revalidate » : on sert le cache tout de suite,
    puis on met à jour en arrière-plan (la nouvelle version s'affiche au lancement suivant).
    Change CACHE si tu ajoutes/renommes des fichiers. */
-const CACHE = 'gym-tracker-v20';
+const CACHE = 'gym-tracker-v21';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './js/core.js',
+  './js/config.js',
   './js/library.js',
   './js/coach.js',
   './js/charts.js',
   './js/fx.js',
   './js/social.js',
+  './js/sync.js',
   './js/body.js',
   './js/guide.js',
   './js/focus.js',
