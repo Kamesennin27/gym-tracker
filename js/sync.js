@@ -23,6 +23,7 @@ const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 /* ---------- Accès HTTP ---------- */
 async function sbAuth() {
+  state.sync = state.sync || { enabled: false };
   const a = state.sync.auth;
   if (a && a.exp > Date.now() + 60e3) return a.access;
   const headers = { apikey: SYNC.key, 'Content-Type': 'application/json' };
@@ -242,3 +243,105 @@ function syncTick() {
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pushProfile(); syncTick(); } });
 window.addEventListener('online', () => { pushProfile(); syncTick(); });
+
+/* =========================================================
+   Sauvegarde cloud (toutes les données, sauf photos)
+   Accès par clé de récupération : le serveur ne stocke que son empreinte SHA-256.
+   ========================================================= */
+const cleanKey = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const fmtKey = k => (k ? k.match(/.{1,4}/g).join('-') : '');
+function newRecoveryKey() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return [...b].map(x => CODE_ALPHA[x % CODE_ALPHA.length]).join('');
+}
+async function keyHash(k) {
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gymtracker:' + cleanKey(k)));
+  return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('');
+}
+function backupPayload() {
+  const s = JSON.parse(JSON.stringify(state));
+  if (s.sync) delete s.sync.auth;
+  return { v: 1, at: Date.now(), app: APP_VERSION, state: s };
+}
+let backingUp = null;
+async function cloudBackup(force = false) {
+  const c = state.cloud;
+  if (!c || !c.key || !syncConfigured() || !navigator.onLine) return;
+  if (!force && c.at && Date.now() - c.at < 2 * 60e3) return;
+  if (backingUp) return backingUp;
+  backingUp = (async () => {
+    try {
+      await sb('/rest/v1/rpc/save_backup', { method: 'POST', body: JSON.stringify({ key_hash: await keyHash(c.key), payload: backupPayload() }) });
+      state.cloud.at = Date.now(); state.cloud.error = null; save();
+    } catch (e) { state.cloud.error = e.message; save(); }
+    finally { backingUp = null; }
+  })();
+  return backingUp;
+}
+async function cloudRestore(rawKey) {
+  const key = cleanKey(rawKey);
+  if (key.length !== 16) { toast('Clé invalide (16 caractères)', 3000); return; }
+  let rows;
+  try { rows = await sb('/rest/v1/rpc/load_backup', { method: 'POST', body: JSON.stringify({ key_hash: await keyHash(key) }) }) || []; }
+  catch (e) { toast(e.message, 3500); return; }
+  if (!rows.length || !rows[0].data || !rows[0].data.state) { toast('Aucune sauvegarde avec cette clé', 3500); return; }
+  const S = rows[0].data.state;
+  if (!confirm(`Sauvegarde du ${fmtDate(rows[0].updated_at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} :\n${plural((S.sessions || []).length, 'séance')}, ${plural((S.programs || []).length, 'programme')}, ${plural((S.weights || []).length, 'pesée')}.\n\nRemplacer les données de ce téléphone ?`)) return;
+  const auth = state.sync && state.sync.auth;
+  state = hydrate(S);
+  state.cloud = { key, at: Date.now() };
+  // sur un nouveau téléphone, le compte invisible change : nouveau code ami, on prévient ses amis
+  if (state.sync && state.sync.enabled) {
+    state.sync = { ...state.sync, auth, code: newFriendCode(), pushedAt: null };
+    save();
+    await pushProfile();
+    state.friends.filter(f => f.syncCode).forEach(f => declareFollow(f.syncCode));
+  } else { state.sync = { ...(state.sync || {}), auth }; save(); }
+  ui.tab = 'seance'; render(); window.scrollTo(0, 0);
+  toast('Données restaurées ✅', 3000);
+}
+
+function cloudCard() {
+  if (!syncConfigured()) return '';
+  const c = state.cloud;
+  if (!c || !c.key) return `<span class="label">☁️ Sauvegarde cloud</span><div class="card art-card">${art('rack', 'faint')}
+      <p class="muted" style="margin-top:0;font-size:14px">Sauvegarde automatique de toutes tes données (séances, programmes, pesées, mensurations, badges, amis) après chaque séance. Nouveau téléphone ? Tu restaures tout avec ta clé. Les photos restent sur le téléphone.</p>
+      <button class="btn primary" data-action="cloud-on" style="margin:0 0 8px">☁️ Activer la sauvegarde cloud</button>
+      <button class="btn ghost" data-action="cloud-restore" style="margin:0">Restaurer depuis le cloud</button></div>`;
+  return `<span class="label">☁️ Sauvegarde cloud</span><div class="card cloud-on">
+      <div class="ex-head"><b>✅ Sauvegarde automatique</b><span class="muted" style="font-size:13px">${c.error ? '⚠️ ' + esc(c.error) : c.at ? daysAgo(c.at) + ' ' + new Date(c.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'jamais'}</span></div>
+      <div class="code-box"><span class="muted" style="font-size:13px">Ta clé de récupération</span>
+        <b class="key">${ui.showKey ? fmtKey(c.key) : '••••-••••-••••-' + c.key.slice(12)}</b>
+        <span class="muted" style="font-size:12px">À garder précieusement (capture d'écran, Notes…)</span></div>
+      <div class="row">
+        <button class="btn small" data-action="cloud-show" style="flex:1">${ui.showKey ? 'Masquer' : 'Afficher'} la clé</button>
+        <button class="btn small" data-action="cloud-copy">📋 Copier</button>
+        <button class="btn small primary" data-action="cloud-now">Sauvegarder</button>
+      </div>
+      <details style="margin-top:10px"><summary class="muted" style="font-size:13px">Options</summary>
+        <button class="btn small ghost" data-action="cloud-restore" style="margin-top:8px;width:100%">Restaurer une autre sauvegarde</button>
+        <button class="btn small ghost danger" data-action="cloud-off" style="margin-top:8px;width:100%">Désactiver la sauvegarde cloud</button></details>
+    </div>`;
+}
+
+Object.assign(actions, {
+  async 'cloud-on'() {
+    state.cloud = { key: newRecoveryKey(), at: null };
+    ui.showKey = true; save(); render();
+    await cloudBackup(true); render();
+    alert(`☁️ Sauvegarde cloud activée.\n\nTa clé de récupération :\n${fmtKey(state.cloud.key)}\n\nFais une capture d'écran ou note-la : c'est le seul moyen de retrouver tes données sur un autre téléphone.`);
+  },
+  'cloud-show'() { ui.showKey = !ui.showKey; render(); },
+  async 'cloud-copy'() { try { await navigator.clipboard.writeText(fmtKey(state.cloud.key)); toast('Clé copiée 📋'); } catch (e) { prompt('Ta clé :', fmtKey(state.cloud.key)); } },
+  async 'cloud-now'() { await cloudBackup(true); render(); toast(state.cloud.error ? '⚠️ ' + state.cloud.error : 'Sauvegardé ☁️'); },
+  'cloud-off'() {
+    if (!confirm('Désactiver la sauvegarde automatique ? (La dernière copie reste récupérable avec ta clé.)')) return;
+    state.cloud = null; save(); render();
+  },
+  async 'cloud-restore'() {
+    const k = prompt('Entre ta clé de récupération (XXXX-XXXX-XXXX-XXXX) :');
+    if (k) await cloudRestore(k);
+  },
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') cloudBackup(); });

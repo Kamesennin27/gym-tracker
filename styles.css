@@ -795,3 +795,6 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 /* Bannières d'onglets : compromis taille / fondu */
 .banner.sm { background-size: 68% auto; }
 .banner.sm::after { background: linear-gradient(to right, #050607 25%, rgba(5, 6, 7, .55) 48%, rgba(5, 6, 7, 0) 75%), linear-gradient(to top, rgba(5, 6, 7, .5), transparent 40%); }
+
+.cloud-on { border-color: rgba(74, 222, 128, .3); }
+.code-box b.key { font-size: 20px; letter-spacing: .06em; }

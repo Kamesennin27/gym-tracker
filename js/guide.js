@@ -213,7 +213,8 @@ function guideSections() {
 
     ['data', '💾 Données, mises à jour, sauvegarde', `
       <ul>
-        <li>Tout est stocké <b>uniquement sur ton téléphone</b>, sans compte. L'app marche hors connexion.</li>
+        <li><b>☁️ Sauvegarde cloud</b> (⚙︎) : une fois activée, toutes tes données sont sauvegardées automatiquement après chaque séance et quand tu quittes l'app. Garde ta <b>clé de récupération</b> (capture d'écran) : sur un nouveau téléphone, « Restaurer depuis le cloud » avec cette clé remet tout en place. Les photos ne sont pas incluses.</li>
+        <li>Sans sauvegarde cloud, tout est stocké <b>uniquement sur ton téléphone</b>, sans compte. L'app marche hors connexion.</li>
         <li><b>Sauvegarde</b> : ⚙︎ → <b>Exporter mes données</b> de temps en temps (dans Fichiers ou iCloud Drive). <b>Importer</b> restaure une sauvegarde.</li>
         <li><b>Mise à jour</b> : ouvre l'app avec du réseau, ferme-la complètement, rouvre-la. La version s'affiche en bas des Réglages.</li>
         <li>📸 <b>Les photos ne sont pas dans l'export</b> (trop lourdes). Pour les sauvegarder, ouvre-en une et touche <b>Partager</b> → Enregistrer l'image.</li>

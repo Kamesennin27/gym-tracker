@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.13.4';
+const APP_VERSION = '0.14.0';
 const KEY = 'gymtracker:v1';
 
 /* ---------- Utilitaires ---------- */
@@ -116,7 +116,7 @@ function hydrate(s) {
   return {
     ...d, ...s,
     profile: { ...d.profile, ...(s.profile || {}) },
-    exMeta: s.exMeta || {}, friends: s.friends || [], measures: s.measures || [],
+    exMeta: s.exMeta || {}, friends: s.friends || [], measures: s.measures || [], cloud: s.cloud || null,
     settings: { ...d.settings, ...(s.settings || {}) },
   };
 }

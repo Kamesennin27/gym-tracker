@@ -213,6 +213,7 @@ function viewOnboarding() {
       ${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc} · ${t.progs.map(p => p[0]).join(', ')}</span></button>`).join('')}
       <button class="btn ghost" data-action="new-program">Je crée mon propre programme</button>
       <button class="btn ghost" data-action="help" data-s="start">📖 Comment ça marche ?</button>
+      ${syncConfigured() ? `<button class="btn ghost" data-action="cloud-restore">☁️ J'ai déjà un compte : restaurer ma sauvegarde</button>` : ''}
     </div>`;
 }
 
@@ -1109,7 +1110,8 @@ function viewReglages() {
       <div class="setting col"><span>Disques disponibles (kg, séparés par des espaces)</span>
         <input class="txt" data-sfield="plates" value="${esc(st.plates.map(inVal).join(' '))}"></div>
     </div>
-    <span class="label">Sauvegarde</span>
+    ${cloudCard()}
+    <span class="label">Sauvegarde fichier</span>
     <div class="card">
       <p class="muted" style="margin-top:0">Les données sont stockées uniquement sur ce téléphone. Exporte-les de temps en temps (Fichiers, iCloud Drive…).</p>
       <button class="btn primary" data-action="export">Exporter mes données</button>
@@ -1356,7 +1358,7 @@ Object.assign(actions, {
     state.sessions.push({ id: a.id, programId: a.programId, name: a.name, start: a.start, end: Date.now(), exercises: exs, ...(a.readiness ? { ready: a.readiness } : {}) });
     state.active = null; stopTimer(); releaseWakeLock(); save();
     ui.summaryBadges = checkBadges();
-    pushProfile();
+    pushProfile(); cloudBackup(true);
     ui.tab = 'seance'; ui.summary = a.id; ui.focusEi = null; ui.nextEi = null; ui.countUp = true; render(); window.scrollTo(0, 0);
     if (ui.summaryBadges.length || exs.some(e => e.sets.some(x => x.pr))) confetti();
   },
