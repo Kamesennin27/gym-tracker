@@ -243,6 +243,7 @@ function viewSummary(s) {
       ${byEx.size ? `<div class="pr-list">${[...byEx].map(([n, x]) => `<div>🏆 <b>${esc(n)}</b> : ${fmt(x.w)} × ${x.r} <span class="muted">(1RM ≈ ${fmt(round(e1rm(x), 0.5))} kg)</span></div>`).join('')}</div>` : ''}
       ${(ui.summaryBadges || []).length ? `<div class="pr-list" style="background:rgba(96,165,250,.12)">${ui.summaryBadges.map(id => { const b = badgeById(id); return b ? `<div>${b[1]} Badge débloqué : <b>${b[2]}</b> <span class="muted">· ${b[3]}</span></div>` : ''; }).join('')}</div>` : ''}
       ${state.friends.length ? `<button class="btn primary" data-action="share-profile" style="margin:12px 0 0">📤 Envoyer à mes amis</button>` : ''}
+      <button class="btn story-btn" data-action="share-story" data-id="${s.id}" style="margin:10px 0 0">📸 Partager en story</button>
       <button class="btn" data-action="close-summary" style="margin:10px 0 0">OK</button>
     </div>`;
 }
@@ -300,6 +301,7 @@ function viewSeanceIdle() {
     const lastS = state.sessions[state.sessions.length - 1];
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
     let nextIdx = lastIdx >= 0 ? (lastIdx + 1) % state.programs.length : 0;
+    h += recapCard() + backupNudge();
     h += weekStrip();
     const pr = planCycle().length ? projection(14) : null, td0 = todayISO();
     const nextIso = pr ? [...pr.keys()].find(k => pr.get(k) !== 'rest') : null;
@@ -417,7 +419,7 @@ function viewSeanceActive() {
 
     h += `<section class="card ex${inSS ? ' ss' : ''}${allDone ? ' ex-done' : ''}" id="ex-${ei}">
       <div class="ex-head">
-        <div><h2>${allDone ? '✅ ' : ''}${esc(ex.name)}</h2><div class="ex-sub">${muscleOf(ex.name)} · ${isCompound(ex.name) ? 'polyarticulaire' : 'isolation'}</div></div>
+        <div><h2 class="ex-name" data-action="ex-quick" data-name="${esc(ex.name)}">${allDone ? '✅ ' : ''}${esc(ex.name)} <span class="ex-chev">›</span></h2><div class="ex-sub">${muscleOf(ex.name)} · ${isCompound(ex.name) ? 'polyarticulaire' : 'isolation'}</div></div>
         <div class="ex-tools">${rr ? `<span class="pill">${ex.targetSets || ex.sets.length} × ${repsLabel(rr)}</span>` : ''}
           <button class="icon-sm" data-action="ex-menu" data-ei="${ei}" aria-label="Options">⋯</button></div>
       </div>
@@ -761,7 +763,7 @@ function sessionCard(s, compact) {
       ${compact ? '' : `<span class="muted">${open ? '▴' : '▾'}</span>`}
     </button>
     ${open ? `<div class="hist-body">${s.exercises.map(e => `<div class="hist-ex" data-action="open-ex" data-name="${esc(e.name)}"><div>${esc(e.name)} <span class="muted">›</span></div><div class="muted">${setsStr(e.sets)}</div></div>`).join('')}
-      ${compact ? '' : `<button class="btn small ghost danger" data-action="del-session" data-id="${s.id}">Supprimer cette séance</button>`}</div>` : ''}
+      ${compact ? '' : `<div class="row"><button class="btn small" data-action="share-story" data-id="${s.id}" style="flex:1">📸 Story</button><button class="btn small ghost danger" data-action="del-session" data-id="${s.id}">Supprimer cette séance</button></div>`}</div>` : ''}
   </div>`;
 }
 
@@ -1346,10 +1348,10 @@ Object.assign(actions, {
   'ex-plates'(d) { const ex = activeEx(d); setMeta(ex.name, { plates: !usesPlates(ex.name) }); render(); },
   'ex-ss'(d) { const ex = activeEx(d); ex.superset = !ex.superset; save(); render(); },
   'ex-progress'(d) { const ex = activeEx(d); ex.menu = false; openExercise(ex.name); },
-  async 'ex-remove'(d) {
-    const ex = activeEx(d);
-    if (ex.sets.some(s => s.done) && !await askConfirm(`Retirer « ${ex.name} » et ses séries validées ?`)) return;
-    state.active.exercises.splice(+d.ei, 1); save(); render();
+  'ex-remove'(d) {
+    const i = +d.ei, ex = state.active.exercises[i];
+    state.active.exercises.splice(i, 1); save(); render();
+    toastUndo(`« ${ex.name} » retiré`, () => { if (state.active) state.active.exercises.splice(i, 0, ex); });
   },
   'add-ex-active'() { ui.addEx = true; render(); scrollToSel('.alt-panel'); },
   async finish() {
@@ -1429,9 +1431,8 @@ Object.assign(actions, {
     render(); toast(nb.includes('wgoal') ? '🎯 Objectif de poids atteint !' : 'Pesée enregistrée');
     if (nb.length) confetti();
   },
-  async 'del-weight'(d) {
-    if (!await askConfirm(`Supprimer la pesée du ${fmtDate(d.date)} ?`)) return;
-    state.weights = state.weights.filter(w => w.date !== d.date); save(); render();
+  'del-weight'(d) {
+    removeWithUndo(() => state.weights, v => { state.weights = v; }, w => w.date === d.date, `Pesée du ${fmtDate(d.date)} supprimée`);
   },
 
   /* Progrès */
@@ -1445,9 +1446,8 @@ Object.assign(actions, {
   async 'cycle-stop'() { if (!await askConfirm('Arrêter le cycle de progression ?')) return; state.settings.cycle = null; save(); render(); },
   'toggle-goalpick'() { ui.goalPick = !ui.goalPick; render(); },
   'toggle-hist'(d) { ui.openSession = ui.openSession === d.id ? null : d.id; render(); },
-  async 'del-session'(d) {
-    if (!await askConfirm('Supprimer définitivement cette séance ?')) return;
-    state.sessions = state.sessions.filter(s => s.id !== d.id); save(); render();
+  'del-session'(d) {
+    removeWithUndo(() => state.sessions, v => { state.sessions = v; }, s => s.id === d.id, 'Séance supprimée');
   },
   'cal-shift'(d) {
     const [Y, M] = (ui.calMonth || todayISO().slice(0, 7)).split('-').map(Number);
@@ -1493,6 +1493,7 @@ Object.assign(actions, {
 
   /* Réglages */
   async export() {
+    state.lastExport = Date.now(); save();
     const json = JSON.stringify({ app: 'gym-tracker', version: 3, exportedAt: new Date().toISOString(), data: state });
     const name = `gym-tracker-${todayISO()}.json`;
     const file = new File([json], name, { type: 'application/json' });

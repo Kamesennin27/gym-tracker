@@ -177,9 +177,8 @@ Object.assign(actions, {
     if (ex) Object.assign(ex.v, v); else state.measures.push({ date, v });
     save(); checkBadges(); render(); toast('Mensurations enregistrées 📏');
   },
-  async 'del-measure'(d) {
-    if (!await askConfirm(`Supprimer les mesures du ${fmtDate(d.date)} ?`)) return;
-    state.measures = state.measures.filter(m => m.date !== d.date); save(); render();
+  'del-measure'(d) {
+    removeWithUndo(() => state.measures, v => { state.measures = v; }, m => m.date === d.date, `Mesures du ${fmtDate(d.date)} supprimées`);
   },
   'pick-measure'(d) { ui.measure = d.k; render(); },
   'photo-pick'(d) {

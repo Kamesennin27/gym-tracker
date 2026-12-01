@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.15.0';
+const APP_VERSION = '0.16.0';
 const KEY = 'gymtracker:v1';
 
 /* ---------- Utilitaires ---------- */
@@ -82,6 +82,7 @@ const sessionPRs = s => sum(s.exercises.map(e => e.sets.filter(x => x.pr).length
 
 function toast(msg, ms = 2200) {
   const t = $('#toast');
+  t.classList.remove('has-undo');
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._t);
