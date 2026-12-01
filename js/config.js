@@ -7,6 +7,6 @@
    Laisser vide pour désactiver la synchro.
    ========================================================= */
 const SYNC = window.SYNC_OVERRIDE || {
-  url: '',   // ex. https://abcdefgh.supabase.co
-  key: '',   // clé « anon public » du projet
+  url: 'https://gznncepdxkpuetujzynx.supabase.co',
+  key: 'sb_publishable_o5Y4fw_UCNNf-NK6AezFLA_JcB4c_CL',   // clé publique (publishable)
 };
