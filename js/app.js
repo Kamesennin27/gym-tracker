@@ -285,7 +285,7 @@ function viewSeanceIdle() {
     if (cy) nextIdx = state.programs.indexOf(np);
     const doneToday = state.sessions.some(s => isoOf(s.start) === todayISO());
     h += `<div class="card hero">
-        <div class="hero-k">${doneToday ? 'Prochaine séance · demain ou quand tu veux' : 'Prochaine séance'}</div>
+        <div class="hero-k">${doneToday ? 'Prochaine séance · ' + nextDayLabel() : planCycle().length && isRestDay(todayISO()) ? 'Repos aujourd\'hui 😴 · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
         <div class="hero-name">${esc(np.name)}</div>
         <div class="hero-meta">${plural(np.exercises.length, 'exercice')} · ~${estMinutes(np)} min · ${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</div>
         <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}</div>
@@ -470,6 +470,18 @@ function viewProgrammes() {
   return h;
 }
 
+/** Jour de la prochaine séance projetée (« demain », « jeudi »…). */
+function nextDayLabel() {
+  const td = todayISO();
+  for (const [iso, v] of projection(14)) {
+    if (v === 'rest' || iso === td) continue;
+    const d = dayN(iso) - today();
+    return d === 1 ? 'demain' : fmtDate(iso, { weekday: 'long' });
+  }
+  return 'quand tu veux';
+}
+const DOW = [[1, 'L'], [2, 'M'], [3, 'M'], [4, 'J'], [5, 'V'], [6, 'S'], [0, 'D']];
+
 function cycleCard() {
   const c = planCycle(), nx = cycleNext();
   const opts = id => state.programs.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
@@ -483,7 +495,9 @@ function cycleCard() {
         <button class="icon-sm" data-action="cyc-del" data-i="${i}" aria-label="Retirer">✕</button>
       </div>`).join('')}
       <button class="btn small" data-action="cyc-add" style="width:100%;margin-top:6px">+ Ajouter une séance au cycle</button>
-      <div class="setting" style="margin-top:8px"><span>Séances par semaine, en moyenne</span><input data-sfield="weeklyGoal" inputmode="numeric" value="${state.settings.weeklyGoal}"></div>
+      <span class="label" style="margin-top:14px">Jours de repos habituels</span>
+      <div class="rest-days">${DOW.map(([d, l]) => `<button class="${((state.plan && state.plan.restDays) || []).includes(d) ? 'on' : ''}" data-action="rest-day" data-d="${d}">${l}</button>`).join('')}</div>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">Les séances du cycle s'enchaînent sur les autres jours. Si tu rates une séance, tout se décale d'un jour. Pour un repos ponctuel, touche le jour dans le calendrier (Progrès → Séances).</p>
       ${nx ? `<p class="muted" style="font-size:13px;margin:4px 0 0">Prochaine : <b style="color:var(--accent)">${esc(state.programs.find(p => p.id === nx.pid).name)}</b> (étape ${nx.i + 1}/${c.length})</p>` : ''}
     </div>`;
 }
@@ -732,13 +746,16 @@ function calendar() {
   const first = Date.UTC(Y, M - 1, 1);
   const nDays = new Date(Date.UTC(Y, M, 0)).getUTCDate();
   const offset = (new Date(first).getUTCDay() + 6) % 7;
-  const byDay = sessionsByDay(), td = todayISO();
+  const byDay = sessionsByDay(), td = todayISO(), proj = projection(120);
+  const pname = id => { const p = state.programs.find(x => x.id === id); return p ? p.name : ''; };
   let cells = '';
   for (let i = 0; i < offset; i++) cells += '<span></span>';
   for (let d = 1; d <= nDays; d++) {
-    const iso = `${m}-${String(d).padStart(2, '0')}`, ss = byDay.get(iso);
-    cells += `<button class="day ${ss ? 'done' : ''}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}" data-action="cal-day" data-iso="${iso}">
-      <b>${d}</b>${ss ? `<small>${esc(ss.map(s => s.name.slice(0, 4)).join('+'))}</small>` : ''}</button>`;
+    const iso = `${m}-${String(d).padStart(2, '0')}`, ss = byDay.get(iso), pj = proj.get(iso);
+    const k = ss ? 'done' : pj === 'rest' ? 'rest' : pj ? 'plan' : '';
+    const lbl = ss ? ss.map(s => s.name.slice(0, 4)).join('+') : pj === 'rest' ? '😴' : pj ? pname(pj).slice(0, 4) : '';
+    cells += `<button class="day ${k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}" data-action="cal-day" data-iso="${iso}">
+      <b>${d}</b>${lbl ? `<small>${esc(lbl)}</small>` : ''}</button>`;
   }
   const label = new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const count = state.sessions.filter(s => isoOf(s.start).startsWith(m)).length;
@@ -747,29 +764,42 @@ function calendar() {
       <div><b style="text-transform:capitalize">${label}</b><div class="muted" style="font-size:13px;text-align:center">${plural(count, 'séance')}</div></div>
       <button class="icon-sm" data-action="cal-shift" data-d="1">›</button></div>
     <div class="cal-grid">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(x => `<span class="dow">${x}</span>`).join('')}${cells}</div>
+    ${planCycle().length ? `<div class="cal-legend"><span><i class="lg done"></i>faite</span><span><i class="lg plan"></i>prévue</span><span>😴 repos</span><span class="muted">Touche un jour pour le passer en repos</span></div>`
+      : `<p class="muted" style="font-size:13px;margin:10px 0 0">Crée ton cycle (Programmes → Mon cycle) pour voir tes prochaines séances ici.</p>`}
   </div>
-  ${ui.calDay ? dayPanel(ui.calDay, byDay) : ''}`;
+  ${ui.calDay ? dayPanel(ui.calDay, byDay, proj) : ''}`;
 }
 
-function dayPanel(iso, byDay) {
-  const ss = byDay.get(iso) || [], td = todayISO();
+function dayPanel(iso, byDay, proj = projection(120)) {
+  const ss = byDay.get(iso) || [], td = todayISO(), pj = proj.get(iso);
+  const p = pj && pj !== 'rest' ? state.programs.find(x => x.id === pj) : null;
   const title = fmtDate(iso, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, c => c.toUpperCase());
-  return `<div class="card day-panel" id="day-panel">
-    <div class="ex-head"><h2>${title}${iso === td ? ' · aujourd\'hui' : ''}</h2><button class="icon-sm" data-action="cal-day" data-iso="${iso}" aria-label="Fermer">✕</button></div>
-    ${ss.length ? ss.map(s => `<button class="prog-row" data-action="cal-open" data-id="${s.id}" style="margin-top:8px">
-      <div><b>✅ ${esc(s.name)}</b><div class="muted" style="font-size:13px">${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')} · ${fmtK(sessionVolume(s))}</div></div><span class="muted">›</span></button>`).join('')
-      : `<p class="muted" style="margin:8px 0 0">Pas de séance ce jour-là.</p>`}
-  </div>`;
+  let h = `<div class="card day-panel" id="day-panel">
+    <div class="ex-head"><h2>${title}${iso === td ? ' · aujourd\'hui' : ''}</h2><button class="icon-sm" data-action="cal-day" data-iso="${iso}" aria-label="Fermer">✕</button></div>`;
+  h += ss.map(s => `<button class="prog-row" data-action="cal-open" data-id="${s.id}" style="margin-top:8px">
+      <div><b>✅ ${esc(s.name)}</b><div class="muted" style="font-size:13px">${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')} · ${fmtK(sessionVolume(s))}</div></div><span class="muted">›</span></button>`).join('');
+  if (iso >= td && planCycle().length && !ss.length) {
+    h += pj === 'rest'
+      ? `<p style="margin:8px 0 0">😴 <b>Jour de repos</b></p>
+         <button class="btn small" data-action="day-toggle" data-iso="${iso}" style="width:100%;margin-top:10px">💪 Faire une séance ce jour-là</button>`
+      : `<p style="margin:8px 0 0">Prévu : <b style="color:var(--accent)">${p ? esc(p.name) : '–'}</b></p>
+         <p class="muted" style="font-size:13px;margin:4px 0 0">Si tu ne la fais pas ce jour-là, elle passe au jour suivant et tout le reste se décale.</p>
+         ${iso === td && p && !state.active ? `<button class="btn primary glow" data-action="start" data-id="${p.id}" style="margin:10px 0 0">Commencer ${esc(p.name)} 💪</button>` : ''}
+         <button class="btn small ghost" data-action="day-toggle" data-iso="${iso}" style="width:100%;margin-top:10px">😴 Mettre ce jour en repos</button>`;
+  } else if (!ss.length) h += `<p class="muted" style="margin:8px 0 0">Pas de séance ce jour-là.</p>`;
+  return h + '</div>';
 }
 
 /** Bande des 7 jours de la semaine en cours (accueil). */
 function weekStrip() {
-  const byDay = sessionsByDay(), mon = dayN(mondayOf(todayISO())), td = todayISO();
-  if (!state.sessions.length) return '';
+  const byDay = sessionsByDay(), mon = dayN(mondayOf(todayISO())), td = todayISO(), proj = projection(8);
+  if (!state.sessions.length && !proj.size) return '';
   return `<div class="week-strip">${Array.from({ length: 7 }, (_, i) => {
-    const iso = isoFromDayN(mon + i), ss = byDay.get(iso);
-    const txt = ss ? ss[0].name.slice(0, 3) : iso > td ? '' : '·';
-    return `<button class="ws ${ss ? 'done' : ''}${iso === td ? ' today' : ''}" data-action="week-day" data-iso="${iso}">
+    const iso = isoFromDayN(mon + i), ss = byDay.get(iso), pj = proj.get(iso);
+    const p = pj && pj !== 'rest' ? state.programs.find(x => x.id === pj) : null;
+    const k = ss ? 'done' : pj === 'rest' ? 'rest' : p ? 'plan' : '';
+    const txt = ss ? ss[0].name.slice(0, 3) : pj === 'rest' ? '😴' : p ? p.name.slice(0, 3) : iso < td ? '·' : '';
+    return `<button class="ws ${k}${iso === td ? ' today' : ''}" data-action="week-day" data-iso="${iso}">
       <span class="ws-d">${['L', 'M', 'M', 'J', 'V', 'S', 'D'][i]}</span><span class="ws-n">${+iso.slice(8)}</span><span class="ws-t">${esc(txt)}</span></button>`;
   }).join('')}</div>`;
 }
@@ -1258,6 +1288,26 @@ Object.assign(actions, {
   'cal-shift'(d) {
     const [Y, M] = (ui.calMonth || todayISO().slice(0, 7)).split('-').map(Number);
     ui.calMonth = new Date(Date.UTC(Y, M - 1 + +d.d, 1)).toISOString().slice(0, 7); render();
+  },
+  'rest-day'(d) {
+    state.plan = state.plan || {};
+    const r = new Set(state.plan.restDays || []), k = +d.d;
+    r.has(k) ? r.delete(k) : r.add(k);
+    state.plan.restDays = [...r];
+    state.settings.weeklyGoal = Math.max(1, 7 - r.size);
+    save(); render();
+  },
+  'day-toggle'(d) {
+    state.plan = state.plan || {};
+    const iso = d.iso, rest = isRestDay(iso);
+    const rd = new Set(state.plan.restDates || []), wd = new Set(state.plan.workDates || []);
+    if (rest) { rd.delete(iso); state.plan.restDates = [...rd]; if (isRestDay(iso)) wd.add(iso); }
+    else { wd.delete(iso); state.plan.workDates = [...wd]; if (!isRestDay(iso)) rd.add(iso); }
+    const td = todayISO();
+    state.plan.restDates = [...rd].filter(x => x >= td);
+    state.plan.workDates = [...wd].filter(x => x >= td);
+    save(); render();
+    toast(rest ? 'Séance ajoutée ce jour-là 💪 · la suite est recalculée' : 'Repos ajouté 😴 · les séances suivantes sont décalées');
   },
   'cyc-add'() {
     state.plan = state.plan || {};

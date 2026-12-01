@@ -106,6 +106,31 @@ function perWeekOf(p) {
   const nP = state.programs.length || 1;
   return (state.settings.weeklyGoal || nP) / nP;
 }
+/** Jour de repos ? (date forcée en séance > date forcée en repos > repos habituel de la semaine) */
+function isRestDay(iso) {
+  const pl = state.plan || {};
+  if ((pl.workDates || []).includes(iso)) return false;
+  if ((pl.restDates || []).includes(iso)) return true;
+  return (pl.restDays || []).includes(new Date(iso + 'T12:00:00').getDay());
+}
+/**
+ * Projection du cycle sur les jours à venir : on part d'aujourd'hui (ou de demain si une séance
+ * est déjà faite aujourd'hui) avec la prochaine séance du cycle, en sautant les jours de repos.
+ * Une séance non faite décale donc automatiquement toute la suite d'un jour.
+ */
+function projection(days = 60) {
+  const c = planCycle(), nx = cycleNext(), out = new Map();
+  if (!c.length || !nx) return out;
+  const t0 = today(), doneToday = state.sessions.some(s => isoOf(s.start) === todayISO());
+  let i = nx.i;
+  for (let k = doneToday ? 1 : 0; k < days; k++) {
+    const iso = isoFromDayN(t0 + k);
+    if (isRestDay(iso)) { out.set(iso, 'rest'); continue; }
+    out.set(iso, c[i]); i = (i + 1) % c.length;
+  }
+  return out;
+}
+
 /** Séance suivante du cycle, déduite de ce qui a réellement été fait (on suit l'utilisateur s'il change l'ordre). */
 function cycleNext() {
   const c = planCycle();

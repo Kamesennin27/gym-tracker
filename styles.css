@@ -670,3 +670,10 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .cyc-row.next select { border-color: var(--accent); box-shadow: 0 0 10px rgba(74, 222, 128, .25); }
 .cyc-row.next .cyc-n { color: var(--accent); }
 .hero-after { color: var(--muted); font-size: 13px; margin-top: 10px; }
+
+/* Projection du cycle */
+.day.rest small { font-size: 11px; }
+.ws.rest { color: var(--muted); }
+.rest-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.rest-days button { height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); font-weight: 700; color: var(--muted); }
+.rest-days button.on { background: rgba(148, 163, 184, .25); color: var(--text); border-color: #64748b; }
