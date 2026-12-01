@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f1115">
+  <meta name="theme-color" content="#050607">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -27,7 +27,7 @@
 </head>
 <body>
   <header class="topbar">
-    <h1 id="title">Séance</h1>
+    <div class="brand"><img src="icons/icon-192.png" alt="" class="top-logo"><h1 id="title">Séance</h1></div>
     <div class="top-actions">
       <button class="icon-btn" data-action="help" aria-label="Mode d'emploi">?</button>
       <button class="icon-btn" data-action="tab" data-tab="reglages" aria-label="Réglages">⚙︎</button>
@@ -37,21 +37,28 @@
   <main id="view"></main>
 
   <div id="timer" class="timer hidden" role="timer">
-    <div class="timer-bar"><div id="timer-fill"></div></div>
     <div class="timer-row">
-      <button class="tbtn" data-action="timer-add" data-s="-15">−15</button>
-      <div id="timer-time" class="timer-time">0:00</div>
-      <button class="tbtn" data-action="timer-add" data-s="15">+15</button>
-      <button class="tbtn" data-action="timer-skip">Passer</button>
+      <div class="ring">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle id="ring-fg" class="ring-fg" cx="40" cy="40" r="34"/></svg>
+        <div id="timer-time" class="timer-time">0:00</div>
+      </div>
+      <div class="timer-side">
+        <div id="timer-next" class="timer-next">Repos</div>
+        <div class="timer-btns">
+          <button class="tbtn" data-action="timer-add" data-s="-15">−15</button>
+          <button class="tbtn" data-action="timer-add" data-s="15">+15</button>
+          <button class="tbtn" data-action="timer-skip">Passer</button>
+        </div>
+      </div>
     </div>
   </div>
 
   <nav class="tabbar">
-    <button data-action="tab" data-tab="seance"><span class="ti">🏋️</span>Séance</button>
-    <button data-action="tab" data-tab="programmes"><span class="ti">📋</span>Programmes</button>
-    <button data-action="tab" data-tab="progres"><span class="ti">📈</span>Progrès</button>
-    <button data-action="tab" data-tab="amis"><span class="ti">🤝</span>Amis</button>
-    <button data-action="tab" data-tab="poids"><span class="ti">🧍</span>Corps</button>
+    <button data-action="tab" data-tab="seance"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Séance</button>
+    <button data-action="tab" data-tab="programmes"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/></svg>Programmes</button>
+    <button data-action="tab" data-tab="progres"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M5.5 15.5l4.5-5 3.5 3 5.5-7"/><path d="M15 6.5h4v4"/></svg>Progrès</button>
+    <button data-action="tab" data-tab="amis"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.8-3.3 3-5.2 5.5-5.2s4.7 1.9 5.5 5.2"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.3c2.3-.2 4 1.3 4.7 4.2"/></svg>Amis</button>
+    <button data-action="tab" data-tab="poids"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="2.1"/><path d="M12 7.5v6.5M6.5 9.8 12 8.4l5.5 1.4M9.3 21l2.7-7 2.7 7"/></svg>Corps</button>
   </nav>
 
   <div id="toast" class="toast" aria-live="polite"></div>

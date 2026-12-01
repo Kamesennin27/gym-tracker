@@ -41,7 +41,8 @@ function guideSections() {
         <li><b>Boutons − / +</b> sous la série à faire : ±${fmt(state.settings.increment || 2.5)} kg ou ±1 rep sans ouvrir le clavier. Les séries suivantes identiques suivent automatiquement.</li>
         <li><b>🎯 Mode focus</b> : une seule série à l'écran, chiffres géants et gros boutons. Parfait téléphone posé sur le banc. L'app passe toute seule à la série et à l'exercice suivants.</li>
         <li><b>Toucher un champ</b> sélectionne la valeur : tape directement la nouvelle.</li>
-        <li><b>Minuteur</b> : il démarre après chaque ✓ (−15 / +15 / Passer). Il bipe à la fin si l'app est à l'écran et que le téléphone n'est pas en silencieux.</li>
+        <li><b>Minuteur circulaire</b> : il démarre après chaque ✓ et affiche la série suivante (« Prochaine : 80 kg × 8 »). L'anneau passe à l'orange dans les 5 dernières secondes. Il bipe à la fin si l'app est à l'écran et que le téléphone n'est pas en silencieux.</li>
+        <li><b>Exercices terminés</b> : ils se replient en une ligne pour limiter le défilement. Touche-les pour les rouvrir (ajouter une série, une dégressive…).</li>
         <li><b>🔥 Échauffement</b> : affiché d'office sur le premier gros exercice de chaque muscle. Coche les lignes au fur et à mesure.</li>
         <li><b>🔘 Disques dessinés</b> : la barre avec les disques à mettre de chaque côté, aux couleurs olympiques (règle ta barre et tes disques dans ⚙︎).</li>
         <li><b>⇄ Superset</b> : pas de repos entre les deux exercices liés ; le repos part après le dernier.</li>

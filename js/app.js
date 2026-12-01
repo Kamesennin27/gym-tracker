@@ -81,6 +81,7 @@ const scrollToEx = j => { if (j >= 0) scrollToSel(`#ex-${j} .set.next, #ex-${j}`
 
 /* ---------- Minuteur de repos ---------- */
 let timerEnd = 0, timerTotal = 0, timerFired = true, actx = null;
+const RING_C = 2 * Math.PI * 34;
 
 function unlockAudio() {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); }
@@ -113,13 +114,15 @@ function updateTimerUI() {
   const rem = Math.max(0, Math.ceil((timerEnd - now) / 1000));
   if (rem === 0) {
     el.classList.add('over');
-    $('#timer-time').textContent = "C'est reparti !";
-    $('#timer-fill').style.width = '0%';
+    $('#timer-time').textContent = 'GO';
+    $('#ring-fg').style.strokeDashoffset = RING_C;
+    el.classList.remove('ending');
     if (!timerFired) { timerFired = true; beep(); if (navigator.vibrate) navigator.vibrate([250, 100, 250]); }
   } else {
     el.classList.remove('over');
     $('#timer-time').textContent = fmtClock(rem);
-    $('#timer-fill').style.width = Math.min(100, 100 * (timerEnd - now) / (timerTotal * 1000)) + '%';
+    $('#ring-fg').style.strokeDashoffset = RING_C * (1 - Math.min(1, (timerEnd - now) / (timerTotal * 1000)));
+    el.classList.toggle('ending', rem <= 5);
   }
 }
 
@@ -144,9 +147,44 @@ function render() {
   $('#title').textContent = state.active && ui.tab === 'seance' ? 'Séance en cours' : TITLES[ui.tab];
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.tab));
   for (const k in CHART_REG) delete CHART_REG[k];
+  const view = $('#view');
+  const key = [ui.tab, ui.progMode, ui.bodyMode, ui.exDetail, ui.friend, ui.editing, !!state.active, ui.focus, !!ui.checkin, ui.summary].join('|');
+  if (key !== render.key) { view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter'); render.key = key; }
   $('#view').innerHTML = (ui.tab === 'guide' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]();
   updateTimerUI();
+  $('#timer-next').textContent = nextInfo();
+  if (ui.justDone) { const el = document.getElementById('set-' + ui.justDone); if (el) el.classList.add('pop'); ui.justDone = null; }
+  if (ui.countUp) { countUp(); ui.countUp = false; }
   if (ui.tab === 'poids' && ui.bodyMode === 'photos') fillPhotos();
+}
+
+function nextInfo() {
+  const a = state.active;
+  if (!a) return 'Repos';
+  const exs = a.exercises;
+  let ei = ui.nextEi != null && exs[ui.nextEi] && exs[ui.nextEi].sets.some(s => !s.done) ? ui.nextEi : exs.findIndex(e => e.sets.some(s => !s.done));
+  if (ei < 0) return 'Séance terminée 💪';
+  const s = exs[ei].sets.find(x => !x.done);
+  return `Prochaine : ${exs[ei].name} · ${s.w ? fmt(s.w) + ' kg × ' : ''}${s.r ?? '?'}`;
+}
+/** Anime les nombres .count (data-to) de 0 à leur valeur. */
+function countUp() {
+  document.querySelectorAll('.count').forEach(el => {
+    const to = +el.dataset.to, f = el.dataset.f, t0 = performance.now(), D = 900;
+    const show = v => { el.textContent = f === 'k' ? fmtK(v) : f === 'dur' ? fmtDur(v) : fmt(Math.round(v)); };
+    const step = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); show(to * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function ringSVG(frac, size, label, sub) {
+  const r = 42, C = 2 * Math.PI * r;
+  return `<svg class="goal-ring" viewBox="0 0 100 100" style="width:${size}px;height:${size}px">
+    <circle cx="50" cy="50" r="${r}" class="gr-bg"/><circle cx="50" cy="50" r="${r}" class="gr-fg" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${(C * (1 - Math.min(1, frac))).toFixed(1)}"/>
+    <text x="50" y="52" class="gr-t">${label}</text><text x="50" y="68" class="gr-s">${sub}</text></svg>`;
+}
+function estMinutes(p) {
+  const rest0 = state.settings.defaultRest;
+  return Math.max(10, Math.round(sum(p.exercises.map(x => (x.sets || 3) * ((x.rest || rest0) + 45))) / 60 / 5) * 5);
 }
 
 /* ---------- Séance : accueil ---------- */
@@ -188,9 +226,9 @@ function viewSummary(s) {
       <div class="summary-title">Séance terminée 💪</div>
       <div class="muted">${esc(s.name)} · ${fmtDate(s.start)}</div>
       <div class="sum-grid">
-        <div><div class="big-num">${fmtDur(s.end - s.start)}</div><div class="muted">durée</div></div>
-        <div><div class="big-num">${sessionSets(s)}</div><div class="muted">séries</div></div>
-        <div><div class="big-num">${fmtK(vol)}</div><div class="muted">soulevés</div></div>
+        <div><div class="big-num count" data-to="${s.end - s.start}" data-f="dur">${fmtDur(s.end - s.start)}</div><div class="muted">durée</div></div>
+        <div><div class="big-num count" data-to="${sessionSets(s)}">${sessionSets(s)}</div><div class="muted">séries</div></div>
+        <div><div class="big-num count" data-to="${Math.round(vol)}" data-f="k">${fmtK(vol)}</div><div class="muted">soulevés</div></div>
       </div>
       ${pvol ? `<div class="${vol >= pvol ? 'down' : 'up'}" style="text-align:center">Volume ${fmtPct((vol - pvol) / pvol)} vs la dernière ${esc(s.name)}</div>` : ''}
       ${byEx.size ? `<div class="pr-list">${[...byEx].map(([n, x]) => `<div>🏆 <b>${esc(n)}</b> : ${fmt(x.w)} × ${x.r} <span class="muted">(1RM ≈ ${fmt(round(e1rm(x), 0.5))} kg)</span></div>`).join('')}</div>` : ''}
@@ -226,10 +264,13 @@ function viewSeanceIdle() {
   if (sum_) h += viewSummary(sum_);
 
   const g = goal(), ws = weekStats();
-  h += `<div class="card goal">
-      <div><div class="muted">Cette semaine</div><div class="goal-num">${ws.now}<span class="muted"> / ${ws.goal || '–'}</span></div></div>
-      <div class="goal-dots">${Array.from({ length: Math.max(ws.goal, ws.now) }, (_, i) => `<span class="${i < ws.now ? 'on' : ''}"></span>`).join('')}</div>
-      <div class="goal-foot"><span class="chip" data-action="tab" data-tab="progres">${g.icon} ${g.label}</span>${ws.streak ? `<span class="streak">🔥 ${plural(ws.streak, 'semaine')} d'affilée</span>` : ''}</div>
+  h += `<div class="card goal2">
+      ${ringSVG(ws.goal ? ws.now / ws.goal : 0, 92, `${ws.now}/${ws.goal || '–'}`, 'séances')}
+      <div class="goal2-txt">
+        <div class="muted">Cette semaine</div>
+        <b>${ws.goal && ws.now >= ws.goal ? 'Objectif atteint 🎯' : ws.goal ? `Encore ${plural(ws.goal - ws.now, 'séance')}` : 'Pas d\'objectif'}</b>
+        <div class="goal-foot"><span class="chip" data-action="tab" data-tab="progres">${g.icon} ${g.label}</span>${ws.streak ? `<span class="streak">🔥 ${ws.streak} sem.</span>` : ''}${cycleInfo() ? `<span class="chip">🔄 S${cycleInfo().idx + 1}/${cycleInfo().weeks}</span>` : ''}</div>
+      </div>
     </div>`;
 
   if (!state.programs.length) {
@@ -238,12 +279,19 @@ function viewSeanceIdle() {
     const lastS = state.sessions[state.sessions.length - 1];
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
     const nextIdx = lastIdx >= 0 ? (lastIdx + 1) % state.programs.length : 0;
-    h += '<span class="label">Commencer une séance</span>' + state.programs.map((p, i) => {
+    const np = state.programs[nextIdx], nl = lastSessionOf(np.id);
+    h += `<div class="card hero">
+        <div class="hero-k">Prochaine séance</div>
+        <div class="hero-name">${esc(np.name)}</div>
+        <div class="hero-meta">${plural(np.exercises.length, 'exercice')} · ~${estMinutes(np)} min · ${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</div>
+        <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}</div>
+        <button class="btn primary big glow" data-action="start" data-id="${np.id}" style="margin:14px 0 0">Commencer 💪</button>
+      </div>`;
+    const others = state.programs.filter((_, i) => i !== nextIdx);
+    if (others.length) h += '<span class="label">Autres séances</span>' + others.map(p => {
       const last = lastSessionOf(p.id);
-      return `<button class="btn prog${i === nextIdx ? ' primary' : ''}" data-action="start" data-id="${p.id}">
-        <span class="prog-name">${esc(p.name)}</span>
-        <span class="muted">${plural(p.exercises.length, 'exercice')} · ${last ? 'dernière : ' + daysAgo(last.start) : 'jamais faite'}</span>
-      </button>`;
+      return `<button class="prog-row" data-action="start" data-id="${p.id}">
+        <div><b>${esc(p.name)}</b><div class="muted" style="font-size:13px">${plural(p.exercises.length, 'exercice')} · ${last ? daysAgo(last.start) : 'jamais faite'}</div></div><span class="muted">›</span></button>`;
     }).join('');
   }
   h += `<button class="btn ghost" data-action="start-free">Séance libre</button>`;
@@ -329,6 +377,13 @@ function viewSeanceActive() {
     const firstOfMuscle = !a.exercises.slice(0, ei).some(e => muscleOf(e.name) === muscleOf(ex.name));
     const showWarm = ex.warm != null ? ex.warm : (isCompound(ex.name) && firstOfMuscle && !ex.sets.some(s => s.done));
     const warm = showWarm ? warmupPlan(ex, ei, a.exercises) : [];
+    const rpePending = state.settings.askRPE && ex.lastDone != null && ex.sets[ex.lastDone] && ex.sets[ex.lastDone].done && ex.sets[ex.lastDone].rpe == null;
+    if (allDone && !ex.open && !rpePending && !ex.menu) {
+      h += `<section class="card ex ex-compact" id="ex-${ei}" data-action="ex-open" data-ei="${ei}">
+        <div class="ex-head"><h2>✅ ${esc(ex.name)}</h2><span class="muted">${ex.sets.some(s => s.pr) ? '🏆 ' : ''}${plural(ex.sets.length, 'série')} ›</span></div>
+        <div class="last">${setsStr(ex.sets)}</div></section>`;
+      return;
+    }
 
     h += `<section class="card ex${inSS ? ' ss' : ''}${allDone ? ' ex-done' : ''}" id="ex-${ei}">
       <div class="ex-head">
@@ -971,7 +1026,7 @@ Object.assign(actions, {
     s.done = !s.done;
     if (!s.done) { delete s.rpe; ex.lastDone = null; }
     recomputePR(ex);
-    if (s.done) ex.lastDone = si;
+    if (s.done) { ex.lastDone = si; ui.justDone = `${ei}-${si}`; }
     save();
     if (!s.done) { render(); return; }
     const next = state.active.exercises[ei + 1], nxtSet = ex.sets[si + 1];
@@ -982,6 +1037,7 @@ Object.assign(actions, {
     else startTimer(ex.rest || state.settings.defaultRest);
     if (s.pr) { toast(`🏆 Nouveau record ! 1RM estimé ${fmt(round(e1rm(s), 0.5))} kg`, 3500); confetti(); }
     const target = nextTarget(ei);
+    ui.nextEi = target >= 0 ? target : null;
     if (ui.focus && !state.settings.askRPE && target >= 0) ui.focusEi = target;
     render();
     if (target === -1 && !s.pr) toast('Toutes les séries sont faites 💪 Touche « Terminer »', 3000);
@@ -1012,6 +1068,7 @@ Object.assign(actions, {
   },
   'rest-now'(d) { startTimer(activeEx(d).rest || state.settings.defaultRest); },
   'ex-menu'(d) { const ex = activeEx(d); ex.menu = !ex.menu; render(); },
+  'ex-open'(d) { const ex = activeEx(d); ex.open = !ex.open; render(); },
   'ex-warm'(d) {
     const ex = activeEx(d), ei = +d.ei, a = state.active;
     const firstOfMuscle = !a.exercises.slice(0, ei).some(e => muscleOf(e.name) === muscleOf(ex.name));
@@ -1059,7 +1116,7 @@ Object.assign(actions, {
     state.sessions.push({ id: a.id, programId: a.programId, name: a.name, start: a.start, end: Date.now(), exercises: exs, ...(a.readiness ? { ready: a.readiness } : {}) });
     state.active = null; stopTimer(); releaseWakeLock(); save();
     ui.summaryBadges = checkBadges();
-    ui.tab = 'seance'; ui.summary = a.id; ui.focusEi = null; render(); window.scrollTo(0, 0);
+    ui.tab = 'seance'; ui.summary = a.id; ui.focusEi = null; ui.nextEi = null; ui.countUp = true; render(); window.scrollTo(0, 0);
     if (ui.summaryBadges.length || exs.some(e => e.sets.some(x => x.pr))) confetti();
   },
   'close-summary'() { ui.summary = null; render(); },
