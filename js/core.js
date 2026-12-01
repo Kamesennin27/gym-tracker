@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.4.0';
+const APP_VERSION = '0.5.0';
 const KEY = 'gymtracker:v1';
 
 /* ---------- Utilitaires ---------- */
@@ -73,7 +73,7 @@ function e1rm(s) {
 /** Charge réalisable pour n reps avec un 1RM donné (Epley inversé). */
 const loadFor = (oneRM, reps) => oneRM / (1 + reps / 30);
 
-const setStr = s => (s.w ? `${fmt(s.w)}×${s.r ?? '?'}` : `${s.r ?? '?'} reps`) + (s.rpe ? `@${fmt(s.rpe)}` : '') + (s.pr ? ' 🏆' : '');
+const setStr = s => (s.t === 'drop' ? '↘' : s.t === 'rp' ? 'RP ' : '') + (s.w ? `${fmt(s.w)}×${s.r ?? '?'}` : `${s.r ?? '?'} reps`) + (s.rpe ? `@${fmt(s.rpe)}` : '') + (s.pr ? ' 🏆' : '');
 const setsStr = sets => sets.map(setStr).join(' · ');
 const volumeOf = sets => sum(sets.map(s => (s.w || 0) * (s.r || 0)));
 const sessionVolume = s => sum(s.exercises.map(e => volumeOf(e.sets)));
@@ -100,6 +100,7 @@ const defaultState = () => ({
   sessions: [],   // {id, programId, name, start, end, exercises:[{name, sets:[{w, r, rpe, pr}]}]}
   active: null,   // séance en cours
   weights: [],    // {date:'AAAA-MM-JJ', kg}
+  measures: [],   // {date, v:{bras, taille…}}
   exMeta: {},     // nom normalisé → {note, plates, muscle}
   friends: [],    // profils partagés par les amis (voir social.js)
   settings: defaultSettings(),
@@ -110,7 +111,7 @@ function hydrate(s) {
   return {
     ...d, ...s,
     profile: { ...d.profile, ...(s.profile || {}) },
-    exMeta: s.exMeta || {}, friends: s.friends || [],
+    exMeta: s.exMeta || {}, friends: s.friends || [], measures: s.measures || [],
     settings: { ...d.settings, ...(s.settings || {}) },
   };
 }

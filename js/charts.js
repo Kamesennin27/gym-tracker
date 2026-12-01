@@ -5,6 +5,9 @@
    ========================================================= */
 
 const COLORS = ['#4ade80', '#60a5fa', '#fb923c', '#f472b6', '#facc15', '#a78bfa'];
+/** Graphiques affichés (pour les info-bulles) ; vidé à chaque rendu. */
+const CHART_REG = {};
+let chartSeq = 0;
 
 /**
  * series: [{label, pts:[{x:dayN, y}], kind:'line'|'dots', color}]
@@ -34,12 +37,15 @@ function chart({ series, aria = '', yFmt = fmt1, height = 180 }) {
     const pts = s.pts.length < 30 ? s.pts.map(p => `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="3" fill="${c}"/>`).join('') : '';
     return `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${pts}`;
   }).join('');
+  const id = 'c' + (++chartSeq);
+  CHART_REG[id] = { Wd, H, yFmt, series: visible.map(s => ({ label: s.label, color: s.color || COLORS[series.indexOf(s) % COLORS.length],
+    pts: s.pts.map(p => ({ x: p.x, y: p.y, X: X(p.x), Y: Y(p.y) })) })) };
   const legend = series.filter(s => s.label).map((s, i) => {
     const c = s.color || COLORS[series.indexOf(s) % COLORS.length];
     return `<span><span class="${s.kind === 'dots' ? 'lg-dot' : 'lg-line'}" style="background:${c}"></span>${esc(s.label)}</span>`;
   }).join('');
-  return `<svg class="chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(aria)}">
-      ${grid}${body}
+  return `<svg class="chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="${esc(aria)}" data-action="chart-tap" data-c="${id}">
+      <rect x="0" y="0" width="${Wd}" height="${H}" fill="transparent"/>${grid}${body}<g class="tipg"></g>
       <text x="${L}" y="${H - 5}">${fmtDay(x0)}</text><text x="${Wd - R}" y="${H - 5}" text-anchor="end">${fmtDay(x1)}</text>
     </svg>${legend ? `<div class="legend">${legend}</div>` : ''}`;
 }

@@ -2,7 +2,13 @@
 
 Une PWA perso pour suivre la musculation et le poids de corps sur iPhone. Elle fonctionne **hors connexion** et toutes les données restent sur le téléphone.
 
-## Fonctionnalités (v0.4)
+## Fonctionnalités (v0.5)
+
+**Nouveautés v0.5**
+- Séance : boutons − / + au pouce, **mode focus** (une série à la fois, chiffres géants), séries dégressives et rest-pause, remplacement intelligent (même muscle + ton historique), bibliothèque d'exercices, disques dessinés, confettis sur les records.
+- Coach : **bilan de forme** avant la séance (charges ajustées), **cycles de 4 à 6 semaines** avec récupération planifiée, **niveaux de force** (Initié → Élite).
+- Visuel : silhouette des muscles travaillés, calendrier d'activité sur 6 mois, **25 badges**, graphiques qu'on peut toucher pour lire les valeurs, choix de la période, écran de démarrage sombre.
+- Corps : **mensurations** avec courbes et **photos de progression** avec comparaison avant / après par curseur.
 
 **Mode d'emploi intégré** : bouton « ? » en haut, 12 rubriques (démarrage, objectifs, coach, RPE, records, progrès, amis, poids, conseils, données, FAQ) et liens d'aide contextuels dans l'app.
 
@@ -73,6 +79,10 @@ Ensuite, ouvrir http://localhost:8000.
 | `js/coach.js` | Objectifs, charge conseillée, échauffement, RPE, muscles |
 | `js/charts.js` | Graphiques SVG |
 | `js/social.js` | Profil partageable, amis, comparaisons, classements |
+| `js/library.js` | Bibliothèque d'exercices, niveaux de force, badges |
+| `js/fx.js` | Disques dessinés, confettis, silhouette, calendrier, info-bulles |
+| `js/body.js` | Mensurations et photos (IndexedDB) |
+| `js/focus.js` | Mode focus |
 | `js/guide.js` | Mode d'emploi intégré |
 | `js/app.js` | Écrans, actions, démarrage |
 | `sw.js` | Service worker (cache hors ligne) |

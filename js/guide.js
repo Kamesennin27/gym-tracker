@@ -38,12 +38,16 @@ function guideSections() {
       <ul>
         <li><b>Encadré vert 🎯</b> : la charge et les reps du jour, déjà pré-remplies dans les séries.</li>
         <li><b>Série surlignée en vert</b> = celle à faire. Après ✓, l'app défile toute seule vers la suivante.</li>
+        <li><b>Boutons − / +</b> sous la série à faire : ±${fmt(state.settings.increment || 2.5)} kg ou ±1 rep sans ouvrir le clavier. Les séries suivantes identiques suivent automatiquement.</li>
+        <li><b>🎯 Mode focus</b> : une seule série à l'écran, chiffres géants et gros boutons. Parfait téléphone posé sur le banc. L'app passe toute seule à la série et à l'exercice suivants.</li>
         <li><b>Toucher un champ</b> sélectionne la valeur : tape directement la nouvelle.</li>
         <li><b>Minuteur</b> : il démarre après chaque ✓ (−15 / +15 / Passer). Il bipe à la fin si l'app est à l'écran et que le téléphone n'est pas en silencieux.</li>
         <li><b>🔥 Échauffement</b> : affiché d'office sur le premier gros exercice de chaque muscle. Coche les lignes au fur et à mesure.</li>
-        <li><b>🔘 Par côté</b> : les disques à mettre de chaque côté de la barre (règle ta barre et tes disques dans ⚙︎).</li>
+        <li><b>🔘 Disques dessinés</b> : la barre avec les disques à mettre de chaque côté, aux couleurs olympiques (règle ta barre et tes disques dans ⚙︎).</li>
         <li><b>⇄ Superset</b> : pas de repos entre les deux exercices liés ; le repos part après le dernier.</li>
-        <li><b>Menu ⋯</b> : déplacer, remplacer (machine prise), noter un réglage 📝, activer les disques ou le superset, voir la progression, retirer.</li>
+        <li><b>Menu ⋯</b> : déplacer, <b>remplacer</b> (l'app propose les exercices du même muscle avec ton historique), noter un réglage 📝, disques, superset, progression, retirer.</li>
+        <li><b>↘ Dégressive</b> (menu ⋯) : série ajoutée à −20 %, sans repos. <b>⏸ Rest-pause</b> : 20 s de pause puis max de reps. Pour finir un muscle en fin d'exercice.</li>
+        <li><b>+ Ajouter un exercice</b> : choisis un muscle, puis un exercice de la bibliothèque ou de ton historique.</li>
         <li><b>+ Série / − Série</b> pour ajuster le nombre de séries à la volée.</li>
       </ul>
       <p class="tip">💡 L'écran reste allumé pendant la séance et tout est sauvegardé en continu : tu peux quitter l'app et revenir, rien n'est perdu.</p>`],
@@ -60,6 +64,20 @@ function guideSections() {
       </ul>
       <p>Le coach <b>propose</b>, tu décides : si la charge te paraît trop lourde ou trop légère, modifie-la simplement dans la série.</p>
       <p>L'incrément (2,5 kg par défaut) se règle dans ⚙︎. Mets 1 ou 2 kg si ta salle a des petits disques ou des haltères de 2 en 2.</p>`],
+
+    ['forme', '🔋 Bilan de forme et cycles', `
+      <p><b>Bilan de forme</b> : avant chaque séance, 3 touches (sommeil, énergie, courbatures).</p>
+      <ul>
+        <li>Forme basse → charges −5 %. Très basse → −10 %. Mieux vaut une bonne séance un peu plus légère qu'une séance ratée.</li>
+        <li>Grosse forme → le coach t'encourage à tenter une rep de plus.</li>
+        <li>Désactivable dans ⚙︎.</li>
+      </ul>
+      <p><b>Cycles de progression</b> (Progrès → Vue → Objectif) : choisis 4, 5 ou 6 semaines.</p>
+      <ul>
+        <li>Les premières semaines, l'effort visé monte progressivement (RPE −1 → +0,5 par rapport à ton objectif).</li>
+        <li>La dernière semaine est une <b>récupération</b> : charges −10 %, ~40 % de séries en moins, loin de l'échec.</li>
+        <li>Puis le cycle recommence, avec des charges plus hautes. C'est la façon la plus sûre de progresser longtemps sans se cramer.</li>
+      </ul>`],
 
     ['rpe', '📊 Le RPE (difficulté ressentie)', `
       <p>Après chaque série, note combien de reps tu aurais encore pu faire <b>proprement</b> :</p>
@@ -83,10 +101,19 @@ function guideSections() {
       </ul>
       <p class="tip">💡 L'estimation est fiable jusqu'à ~10-12 reps. Au-delà, elle sert surtout à suivre la tendance.</p>`],
 
+    ['levels', '🏅 Niveaux de force et badges', `
+      <p><b>Niveaux</b> : sur le squat, le développé couché, le soulevé de terre, le développé militaire et le rowing barre, ton 1RM estimé est comparé à ton poids de corps. Ça te situe : Initié → Débutant → Novice → Intermédiaire → Avancé → Élite.</p>
+      <p>La barre montre ta progression vers le niveau suivant et combien de kg il te manque. Choisis les standards hommes ou femmes. Il faut avoir noté ton poids (onglet Corps).</p>
+      <p class="tip">💡 Repère : Intermédiaire au couché = ton poids de corps, au squat = 1,5×, au soulevé = 1,75× (standards hommes).</p>
+      <p><b>Badges</b> (Progrès → Badges) : ${BADGES.length} trophées à débloquer, comme la régularité, les records, les tonnes soulevées ou le Club des 100 au couché. Les nouveaux s'affichent dans le bilan de fin de séance, avec des confettis 🎉.</p>`],
+
     ['progres', '📈 L\'onglet Progrès', `
       <ul>
         <li><b>Mouvements clés</b> : tes exercices les plus fréquents, avec 1RM actuel, évolution sur 30 jours et mini-courbe. Touche pour la fiche complète.</li>
+        <li><b>Régularité</b> : calendrier des 6 derniers mois, une case par jour, plus c'est vert plus le volume est gros.</li>
+        <li><b>Graphiques</b> : touche une courbe pour lire la valeur exacte, choisis la période (1M, 3M, 6M, 1A, Tout).</li>
         <li><b>Volume par semaine</b> (tonnes soulevées) et <b>séances par semaine</b> : la régularité est le premier moteur de progrès.</li>
+        <li><b>Silhouette</b> : chaque muscle est coloré selon tes séries de la semaine (gris = rien, vert = dans la zone, jaune = beaucoup). Touche un muscle pour le détail.</li>
         <li><b>Séries par muscle</b> : la zone verte est le volume hebdomadaire recommandé pour ton objectif. En dessous = sous-entraîné, au-dessus ⚠ = risque de mal récupérer.</li>
         <li><b>Stagnations</b> : exercices sans record depuis 3 séances. Si beaucoup bloquent en même temps, fais une semaine de deload.</li>
         <li><b>Séances</b> : calendrier du mois et détail de chaque séance. <b>Exercices</b> : la liste avec une fiche par exercice.</li>
@@ -108,13 +135,15 @@ function guideSections() {
       <p class="tip">💡 Pour être comparés, utilisez les <b>mêmes noms d'exercices</b>. Les accents et les pluriels sont tolérés (« Tractions » = « traction »).</p>
       <p>Il n'y a pas de serveur : le code contient seulement un résumé de tes performances, et chacun garde ses données sur son téléphone.</p>`],
 
-    ['poids', '⚖️ Poids de corps', `
+    ['corps', '🧍 Corps : poids, mensurations, photos', `
+      <p><b>Poids</b></p>
       <ul>
         <li>Pèse-toi <b>le matin, à jeun, après les toilettes</b>, idéalement tous les jours ou presque.</li>
-        <li>Regarde la <b>moyenne sur 7 jours</b>, pas la pesée du jour : l'eau et le sel font varier le poids de ±1 kg d'un jour à l'autre.</li>
-        <li>Repères : en prise de masse, vise environ <b>+0,25 à 0,5 % du poids par semaine</b> ; en sèche, <b>−0,5 à 1 %</b>.</li>
-        <li>Ton poids sert aussi au <b>classement relatif</b> entre amis.</li>
-      </ul>`],
+        <li>Regarde la <b>moyenne sur 7 jours</b>, pas la pesée du jour : l'eau et le sel font varier le poids de ±1 kg.</li>
+        <li>Repères : prise de masse ≈ <b>+0,25 à 0,5 %</b> du poids par semaine ; sèche ≈ <b>−0,5 à 1 %</b>.</li>
+      </ul>
+      <p><b>Mensurations</b> : bras, épaules, poitrine, taille, hanches, cuisse, mollet, cou. Mesure toutes les 2 à 4 semaines, à froid, au même endroit. La taille qui reste stable pendant que les bras grossissent, c'est une prise de masse propre.</p>
+      <p><b>Photos</b> : face, profil, dos. Même lumière, même endroit, même heure. Touche 2 photos pour les comparer avec le curseur avant / après. Le miroir ment moins que la balance 😉</p>`],
 
     ['tips', '🔥 Progresser au maximum', `
       <ul>
@@ -133,6 +162,7 @@ function guideSections() {
         <li>Tout est stocké <b>uniquement sur ton téléphone</b>, sans compte. L'app marche hors connexion.</li>
         <li><b>Sauvegarde</b> : ⚙︎ → <b>Exporter mes données</b> de temps en temps (dans Fichiers ou iCloud Drive). <b>Importer</b> restaure une sauvegarde.</li>
         <li><b>Mise à jour</b> : ouvre l'app avec du réseau, ferme-la complètement, rouvre-la. La version s'affiche en bas des Réglages.</li>
+        <li>📸 <b>Les photos ne sont pas dans l'export</b> (trop lourdes). Pour les sauvegarder, ouvre-en une et touche <b>Partager</b> → Enregistrer l'image.</li>
         <li>⚠️ <b>Ne supprime pas l'icône</b> pour réinstaller : sur iPhone, ça efface les données. Exporte d'abord si tu dois le faire.</li>
       </ul>`],
 

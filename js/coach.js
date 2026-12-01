@@ -64,6 +64,8 @@ const MUSCLE_RULES = [
 function muscleOf(name) {
   const m = meta(name);
   if (m.muscle) return m.muscle;
+  const lm = LIB_MUSCLE.get(keyEx(name));
+  if (lm) return lm;
   const r = MUSCLE_RULES.find(([, re]) => re.test(name));
   return r ? r[0] : 'Autre';
 }
@@ -114,7 +116,7 @@ function plateauOf(name, H = exHistory(name)) {
  *  - new / bw: première fois / poids du corps
  */
 function prescribe(name, rr, nSets) {
-  const g = goal(), rir = 10 - g.rpe, step = stepFor();
+  const g = { ...goal(), rpe: targetRPE() }, rir = 10 - g.rpe, step = stepFor();
   rr = rr || parseReps(presetFor(name, false).reps);
   const H = exHistory(name);
   if (!H.length) {
@@ -187,7 +189,9 @@ function warmupPlan(ex, ei, exercises) {
 /* ---------- Autorégulation ---------- */
 /** Après un RPE trop haut/bas, ajuste les séries restantes (≈ 3 % par point d'écart). */
 function autoregulate(ex, s) {
-  const diff = s.rpe - goal().rpe;
+  const c = cycleInfo();
+  if (c && c.deload) return null;
+  const diff = s.rpe - targetRPE();
   if (Math.abs(diff) < 1 || !s.w) return null;
   const nw = round(s.w * (1 - 0.03 * diff), stepFor());
   if (nw === s.w || nw <= 0) return null;
@@ -238,4 +242,97 @@ function applyGoalToPrograms() {
     p.exercises.forEach((x, i) => { const pr = presetFor(x.name, i === firstComp); x.sets = pr.sets; x.reps = pr.reps; x.rest = pr.rest; });
   });
   save();
+}
+
+/* ---------- Cycles (mésocycles) ---------- */
+/** {idx, weeks, deload, off, n} : semaine en cours du cycle, décalage de RPE, n° du cycle. */
+function cycleInfo() {
+  const c = state.settings.cycle;
+  if (!c) return null;
+  const weeks = c.weeks || 5, w = Math.floor((today() - c.start) / 7);
+  const idx = ((w % weeks) + weeks) % weeks, build = weeks - 1, deload = idx === weeks - 1;
+  const off = deload ? -1.5 : build <= 1 ? 0 : round(-1 + 1.5 * idx / (build - 1), 0.5);
+  return { idx, weeks, deload, off, n: Math.floor(w / weeks) + 1 };
+}
+/** RPE visé aujourd'hui : celui de l'objectif, modulé par la semaine du cycle. */
+function targetRPE() {
+  const c = cycleInfo();
+  return Math.min(9.5, goal().rpe + (c ? c.off : 0));
+}
+
+/* ---------- Bilan de forme ---------- */
+const READINESS = [
+  ['sleep', 'Sommeil', [['😴', 'Mauvais', -1], ['😐', 'Moyen', 0], ['😃', 'Bon', 1]]],
+  ['energy', 'Énergie', [['🪫', 'Basse', -1], ['🙂', 'Normale', 0], ['⚡', 'Haute', 1]]],
+  ['sore', 'Courbatures', [['🥵', 'Fortes', -1], ['🤏', 'Légères', 0], ['✅', 'Aucune', 0]]],
+];
+function readinessFactor(r) {
+  if (!r) return { f: 1, s: 0 };
+  const s = (r.sleep || 0) + (r.energy || 0) + (r.sore || 0);
+  if (s <= -3) return { f: 0.9, s, txt: 'Forme très basse : charges −10 % aujourd\'hui. Technique et régularité avant tout.' };
+  if (s === -2) return { f: 0.95, s, txt: 'Forme basse : charges −5 % aujourd\'hui.' };
+  if (s >= 2) return { f: 1, s, up: true, txt: 'Grosse forme : tente une rep de plus que prévu si la technique suit !' };
+  return { f: 1, s };
+}
+
+/* ---------- Niveaux de force ---------- */
+function bodyweightNow() {
+  const W = [...state.weights].sort((a, b) => (a.date < b.date ? -1 : 1)), t = today();
+  const last7 = W.filter(w => dayN(w.date) > t - 7).map(w => w.kg);
+  return last7.length ? sum(last7) / last7.length : (W.length ? W[W.length - 1].kg : null);
+}
+function strengthLevel(key, e1, bw, sex) {
+  const st = STANDARDS[key];
+  if (!st || !bw || !e1) return null;
+  const th = st[sex === 'F' ? 'F' : 'H'], ratio = e1 / bw;
+  const idx = th.filter(t => ratio >= t).length;
+  const next = idx < th.length ? th[idx] * bw : null, prev = idx > 0 ? th[idx - 1] * bw : 0;
+  return { idx, name: LEVEL_NAMES[idx], ratio, next, nextName: LEVEL_NAMES[idx + 1], toNext: next ? next - e1 : 0, pct: next ? Math.max(0, Math.min(1, (e1 - prev) / (next - prev))) : 1 };
+}
+
+/* ---------- Badges ---------- */
+function badgeStats() {
+  const ss = state.sessions, top = {};
+  let prs = 0, vol = 0, early = 0, night = 0;
+  ss.forEach(s => {
+    const h = new Date(s.start).getHours();
+    if (h < 8) early++;
+    if (h >= 21) night++;
+    vol += sessionVolume(s); prs += sessionPRs(s);
+    s.exercises.forEach(e => { const k = keyEx(e.name); top[k] = Math.max(top[k] || 0, ...e.sets.map(x => ((x.r || 0) >= 1 ? x.w || 0 : 0))); });
+  });
+  let best = 0;
+  const goalN = state.settings.weeklyGoal || 0;
+  if (goalN && ss.length) {
+    const counts = new Map();
+    ss.forEach(s => { const k = dayN(mondayOf(isoOf(s.start))); counts.set(k, (counts.get(k) || 0) + 1); });
+    const first = Math.min(...counts.keys()), cur = dayN(mondayOf(todayISO()));
+    let streak = 0;
+    for (let w = first; w <= cur; w += 7) {
+      if ((counts.get(w) || 0) >= goalN) { streak++; best = Math.max(best, streak); }
+      else if (w !== cur) streak = 0;
+    }
+  }
+  return { n: ss.length, streak: best, prs, vol, top, bw: bodyweightNow(), early, night,
+    friends: state.friends.length, weighs: state.weights.length, measures: (state.measures || []).length };
+}
+/** Débloque les nouveaux badges ; renvoie leurs ids (vide si silent). */
+function checkBadges(silent) {
+  state.badges = state.badges || {};
+  const st = badgeStats(), fresh = [];
+  BADGES.forEach(([id, , , , test]) => { if (!state.badges[id] && test(st)) { state.badges[id] = Date.now(); fresh.push(id); } });
+  if (fresh.length) save();
+  return silent ? [] : fresh;
+}
+const badgeById = id => BADGES.find(b => b[0] === id);
+
+/* ---------- Remplacements ---------- */
+function alternatives(name) {
+  const m = muscleOf(name), k = keyEx(name), set = new Map();
+  (LIBRARY[m] || []).forEach(n => set.set(keyEx(n), n));
+  allExerciseNames().forEach(n => { if (muscleOf(n) === m) set.set(keyEx(n), n); });
+  set.delete(k);
+  const comp = isCompound(name);
+  const score = x => (isCompound(x.name) === comp ? 2 : 0) + (x.last ? 1 : 0);
+  return [...set.values()].map(n => ({ name: n, last: lastPerf(n) })).sort((a, b) => score(b) - score(a));
 }
