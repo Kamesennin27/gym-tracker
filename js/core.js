@@ -1,0 +1,171 @@
+'use strict';
+
+/* =========================================================
+   Gym Tracker — socle : utilitaires, données, historique
+   Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
+   ========================================================= */
+
+const APP_VERSION = '0.3.0';
+const KEY = 'gymtracker:v1';
+
+/* ---------- Utilitaires ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const int = v => { const n = num(v); return n == null ? null : Math.round(n); };
+const norm = s => String(s || '').trim().toLowerCase();
+const round = (n, step) => Math.round(n / step) * step;
+const floorTo = (n, step) => Math.floor(n / step + 1e-9) * step;
+const r1 = n => Math.round(n * 10) / 10;
+const fmt = n => n == null ? '–' : (Math.round(n * 100) / 100).toLocaleString('fr-FR');
+const fmt1 = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const fmtPct = p => `${p > 0 ? '+' : p < 0 ? '−' : '±'}${Math.abs(Math.round(p * 1000) / 10).toLocaleString('fr-FR')} %`;
+const fmtK = n => n >= 10000 ? `${(Math.round(n / 100) / 10).toLocaleString('fr-FR')} t` : `${fmt(Math.round(n))} kg`;
+const inVal = n => n == null ? '' : String(n).replace('.', ',');
+const isoOf = ts => { const d = new Date(ts); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const todayISO = () => isoOf(Date.now());
+const dayN = iso => Math.round(Date.parse(iso + 'T00:00:00Z') / 864e5);
+const today = () => dayN(todayISO());
+const isoFromDayN = n => new Date(n * 864e5).toISOString().slice(0, 10);
+const mondayOf = iso => { const n = dayN(iso); const dow = (new Date(n * 864e5).getUTCDay() + 6) % 7; return isoFromDayN(n - dow); };
+const fmtDate = (v, opts = { weekday: 'short', day: 'numeric', month: 'short' }) =>
+  new Date(typeof v === 'string' ? v + 'T12:00:00' : v).toLocaleDateString('fr-FR', opts);
+const fmtDay = (n, opts = { day: 'numeric', month: 'short' }) => fmtDate(isoFromDayN(n), opts);
+const fmtDur = ms => { const m = Math.max(0, Math.floor(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+const fmtClock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const daysAgoN = d => { const x = today() - d; return x <= 0 ? "aujourd'hui" : x === 1 ? 'hier' : `il y a ${x} j`; };
+const daysAgo = ts => daysAgoN(dayN(isoOf(ts)));
+const plural = (n, w) => `${n} ${w}${n > 1 ? 's' : ''}`;
+const sum = xs => xs.reduce((a, b) => a + b, 0);
+
+/** Clé d'exercice tolérante (accents, pluriels, ponctuation) : « Tractions » = « traction ». */
+const _keyCache = new Map();
+function keyEx(name) {
+  const n = String(name || '');
+  let k = _keyCache.get(n);
+  if (k == null) {
+    k = n.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ').trim().split(' ')
+      .map(w => (w.length > 3 ? w.replace(/s$/, '') : w)).join(' ');
+    _keyCache.set(n, k);
+  }
+  return k;
+}
+
+/** « 8 », « 8-12 », 10 → {min, max} */
+function parseReps(v) {
+  if (v == null || v === '') return null;
+  const m = String(v).match(/(\d+)\s*(?:[-–à]\s*(\d+))?/);
+  if (!m) return null;
+  const a = +m[1], b = m[2] ? +m[2] : a;
+  return { min: Math.min(a, b), max: Math.max(a, b) };
+}
+const repsLabel = rr => !rr ? '' : rr.min === rr.max ? `${rr.min}` : `${rr.min}–${rr.max}`;
+
+/** 1RM estimé (Epley). Si un RPE est noté, les reps en réserve sont comptées. */
+function e1rm(s) {
+  if (!s || !s.w || !s.r) return 0;
+  const rir = s.rpe ? Math.max(0, 10 - s.rpe) : 0;
+  const reps = s.r + rir;
+  return reps <= 1 ? s.w : s.w * (1 + Math.min(reps, 15) / 30);
+}
+/** Charge réalisable pour n reps avec un 1RM donné (Epley inversé). */
+const loadFor = (oneRM, reps) => oneRM / (1 + reps / 30);
+
+const setStr = s => (s.w ? `${fmt(s.w)}×${s.r ?? '?'}` : `${s.r ?? '?'} reps`) + (s.rpe ? `@${fmt(s.rpe)}` : '') + (s.pr ? ' 🏆' : '');
+const setsStr = sets => sets.map(setStr).join(' · ');
+const volumeOf = sets => sum(sets.map(s => (s.w || 0) * (s.r || 0)));
+const sessionVolume = s => sum(s.exercises.map(e => volumeOf(e.sets)));
+const sessionSets = s => sum(s.exercises.map(e => e.sets.length));
+const sessionPRs = s => sum(s.exercises.map(e => e.sets.filter(x => x.pr).length));
+
+function toast(msg, ms = 2200) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), ms);
+}
+function hideToast() { clearTimeout(toast._t); $('#toast').classList.remove('show'); }
+
+/* ---------- Données ---------- */
+const defaultSettings = () => ({
+  defaultRest: 120, increment: 2.5, keepAwake: true, askRPE: true,
+  bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25], weeklyGoal: 4,
+});
+const defaultState = () => ({
+  profile: { id: uid(), name: '', emoji: '💪', goal: 'mixte' },
+  programs: [],   // {id, name, exercises:[{id, name, sets, reps:'8-12', rest, superset}]}
+  sessions: [],   // {id, programId, name, start, end, exercises:[{name, sets:[{w, r, rpe, pr}]}]}
+  active: null,   // séance en cours
+  weights: [],    // {date:'AAAA-MM-JJ', kg}
+  exMeta: {},     // nom normalisé → {note, plates, muscle}
+  friends: [],    // profils partagés par les amis (voir social.js)
+  settings: defaultSettings(),
+});
+
+function hydrate(s) {
+  const d = defaultState();
+  return {
+    ...d, ...s,
+    profile: { ...d.profile, ...(s.profile || {}) },
+    exMeta: s.exMeta || {}, friends: s.friends || [],
+    settings: { ...d.settings, ...(s.settings || {}) },
+  };
+}
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) return hydrate(s); }
+  catch (e) { /* données corrompues : on repart de zéro */ }
+  return defaultState();
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); }
+  catch (e) { toast('⚠️ Erreur de sauvegarde'); }
+}
+function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* rien */ } }
+
+let state = load();
+if (!state.profile.id) state.profile.id = uid();
+
+/* ---------- Métadonnées d'exercice ---------- */
+function meta(name) { return state.exMeta[norm(name)] || {}; }
+function setMeta(name, patch) { const k = norm(name); state.exMeta[k] = { ...(state.exMeta[k] || {}), ...patch }; save(); }
+
+/* ---------- Historique ---------- */
+function exHistory(name) {
+  const k = keyEx(name), out = [];
+  state.sessions.forEach(s => {
+    const e = s.exercises.find(x => keyEx(x.name) === k);
+    if (e && e.sets.length) out.push({
+      id: s.id, date: s.start, day: dayN(isoOf(s.start)), sets: e.sets,
+      best: Math.max(...e.sets.map(e1rm)), top: Math.max(...e.sets.map(x => x.w || 0)),
+      maxReps: Math.max(...e.sets.map(x => x.r || 0)), vol: volumeOf(e.sets),
+    });
+  });
+  return out;
+}
+function lastPerf(name) {
+  const h = exHistory(name);
+  return h.length ? { date: h[h.length - 1].date, sets: h[h.length - 1].sets } : null;
+}
+const bestE1RM = name => exHistory(name).reduce((m, h) => Math.max(m, h.best), 0);
+/** Niveau actuel : meilleur 1RM estimé des 3 dernières séances (plus fiable qu'un vieux record). */
+function currentE1RM(name, H = exHistory(name)) {
+  return H.length ? Math.max(...H.slice(-3).map(h => h.best)) : 0;
+}
+function lastSessionOf(programId) {
+  for (let i = state.sessions.length - 1; i >= 0; i--) if (state.sessions[i].programId === programId) return state.sessions[i];
+  return null;
+}
+function allExerciseNames() {
+  const m = new Map();
+  state.programs.forEach(p => p.exercises.forEach(e => e.name.trim() && m.set(keyEx(e.name), e.name.trim())));
+  state.sessions.forEach(s => s.exercises.forEach(e => m.set(keyEx(e.name), e.name.trim())));
+  return [...m.values()].sort((a, b) => a.localeCompare(b, 'fr'));
+}
+
+/* Registres remplis par les autres fichiers */
+const actions = {};
+const VIEWS = {};

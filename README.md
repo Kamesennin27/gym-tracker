@@ -2,27 +2,48 @@
 
 Une PWA perso pour suivre la musculation et le poids de corps sur iPhone. Elle fonctionne **hors connexion** et toutes les données restent sur le téléphone.
 
-## Fonctionnalités (v0.2)
+## Fonctionnalités (v0.3)
 
-**Musculation**
-- Programmes / séances (modèle Push / Pull / Jambes prêt à l'emploi) : séries × reps (nombre ou fourchette « 8-12 »), repos, supersets
-- Séance en cours : charges et reps pré-remplies avec la dernière fois, un ✓ valide la série, l'app fait défiler jusqu'à la série suivante (surlignée)
-- **Double progression** : quand toutes les séries atteignent le haut de la fourchette, l'app propose +2,5 kg (incrément réglable)
-- **Records en direct** : 🏆 dès qu'une série bat ton meilleur 1RM estimé (Epley)
-- **Échauffement** calculé automatiquement à partir de la charge de travail
-- **Calculateur de disques** : disques à mettre de chaque côté (barre et disques réglables)
-- **Supersets** : pas de repos entre les exercices enchaînés, le minuteur démarre après le dernier
-- Notes par exercice (réglage machine, prise…), menu ⋯ pour déplacer, remplacer ou retirer un exercice en pleine séance
-- Minuteur de repos automatique (−15 / +15 / Passer, bip à la fin), écran maintenu allumé
-- Bilan de fin de séance : durée, volume vs la séance précédente, records battus
-- Objectif de séances par semaine et série de semaines réussies 🔥
-- Historique : calendrier mensuel, détail des séances, **fiche par exercice** (graphique du 1RM estimé, records, historique complet)
+**Coach de charge**
+- Objectif au choix : **Force** 🏋️, **Mixte** ⚡ ou **Hypertrophie** 💪. Il fixe les séries, les reps, le repos et le RPE cible, et peut adapter tous les programmes en un toucher.
+- **Charge conseillée** à chaque exercice, pré-remplie dans les séries :
+  - double progression : +1 rep jusqu'au haut de la fourchette, puis +2,5 kg (+5 kg si le RPE était bas) ;
+  - recalcul depuis le 1RM estimé quand la fourchette change (changement d'objectif) ;
+  - deload automatique à −10 % en cas de stagnation sur 3 séances.
+- **RPE** après chaque série. S'il est trop haut ou trop bas, les séries suivantes sont réajustées (≈ 3 % par point).
+- **Échauffement** selon l'objectif :
+  - série d'approche seulement si le muscle est déjà chaud ;
+  - lignes à cocher ;
+  - disques par côté.
+- **Tableau des charges** pour 1 à 15 reps (record réel, max théorique, charge au RPE cible).
 
-**Poids de corps**
-- Saisie rapide de la pesée du jour
-- Moyenne sur 7 jours et écart avec les 7 jours précédents
-- Graphique sur 90 jours (pesées + moyenne glissante)
-- Moyennes hebdomadaires
+**En séance**
+- Série suivante surlignée avec défilement automatique, minuteur de repos et supersets.
+- Records 🏆 en direct, notes par exercice, menu ⋯ (déplacer, remplacer, retirer).
+- Écran maintenu allumé.
+
+**Progrès**
+- Vue d'ensemble :
+  - mouvements clés avec 1RM actuel, évolution sur 30 jours et mini-courbe ;
+  - volume et séances par semaine ;
+  - **séries par muscle** comparées à la zone recommandée pour l'objectif ;
+  - stagnations ;
+  - records récents.
+- Calendrier, détail des séances, fiche par exercice (courbes, records, historique).
+
+**Amis** 🤝
+- Profil avec pseudo et avatar.
+- **Envoyer mes progrès** génère un code compact. Tu l'envoies par message, ton ami le colle dans son app.
+- **Comparaison en duel** :
+  - séances, volume et records ;
+  - total Squat + Couché + Soulevé, en absolu et rapporté au poids de corps ;
+  - courbes 1RM superposées ;
+  - tableau des exercices en commun avec 👑.
+- **Classements** 🥇 sur chaque exercice, en absolu ou relatif au poids de corps.
+- Les courbes des amis apparaissent aussi sur tes fiches d'exercice.
+- Aucun serveur : chacun garde ses données sur son téléphone.
+
+**Poids de corps** : moyenne sur 7 jours, graphique, moyennes hebdomadaires.
 
 **Sauvegarde** : export / import JSON depuis les Réglages.
 
@@ -46,7 +67,11 @@ Ensuite, ouvrir http://localhost:8000.
 |---|---|
 | `index.html` | Squelette de la page et métadonnées iOS |
 | `styles.css` | Styles (thème sombre, gros boutons) |
-| `app.js` | Toute la logique : données, vues, actions |
+| `js/core.js` | Utilitaires, données, historique |
+| `js/coach.js` | Objectifs, charge conseillée, échauffement, RPE, muscles |
+| `js/charts.js` | Graphiques SVG |
+| `js/social.js` | Profil partageable, amis, comparaisons, classements |
+| `js/app.js` | Écrans, actions, démarrage |
 | `sw.js` | Service worker (cache hors ligne) |
 | `manifest.webmanifest` | Nom, icônes, mode plein écran |
 

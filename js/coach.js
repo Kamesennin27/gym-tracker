@@ -1,0 +1,241 @@
+'use strict';
+
+/* =========================================================
+   Coach : objectifs, charge conseillée, échauffement,
+   autorégulation au RPE, stagnation, muscles, disques.
+   ========================================================= */
+
+/* ---------- Objectifs ---------- */
+const GOALS = {
+  force: {
+    label: 'Force', icon: '🏋️', rpe: 8,
+    desc: 'Charges lourdes, peu de reps, longs repos. Pour soulever le plus lourd possible.',
+    main: { sets: 5, reps: '3-5', rest: 240 },
+    compound: { sets: 4, reps: '5-7', rest: 180 },
+    isolation: { sets: 3, reps: '8-10', rest: 90 },
+    weekly: [6, 10],
+    warm: [[0, 10], [0.4, 5], [0.6, 3], [0.75, 2], [0.85, 1]],
+  },
+  mixte: {
+    label: 'Mixte', icon: '⚡', rpe: 8,
+    desc: 'Lourd sur les gros mouvements, volume sur le reste : force ET muscle.',
+    main: { sets: 4, reps: '4-6', rest: 210 },
+    compound: { sets: 3, reps: '6-10', rest: 150 },
+    isolation: { sets: 3, reps: '10-12', rest: 90 },
+    weekly: [8, 15],
+    warm: [[0, 10], [0.45, 6], [0.65, 3], [0.8, 2]],
+  },
+  hypertrophie: {
+    label: 'Hypertrophie', icon: '💪', rpe: 8.5,
+    desc: 'Plus de volume, reps modérées, repos plus courts. Pour prendre du muscle.',
+    main: { sets: 4, reps: '6-8', rest: 180 },
+    compound: { sets: 3, reps: '8-12', rest: 120 },
+    isolation: { sets: 3, reps: '12-15', rest: 75 },
+    weekly: [10, 20],
+    warm: [[0, 10], [0.5, 8], [0.75, 3]],
+  },
+};
+const goalKey = () => (GOALS[state.profile.goal] ? state.profile.goal : 'mixte');
+const goal = () => GOALS[goalKey()];
+const rirTxt = rir => rir <= 0 ? 'aucune rep' : `${fmt(rir)} rep${rir > 1 ? 's' : ''}`;
+
+/* ---------- Types d'exercices ---------- */
+const ISO_RE = /curl|extension|[ée]l[ée]vation|[ée]cart[ée]|oiseau|face ?pull|mollet|calf|crunch|abdo|kickback|pull[- ]?over|shrug|gainage|adduct|abduct|butterfly|pec ?deck|lat[ée]ral|relev[ée]/i;
+const COMP_RE = /couch[ée]|squat|soulev|militaire|deadlift|rowing|traction|dips|presse|fente|hip ?thrust|d[ée]velopp[ée]|tirage|pompe|overhead|bench|press|row|pull[- ]?up|chin|good ?morning/i;
+function isCompound(name) {
+  const m = meta(name);
+  if (m.compound != null) return m.compound;
+  return !ISO_RE.test(name) && COMP_RE.test(name);
+}
+
+const MUSCLES = ['Pectoraux', 'Dos', 'Épaules', 'Quadriceps', 'Ischios', 'Fessiers', 'Biceps', 'Triceps', 'Mollets', 'Abdos', 'Autre'];
+const MUSCLE_RULES = [
+  ['Mollets', /mollet|calf/i],
+  ['Abdos', /crunch|abdo|gainage|planche|relev[ée] de jambe|ab wheel/i],
+  ['Fessiers', /hip ?thrust|fessier|glute|abduct|kickback fessier/i],
+  ['Ischios', /leg ?curl|roumain|rdl|good ?morning|ischio|nordic/i],
+  ['Quadriceps', /squat|presse|leg ?ext|fente|hack|goblet|quadri/i],
+  ['Épaules', /militaire|overhead|[ée]l[ée]vation|oiseau|face ?pull|arnold|[ée]paule|shoulder|lat[ée]ral/i],
+  ['Triceps', /triceps|barre front|skull|kickback|extension/i],
+  ['Biceps', /curl|biceps|marteau|hammer/i],
+  ['Pectoraux', /couch[ée]|bench|pec|[ée]cart[ée]|dips|pompe|inclin[ée]|d[ée]clin[ée]|chest|butterfly/i],
+  ['Dos', /traction|rowing|tirage|soulev|deadlift|pull[- ]?over|pull[- ]?up|chin|row|dos|shrug/i],
+];
+function muscleOf(name) {
+  const m = meta(name);
+  if (m.muscle) return m.muscle;
+  const r = MUSCLE_RULES.find(([, re]) => re.test(name));
+  return r ? r[0] : 'Autre';
+}
+
+function presetFor(name, isMain) {
+  const g = goal();
+  return isMain ? g.main : isCompound(name) ? g.compound : g.isolation;
+}
+
+/* ---------- Disques ---------- */
+const BARBELL_RE = /barre|couch[ée]|squat|soulev|militaire|deadlift|bench|hip ?thrust|front|overhead|good ?morning/i;
+function usesPlates(name) {
+  const m = meta(name);
+  return m.plates != null ? m.plates : BARBELL_RE.test(name) && !/halt[eè]re|machine|poulie|smith|guid[ée]e/i.test(name);
+}
+const stepFor = () => state.settings.increment || 2.5;
+
+function platesFor(w) {
+  const { bar, plates } = state.settings;
+  if (w == null || w < bar) return null;
+  let side = (w - bar) / 2;
+  const list = [];
+  [...plates].sort((a, b) => b - a).forEach(p => { while (side >= p - 1e-9) { list.push(p); side -= p; } });
+  return { list, approx: side > 0.01 };
+}
+function platesStr(w) {
+  const p = platesFor(w);
+  if (!p) return null;
+  return (p.list.length ? p.list.map(fmt).join(' + ') : 'barre seule') + (p.approx ? ' (≈)' : '');
+}
+
+/* ---------- Stagnation ---------- */
+/** Vrai si les 3 dernières séances n'ont pas battu le meilleur 1RM estimé d'avant. */
+function plateauOf(name, H = exHistory(name)) {
+  if (H.length < 4) return false;
+  const before = Math.max(...H.slice(0, -3).map(h => h.best));
+  const recent = Math.max(...H.slice(-3).map(h => h.best));
+  return before > 0 && recent <= before * 1.005;
+}
+
+/* ---------- Charge conseillée ---------- */
+/**
+ * Retourne {kind, w, reps, why} :
+ *  - up      : fourchette haute atteinte partout → on monte la charge
+ *  - keep    : même charge, +1 rep (double progression)
+ *  - deload  : échec + stagnation → −10 %
+ *  - calc    : reps trop éloignées de l'objectif → charge calculée depuis le 1RM estimé
+ *  - new / bw: première fois / poids du corps
+ */
+function prescribe(name, rr, nSets) {
+  const g = goal(), rir = 10 - g.rpe, step = stepFor();
+  rr = rr || parseReps(presetFor(name, false).reps);
+  const H = exHistory(name);
+  if (!H.length) {
+    return { kind: 'new', w: null, reps: rr.max,
+      why: `Première fois : prends une charge pour ${rr.max} reps en gardant ${rirTxt(rir)} en réserve (RPE ${fmt(g.rpe)}). Note le RPE, le coach calibrera la suite.` };
+  }
+  const last = H[H.length - 1], sets = last.sets;
+  if (!last.top) {
+    const minR = Math.min(...sets.map(s => s.r || 0));
+    const all = sets.every(s => (s.r || 0) >= rr.max);
+    const tgt = all ? rr.max + 1 : Math.min(rr.max, minR + 1);
+    return { kind: 'bw', w: null, reps: tgt,
+      why: all ? `${rr.max} reps partout : ajoute du lest (ceinture, haltère) ou vise ${tgt} reps.` : `Poids du corps : vise ${tgt} reps sur chaque série.` };
+  }
+  const work = sets.filter(s => s.w === last.top);
+  const avgR = sum(work.map(s => s.r || 0)) / work.length;
+  const tm = currentE1RM(name, H);
+
+  if (avgR > rr.max + 2 || avgR < rr.min - 2) {
+    const w = Math.max(step, floorTo(loadFor(tm, rr.min + rir), step));
+    return { kind: 'calc', w, reps: rr.min,
+      why: `Nouvelle fourchette (${repsLabel(rr)}) : charge calculée sur ton 1RM estimé de ${fmt(round(tm, 0.5))} kg pour ${rr.min} reps @ RPE ${fmt(g.rpe)}.` };
+  }
+  const enough = sets.length >= Math.min(nSets || 1, 10);
+  if (enough && sets.every(s => (s.r || 0) >= rr.max)) {
+    const easy = work.every(s => s.rpe && s.rpe <= g.rpe - 1.5);
+    const inc = easy ? step * 2 : step;
+    return { kind: 'up', w: last.top + inc, reps: rr.min,
+      why: `${rr.max} reps sur toutes les séries${easy ? ' et RPE bas' : ''} → +${fmt(inc)} kg, retour à ${rr.min} reps.` };
+  }
+  const failed = work.some(s => (s.r || 0) < rr.min);
+  if (failed && plateauOf(name, H)) {
+    const w = floorTo(last.top * 0.9, step);
+    return { kind: 'deload', w, reps: rr.max,
+      why: `Stagnation depuis 3 séances : deload à −10 % (${fmt(w)} kg × ${rr.max}) pour récupérer et repartir plus fort.` };
+  }
+  if (failed) {
+    return { kind: 'keep', w: last.top, reps: rr.min,
+      why: `Pas encore ${rr.min} reps partout : garde ${fmt(last.top)} kg et vise ${rr.min} reps sur chaque série.` };
+  }
+  const tgt = Math.min(rr.max, Math.min(...work.map(s => s.r || 0)) + 1);
+  return { kind: 'keep', w: last.top, reps: tgt,
+    why: `Même charge, vise ${tgt} reps par série (+1 sur ta série la plus faible). À ${rr.max} partout, on monte.` };
+}
+const KIND_TAG = {
+  up: ['up', '↑ Progression'], keep: ['keep', '= Consolider'], deload: ['deload', '↓ Deload'],
+  calc: ['calc', '⚙︎ Calculé'], new: ['new', '★ Nouveau'], bw: ['keep', 'Poids du corps'],
+};
+
+/* ---------- Échauffement ---------- */
+function warmupPlan(ex, ei, exercises) {
+  const work = Math.max(0, ...ex.sets.map(s => s.w || 0));
+  if (!work) return [];
+  const bar = state.settings.bar, withBar = usesPlates(ex.name), step = stepFor();
+  const m = muscleOf(ex.name);
+  const warmed = exercises.slice(0, ei).some(e => muscleOf(e.name) === m && e.sets.some(s => s.done));
+  const steps = (warmed || !isCompound(ex.name)) ? [[0.6, 6]] : goal().warm;
+  const out = [];
+  steps.forEach(([p, r]) => {
+    if (p === 0 && !withBar) return;
+    let w = p === 0 ? bar : round(work * p, step);
+    if (withBar && w < bar) w = bar;
+    if (w <= 0 || w >= work) return;
+    if (out.length && w <= out[out.length - 1].w) return;
+    out.push({ w, r });
+  });
+  return out;
+}
+
+/* ---------- Autorégulation ---------- */
+/** Après un RPE trop haut/bas, ajuste les séries restantes (≈ 3 % par point d'écart). */
+function autoregulate(ex, s) {
+  const diff = s.rpe - goal().rpe;
+  if (Math.abs(diff) < 1 || !s.w) return null;
+  const nw = round(s.w * (1 - 0.03 * diff), stepFor());
+  if (nw === s.w || nw <= 0) return null;
+  let changed = false;
+  ex.sets.forEach(x => { if (!x.done && x.w === s.w) { x.w = nw; changed = true; } });
+  return changed ? nw : null;
+}
+
+/* ---------- Séries par muscle ---------- */
+function weeklyMuscleSets(mondayIso = mondayOf(todayISO())) {
+  const from = dayN(mondayIso), counts = {};
+  state.sessions.forEach(s => {
+    const d = dayN(isoOf(s.start));
+    if (d < from || d >= from + 7) return;
+    s.exercises.forEach(e => { const m = muscleOf(e.name); counts[m] = (counts[m] || 0) + e.sets.length; });
+  });
+  return counts;
+}
+
+/* ---------- Modèles de programmes ---------- */
+const TEMPLATES = {
+  ppl: { label: 'Push / Pull / Jambes', desc: '3 à 6 séances par semaine', progs: [
+    ['Push', ['Développé couché', 'Développé militaire', 'Développé incliné haltères', 'Élévations latérales', 'Extension triceps poulie']],
+    ['Pull', ['Tractions', 'Rowing barre', 'Tirage horizontal', 'Face pull', 'Curl biceps']],
+    ['Jambes', ['Squat', 'Soulevé de terre roumain', 'Presse à cuisses', 'Leg curl', 'Mollets debout']]] },
+  ul: { label: 'Haut / Bas', desc: '4 séances par semaine', progs: [
+    ['Haut A', ['Développé couché', 'Rowing barre', 'Développé militaire', 'Tractions', 'Curl biceps', 'Extension triceps poulie']],
+    ['Bas A', ['Squat', 'Soulevé de terre roumain', 'Fentes', 'Leg curl', 'Mollets debout']],
+    ['Haut B', ['Développé incliné haltères', 'Tirage vertical', 'Élévations latérales', 'Rowing haltère', 'Dips']],
+    ['Bas B', ['Soulevé de terre', 'Presse à cuisses', 'Hip thrust', 'Leg extension', 'Crunch']]] },
+  fb: { label: 'Full body', desc: '3 séances par semaine', progs: [
+    ['Full A', ['Squat', 'Développé couché', 'Rowing barre', 'Élévations latérales', 'Curl biceps']],
+    ['Full B', ['Soulevé de terre', 'Développé militaire', 'Tractions', 'Fentes', 'Extension triceps poulie']],
+    ['Full C', ['Presse à cuisses', 'Développé incliné haltères', 'Tirage horizontal', 'Leg curl', 'Face pull']]] },
+};
+
+function buildProgram(name, exNames) {
+  const firstComp = exNames.findIndex(isCompound);
+  return {
+    id: uid(), name,
+    exercises: exNames.map((n, i) => { const p = presetFor(n, i === firstComp); return { id: uid(), name: n, sets: p.sets, reps: p.reps, rest: p.rest, superset: false }; }),
+  };
+}
+/** Adapte séries / reps / repos de tous les programmes à l'objectif actuel. */
+function applyGoalToPrograms() {
+  state.programs.forEach(p => {
+    const firstComp = p.exercises.findIndex(x => isCompound(x.name));
+    p.exercises.forEach((x, i) => { const pr = presetFor(x.name, i === firstComp); x.sets = pr.sets; x.reps = pr.reps; x.rest = pr.rest; });
+  });
+  save();
+}
