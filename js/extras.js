@@ -127,6 +127,9 @@ const readyIn = (last, m) => {
 /* Silhouette anatomique : viewBox 200×420, moitié gauche dessinée puis miroir */
 const ANAT_SIL = 'M100 72 L88 68 C76 71 60 72 49 79 C38 86 34 99 34 114 C32 134 33 152 35 168 C29 186 25 202 25 220 L28 238 C30 246 38 246 40 238 C44 216 50 198 55 180 C59 168 62 152 64 138 C67 154 68 174 67 198 C62 218 59 244 60 270 C60 292 62 306 64 318 C60 340 61 362 66 382 L62 396 C70 402 82 400 86 394 L86 382 C90 360 92 338 90 318 C94 298 96 278 96 258 L100 236 Z';
 /* [muscle, chemin, miroir, angle des fibres] — muscles non suivis : Cou, Avant-bras, Adducteurs */
+/* Main gauche (paume vers la cuisse, pouce côté corps), miroir pour la droite */
+const ANAT_HAND = 'M27 222 C24 229 23 237 24 245 C25 251 27 257 30 259 C32 260 34 258 34 255 L35 259 C36 261 39 260 39 257 L39.5 251 C41 247 42 241 41.5 235 L44 238 C46 240 48.5 238 47.5 235 C46 231 44.5 227 42.5 223 C39 219 31 218 27 222Z';
+const ANAT_FINGERS = 'M29.5 244 L30.5 256 M33.5 245 L34.2 256 M37.2 244 L37.8 254 M41.5 235 C40 232 38.5 230 37 229';
 const ANAT = {
   front: [
     ['Cou', 'M92 48 C90 56 88 63 84 70 L90 72 C94 64 96 56 97 50Z', true, 70],
@@ -187,16 +190,18 @@ function anatomy(side, lvl) {
       </linearGradient>${pats}
       <filter id="${id}r" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="2.2"/></filter>
     </defs>
-    <g class="anat-rim" filter="url(#${id}r)"><ellipse cx="100" cy="32" rx="16" ry="20"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/></g>
+    <g class="anat-rim" filter="url(#${id}r)"><ellipse cx="100" cy="32" rx="16" ry="20"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/><path d="${ANAT_HAND}"/>${mir(ANAT_HAND)}/></g>
     <g class="anat-base"><ellipse cx="100" cy="32" rx="16" ry="20"/><path d="M90 48 H110 V72 H90Z"/><path d="${ANAT_SIL}"/>${mir(ANAT_SIL)}/>
+      <path d="${ANAT_HAND}"/>${mir(ANAT_HAND)}/>
       <ellipse cx="88" cy="310" rx="7" ry="6"/><ellipse cx="112" cy="310" rx="7" ry="6"/></g>
     ${parts}
     <path d="M100 78 V114 M100 120 V206" class="anat-line"/>
+    <path d="${ANAT_FINGERS}" class="anat-finger"/>${mir(ANAT_FINGERS)} class="anat-finger"/>
   </svg>`;
 }
 
 function recoveryCard() {
-  if (!state.sessions.length) return '';
+  const fresh = !state.sessions.length;
   const { lvl, last } = recoveryLevels();
   const trained = Object.keys(lvl);
   // prochaine séance prévue et état de ses muscles principaux
@@ -216,16 +221,16 @@ function recoveryCard() {
       <div style="flex:1;min-width:0">
         <div class="hero-k">Récupération</div>
         <b style="font-size:18px">${np ? `Prêt pour ${esc(np.name)}` : tiredN ? `${plural(tiredN, 'muscle')} en récupération` : 'Tout est prêt'}</b>
-        <div class="muted" style="font-size:13px">${ready >= 1 ? 'Muscles reposés : fonce 💪' : ready >= 0.5 ? 'Presque prêt : échauffe-toi bien' : 'Encore fatigué : séance légère ou autre groupe'}</div>
+        <div class="muted" style="font-size:13px">${fresh ? 'Fais ta 1ʳᵉ séance : tes muscles se coloreront selon leur fatigue' : ready >= 1 ? 'Muscles reposés : fonce 💪' : ready >= 0.5 ? 'Presque prêt : échauffe-toi bien' : 'Encore fatigué : séance légère ou autre groupe'}</div>
       </div>
     </div>
-    <div class="recov-bodies">${anatomy('front', lvl)}${anatomy('back', lvl)}</div>
+    <div class="recov-bodies">${anatomy('front', fresh ? Object.fromEntries(MUSCLES.map(m => [m, 1])) : lvl)}${anatomy('back', fresh ? Object.fromEntries(MUSCLES.map(m => [m, 1])) : lvl)}</div>
     <div class="recov-scale"><span>Fatigué</span><i></i><span>Prêt</span></div>
-    <button class="recov-more" data-action="recov-toggle">${ui.recovOpen ? 'Masquer le détail ▴' : `Détail par muscle ▾`}</button>
+    ${fresh ? '' : `<button class="recov-more" data-action="recov-toggle">${ui.recovOpen ? 'Masquer le détail ▴' : `Détail par muscle ▾`}</button>
     ${ui.recovOpen ? `<div class="recov-list">${rows.map(m => `
       <div class="recov-row" data-action="recov-info" data-m="${m}"><span>${m}</span>
         <div class="recov-bar"><div style="width:${Math.max(4, lvl[m] * 100).toFixed(0)}%;background:${recColor(lvl[m])}"></div></div>
-        <b style="color:${recColor(lvl[m])}">${Math.round(lvl[m] * 100)}%</b><small>${readyIn(last, m)}</small></div>`).join('')}</div>` : ''}
+        <b style="color:${recColor(lvl[m])}">${Math.round(lvl[m] * 100)}%</b><small>${readyIn(last, m)}</small></div>`).join('')}</div>` : ''}`}
   </div>`;
 }
 

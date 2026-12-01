@@ -942,3 +942,4 @@ body::before { content: ''; position: fixed; z-index: -1; pointer-events: none; 
 .anat-base > * { fill: #232b27; stroke: #36403a; }
 .anat .mz, .anat .mz-n { stroke: rgba(0, 0, 0, .5); stroke-width: .8; stroke-linejoin: round; }
 .anat .mz-n { opacity: .9; }
+.anat-finger { fill: none; stroke: rgba(0, 0, 0, .55); stroke-width: .9; stroke-linecap: round; }
