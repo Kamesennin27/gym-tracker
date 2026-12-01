@@ -1596,7 +1596,7 @@ if (state.plan && (state.plan.days || state.plan.overrides)) {
 }
 if (state.plan && state.plan.restDays) { delete state.plan.restDays; save(); }
 if (!state.badges) checkBadges(true);
-setTimeout(() => { pushProfile(); syncTick(); }, 1500);
+setTimeout(() => { pushProfile(); syncTick(); if (syncOn() && ui.tab !== 'amis') pullFriends().then(ch => { if (ch) render(); }); }, 1500);
 render();
 if (state.active) requestWakeLock();
 

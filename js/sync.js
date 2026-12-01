@@ -74,11 +74,12 @@ async function pushProfile() {
 
 async function pullFriends(silent = true) {
   if (!syncOn() || !navigator.onLine) return false;
+  const added = await pullFollowers();
   const codes = state.friends.filter(f => f.syncCode).map(f => f.syncCode);
-  if (!codes.length) return false;
+  if (!codes.length) return added;
   try {
     const rows = await getProfiles(codes) || [];
-    let changed = false;
+    let changed = added;
     rows.forEach(row => {
       const i = state.friends.findIndex(f => f.syncCode === row.id);
       if (i < 0 || !row.data) return;
@@ -105,7 +106,36 @@ async function addFriendByCode(raw) {
     if (i >= 0) state.friends[i] = F; else state.friends.push(F);
     save(); checkBadges(); ui.friend = P.id; render(); window.scrollTo(0, 0);
     toast(`${P.name} ajouté 🤝 · synchro auto`, 3000);
+    declareFollow(code);
   } catch (e) { toast(e.message, 3000); }
+}
+
+/** Prévient le serveur qu'on a ajouté cet ami (pour qu'il nous voie aussi). Silencieux si la table n'existe pas. */
+async function declareFollow(code) {
+  try {
+    if (!state.sync.pushedAt) await pushProfile();
+    await sb('/rest/v1/follows', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      body: JSON.stringify({ from_code: state.sync.code, to_code: code }) });
+  } catch (e) { /* table absente ou hors ligne : pas grave */ }
+}
+/** Ajoute automatiquement ceux qui nous ont ajouté. */
+async function pullFollowers() {
+  let rows;
+  try { rows = await sb('/rest/v1/rpc/my_followers', { method: 'POST', body: '{}' }) || []; } catch (e) { return false; }
+  const known = new Set(state.friends.map(f => f.syncCode).filter(Boolean));
+  const fresh = rows.map(r => r.from_code).filter(c => c && c !== state.sync.code && !known.has(c));
+  if (!fresh.length) return false;
+  const profs = await getProfiles(fresh) || [];
+  profs.forEach(row => {
+    if (!row.data) return;
+    const i = state.friends.findIndex(f => f.id === row.data.id);
+    const F = { ...row.data, syncCode: row.id, syncedAt: Date.now() };
+    if (i >= 0) state.friends[i] = F; else state.friends.push(F);
+    declareFollow(row.id);
+    toast(`🤝 ${row.data.name} t'a ajouté : tu vois maintenant ses progrès`, 3500);
+  });
+  save(); checkBadges();
+  return profs.length > 0;
 }
 
 /* ---------- Fil d'activité & défi de la semaine ---------- */
