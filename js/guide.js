@@ -78,18 +78,21 @@ function guideSections() {
       <p>La carte <b>Volume prévu par semaine</b> (onglet Programmes) montre la fréquence et le total de séries de chaque muscle par rapport à la zone visée.</p>
       <p class="tip">💡 Moins de séries ne veut pas dire moins d'efforts : chaque série doit compter. Note ton RPE honnêtement, le coach ajuste les charges.</p>`],
 
-    ['planning', '🔁 Cycle de séances', `
-      <p>Pas besoin de jours fixes. Dans <b>Programmes → Mon cycle</b>, range tes séances dans l'ordre où tu les enchaînes. Une séance peut apparaître plusieurs fois :</p>
-      <p class="ex-box">1 Pecs → 2 Dos → 3 Épaules-bras → 4 Pecs → 5 Dos → 6 Jambes → on recommence</p>
+    ['planning', '🔁 Cycle et récupération', `
+      <p>Pas de jours fixes. Dans <b>Programmes → Mon cycle</b>, range tes séances dans l'ordre où tu les enchaînes (une séance peut revenir plusieurs fois) :</p>
+      <p class="ex-box">Pecs → Dos → Épaules-bras → Pecs → Dos → Jambes</p>
+      <p><b>Chaque jour, l'app choisit selon la récupération de tes muscles :</b></p>
       <ul>
-        <li><b>L'accueil</b> te propose toujours la séance suivante du cycle, quel que soit le jour, puis les deux d'après.</li>
-        <li>Si tu fais une autre séance que prévu, l'app <b>suit ce que tu as réellement fait</b> et repart de là.</li>
-        <li><b>Le coach</b> en déduit la fréquence de chaque muscle : Pecs 2 fois dans un cycle de 6 avec 6 séances par semaine, c'est 2×/semaine. Il adapte le nombre de séries en conséquence.</li>
-        <li><b>Jours de repos habituels</b> (sous le cycle) : par exemple le dimanche. Les séances s'enchaînent sur les autres jours.</li>
-        <li><b>Le calendrier</b> (Progrès → Séances) et la bande de la semaine montrent les séances faites (vert plein) et les prochaines (contour vert), posées jour après jour. Touche un jour pour le passer en repos ponctuel, ou pour remettre une séance un jour de repos.</li>
-        <li><b>Séance ratée ?</b> Rien à faire : elle est reprogrammée au jour suivant et tout se décale d'un jour.</li>
+        <li>Un muscle sollicité un jour est de nouveau prêt <b>2 jours plus tard</b>. Les muscles secondaires comptent : triceps pendant les pecs et les épaules, biceps pendant le dos, fessiers pendant les jambes.</li>
+        <li>Si les muscles de la séance suivante du cycle sont prêts, c'est elle.</li>
+        <li>Sinon, l'app intercale une séance du tour qui ne touche pas ces muscles (en général <b>Jambes</b>), ou te conseille le <b>repos</b>.</li>
+        <li>Séance ratée ou faite dans un autre ordre ? Tout se recalcule à partir de ce que tu as réellement fait.</li>
       </ul>
-      <p>Sans cycle, tu peux aussi régler « Je fais cette séance 2× par semaine » dans chaque programme.</p>`],
+      <p class="ex-box">Lun Pecs · Mar Dos · Mer Jambes (biceps fatigués) · Jeu Épaules-bras · Ven repos (triceps) · Sam Pecs · Dim Dos…</p>
+      <ul>
+        <li><b>Le calendrier</b> (Progrès → Séances) et la bande de la semaine montrent les séances faites et prévues. Touche un jour pour forcer un repos ou une séance.</li>
+        <li><b>Le coach</b> déduit la fréquence de chaque muscle de cette prévision et adapte le nombre de séries.</li>
+      </ul>`],
 
     ['forme', '🔋 Bilan de forme et cycles', `
       <p><b>Bilan de forme</b> : avant chaque séance, 3 touches (sommeil, énergie, courbatures).</p>

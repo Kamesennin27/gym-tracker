@@ -677,3 +677,6 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .rest-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .rest-days button { height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); font-weight: 700; color: var(--muted); }
 .rest-days button.on { background: rgba(148, 163, 184, .25); color: var(--text); border-color: #64748b; }
+
+.recov-note { background: rgba(74, 222, 128, .07); border: 1px solid rgba(74, 222, 128, .2); border-radius: 10px; padding: 10px 12px; font-size: 13px; color: #cbd5d1; margin-top: 12px; }
+.hero-why { color: var(--muted); font-size: 13px; margin-top: 6px; }

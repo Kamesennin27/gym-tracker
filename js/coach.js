@@ -97,39 +97,101 @@ function presetFor(name, isMain) {
 
 /** Fréquence (passages / semaine) et séries prévues par muscle, d'après les programmes et l'objectif de séances. */
 /** Cycle : ordre dans lequel on enchaîne ses séances (un programme peut y figurer plusieurs fois), sans jour fixe. */
+const perWeekKey = () => JSON.stringify([state.plan, state.sessions.length, todayISO(), state.programs.map(p => p.exercises.map(x => x.name))]);
 const planCycle = () => ((state.plan && state.plan.cycle) || []).filter(id => state.programs.some(p => p.id === id));
 /** Nombre de fois par semaine où revient un programme : cycle > réglage du programme > répartition de l'objectif. */
 function perWeekOf(p) {
   const c = planCycle();
-  if (c.length) return c.filter(id => id === p.id).length * (state.settings.weeklyGoal || c.length) / c.length;
+  if (c.length) {
+    if (!perWeekOf.cache || perWeekOf.cache.key !== perWeekKey()) {
+      const pr = projection(28), n = {};
+      pr.forEach(v => { if (v !== 'rest') n[v] = (n[v] || 0) + 1; });
+      perWeekOf.cache = { key: perWeekKey(), n };
+    }
+    return (perWeekOf.cache.n[p.id] || 0) / 4;
+  }
   if (p.perWeek) return p.perWeek;
   const nP = state.programs.length || 1;
   return (state.settings.weeklyGoal || nP) / nP;
 }
-/** Jour de repos ? (date forcée en séance > date forcée en repos > repos habituel de la semaine) */
-function isRestDay(iso) {
-  const pl = state.plan || {};
-  if ((pl.workDates || []).includes(iso)) return false;
-  if ((pl.restDates || []).includes(iso)) return true;
-  return (pl.restDays || []).includes(new Date(iso + 'T12:00:00').getDay());
+/* ---------- Récupération musculaire ---------- */
+const RECOVERY_DAYS = 2;   // un muscle sollicité un jour J est de nouveau prêt à J+2
+/** Muscles sollicités par un exercice : muscle principal + muscles secondaires évidents. */
+function musclesOfEx(name) {
+  const m = muscleOf(name), s = new Set([m]);
+  if (isCompound(name)) {
+    if (m === 'Pectoraux' || m === 'Épaules') s.add('Triceps');
+    if (m === 'Dos') s.add('Biceps');
+    if (m === 'Quadriceps' || m === 'Ischios') s.add('Fessiers');
+    if (/soulev[ée] de terre(?! roumain)|deadlift/i.test(name)) { s.add('Ischios'); s.add('Fessiers'); }
+  }
+  s.delete('Autre'); s.delete('Abdos');
+  return s;
 }
+function musclesOfProgram(p) {
+  const s = new Set();
+  p.exercises.forEach(x => musclesOfEx(x.name).forEach(m => s.add(m)));
+  return s;
+}
+/** Dernier jour (dayN) où chaque muscle a été sollicité, d'après l'historique. */
+function lastHitDays() {
+  const h = {};
+  state.sessions.forEach(s => {
+    const d = dayN(isoOf(s.start));
+    s.exercises.forEach(e => musclesOfEx(e.name).forEach(m => { h[m] = Math.max(h[m] || -1e9, d); }));
+  });
+  return h;
+}
+const notReady = (muscles, day, hits) => [...muscles].filter(m => hits[m] != null && day - hits[m] < RECOVERY_DAYS);
+
+/** Créneaux du cycle restant à faire dans le tour en cours (indices, dans l'ordre du cycle). */
+function remainingSlots() {
+  const c = planCycle(), all = () => c.map((_, i) => i);
+  let rem = all();
+  [...state.sessions].sort((a, b) => a.start - b.start).forEach(s => {
+    if (!c.includes(s.programId)) return;
+    let k = rem.findIndex(i => c[i] === s.programId);
+    if (k < 0) { rem = all(); k = rem.findIndex(i => c[i] === s.programId); }
+    rem.splice(k, 1);
+    if (!rem.length) rem = all();
+  });
+  return rem;
+}
+
 /**
- * Projection du cycle sur les jours à venir : on part d'aujourd'hui (ou de demain si une séance
- * est déjà faite aujourd'hui) avec la prochaine séance du cycle, en sautant les jours de repos.
- * Une séance non faite décale donc automatiquement toute la suite d'un jour.
+ * Prévision jour par jour : on suit l'ordre du cycle tant que les muscles sont récupérés ;
+ * sinon on intercale une séance qui ne touche pas les muscles bloqués (ex. jambes) ; sinon repos.
+ * Repos / séances forcés via le calendrier. Renvoie Map iso → id de programme | 'rest' (+ .why : iso → muscles qui récupèrent).
  */
 function projection(days = 60) {
-  const c = planCycle(), nx = cycleNext(), out = new Map();
-  if (!c.length || !nx) return out;
-  const t0 = today(), doneToday = state.sessions.some(s => isoOf(s.start) === todayISO());
-  let i = nx.i;
+  const c = planCycle(), out = new Map();
+  out.why = new Map(); out.slot = new Map();
+  if (!c.length) return out;
+  const pl = state.plan || {}, restD = pl.restDates || [], workD = pl.workDates || [];
+  const prog = id => state.programs.find(p => p.id === id);
+  const hits = lastHitDays(), t0 = today();
+  let rem = remainingSlots();
+  const doneToday = state.sessions.some(s => isoOf(s.start) === todayISO());
   for (let k = doneToday ? 1 : 0; k < days; k++) {
-    const iso = isoFromDayN(t0 + k);
-    if (isRestDay(iso)) { out.set(iso, 'rest'); continue; }
-    out.set(iso, c[i]); i = (i + 1) % c.length;
+    const d = t0 + k, iso = isoFromDayN(d);
+    if (!rem.length) rem = c.map((_, i) => i);
+    if (restD.includes(iso)) { out.set(iso, 'rest'); out.why.set(iso, 'repos choisi'); continue; }
+    const first = rem[0], fp = prog(c[first]), block = musclesOfProgram(fp);
+    const tired = notReady(block, d, hits);
+    let pick = tired.length ? null : first;
+    if (pick == null) pick = rem.slice(1).find(i => {
+      const ms = musclesOfProgram(prog(c[i]));
+      return !notReady(ms, d, hits).length && ![...ms].some(m => block.has(m));
+    }) ?? null;
+    if (pick == null && workD.includes(iso)) pick = first;
+    if (pick == null) { out.set(iso, 'rest'); out.why.set(iso, tired.join(', ') + ' en récupération'); continue; }
+    out.set(iso, c[pick]); out.slot.set(iso, pick);
+    rem = rem.filter(i => i !== pick);
+    musclesOfProgram(prog(c[pick])).forEach(m => { hits[m] = d; });
   }
   return out;
 }
+const isRestDay = iso => projection(Math.max(1, dayN(iso) - today() + 1)).get(iso) === 'rest';
 
 /** Séance suivante du cycle, déduite de ce qui a réellement été fait (on suit l'utilisateur s'il change l'ordre). */
 function cycleNext() {

@@ -280,12 +280,16 @@ function viewSeanceIdle() {
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
     let nextIdx = lastIdx >= 0 ? (lastIdx + 1) % state.programs.length : 0;
     h += weekStrip();
-    const cy = cycleNext();
+    const pr = planCycle().length ? projection(14) : null, td0 = todayISO();
+    const nextIso = pr ? [...pr.keys()].find(k => pr.get(k) !== 'rest') : null;
+    const cy = nextIso ? { pid: pr.get(nextIso), after: [...pr.keys()].filter(k => k > nextIso && pr.get(k) !== 'rest').slice(0, 2).map(k => pr.get(k)) } : null;
     const np = cy ? state.programs.find(p => p.id === cy.pid) : state.programs[nextIdx], nl = lastSessionOf(np.id);
     if (cy) nextIdx = state.programs.indexOf(np);
-    const doneToday = state.sessions.some(s => isoOf(s.start) === todayISO());
+    const doneToday = state.sessions.some(s => isoOf(s.start) === td0);
+    const restToday = pr && pr.get(td0) === 'rest';
     h += `<div class="card hero">
-        <div class="hero-k">${doneToday ? 'Prochaine séance · ' + nextDayLabel() : planCycle().length && isRestDay(todayISO()) ? 'Repos aujourd\'hui 😴 · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
+        <div class="hero-k">${doneToday ? 'Prochaine séance · ' + nextDayLabel() : restToday ? 'Repos conseillé aujourd\'hui 😴 · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
+        ${restToday && !doneToday ? `<div class="hero-why">${esc(pr.why.get(td0) || '')}. Tu peux quand même lancer la séance si tu te sens prêt.</div>` : ''}
         <div class="hero-name">${esc(np.name)}</div>
         <div class="hero-meta">${plural(np.exercises.length, 'exercice')} · ~${estMinutes(np)} min · ${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</div>
         <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}</div>
@@ -480,10 +484,10 @@ function nextDayLabel() {
   }
   return 'quand tu veux';
 }
-const DOW = [[1, 'L'], [2, 'M'], [3, 'M'], [4, 'J'], [5, 'V'], [6, 'S'], [0, 'D']];
 
 function cycleCard() {
-  const c = planCycle(), nx = cycleNext();
+  const c = planCycle(), pr = projection(3), firstIso = [...pr.keys()].find(k => pr.get(k) !== 'rest');
+  const nx = firstIso != null ? { i: pr.slot.get(firstIso), pid: pr.get(firstIso) } : null;
   const opts = id => state.programs.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   return `<span class="label">🔁 Mon cycle ${helpLink('planning')}</span>
     <div class="card plan">
@@ -495,9 +499,8 @@ function cycleCard() {
         <button class="icon-sm" data-action="cyc-del" data-i="${i}" aria-label="Retirer">✕</button>
       </div>`).join('')}
       <button class="btn small" data-action="cyc-add" style="width:100%;margin-top:6px">+ Ajouter une séance au cycle</button>
-      <span class="label" style="margin-top:14px">Jours de repos habituels</span>
-      <div class="rest-days">${DOW.map(([d, l]) => `<button class="${((state.plan && state.plan.restDays) || []).includes(d) ? 'on' : ''}" data-action="rest-day" data-d="${d}">${l}</button>`).join('')}</div>
-      <p class="muted" style="font-size:13px;margin:6px 0 0">Les séances du cycle s'enchaînent sur les autres jours. Si tu rates une séance, tout se décale d'un jour. Pour un repos ponctuel, touche le jour dans le calendrier (Progrès → Séances).</p>
+      ${c.length ? `<div class="recov-note">🧠 <b>Planning selon la récupération</b> : chaque jour, l'app suit ton cycle si les muscles sont récupérés (${RECOVERY_DAYS} jours, triceps et biceps compris). Sinon elle intercale une séance qui ne les touche pas (ex. jambes), ou te conseille le repos. Une séance ratée ? Tout se recalcule.</div>
+      <p class="muted" style="font-size:13px;margin:8px 0 0">Rythme prévu : <b style="color:var(--text)">~${fmt(Math.round(sum(state.programs.map(perWeekOf)) * 10) / 10)} séances / semaine</b>. Repos ou séance forcés : touche le jour dans le calendrier (Progrès → Séances).</p>` : ''}
       ${nx ? `<p class="muted" style="font-size:13px;margin:4px 0 0">Prochaine : <b style="color:var(--accent)">${esc(state.programs.find(p => p.id === nx.pid).name)}</b> (étape ${nx.i + 1}/${c.length})</p>` : ''}
     </div>`;
 }
@@ -780,10 +783,10 @@ function dayPanel(iso, byDay, proj = projection(120)) {
       <div><b>✅ ${esc(s.name)}</b><div class="muted" style="font-size:13px">${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')} · ${fmtK(sessionVolume(s))}</div></div><span class="muted">›</span></button>`).join('');
   if (iso >= td && planCycle().length && !ss.length) {
     h += pj === 'rest'
-      ? `<p style="margin:8px 0 0">😴 <b>Jour de repos</b></p>
-         <button class="btn small" data-action="day-toggle" data-iso="${iso}" style="width:100%;margin-top:10px">💪 Faire une séance ce jour-là</button>`
+      ? `<p style="margin:8px 0 0">😴 <b>Repos</b> <span class="muted">· ${esc(proj.why.get(iso) || '')}</span></p>
+         <button class="btn small" data-action="day-toggle" data-iso="${iso}" style="width:100%;margin-top:10px">💪 Faire une séance ce jour-là quand même</button>`
       : `<p style="margin:8px 0 0">Prévu : <b style="color:var(--accent)">${p ? esc(p.name) : '–'}</b></p>
-         <p class="muted" style="font-size:13px;margin:4px 0 0">Si tu ne la fais pas ce jour-là, elle passe au jour suivant et tout le reste se décale.</p>
+         <p class="muted" style="font-size:13px;margin:4px 0 0">Choisie selon ton cycle et la récupération de tes muscles. Si tu ne la fais pas ce jour-là, tout se recalcule.</p>
          ${iso === td && p && !state.active ? `<button class="btn primary glow" data-action="start" data-id="${p.id}" style="margin:10px 0 0">Commencer ${esc(p.name)} 💪</button>` : ''}
          <button class="btn small ghost" data-action="day-toggle" data-iso="${iso}" style="width:100%;margin-top:10px">😴 Mettre ce jour en repos</button>`;
   } else if (!ss.length) h += `<p class="muted" style="margin:8px 0 0">Pas de séance ce jour-là.</p>`;
@@ -1289,25 +1292,16 @@ Object.assign(actions, {
     const [Y, M] = (ui.calMonth || todayISO().slice(0, 7)).split('-').map(Number);
     ui.calMonth = new Date(Date.UTC(Y, M - 1 + +d.d, 1)).toISOString().slice(0, 7); render();
   },
-  'rest-day'(d) {
-    state.plan = state.plan || {};
-    const r = new Set(state.plan.restDays || []), k = +d.d;
-    r.has(k) ? r.delete(k) : r.add(k);
-    state.plan.restDays = [...r];
-    state.settings.weeklyGoal = Math.max(1, 7 - r.size);
-    save(); render();
-  },
   'day-toggle'(d) {
     state.plan = state.plan || {};
-    const iso = d.iso, rest = isRestDay(iso);
+    const iso = d.iso, td = todayISO();
     const rd = new Set(state.plan.restDates || []), wd = new Set(state.plan.workDates || []);
-    if (rest) { rd.delete(iso); state.plan.restDates = [...rd]; if (isRestDay(iso)) wd.add(iso); }
-    else { wd.delete(iso); state.plan.workDates = [...wd]; if (!isRestDay(iso)) rd.add(iso); }
-    const td = todayISO();
+    const wasRest = projection(dayN(iso) - today() + 1).get(iso) === 'rest';
+    if (wasRest) { rd.delete(iso); wd.add(iso); } else { wd.delete(iso); rd.add(iso); }
     state.plan.restDates = [...rd].filter(x => x >= td);
     state.plan.workDates = [...wd].filter(x => x >= td);
     save(); render();
-    toast(rest ? 'Séance ajoutée ce jour-là 💪 · la suite est recalculée' : 'Repos ajouté 😴 · les séances suivantes sont décalées');
+    toast(wasRest ? 'Séance ajoutée ce jour-là 💪 · la suite est recalculée' : 'Repos ajouté 😴 · la suite est recalculée');
   },
   'cyc-add'() {
     state.plan = state.plan || {};
@@ -1462,6 +1456,7 @@ if (state.plan && (state.plan.days || state.plan.overrides)) {
   delete state.plan.days; delete state.plan.overrides; delete state.plan.time;
   save();
 }
+if (state.plan && state.plan.restDays) { delete state.plan.restDays; save(); }
 if (!state.badges) checkBadges(true);
 render();
 if (state.active) requestWakeLock();
