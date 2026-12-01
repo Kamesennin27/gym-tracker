@@ -1,0 +1,175 @@
+'use strict';
+
+/* =========================================================
+   Guide : mode d'emploi intégré.
+   Les chiffres des objectifs viennent de GOALS (coach.js) pour rester à jour.
+   ========================================================= */
+
+function guideSections() {
+  const g = GOALS;
+  const goalRows = Object.values(g).map(x => `
+    <tr><td>${x.icon} <b>${x.label}</b></td><td>${x.main.sets}×${x.main.reps}</td><td>${x.compound.sets}×${x.compound.reps}</td><td>${x.isolation.sets}×${x.isolation.reps}</td><td>${fmt(x.rpe)}</td></tr>`).join('');
+
+  return [
+    ['start', '🚀 Démarrage rapide', `
+      <ol>
+        <li><b>Choisis ton objectif</b> (Force, Mixte ou Hypertrophie) et un <b>modèle de programme</b>. Tu peux tout modifier ensuite dans <i>Programmes</i>.</li>
+        <li>À la salle, onglet <b>Séance</b> → touche le programme en vert (c'est le suivant logique).</li>
+        <li>Pour chaque série : fais-la avec la charge proposée, corrige les reps si besoin, touche <b>✓</b>.</li>
+        <li>Note la <b>difficulté (RPE)</b> qui s'affiche sous la série. Le minuteur de repos est déjà lancé.</li>
+        <li>À la fin, touche <b>Terminer</b> : bilan, records, et la prochaine séance est préparée.</li>
+      </ol>
+      <p class="tip">💡 Le coach a besoin de <b>2 ou 3 séances par exercice</b> pour se calibrer. Les premières fois, choisis toi-même une charge « dure mais propre ».</p>`],
+
+    ['goal', '🎯 Choisir son objectif', `
+      <p>L'objectif règle les séries, les reps, les temps de repos et l'effort visé de chaque exercice.</p>
+      <div class="g-table"><table>
+        <tr><th></th><th>Principal</th><th>Poly.</th><th>Isolation</th><th>RPE</th></tr>${goalRows}
+      </table></div>
+      <ul>
+        <li><b>Principal</b> = le premier gros mouvement de la séance (squat, développé couché…).</li>
+        <li><b>Poly.</b> = polyarticulaires (plusieurs articulations : rowing, presse, tractions…).</li>
+        <li><b>Isolation</b> = un seul muscle (curl, élévations, leg curl…).</li>
+      </ul>
+      <p><b>Lequel choisir ?</b> Débutant ou « je veux du muscle et de la force » → <b>Mixte</b>. Tu vises des records sur les gros mouvements → <b>Force</b>. Tu veux surtout du volume musculaire → <b>Hypertrophie</b>.</p>
+      <p>Change d'objectif dans <i>Progrès</i> ou <i>Réglages</i> : l'app propose d'adapter tous tes programmes d'un coup.</p>`],
+
+    ['seance', '🏋️ Pendant la séance', `
+      <ul>
+        <li><b>Encadré vert 🎯</b> : la charge et les reps du jour, déjà pré-remplies dans les séries.</li>
+        <li><b>Série surlignée en vert</b> = celle à faire. Après ✓, l'app défile toute seule vers la suivante.</li>
+        <li><b>Toucher un champ</b> sélectionne la valeur : tape directement la nouvelle.</li>
+        <li><b>Minuteur</b> : il démarre après chaque ✓ (−15 / +15 / Passer). Il bipe à la fin si l'app est à l'écran et que le téléphone n'est pas en silencieux.</li>
+        <li><b>🔥 Échauffement</b> : affiché d'office sur le premier gros exercice de chaque muscle. Coche les lignes au fur et à mesure.</li>
+        <li><b>🔘 Par côté</b> : les disques à mettre de chaque côté de la barre (règle ta barre et tes disques dans ⚙︎).</li>
+        <li><b>⇄ Superset</b> : pas de repos entre les deux exercices liés ; le repos part après le dernier.</li>
+        <li><b>Menu ⋯</b> : déplacer, remplacer (machine prise), noter un réglage 📝, activer les disques ou le superset, voir la progression, retirer.</li>
+        <li><b>+ Série / − Série</b> pour ajuster le nombre de séries à la volée.</li>
+      </ul>
+      <p class="tip">💡 L'écran reste allumé pendant la séance et tout est sauvegardé en continu : tu peux quitter l'app et revenir, rien n'est perdu.</p>`],
+
+    ['coach', '🧠 Comprendre le coach', `
+      <p>Le coach applique la <b>double progression</b> : à charge égale, tu ajoutes des reps jusqu'au haut de la fourchette, puis tu montes la charge et tu repars du bas.</p>
+      <p class="ex-box">Exemple, fourchette 6-8 :<br>80 kg × 6/6/6 → 80 × 7/7/6 → 80 × 8/8/8 → <b>82,5 kg × 6</b> → …</p>
+      <ul>
+        <li><span class="tag up">↑ Progression</span> haut de fourchette atteint sur toutes les séries → +2,5 kg (+5 kg si le RPE était bas).</li>
+        <li><span class="tag keep">= Consolider</span> même charge, vise +1 rep sur ta série la plus faible.</li>
+        <li><span class="tag deload">↓ Deload</span> tu as raté le bas de fourchette <i>et</i> aucun record depuis 3 séances → −10 % pour récupérer, puis tu repars plus fort.</li>
+        <li><span class="tag calc">⚙︎ Calculé</span> la fourchette a changé (nouvel objectif) → charge calculée depuis ton 1RM estimé.</li>
+        <li><span class="tag new">★ Nouveau</span> premier passage sur l'exercice : choisis une charge, le coach calibrera ensuite.</li>
+      </ul>
+      <p>Le coach <b>propose</b>, tu décides : si la charge te paraît trop lourde ou trop légère, modifie-la simplement dans la série.</p>
+      <p>L'incrément (2,5 kg par défaut) se règle dans ⚙︎. Mets 1 ou 2 kg si ta salle a des petits disques ou des haltères de 2 en 2.</p>`],
+
+    ['rpe', '📊 Le RPE (difficulté ressentie)', `
+      <p>Après chaque série, note combien de reps tu aurais encore pu faire <b>proprement</b> :</p>
+      <div class="g-table"><table>
+        <tr><th>RPE</th><th>Signification</th></tr>
+        <tr><td><b>10</b></td><td>Échec, plus une seule rep possible</td></tr>
+        <tr><td><b>9</b></td><td>Encore 1 rep en réserve</td></tr>
+        <tr><td><b>8</b></td><td>Encore 2 reps</td></tr>
+        <tr><td><b>7</b></td><td>Encore 3 reps</td></tr>
+        <tr><td><b>6</b></td><td>Facile, 4 reps ou plus</td></tr>
+      </table></div>
+      <p><b>Ce que ça change :</b> si ton RPE est à 1 point ou plus de la cible, les séries suivantes sont réajustées (≈ 3 % par point). Exemple : RPE 10 à 67,5 kg → la suite passe à 62,5 kg. Le RPE sert aussi à mieux estimer ton 1RM.</p>
+      <p class="tip">💡 Sois honnête : sous-estimer le RPE fait monter les charges trop vite. Tu peux désactiver la question dans ⚙︎ si tu ne veux pas l'utiliser.</p>`],
+
+    ['records', '🏆 1RM estimé et records', `
+      <p>Le <b>1RM estimé</b> est la charge maximale que tu pourrais soulever une seule fois, calculée à partir de tes séries (formule d'Epley) : 80 kg × 8 ≈ 101 kg. Il permet de comparer des séries différentes (100 × 3 contre 85 × 8).</p>
+      <ul>
+        <li><b>🏆 Record</b> : affiché en direct quand une série bat ton meilleur 1RM estimé sur cet exercice.</li>
+        <li><b>1RM actuel</b> = meilleur des 3 dernières séances (ton niveau du moment). <b>Record</b> = meilleur de tous les temps.</li>
+        <li><b>Tableau des charges</b> (fiche exercice) : pour 1 à 15 reps, ton record réel, ton max théorique et la charge à prendre pour finir au RPE cible. Pratique pour changer de fourchette.</li>
+      </ul>
+      <p class="tip">💡 L'estimation est fiable jusqu'à ~10-12 reps. Au-delà, elle sert surtout à suivre la tendance.</p>`],
+
+    ['progres', '📈 L\'onglet Progrès', `
+      <ul>
+        <li><b>Mouvements clés</b> : tes exercices les plus fréquents, avec 1RM actuel, évolution sur 30 jours et mini-courbe. Touche pour la fiche complète.</li>
+        <li><b>Volume par semaine</b> (tonnes soulevées) et <b>séances par semaine</b> : la régularité est le premier moteur de progrès.</li>
+        <li><b>Séries par muscle</b> : la zone verte est le volume hebdomadaire recommandé pour ton objectif. En dessous = sous-entraîné, au-dessus ⚠ = risque de mal récupérer.</li>
+        <li><b>Stagnations</b> : exercices sans record depuis 3 séances. Si beaucoup bloquent en même temps, fais une semaine de deload.</li>
+        <li><b>Séances</b> : calendrier du mois et détail de chaque séance. <b>Exercices</b> : la liste avec une fiche par exercice.</li>
+      </ul>
+      <p class="tip">💡 Le muscle et le type (poly / isolation) sont devinés à partir du nom. Corrige-les dans <i>Programmes → Modifier</i> si besoin.</p>`],
+
+    ['amis', '🤝 Amis, duels et classements', `
+      <ol>
+        <li>Ton ami installe l'app : <b>Amis → Inviter un ami</b> lui envoie le lien.</li>
+        <li>Chacun choisit un pseudo, puis touche <b>Envoyer mes progrès</b> et envoie le message (WhatsApp, iMessage…).</li>
+        <li>L'autre copie le message en entier et le colle dans <b>Ajouter / mettre à jour un ami</b>.</li>
+        <li>Pour mettre à jour, renvoyez-vous un code de temps en temps (après une grosse séance, c'est le moment 😏).</li>
+      </ol>
+      <ul>
+        <li><b>Duel</b> : séances, volume, records, total Squat + Couché + Soulevé, courbes superposées, 👑 sur chaque exercice.</li>
+        <li><b>Classements</b> : <i>Absolu</i> (kg) ou <i>Relatif au poids</i> (1RM ÷ poids de corps), le plus juste entre gabarits différents. Notez vos pesées pour l'activer.</li>
+        <li>Les courbes de tes amis apparaissent aussi sur tes fiches d'exercice.</li>
+      </ul>
+      <p class="tip">💡 Pour être comparés, utilisez les <b>mêmes noms d'exercices</b>. Les accents et les pluriels sont tolérés (« Tractions » = « traction »).</p>
+      <p>Il n'y a pas de serveur : le code contient seulement un résumé de tes performances, et chacun garde ses données sur son téléphone.</p>`],
+
+    ['poids', '⚖️ Poids de corps', `
+      <ul>
+        <li>Pèse-toi <b>le matin, à jeun, après les toilettes</b>, idéalement tous les jours ou presque.</li>
+        <li>Regarde la <b>moyenne sur 7 jours</b>, pas la pesée du jour : l'eau et le sel font varier le poids de ±1 kg d'un jour à l'autre.</li>
+        <li>Repères : en prise de masse, vise environ <b>+0,25 à 0,5 % du poids par semaine</b> ; en sèche, <b>−0,5 à 1 %</b>.</li>
+        <li>Ton poids sert aussi au <b>classement relatif</b> entre amis.</li>
+      </ul>`],
+
+    ['tips', '🔥 Progresser au maximum', `
+      <ul>
+        <li><b>La régularité avant tout</b> : fixe ton objectif de séances par semaine (⚙︎) et garde ta série de semaines 🔥.</li>
+        <li><b>Technique d'abord</b> : une rep compte si elle est propre et en amplitude complète. Le coach ne peut pas voir ta technique.</li>
+        <li><b>Assez d'intensité</b> : finis la plupart des séries à 1-3 reps de l'échec (RPE 7 à 9).</li>
+        <li><b>Assez de volume</b> : reste dans la zone verte des séries par muscle.</li>
+        <li><b>Récupération</b> : 7 à 9 h de sommeil ; protéines ≈ <b>1,6 à 2,2 g par kg</b> de poids de corps par jour.</li>
+        <li><b>Respecte les temps de repos</b>, surtout en force : 3-4 min sur les gros mouvements.</li>
+        <li><b>Accepte les deloads</b> : une semaine plus légère toutes les 6 à 10 semaines, ou quand tout stagne.</li>
+        <li><b>Note tes réglages</b> (📝 dans le menu ⋯) : cran du banc, prise, siège… pour reproduire les mêmes conditions.</li>
+      </ul>`],
+
+    ['data', '💾 Données, mises à jour, sauvegarde', `
+      <ul>
+        <li>Tout est stocké <b>uniquement sur ton téléphone</b>, sans compte. L'app marche hors connexion.</li>
+        <li><b>Sauvegarde</b> : ⚙︎ → <b>Exporter mes données</b> de temps en temps (dans Fichiers ou iCloud Drive). <b>Importer</b> restaure une sauvegarde.</li>
+        <li><b>Mise à jour</b> : ouvre l'app avec du réseau, ferme-la complètement, rouvre-la. La version s'affiche en bas des Réglages.</li>
+        <li>⚠️ <b>Ne supprime pas l'icône</b> pour réinstaller : sur iPhone, ça efface les données. Exporte d'abord si tu dois le faire.</li>
+      </ul>`],
+
+    ['faq', '❓ Questions fréquentes', `
+      <p><b>La charge proposée est trop lourde.</b><br>Mets la charge réelle dans la série et note un RPE honnête : le coach s'ajuste dès la série suivante et la fois d'après.</p>
+      <p><b>Ma machine est prise.</b><br>Menu ⋯ → <i>Remplacer</i>. L'historique de l'exercice de remplacement est repris.</p>
+      <p><b>Exercice au poids du corps (tractions, dips) ?</b><br>Laisse 0 kg : le coach fait progresser les reps. Au-delà du haut de la fourchette, ajoute du lest et note-le en kg.</p>
+      <p><b>Haltères : quel poids noter ?</b><br>Le poids d'<b>un</b> haltère, toujours de la même façon pour garder des comparaisons justes.</p>
+      <p><b>Le bip ne sonne pas.</b><br>Désactive le mode silencieux. iOS ne permet pas à une web-app de sonner quand elle est en arrière-plan : garde l'app à l'écran.</p>
+      <p><b>Je ne vois pas la nouvelle version.</b><br>Ferme complètement l'app et rouvre-la, deux fois si besoin, avec du réseau.</p>`],
+  ];
+}
+
+function viewGuide() {
+  const open = ui.guideOpen;
+  return `<div class="card guide-intro">
+      <b>Mode d'emploi</b>
+      <p class="muted" style="margin:4px 0 0">Tout ce qu'il faut savoir pour tirer le maximum de l'app. Touche une rubrique pour l'ouvrir.</p>
+    </div>
+    ${guideSections().map(([id, title, body]) => `
+      <details class="card guide" id="g-${id}" ${open === id ? 'open' : ''}>
+        <summary>${title}</summary>
+        <div class="guide-body">${body}</div>
+      </details>`).join('')}
+    <p class="muted" style="text-align:center">Gym Tracker v${APP_VERSION}</p>`;
+}
+
+/** Petit lien « ? » vers une rubrique du guide. */
+const helpLink = (section, label = '?') => `<button class="help" data-action="help" data-s="${section}" aria-label="Aide">${label}</button>`;
+
+VIEWS.guide = viewGuide;
+Object.assign(actions, {
+  help(d) {
+    ui.prevTab = ui.tab !== 'guide' ? ui.tab : ui.prevTab;
+    ui.tab = 'guide'; ui.guideOpen = d.s || null;
+    render();
+    if (d.s) requestAnimationFrame(() => document.getElementById('g-' + d.s)?.scrollIntoView({ block: 'start' }));
+    else window.scrollTo(0, 0);
+  },
+});

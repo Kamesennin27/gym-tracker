@@ -137,7 +137,7 @@ function viewAmis() {
       <button class="btn" data-action="invite" style="margin:0">📲 Inviter un ami à installer l'app</button>
     </div>
 
-    <span class="label">Ajouter / mettre à jour un ami</span>
+    <span class="label">Ajouter / mettre à jour un ami ${helpLink('amis')}</span>
     <div class="card">
       <p class="muted" style="margin-top:0">Ton ami touche « Envoyer mes progrès » et t'envoie le message. Copie-le en entier et colle-le ici. Refais-le quand tu veux pour mettre ses données à jour.</p>
       <textarea id="friend-code" class="txt" rows="3" placeholder="Colle ici le message de ton ami (GT1.…)"></textarea>

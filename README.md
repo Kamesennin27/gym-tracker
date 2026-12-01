@@ -2,7 +2,9 @@
 
 Une PWA perso pour suivre la musculation et le poids de corps sur iPhone. Elle fonctionne **hors connexion** et toutes les données restent sur le téléphone.
 
-## Fonctionnalités (v0.3)
+## Fonctionnalités (v0.4)
+
+**Mode d'emploi intégré** : bouton « ? » en haut, 12 rubriques (démarrage, objectifs, coach, RPE, records, progrès, amis, poids, conseils, données, FAQ) et liens d'aide contextuels dans l'app.
 
 **Coach de charge**
 - Objectif au choix : **Force** 🏋️, **Mixte** ⚡ ou **Hypertrophie** 💪. Il fixe les séries, les reps, le repos et le RPE cible, et peut adapter tous les programmes en un toucher.
@@ -71,6 +73,7 @@ Ensuite, ouvrir http://localhost:8000.
 | `js/coach.js` | Objectifs, charge conseillée, échauffement, RPE, muscles |
 | `js/charts.js` | Graphiques SVG |
 | `js/social.js` | Profil partageable, amis, comparaisons, classements |
+| `js/guide.js` | Mode d'emploi intégré |
 | `js/app.js` | Écrans, actions, démarrage |
 | `sw.js` | Service worker (cache hors ligne) |
 | `manifest.webmanifest` | Nom, icônes, mode plein écran |

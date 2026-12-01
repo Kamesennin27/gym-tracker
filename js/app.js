@@ -8,7 +8,7 @@ const ui = {
   tab: state.active ? 'seance' : ({ historique: 'progres' }[safeGet(KEY + ':tab')] || safeGet(KEY + ':tab') || 'seance'),
   editing: null, openSession: null, summary: null,
   progMode: 'vue', exDetail: null, calMonth: null, goalPick: false,
-  friend: null, cmpEx: null, rankRel: false, emojiPick: false,
+  friend: null, cmpEx: null, rankRel: false, emojiPick: false, guideOpen: null, prevTab: null,
 };
 
 /* ---------- Séance : logique ---------- */
@@ -126,12 +126,12 @@ function releaseWakeLock() { try { if (wakeLock) wakeLock.release(); } catch (e)
 /* =========================================================
    Rendu
    ========================================================= */
-const TITLES = { seance: 'Séance', programmes: 'Programmes', progres: 'Progrès', amis: 'Amis', poids: 'Poids', reglages: 'Réglages' };
+const TITLES = { seance: 'Séance', programmes: 'Programmes', progres: 'Progrès', amis: 'Amis', poids: 'Poids', reglages: 'Réglages', guide: 'Mode d\'emploi' };
 
 function render() {
   $('#title').textContent = state.active && ui.tab === 'seance' ? 'Séance en cours' : TITLES[ui.tab];
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.tab));
-  $('#view').innerHTML = VIEWS[ui.tab]();
+  $('#view').innerHTML = (ui.tab === 'guide' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]();
   updateTimerUI();
 }
 
@@ -160,6 +160,7 @@ function viewOnboarding() {
       <span class="label">3 · Ton programme</span>
       ${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc} · ${t.progs.map(p => p[0]).join(', ')}</span></button>`).join('')}
       <button class="btn ghost" data-action="new-program">Je crée mon propre programme</button>
+      <button class="btn ghost" data-action="help" data-s="start">📖 Comment ça marche ?</button>
     </div>`;
 }
 
@@ -212,6 +213,7 @@ function viewSeanceIdle() {
     }).join('');
   }
   h += `<button class="btn ghost" data-action="start-free">Séance libre</button>`;
+  if (state.sessions.length < 5) h += `<button class="btn ghost" data-action="help">📖 Mode d'emploi : bien utiliser l'app</button>`;
   const s = state.sessions[state.sessions.length - 1];
   if (s && !sum_) h += `<span class="label">Dernière séance</span>${sessionCard(s, true)}`;
   return h;
@@ -222,13 +224,13 @@ function coachBox(P) {
   if (!P) return '';
   const [cls, lbl] = KIND_TAG[P.kind] || KIND_TAG.keep;
   return `<div class="coach">
-    <div class="coach-top"><span class="tag ${cls}">${lbl}</span><span>🎯 <b>${P.w != null ? `${fmt(P.w)} kg × ${P.reps}` : `${P.reps} reps`}</b></span></div>
+    <div class="coach-top"><span class="tag ${cls}">${lbl}</span><span>🎯 <b>${P.w != null ? `${fmt(P.w)} kg × ${P.reps}` : `${P.reps} reps`}</b> ${helpLink('coach')}</span></div>
     <div class="coach-why">${esc(P.why)}</div></div>`;
 }
 
 function rpeRow(ei, si) {
   return `<div class="rpe-row" id="rpe-${ei}">
-    <div class="rpe-q">Difficulté de la série ? <span class="muted">(RPE)</span></div>
+    <div class="rpe-q">Difficulté de la série ? <span class="muted">(RPE)</span> ${helpLink('rpe')}</div>
     <div class="rpe-chips">${[6, 7, 8, 9, 10].map(v => `<button data-action="set-rpe" data-ei="${ei}" data-si="${si}" data-v="${v}" class="${v === Math.round(goal().rpe) ? 'target' : ''}">${v}</button>`).join('')}</div>
     <div class="rpe-help">6 facile · 7 = 3 reps en réserve · 8 = 2 · 9 = 1 · 10 échec</div>
   </div>`;
@@ -377,7 +379,7 @@ function viewProgres() {
 function goalCard() {
   const g = goal();
   return `<div class="card">
-    <div class="ex-head"><h2>${g.icon} Objectif ${g.label}</h2><button class="btn small ghost" data-action="toggle-goalpick">${ui.goalPick ? 'Fermer' : 'Changer'}</button></div>
+    <div class="ex-head"><h2>${g.icon} Objectif ${g.label} ${helpLink('goal')}</h2><button class="btn small ghost" data-action="toggle-goalpick">${ui.goalPick ? 'Fermer' : 'Changer'}</button></div>
     <div class="muted" style="margin-top:4px">${g.desc}</div>
     <div class="goal-specs">
       <div><small>Mouvement principal</small><b>${g.main.sets} × ${g.main.reps}</b></div>
@@ -440,7 +442,7 @@ function viewOverview() {
   const muscles = MUSCLES.filter(m => m !== 'Autre' && used.has(m));
   if (muscles.length) {
     const max = Math.max(hi * 1.3, ...muscles.map(m => counts[m] || 0));
-    h += `<span class="label">Séries par muscle · cette semaine</span><div class="card">
+    h += `<span class="label">Séries par muscle · cette semaine ${helpLink('progres')}</span><div class="card">
       <p class="muted" style="margin-top:0;font-size:14px">Zone verte = ${lo} à ${hi} séries par semaine, recommandé pour l'objectif ${g.label}.</p>
       ${muscles.map(m => {
         const v = counts[m] || 0, st = v < lo ? 'low' : v > hi ? 'high' : 'ok';
@@ -672,7 +674,8 @@ function viewPoids() {
 /* ---------- Réglages ---------- */
 function viewReglages() {
   const st = state.settings;
-  return `<span class="label">Objectif</span>${goalPicker()}
+  return `<button class="btn" data-action="help">📖 Mode d'emploi</button>
+    <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Séance</span>
     <div class="card">
       <div class="setting"><span>Repos par défaut (s)</span><input data-sfield="defaultRest" inputmode="numeric" value="${st.defaultRest}"></div>
@@ -975,7 +978,7 @@ document.addEventListener('click', e => {
   if (state.active && b.dataset.ei != null && /^ex-(move|rename|note|plates|ss)$/.test(act)) {
     const ex = state.active.exercises[+b.dataset.ei]; if (ex) ex.menu = false;
   }
-  if (/^(tab|prog-mode|close-summary|open-friend|close-friend)$/.test(act)) hideToast();
+  if (/^(tab|help|prog-mode|close-summary|open-friend|close-friend)$/.test(act)) hideToast();
   const fn = actions[act];
   if (fn) fn(b.dataset, b);
 });

@@ -386,3 +386,25 @@ textarea.txt { resize: vertical; font-size: 15px; font-family: ui-monospace, mon
 .cmp-h { color: var(--muted); font-size: 13px; font-weight: 700; }
 .cmp-name { font-weight: 600; font-size: 15px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; } .chips .chip { border: 0; color: var(--text); }
+
+/* Guide */
+.top-actions { display: flex; gap: 2px; }
+.top-actions .icon-btn:first-child { font-weight: 800; font-size: 20px; }
+.help { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--card2); color: var(--muted); font-size: 13px; font-weight: 800; padding: 0; vertical-align: middle; text-transform: none; letter-spacing: 0; }
+.guide { scroll-margin-top: 70px; padding: 0; }
+.guide summary { padding: 16px 14px; font-weight: 700; font-size: 17px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.guide summary::-webkit-details-marker { display: none; }
+.guide summary::after { content: '▾'; color: var(--muted); transition: transform .2s; }
+.guide[open] summary::after { transform: rotate(180deg); }
+.guide-body { padding: 0 14px 14px; font-size: 16px; }
+.guide-body p, .guide-body li { line-height: 1.5; }
+.guide-body ul, .guide-body ol { padding-left: 20px; margin: 8px 0; }
+.guide-body li { margin-bottom: 6px; }
+.guide-body .tip { background: rgba(250, 204, 21, .08); border-left: 3px solid var(--warn); padding: 8px 10px; border-radius: 6px; }
+.guide-body .ex-box { background: var(--card2); padding: 10px; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.g-table { overflow-x: auto; }
+.g-table table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.g-table th, .g-table td { padding: 6px 4px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.g-table th { color: var(--muted); font-weight: 600; font-size: 12px; }
+.guide-intro b { font-size: 18px; }
