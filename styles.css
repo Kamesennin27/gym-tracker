@@ -787,3 +787,8 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(74, 222, 128, .10)
 .art.top { bottom: auto; height: 230px; width: 58%; background-size: cover; background-position: center 35%; opacity: .45;
   -webkit-mask-image: radial-gradient(ellipse 90% 85% at 75% 35%, #000 35%, transparent 75%); mask-image: radial-gradient(ellipse 90% 85% at 75% 35%, #000 35%, transparent 75%); }
 @keyframes kenburns-bg { from { background-size: 100%; } to { background-size: 105%; } }
+/* Bannières d'onglets : illustration entière à droite, titre à gauche (pas de zoom) */
+.banner.sm { height: 128px; background-color: #050607; background-repeat: no-repeat; background-size: auto 100%; animation: none; }
+.banner.sm::after { background: linear-gradient(to right, #050607 40%, rgba(5, 6, 7, .55) 62%, rgba(5, 6, 7, 0) 85%); }
+.banner.sm .banner-txt { right: 40%; top: 0; bottom: 0; justify-content: center; }
+.banner.sm::after { background: linear-gradient(to right, #050607 62%, rgba(5, 6, 7, .65) 70%, rgba(5, 6, 7, 0) 90%); }

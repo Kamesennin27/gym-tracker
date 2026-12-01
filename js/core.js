@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.13.2';
+const APP_VERSION = '0.13.3';
 const KEY = 'gymtracker:v1';
 
 /* ---------- Utilitaires ---------- */
@@ -90,7 +90,7 @@ function toast(msg, ms = 2200) {
 /** Illustration de fond (dossier img/), fondue vers la gauche. */
 const art = (name, cls = '') => `<div class="art ${cls}" style="background-image:url(img/${name}.jpg)" aria-hidden="true"></div>`;
 /** Bannière illustrée pleine largeur. */
-const banner = (name, title, sub = '', cls = '', pos = '30%') => `<div class="banner ${cls}" style="background-image:url(img/${name}.jpg);background-position:center ${pos}"><div class="banner-txt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
+const banner = (name, title, sub = '', cls = '', pos = '30%') => `<div class="banner ${cls}" style="background-image:url(img/${name}.jpg);background-position:${cls.includes('sm') ? 'right' : 'center'} ${pos}"><div class="banner-txt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
 
 function hideToast() { clearTimeout(toast._t); $('#toast').classList.remove('show'); }
 
