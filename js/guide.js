@@ -174,6 +174,21 @@ function guideSections() {
       <p><b>Mensurations</b> : bras, épaules, poitrine, taille, hanches, cuisse, mollet, cou. Mesure toutes les 2 à 4 semaines, à froid, au même endroit. La taille qui reste stable pendant que les bras grossissent, c'est une prise de masse propre.</p>
       <p><b>Photos</b> : face, profil, dos. Même lumière, même endroit, même heure. Touche 2 photos pour les comparer avec le curseur avant / après. Le miroir ment moins que la balance 😉</p>`],
 
+    ['sante', '🍎 Importer le poids depuis Santé', `
+      <p>Apple ne laisse pas les web-apps lire l'app Santé. On passe donc par un <b>raccourci iOS</b>, à créer une seule fois (2 minutes) :</p>
+      <ol>
+        <li>Ouvre l'app <b>Raccourcis</b> → <b>+</b> → nomme-le <b>Poids → Gym</b>.</li>
+        <li>Ajoute l'action <b>Rechercher des échantillons de santé</b> : type <b>Poids</b>, filtre <b>Date de début</b> « est dans les derniers » <b>30 jours</b>, aucune limite.</li>
+        <li>Ajoute <b>Répéter avec chaque élément</b>. À l'intérieur, ajoute <b>Texte</b> contenant : la variable <i>Date de début</i> (touche-la → <b>Format de date : Personnalisé</b> → <code>yyyy-MM-dd</code>), puis <code>=</code>, puis la variable <i>Élément répété</i> (touche-la → <b>Valeur</b>).</li>
+        <li>Après la boucle, ajoute <b>Combiner le texte</b> (résultats de la répétition, séparateur <b>Personnalisé</b> : <code>;</code>), puis <b>Copier dans le presse-papiers</b>.</li>
+        <li>Lance le raccourci (la 1ʳᵉ fois, autorise l'accès à Santé), ouvre Gym Tracker → <b>Corps</b> → <b>🍎 Importer depuis Santé</b> → <b>Coller</b>.</li>
+      </ol>
+      <p class="ex-box">Le texte copié ressemble à : 2026-11-30=78,6;2026-12-01=78,4</p>
+      <ul>
+        <li>Les pesées existantes à la même date sont mises à jour ; plusieurs pesées le même jour sont moyennées.</li>
+        <li>Astuce : ajoute le raccourci à l'écran d'accueil ou dans le widget Raccourcis pour le lancer en un geste. Tu peux aussi l'automatiser (onglet Automatisation → chaque matin).</li>
+      </ul>`],
+
     ['tips', '🔥 Progresser au maximum', `
       <ul>
         <li><b>La régularité avant tout</b> : fixe ton objectif de séances par semaine (⚙︎) et garde ta série de semaines 🔥.</li>

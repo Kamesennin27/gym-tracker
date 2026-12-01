@@ -918,6 +918,18 @@ function viewExDetail(name) {
 }
 
 /* ---------- Poids de corps ---------- */
+/**
+ * Lit les pesées copiées depuis Santé (raccourci iOS). Formats acceptés par ligne ou séparés par « ; » :
+ * « 2026-12-01=78,4 », « 01/12/2026 78.4 kg »… Plusieurs pesées le même jour → moyenne.
+ */
+function parseHealthWeights(text) {
+  const byDay = new Map(), t = String(text || '');
+  const add = (iso, v) => { const kg = num(v); if (kg && kg > 25 && kg < 350 && iso <= todayISO()) (byDay.get(iso) || byDay.set(iso, []).get(iso)).push(kg); };
+  for (const m of t.matchAll(/(\d{4})-(\d{2})-(\d{2})(?:[ T]\d{1,2}[:h]\d{2}(?::\d{2})?)?[^\d;\n]{0,12}?(\d{2,3}(?:[.,]\d+)?)/g)) add(`${m[1]}-${m[2]}-${m[3]}`, m[4]);
+  for (const m of t.matchAll(/(\d{2})\/(\d{2})\/(\d{4})(?:[ ,àa]+\d{1,2}[:h]\d{2}(?::\d{2})?)?[^\d;\n]{0,12}?(\d{2,3}(?:[.,]\d+)?)/g)) add(`${m[3]}-${m[2]}-${m[1]}`, m[4]);
+  return [...byDay].map(([date, xs]) => ({ date, kg: Math.round(sum(xs) / xs.length * 10) / 10 }));
+}
+
 function sortedWeights() { return [...state.weights].sort((a, b) => (a.date < b.date ? -1 : 1)); }
 function avgBetween(W, from, to) {
   const xs = W.filter(w => { const n = dayN(w.date); return n >= from && n <= to; }).map(w => w.kg);
@@ -939,6 +951,7 @@ function viewPoids() {
         <label class="fld"><input id="w-kg" inputmode="decimal" enterkeyhint="done" placeholder="${last ? inVal(last.kg) : '75,0'}" aria-label="Poids"><span>kg</span></label>
       </div>
       <button class="btn primary big" data-action="add-weight" style="margin:0">Enregistrer la pesée</button>
+      <div class="row" style="margin-top:8px"><button class="btn small" data-action="health-import" style="flex:1">🍎 Importer depuis Santé</button><button class="btn small ghost" data-action="help" data-s="sante">Comment ?</button></div>
     </div>
     <div class="stats">
       <div class="stat"><div class="muted">Moyenne 7 jours</div><div class="big-num">${a7 != null ? fmt1(a7) : '–'}</div>${deltaHtml(a7 != null && p7 != null ? a7 - p7 : null, 'vs 7 j préc.')}</div>
@@ -1259,6 +1272,21 @@ Object.assign(actions, {
   'timer-skip'() { stopTimer(); },
 
   /* Poids */
+  async 'health-import'() {
+    let text = '';
+    try { text = await navigator.clipboard.readText(); } catch (e) { /* refusé ou indisponible */ }
+    if (!parseHealthWeights(text).length) text = prompt('Colle ici les pesées copiées par le raccourci Santé :') || '';
+    const list = parseHealthWeights(text);
+    if (!list.length) { toast('Aucune pesée trouvée. Lance d\'abord le raccourci « Poids → Gym ».', 3500); return; }
+    let added = 0, updated = 0;
+    list.forEach(({ date, kg }) => {
+      const ex = state.weights.find(w => w.date === date);
+      if (ex) { if (ex.kg !== kg) { ex.kg = kg; updated++; } } else { state.weights.push({ date, kg }); added++; }
+    });
+    state.weights.sort((a, b) => (a.date < b.date ? -1 : 1));
+    save(); checkBadges(); render();
+    toast(`🍎 ${plural(added, 'pesée')} importée${added > 1 ? 's' : ''}${updated ? ` · ${updated} mise${updated > 1 ? 's' : ''} à jour` : ''}`, 3000);
+  },
   'add-weight'() {
     const kg = num($('#w-kg').value);
     if (kg == null || kg < 20 || kg > 400) { toast('Poids invalide'); return; }
