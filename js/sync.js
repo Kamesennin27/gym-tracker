@@ -43,7 +43,11 @@ async function sb(path, opts = {}) {
     ...opts,
     headers: { apikey: SYNC.key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(opts.headers || {}) },
   });
-  if (!r.ok) throw new Error(`Serveur : ${r.status}`);
+  if (!r.ok) {
+    let msg = '';
+    try { const j = await r.json(); msg = j.message || j.msg || j.error_description || j.error || ''; } catch (e) { /* pas de JSON */ }
+    throw new Error(`Serveur ${r.status}${msg ? ' : ' + String(msg).slice(0, 90) : ''}`);
+  }
   const txt = await r.text();
   return txt ? JSON.parse(txt) : null;
 }

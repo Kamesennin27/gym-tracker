@@ -13,6 +13,10 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+-- Droits d'accès explicites (les projets récents ne les donnent plus par défaut)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.profiles to authenticated;
+
 -- Chacun ne peut écrire / lire / effacer que SA fiche…
 drop policy if exists "insert own" on public.profiles;
 drop policy if exists "update own" on public.profiles;
