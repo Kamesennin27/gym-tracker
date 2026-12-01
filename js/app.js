@@ -477,39 +477,9 @@ function planCard() {
         <span class="plan-d">${short}</span>
         <select data-plan-day="${d}"><option value="">😴 Repos</option>${state.programs.map(p => `<option value="${p.id}" ${days[d] === p.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>
       </div>`).join('')}
-      <div class="plan-row"><span class="plan-d">Heure</span><input type="time" id="plan-time" value="${esc((state.plan && state.plan.time) || '18:00')}"></div>
-      ${n ? `<p class="muted" style="font-size:13px;margin:10px 0 8px">${plural(n, 'séance')} par semaine. Tes séances apparaissent dans le calendrier de l'app (Progrès → Séances) : touche un jour pour le déplacer ou le changer.</p>
-        <button class="btn small ghost" data-action="plan-export">Exporter aussi vers Calendrier iPhone</button>`
+      ${n ? `<p class="muted" style="font-size:13px;margin:10px 0 8px">${plural(n, 'séance')} par semaine. Tes séances apparaissent dans le calendrier de l'app (Progrès → Séances) : touche un jour pour le déplacer ou le changer.</p>`
         : `<p class="muted" style="font-size:13px;margin:10px 0 0">Place tes séances sur les jours de la semaine : l'accueil te proposera la bonne séance chaque jour, et le coach saura combien de fois tu travailles chaque muscle.</p>`}
     </div>`;
-}
-const pad2 = n => String(n).padStart(2, '0');
-const icsDate = d => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
-const icsEsc = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-function icsFold(line) {
-  const out = [];
-  while (line.length > 70) { out.push(line.slice(0, 70)); line = ' ' + line.slice(70); }
-  out.push(line);
-  return out.join('\r\n');
-}
-function buildICS() {
-  const [hh, mm] = ((state.plan && state.plan.time) || '18:00').split(':').map(Number);
-  const stamp = new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gym Tracker//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Gym Tracker'];
-  Object.entries(planDays()).forEach(([dow, pid]) => {
-    const p = state.programs.find(x => x.id === pid);
-    if (!p) return;
-    const d = new Date(); d.setHours(hh, mm, 0, 0);
-    d.setDate(d.getDate() + ((+dow - d.getDay() + 7) % 7));
-    const end = new Date(d.getTime() + estMinutes(p) * 60000);
-    L.push('BEGIN:VEVENT', `UID:gymtracker-${state.profile.id}-${dow}@gym-tracker`, `DTSTAMP:${stamp}`,
-      `DTSTART:${icsDate(d)}`, `DTEND:${icsDate(end)}`, 'RRULE:FREQ=WEEKLY',
-      `SUMMARY:${icsEsc('🏋️ ' + p.name)}`,
-      `DESCRIPTION:${icsEsc(p.exercises.map(e => `${e.name} ${e.sets || ''}×${e.reps || ''}`).join('\n'))}`,
-      'BEGIN:VALARM', 'TRIGGER:-PT30M', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(p.name + ' dans 30 min 💪')}`, 'END:VALARM', 'END:VEVENT');
-  });
-  L.push('END:VCALENDAR');
-  return L.map(icsFold).join('\r\n');
 }
 /** Séance prévue : celle d'aujourd'hui si pas encore faite, sinon la prochaine du planning. */
 function plannedNext() {
@@ -1083,17 +1053,6 @@ Object.assign(actions, {
     save(); render(); window.scrollTo(0, 0);
     toast(`${t.label} créé, adapté à l'objectif ${goal().label} 💪`, 3000);
   },
-  async 'plan-export'() {
-    const file = new File([buildICS()], 'seances-gym.ics', { type: 'text/calendar' });
-    const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
-    if (standalone && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    const url = URL.createObjectURL(file);
-    const a = document.createElement('a'); a.href = url; a.download = 'seances-gym.ics';
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 20000);
-  },
   'set-volume'(d) {
     if (d.v === volKey()) return;
     state.settings.volume = d.v; save();
@@ -1458,7 +1417,6 @@ document.addEventListener('change', e => {
     Object.keys(state.plan.overrides).forEach(k => { if (k < todayISO()) delete state.plan.overrides[k]; });
     save(); render(); toast('Calendrier mis à jour 📅');
   }
-  if (t.id === 'plan-time') { state.plan = state.plan || { days: {}, time: '18:00' }; state.plan.time = t.value || '18:00'; save(); }
   if (d.pfreq != null) { const p = editedProgram(); if (p) { p.perWeek = t.value ? +t.value : null; save(); } }
 });
 
