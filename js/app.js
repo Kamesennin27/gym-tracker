@@ -500,7 +500,7 @@ function cycleCard() {
         <button class="icon-sm" data-action="cyc-del" data-i="${i}" aria-label="Retirer">✕</button>
       </div>`).join('')}
       <button class="btn small" data-action="cyc-add" style="width:100%;margin-top:6px">+ Ajouter une séance au cycle</button>
-      ${c.length ? `<div class="recov-note">🧠 <b>Planning selon la récupération</b> : chaque jour, l'app suit ton cycle si les muscles sont récupérés (${RECOVERY_DAYS} jours, triceps et biceps compris). Sinon elle intercale une séance qui ne les touche pas (ex. jambes), ou te conseille le repos. Une séance ratée ? Tout se recalcule.</div>
+      ${c.length ? `<div class="recov-note">🧠 <b>Planning selon la récupération</b> : chaque jour, l'app propose la séance suivante du cycle si ses muscles principaux ont eu ${RECOVERY_DAYS} jours de récupération. Sinon, elle intercale une séance indépendante (ex. jambes) ou te conseille le repos. Les séances du haut du corps gardent leur ordre. Une séance ratée ? Tout se recalcule. <span class="muted">(v${APP_VERSION})</span></div>
       <p class="muted" style="font-size:13px;margin:8px 0 0">Rythme prévu : <b style="color:var(--text)">~${fmt(Math.round(sum(state.programs.map(perWeekOf)) * 10) / 10)} séances / semaine</b>. Repos ou séance forcés : touche le jour dans le calendrier (Progrès → Séances).</p>` : ''}
       ${nx ? `<p class="muted" style="font-size:13px;margin:4px 0 0">Prochaine : <b style="color:var(--accent)">${esc(state.programs.find(p => p.id === nx.pid).name)}</b> (étape ${nx.i + 1}/${c.length})</p>` : ''}
     </div>`;

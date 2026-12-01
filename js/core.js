@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.10.2';
+const APP_VERSION = '0.10.3';
 const KEY = 'gymtracker:v1';
 
 /* ---------- Utilitaires ---------- */
