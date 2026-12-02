@@ -188,10 +188,15 @@ function tiredText(muscles, day, hits) {
 }
 
 /** Créneaux du cycle restant à faire dans le tour en cours (indices, dans l'ordre du cycle). */
+/** Point de départ choisi par l'utilisateur (« c'est ma prochaine séance ») : {i, at}. */
+function cycleAnchor() {
+  const a = state.plan && state.plan.anchor, n = planCycle().length;
+  return a && n ? { i: Math.min(a.i, n - 1), at: a.at } : null;
+}
 function remainingSlots() {
-  const c = planCycle(), all = () => c.map((_, i) => i);
-  let rem = all();
-  [...state.sessions].sort((a, b) => a.start - b.start).forEach(s => {
+  const c = planCycle(), all = () => c.map((_, i) => i), A = cycleAnchor();
+  let rem = A ? all().slice(A.i) : all();
+  [...state.sessions].sort((a, b) => a.start - b.start).filter(s => !A || s.start > A.at).forEach(s => {
     if (!c.includes(s.programId)) return;
     let k = rem.findIndex(i => c[i] === s.programId);
     if (k < 0) { rem = all(); k = rem.findIndex(i => c[i] === s.programId); }
@@ -254,8 +259,9 @@ const isRestDay = iso => projection(Math.max(1, dayN(iso) - today() + 1)).get(is
 function cycleNext() {
   const c = planCycle();
   if (!c.length) return null;
-  let pos = -1;
-  [...state.sessions].sort((a, b) => a.start - b.start).forEach(s => {
+  const A = cycleAnchor();
+  let pos = A ? A.i - 1 : -1;
+  [...state.sessions].sort((a, b) => a.start - b.start).filter(s => !A || s.start > A.at).forEach(s => {
     if (!c.includes(s.programId)) return;
     for (let k = 1; k <= c.length; k++) { const j = (pos + k) % c.length; if (c[j] === s.programId) { pos = j; break; } }
   });

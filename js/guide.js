@@ -89,6 +89,7 @@ function guideSections() {
         <li><b>Récupération par muscle</b> : durée de base pour une séance standard (~6 séries) — jambes ~72 h, dos et fessiers ~60 h, pecs ~54 h, épaules ~42 h, bras ~40 h, mollets ~36 h. Plus de séries ou un RPE élevé l'allongent (jusqu'à +45 %), peu de séries la raccourcissent. Les muscles secondaires (triceps aux développés, biceps aux tirages, fessiers aux squats) comptent pour moitié.</li>
         <li>Si les <b>muscles principaux</b> de la séance suivante du cycle sont récupérés à 80 %, c'est elle. Exemple : Dos le lendemain de Pecs, aucun problème.</li>
         <li>Sinon, l'app intercale une séance « flottante », c'est-à-dire sans aucun muscle en commun avec tes autres séances (en pratique <b>Jambes</b>). Sinon, elle te conseille le <b>repos</b>. Les séances du haut du corps gardent toujours leur ordre.</li>
+        <li><b>Recaler le cycle</b> : si l'app ne propose pas la bonne séance (par exemple tu avais commencé ton cycle avant d'installer l'app), touche <b>▶</b> sur l'étape où tu en es dans Programmes → Mon cycle.</li>
         <li>Séance ratée ou faite dans un autre ordre ? Tout se recalcule à partir de ce que tu as réellement fait.</li>
       </ul>
       <p class="ex-box">Lun Pecs · Mar Dos · Mer Jambes (biceps fatigués) · Jeu Épaules-bras · Ven repos (triceps) · Sam Pecs · Dim Dos…</p>
