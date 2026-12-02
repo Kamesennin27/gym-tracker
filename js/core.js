@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.26.0';
+const APP_VERSION = '0.26.1';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -171,6 +171,8 @@ function applyTheme() {
   snow(t[0] === 'noel');
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = t[0] === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${t[0]}.png`;
+  const logo = document.querySelector('.top-logo');
+  if (logo) logo.src = t[0] === 'noel' ? 'icons/icon-192-noel.png' : 'icons/icon-192.png';   // bonnets de Noël
 }
 applyTheme();
 

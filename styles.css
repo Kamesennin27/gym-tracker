@@ -1157,6 +1157,8 @@ body.wr-open { overflow: hidden; }
 @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.12) translateX(-2%); } }
 @media (prefers-reduced-motion: reduce) { .hero .art { animation: none; } }
 
+/* Thème Noël : le petit logo garde ses couleurs (bonnets rouges) */
+:root[data-theme="noel"] .top-logo { filter: drop-shadow(0 0 6px rgba(230, 57, 70, .45)); }
 /* Thème Noël : accent rouge, illustrations vertes d'origine, neige */
 :root[data-theme="noel"] { --accent: #e63946; --accent-rgb: 230, 57, 70; --accent-2: #c1121f; --accent-3: #7f1d1d; --accent-4: #14532d; --accent-5: #052e16; --accent-ink: #fff5f5; --img-hue: none; }
 :root[data-theme="noel"] .hero-k, :root[data-theme="noel"] .label::before { color: #4ade80; }
