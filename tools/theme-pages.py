@@ -21,6 +21,7 @@ for t in THEMES:
     h = h.replace('  <script src="js/core.js"></script>', f'  <script>window.FORCE_THEME = \'{t}\';</script>\n  <script src="js/core.js"></script>', 1)
     assert f'splash-1179x2556-{t}.png' in h and 'FORCE_THEME' in h, t
     (ROOT / f'{t}.html').write_text(h)
-    m = dict(manifest, start_url=f'./{t}.html', id=f'./{t}.html')
+    m = dict(manifest, start_url=f'./{t}.html', id=f'./{t}.html',
+             icons=[dict(i, src=i['src'].replace('.png', f'-{t}.png')) for i in manifest['icons']])
     (ROOT / f'manifest-{t}.webmanifest').write_text(json.dumps(m, ensure_ascii=False, indent=2) + '\n')
 print('pages générées :', ', '.join(f'{t}.html' for t in THEMES))

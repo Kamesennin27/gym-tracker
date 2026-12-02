@@ -1608,7 +1608,7 @@ async function importFile(file) {
     const data = obj && obj.data ? obj.data : obj;
     if (!data || !Array.isArray(data.programs) || !Array.isArray(data.sessions)) throw new Error('format');
     if (!await askConfirm(`Importer ${data.programs.length} programmes, ${data.sessions.length} séances et ${(data.weights || []).length} pesées ? Les données actuelles seront remplacées.`)) return;
-    state = hydrate(data);
+    state = hydrate(data); keepInstallTheme();
     state.sessions.sort((a, b) => a.start - b.start);
     save(); render(); toast('Données importées');
   } catch (e) { toast('Fichier invalide'); }

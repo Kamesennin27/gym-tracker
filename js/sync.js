@@ -270,7 +270,7 @@ async function cloudRestore(rawKey) {
   const S = rows[0].data.state;
   if (!await askConfirm(`Sauvegarde du ${fmtDate(rows[0].updated_at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} :\n${plural((S.sessions || []).length, 'séance')}, ${plural((S.programs || []).length, 'programme')}, ${plural((S.weights || []).length, 'pesée')}.\n\nRemplacer les données de ce téléphone ?`)) return;
   const auth = state.sync && state.sync.auth;
-  state = hydrate(S);
+  state = hydrate(S); keepInstallTheme();
   state.cloud = { key, at: Date.now() };
   // sur un nouveau téléphone, le compte invisible change : nouveau code ami, on prévient ses amis
   if (state.sync && state.sync.enabled) {
