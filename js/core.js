@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.25.4';
+const APP_VERSION = '0.26.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -144,16 +144,31 @@ let state = load();
 if (!state.profile.id) state.profile.id = uid();
 
 /* ---------- Thème de couleur ---------- */
-const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa']];
+const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)']];
 // lien « ?theme=rouge » : choisit la couleur dès l'ouverture dans Safari (pour l'icône d'écran d'accueil)
 try {
   const qt = new URLSearchParams(location.search).get('theme');
   if (qt && THEMES.some(x => x[0] === qt)) { state.settings.theme = qt; save(); }
 } catch (e) { /* rien */ }
+/** Neige qui tombe (thème Noël) : légère, ne bloque aucun geste. */
+function snow(on) {
+  let el = document.querySelector('.snow');
+  if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (el) el.remove(); return; }
+  if (el || !document.body) return;
+  el = document.createElement('div');
+  el.className = 'snow'; el.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 36; i++) {
+    const f = document.createElement('i'), s = 2 + Math.random() * 4;
+    f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${(9 + Math.random() * 12).toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s`;
+    el.appendChild(f);
+  }
+  document.body.appendChild(el);
+}
 function applyTheme() {
   const t = THEMES.find(x => x[0] === state.settings.theme) || THEMES[0];
   document.documentElement.dataset.theme = t[0];
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
+  snow(t[0] === 'noel');
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = t[0] === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${t[0]}.png`;
 }

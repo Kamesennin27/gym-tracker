@@ -1146,9 +1146,9 @@ body.wr-open { overflow: hidden; }
 :root[data-theme="glace"] { --accent: #38bdf8; --accent-rgb: 56, 189, 248; --accent-2: #0ea5e9; --accent-3: #075985; --accent-4: #0c4a6e; --accent-5: #082f49; --accent-ink: #04202e; --img-hue: hue-rotate(57deg) saturate(1.1); }
 :root[data-theme="or"] { --accent: #facc15; --accent-rgb: 250, 204, 21; --accent-2: #eab308; --accent-3: #854d0e; --accent-4: #713f12; --accent-5: #422006; --accent-ink: #2a1d00; --img-hue: hue-rotate(-94deg) saturate(1.2); }
 :root[data-theme="violet"] { --accent: #a78bfa; --accent-rgb: 167, 139, 250; --accent-2: #8b5cf6; --accent-3: #5b21b6; --accent-4: #4c1d95; --accent-5: #2e1065; --accent-ink: #1e0b45; --img-hue: hue-rotate(132deg) saturate(1.1); }
-.themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .theme-sw { display: grid; justify-items: center; gap: 6px; background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 4px; color: var(--muted); font-size: 12px; font-weight: 600; }
-.theme-sw i { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), var(--c); box-shadow: 0 0 14px var(--c); }
+.theme-sw i { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), var(--bg-sw, var(--c)); box-shadow: 0 0 14px var(--c); }
 .theme-sw.on { border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 1px var(--accent); }
 #aiprog-q { font-family: inherit; font-size: 16px; resize: none; }
 .theme-link { margin-top: 8px; } .theme-link code { display: block; font-size: 13px; word-break: break-all; background: var(--card2); padding: 8px 10px; border-radius: 8px; }
@@ -1156,3 +1156,15 @@ body.wr-open { overflow: hidden; }
 .hero .art { animation: kenburns 16s ease-in-out infinite alternate; will-change: transform; }
 @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.12) translateX(-2%); } }
 @media (prefers-reduced-motion: reduce) { .hero .art { animation: none; } }
+
+/* Thème Noël : accent rouge, illustrations vertes d'origine, neige */
+:root[data-theme="noel"] { --accent: #e63946; --accent-rgb: 230, 57, 70; --accent-2: #c1121f; --accent-3: #7f1d1d; --accent-4: #14532d; --accent-5: #052e16; --accent-ink: #fff5f5; --img-hue: none; }
+:root[data-theme="noel"] .hero-k, :root[data-theme="noel"] .label::before { color: #4ade80; }
+:root[data-theme="noel"] .label::before { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
+.snow { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+.snow i { position: absolute; top: -10px; will-change: transform; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255, 255, 255, .8);
+  animation-name: snowFall, snowSway; animation-timing-function: linear, ease-in-out; animation-iteration-count: infinite, infinite; animation-direction: normal, alternate; }
+@keyframes snowFall { from { transform: translateY(0); } to { transform: translateY(calc(100vh + 20px)); } }
+@keyframes snowSway { from { translate: -12px 0; } to { translate: 12px 0; } }
+/* Thèmes rouges : une progression reste verte (le rouge voudrait dire « baisse ») */
+:root[data-theme="noel"] .down, :root[data-theme="rouge"] .down, :root[data-theme="noel"] .fc-rate.up, :root[data-theme="rouge"] .fc-rate.up { color: #4ade80; }
