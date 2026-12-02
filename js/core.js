@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.27.2';
+const APP_VERSION = '0.27.3';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -168,7 +168,7 @@ function applyTheme() {
   const t = THEMES.find(x => x[0] === state.settings.theme) || THEMES[0];
   document.documentElement.dataset.theme = t[0];
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
-  snow(t[0] === 'noel');
+  snow(t[0] === 'noel' && state.settings.snow !== false);
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = t[0] === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${t[0]}.png`;
   // écrans de démarrage assortis (pris en compte par l'iPhone à l'ajout sur l'écran d'accueil)

@@ -1172,6 +1172,7 @@ function viewReglages() {
   return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button>
     <span class="label">Couleur de l'app</span>
     <div class="themes">${THEMES.map(([k, l, c, bg]) => `<button class="theme-sw${(st.theme || 'vert') === k ? ' on' : ''}" data-action="set-theme" data-t="${k}" style="--c:${c}${bg ? `;--bg-sw:${bg}` : ''}"><i></i>${l}</button>`).join('')}</div>
+    ${st.theme === 'noel' ? `<div class="card" style="margin:8px 0 0"><div class="setting"><span>Neige qui tombe</span><input type="checkbox" data-action="toggle-snow" ${st.snow !== false ? 'checked' : ''}></div></div>` : ''}
     <p class="muted" style="font-size:13px;margin:6px 0 0">L'icône d'écran d'accueil ne change que si tu réinstalles l'app. <b style="color:var(--warn)">Attention : sur iPhone, supprimer l'app de l'écran d'accueil efface ses données.</b> Sauvegarde d'abord (cloud et fichier ci-dessous), puis restaure après. Les photos de progression ne sont pas incluses dans les sauvegardes.</p>
     ${(st.theme || 'vert') !== 'vert' ? `<div class="card theme-link"><b>Lien pour l'icône ${esc((THEMES.find(x => x[0] === st.theme) || THEMES[0])[1].toLowerCase())}</b>
       <p class="muted" style="font-size:13px;margin:4px 0 8px">Après avoir supprimé l'app : ouvre ce lien dans Safari, puis Partager → « Sur l'écran d'accueil ». L'icône sera de la bonne couleur.</p>
@@ -1512,6 +1513,7 @@ Object.assign(actions, {
 
   /* Progrès */
   async 'theme-link-copy'() { try { await navigator.clipboard.writeText(themeLink()); toast('Lien copié : colle-le dans tes Notes'); } catch (e) { await askPrompt('Ton lien :', themeLink()); } },
+  'toggle-snow'() { state.settings.snow = state.settings.snow === false; save(); applyTheme(); render(); },
   'set-theme'(d) { state.settings.theme = d.t; save(); applyTheme(); haptic(); render(); },
   'prog-mode'(d) { ui.progMode = d.m; ui.exDetail = null; render(); },
   'set-period'(d) { ui.period = d.p; render(); },
