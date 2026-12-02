@@ -874,7 +874,7 @@ function calendar() {
     const k = ss ? 'done' : pj === 'rest' ? 'rest' : pj ? 'plan' : '';
     const lbl = ss ? ss.map(s => s.name.slice(0, 4)).join('+') : pj === 'rest' ? '😴' : pj ? pname(pj).slice(0, 4) : '';
     cells += `<button class="day ${k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}" data-action="cal-day" data-iso="${iso}">
-      <b>${d}</b>${lbl ? `<small>${esc(lbl)}</small>` : ''}</button>`;
+      ${ss ? `<span class="day-ok">${ic('tick')}</span>` : ''}<b>${d}</b>${lbl ? `<small>${esc(lbl)}</small>` : ''}</button>`;
   }
   const label = new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const count = state.sessions.filter(s => isoOf(s.start).startsWith(m)).length;
@@ -919,7 +919,7 @@ function weekStrip() {
     const k = ss ? 'done' : pj === 'rest' ? 'rest' : p ? 'plan' : '';
     const txt = ss ? ss[0].name.slice(0, 3) : pj === 'rest' ? '😴' : p ? p.name.slice(0, 3) : iso < td ? '·' : '';
     return `<button class="ws ${k}${iso === td ? ' today' : ''}" data-action="week-day" data-iso="${iso}">
-      <span class="ws-d">${['L', 'M', 'M', 'J', 'V', 'S', 'D'][i]}</span><span class="ws-n">${+iso.slice(8)}</span><span class="ws-t">${esc(txt)}</span></button>`;
+      ${ss ? `<span class="ws-ok" aria-label="séance faite">${ic('tick')}</span>` : ''}<span class="ws-d">${['L', 'M', 'M', 'J', 'V', 'S', 'D'][i]}</span><span class="ws-n">${+iso.slice(8)}</span><span class="ws-t">${esc(txt)}</span></button>`;
   }).join('')}</div>`;
 }
 
