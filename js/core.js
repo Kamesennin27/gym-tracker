@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.25.1';
+const APP_VERSION = '0.25.2';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -145,6 +145,11 @@ if (!state.profile.id) state.profile.id = uid();
 
 /* ---------- Thème de couleur ---------- */
 const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa']];
+// lien « ?theme=rouge » : choisit la couleur dès l'ouverture dans Safari (pour l'icône d'écran d'accueil)
+try {
+  const qt = new URLSearchParams(location.search).get('theme');
+  if (qt && THEMES.some(x => x[0] === qt)) { state.settings.theme = qt; save(); }
+} catch (e) { /* rien */ }
 function applyTheme() {
   const t = THEMES.find(x => x[0] === state.settings.theme) || THEMES[0];
   document.documentElement.dataset.theme = t[0];

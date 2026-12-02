@@ -1156,3 +1156,4 @@ body.wr-open { overflow: hidden; }
 .theme-sw i { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), var(--c); box-shadow: 0 0 14px var(--c); }
 .theme-sw.on { border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 1px var(--accent); }
 #aiprog-q { font-family: inherit; font-size: 16px; resize: none; }
+.theme-link { margin-top: 8px; } .theme-link code { display: block; font-size: 13px; word-break: break-all; background: var(--card2); padding: 8px 10px; border-radius: 8px; }
