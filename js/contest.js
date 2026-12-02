@@ -6,12 +6,23 @@
    partagés via le profil synchronisé (champ « ct »).
    ========================================================= */
 
+/** Force relative juste entre gabarits ET entre hommes et femmes : position sur l'échelle de niveaux
+ *  (Débutant → Élite) propre au sexe de chacun. Sans repère pour l'exercice : ratio avec l'écart moyen H/F. */
+const sexOf = P => ((P.me ? state.profile.sex : P.sx) === 'F' ? 'F' : 'H');
+function relScore(P, name, e1) {
+  if (!e1 || !P.bw) return null;
+  const sex = sexOf(P), ratio = e1 / P.bw, S = standardFor(name);
+  if (S && !S.approx) { const L = strengthLevel(S.key, e1 * S.factor, P.bw, sex); return { score: L.idx + L.pct, ratio, kg: e1, level: L.name, sex }; }
+  return { score: ratio * (sex === 'F' ? 1.6 : 1), ratio, kg: e1, sex };
+}
+const relHtml = R => `${R.level ? `<span class="rel-lvl">${R.level}</span> ` : ''}${fmt(Math.round(R.ratio * 100) / 100)}× <small class="rel-kg">${fmt(round(R.kg, 0.5))} kg${R.sex === 'F' ? ' ♀' : ''}</small>`;
 // historique d'un exercice dans un profil partagé : [jour, 1RM estimé, charge max, reps à charge max, tonnage, séries]
 const CONTEST_TYPES = {
   lourd: { name: 'Plus lourde charge', short: 'charge max', icon: 'dumbbell',
     val: (P, k, a, b) => best(hIn(P, k, a, b).map(x => x[2]) ), fmt: v => `${fmt(v)} kg` },
-  relatif: { name: 'Le plus fort pour son poids', short: '1RM ÷ poids de corps', icon: 'scale', needBw: true,
-    val: (P, k, a, b) => { const v = best(hIn(P, k, a, b).map(x => x[1])); return v != null && P.bw ? v / P.bw : null; }, fmt: v => `${fmt(Math.round(v * 100) / 100)}× PdC` },
+  relatif: { name: 'Le plus fort pour son poids', short: 'niveau selon poids de corps et sexe', icon: 'scale', needBw: true,
+    val: (P, k, a, b, name) => { const R = relScore(P, name || k, best(hIn(P, k, a, b).map(x => x[1]))); return R ? R.score : null; },
+    detail: (P, k, a, b, name) => relHtml(relScore(P, name || k, best(hIn(P, k, a, b).map(x => x[1])))), fmt: v => fmt(v) },
   reps: { name: 'Max de reps en une série', short: 'meilleure série (idéal au poids du corps)', icon: 'flame',
     val: (P, k, a, b) => best(hIn(P, k, a, b).map(x => x[3])), fmt: v => plural(v, 'rep') },
   progres: { name: 'Plus grosse progression', short: 'vs ton niveau d\'avant', icon: 'chartup',
@@ -29,7 +40,7 @@ const exNameIn = (ps, k) => { const P = ps.find(x => x.ex && x.ex[k]); return P 
 /** Classement d'un concours (les absents restent affichés, sans score). */
 function contestRank(c, ps = people()) {
   const T = CONTEST_TYPES[c.type];
-  return ps.map(P => ({ P, v: T.val(P, c.ex, c.from, c.to) }))
+  return ps.map(P => ({ P, v: T.val(P, c.ex, c.from, c.to, c.name) }))
     .sort((x, y) => (y.v ?? -Infinity) - (x.v ?? -Infinity));
 }
 
@@ -69,7 +80,7 @@ function contestCardHtml(c, ps) {
         <b class="ct-t">${esc(c.name)}</b><div class="muted" style="font-size:13px">${T.name} · ${T.short}</div></div>
       ${!c.auto && c.by === state.profile.id && !ended ? `<button class="icon-sm" data-action="contest-del" data-id="${esc(c.id)}" aria-label="Annuler">✕</button>` : ''}
       ${!c.auto && c.by !== state.profile.id ? `<button class="icon-sm" data-action="contest-hide" data-id="${esc(c.id)}" aria-label="Masquer">✕</button>` : ''}</div>
-    ${R.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v != null ? medals[i] || i + 1 : '·'}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}${ended && top && top.P === x.P ? ` ${ic('crown')}` : ''}</span><b>${x.v != null ? T.fmt(x.v) : '<span class="muted" style="font-weight:500">pas encore</span>'}</b></div>`).join('')}
+    ${R.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v != null ? medals[i] || i + 1 : '·'}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}${ended && top && top.P === x.P ? ` ${ic('crown')}` : ''}</span><b>${x.v != null ? (T.detail ? T.detail(x.P, c.ex, c.from, c.to, c.name) : T.fmt(x.v)) : '<span class="muted" style="font-weight:500">pas encore</span>'}</b></div>`).join('')}
     <div class="ct-foot muted">${ended ? (top ? `Terminé · victoire de <b style="color:var(--text)">${esc(top.P.name)}</b>` : 'Terminé · égalité') : left <= 0 ? 'Dernier jour !' : `Encore ${plural(left + 1, 'jour')} · jusqu'au ${fmtDay(c.to, { weekday: 'short', day: 'numeric', month: 'short' })}`}</div>
   </div>`;
 }

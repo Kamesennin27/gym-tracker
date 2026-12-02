@@ -1312,3 +1312,9 @@ body.wr-open { overflow: hidden; }
 .contest .ic-crown { color: #facc15; }
 .contest-form .txt { margin-top: 4px; }
 .ct-types { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+
+.sex-pick { display: inline-flex; gap: 4px; margin-top: 6px; background: var(--card2); border-radius: 10px; padding: 3px; }
+.sex-pick button { border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 8px; }
+.sex-pick button.on { background: var(--accent); color: var(--accent-ink); }
+.rel-lvl { font-size: 11px; font-weight: 800; color: var(--accent); margin-right: 2px; }
+.rel-kg { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-align: right; }

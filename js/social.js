@@ -30,7 +30,7 @@ function buildProfile() {
   const last7 = W.filter(w => dayN(w.date) > t - 7).map(w => w.kg);
   const bw = last7.length ? r1(sum(last7) / last7.length) : (W.length ? W[W.length - 1].kg : null);
   return {
-    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [],
+    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [],
     goal: goalKey(), at: Date.now(), bw, ex,
     s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
@@ -138,6 +138,7 @@ function viewAmis() {
         <div style="flex:1;min-width:0">
           <input class="txt" data-profile="name" value="${esc(state.profile.name)}" placeholder="Ton pseudo" maxlength="24">
           <div class="muted" style="margin-top:4px">${GOALS[goalKey()].icon} ${GOALS[goalKey()].label} · ${plural(st.n, 'séance')} sur 30 j</div>
+          <div class="sex-pick"><button class="${(state.profile.sex || 'H') === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Homme</button><button class="${state.profile.sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Femme</button></div>
         </div>
       </div>
       ${ui.emojiPick ? `<div class="av-grid">${AVATARS.map(id => `<button class="${state.profile.avatar === id ? 'on' : ''}" data-action="set-avatar" data-a="${id}">${avatarImg(id)}</button>`).join('')}</div>
@@ -183,20 +184,25 @@ function viewRankings() {
   const keys = [...counts.entries()].filter(([, n]) => n >= 2)
     .sort((a, b) => b[1] - a[1] || pHist(ps[0], b[0]).length - pHist(ps[0], a[0]).length).slice(0, 8).map(([k]) => k);
   const relMode = ui.rankRel;
-  const val = (P, k) => (relMode ? rel(P, pNow(P, k)) : pNow(P, k));
-  const fmtV = v => (v == null ? '–' : relMode ? `${fmt(Math.round(v * 100) / 100)} × PdC` : `${fmt(round(v, 0.5))} kg`);
+  const relOf = (P, k) => relScore(P, pName(P, k), pNow(P, k));
+  const val = (P, k) => (relMode ? (relOf(P, k) || {}).score : pNow(P, k));
+  const fmtV = v => (v == null ? '–' : `${fmt(round(v, 0.5))} kg`);
   const medals = ['🥇', '🥈', '🥉'];
 
   let h = `<span class="label">Classements</span>
     <div class="seg"><button class="${!relMode ? 'on' : ''}" data-action="rank-mode" data-rel="0">Absolu (kg)</button>
       <button class="${relMode ? 'on' : ''}" data-action="rank-mode" data-rel="1">Relatif au poids</button></div>
-    ${relMode ? '<p class="muted" style="margin-top:-4px">1RM estimé ÷ poids de corps : le classement le plus juste entre gabarits différents. Chacun doit avoir noté son poids.</p>' : ''}`;
+    ${relMode ? '<p class="muted" style="margin-top:-4px">Classé selon le niveau de force de chacun (poids de corps et sexe pris en compte), avec la charge réelle à côté. Chacun doit avoir noté son poids.</p>' : ''}`;
 
-  const totals = ps.map(P => ({ P, v: relMode ? rel(P, pTotal(P)) : pTotal(P) })).filter(x => x.v);
+  const totals = ps.map(P => {
+    if (!relMode) return { P, v: pTotal(P) };
+    const R = SBD.map(([k]) => relOf(P, k));
+    return R.every(Boolean) ? { P, v: sum(R.map(r => r.score)) / 3, R: { ratio: sum(R.map(r => r.kg)) / P.bw, kg: sum(R.map(r => r.kg)), sex: R[0].sex } } : { P, v: null };
+  }).filter(x => x.v);
   if (totals.length >= 2) {
     totals.sort((a, b) => b.v - a.v);
     h += `<div class="card rank"><div class="rank-title">🏆 Total Squat + Couché + Soulevé</div>
-      ${totals.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${medals[i] || i + 1}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}</span><b>${fmtV(x.v)}</b></div>`).join('')}</div>`;
+      ${totals.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${medals[i] || i + 1}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}</span><b>${relMode ? relHtml(x.R) : fmtV(x.v)}</b></div>`).join('')}</div>`;
   }
   if (!keys.length) return h + `<div class="card muted">Pas encore d'exercice en commun.</div>`;
   keys.forEach(k => {
@@ -206,7 +212,7 @@ function viewRankings() {
     h += `<div class="card rank" data-action="rank-ex" data-k="${esc(k)}">
       <div class="rank-title">${esc(pName(ps.find(P => P.ex[k]), k))} <span class="muted" style="font-weight:400">· 1RM estimé</span></div>
       ${rows.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${medals[i] || i + 1}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}</span>
-        ${x.p != null ? `<span class="${x.p >= 0 ? 'down' : 'up'}" style="font-size:12px">${fmtPct(x.p)}</span>` : ''}<b>${fmtV(x.v)}</b></div>`).join('')}
+        ${x.p != null ? `<span class="${x.p >= 0 ? 'down' : 'up'}" style="font-size:12px">${fmtPct(x.p)}</span>` : ''}<b>${relMode ? relHtml(relOf(x.P, k)) : fmtV(x.v)}</b></div>`).join('')}
     </div>`;
   });
   return h;

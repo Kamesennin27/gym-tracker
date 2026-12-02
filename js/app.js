@@ -1199,6 +1199,9 @@ function viewReglages() {
     ${true ? `<div class="card theme-link"><b>Lien pour l'icône ${esc((THEMES.find(x => x[0] === st.theme) || THEMES[0])[1].toLowerCase())}</b>
       <p class="muted" style="font-size:13px;margin:4px 0 8px">Après avoir supprimé l'app : ouvre ce lien dans Safari, puis Partager → « Sur l'écran d'accueil ». L'icône sera de la bonne couleur.</p>
       <code>${esc(themeLink())}</code><button class="btn small" data-action="theme-link-copy" style="margin:8px 0 0;width:100%">${ic('clipboard')} Copier le lien</button></div>` : ''}
+    <span class="label">Profil</span>
+    <div class="card"><div class="setting"><span>Je suis <small class="muted" style="display:block">pour les niveaux de force et les classements relatifs</small></span>
+      <div class="sex-pick" style="margin:0"><button class="${(state.profile.sex || 'H') === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Homme</button><button class="${state.profile.sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Femme</button></div></div></div>
     <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
     <span class="label">Séance</span>
@@ -1550,7 +1553,7 @@ Object.assign(actions, {
   'lvl-all'() { ui.lvlAll = !ui.lvlAll; render(); },
   'prog-mode'(d) { ui.progMode = d.m; ui.exDetail = null; render(); },
   'set-period'(d) { ui.period = d.p; render(); },
-  'set-sex'(d) { state.profile.sex = d.s; save(); render(); },
+  'set-sex'(d) { state.profile.sex = d.s; save(); render(); if (typeof pushProfile === 'function') pushProfile(); },
   'cycle-start'(d) {
     state.settings.cycle = { start: dayN(mondayOf(todayISO())), weeks: +d.w }; save(); render();
     toast(`Cycle de ${d.w} semaines lancé 🔄`);
