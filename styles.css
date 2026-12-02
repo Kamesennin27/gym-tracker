@@ -1332,3 +1332,5 @@ body.wr-open { overflow: hidden; }
 .comp-change { margin-top: 10px; font-size: 14px; } .comp-change .lean { color: var(--accent); } .comp-change .fat { color: #fbbf24; }
 .comp-mini { display: flex; align-items: center; gap: 10px; justify-content: space-between; width: 100%; text-align: left; font-size: 14px; }
 .comp-mini .ic { color: var(--accent); }
+
+.ct-palm { font-size: 13px; color: var(--muted); margin: -2px 4px 12px; } .ct-palm b { color: #facc15; } .ct-palm .ic { color: #facc15; }

@@ -45,10 +45,12 @@ function contestRank(c, ps = people()) {
 }
 
 /* ---------- Duel de la semaine (automatique) ---------- */
-function weeklyDuel(ps = people()) {
-  const w0 = dayN(mondayOf(todayISO()));
-  // exercices faits par tout le monde ces 6 dernières semaines (avec charge)
-  const keys = Object.keys((ps[0] && ps[0].ex) || {}).filter(k => ps.every(P => pHist(P, k).some(x => x[0] >= w0 - 42 && x[2] > 0)));
+function weeklyDuel(ps = people(), w0 = dayN(mondayOf(todayISO()))) {
+  const hist = (P, k, from) => pHist(P, k).some(x => x[0] >= from && x[0] < w0 && x[2] > 0);
+  // exercices avec charge faits par tout le monde : ces 6 dernières semaines, sinon sur tout l'historique
+  const all = Object.keys((ps[0] && ps[0].ex) || {});
+  let keys = all.filter(k => ps.every(P => hist(P, k, w0 - 42)));
+  if (!keys.length) keys = all.filter(k => ps.every(P => hist(P, k, -Infinity)));
   if (!keys.length) return null;
   keys.sort((a, b) => sum(ps.map(P => pHist(P, b).length)) - sum(ps.map(P => pHist(P, a).length)) || a.localeCompare(b));
   const pool = keys.slice(0, 6), wk = Math.floor(w0 / 7);
@@ -56,6 +58,22 @@ function weeklyDuel(ps = people()) {
   let type = ['relatif', 'progres', 'lourd'][wk % 3];
   if (type === 'relatif' && !ps.every(P => P.bw)) type = 'progres';
   return { id: 'duel-' + w0, ex, name: exNameIn(ps, ex), type, from: w0, to: w0 + 6, auto: true };
+}
+/** Vainqueur d'un concours terminé (null si personne ou égalité en tête). */
+function contestWinner(c, ps) {
+  const R = contestRank(c, ps);
+  return R[0] && R[0].v != null && (!R[1] || R[1].v == null || R[1].v < R[0].v) ? R[0].P : null;
+}
+/** Palmarès sur 3 mois : duels de la semaine + concours terminés. */
+function palmares(ps) {
+  const w0 = dayN(mondayOf(todayISO())), wins = new Map(), add = P => P && wins.set(P.id, (wins.get(P.id) || 0) + 1);
+  for (let i = 1; i <= 12; i++) { const d = weeklyDuel(ps, w0 - 7 * i); if (d) add(contestWinner(d, ps)); }
+  const seen = new Set();
+  [...(state.contests || []), ...state.friends.flatMap(f => f.ct || [])].forEach(c => {
+    if (seen.has(c.id) || c.to >= today() || c.to < today() - 90 || !CONTEST_TYPES[c.type]) return;
+    seen.add(c.id); add(contestWinner(c, ps));
+  });
+  return wins;
 }
 
 /* ---------- Concours lancés par les joueurs ---------- */
@@ -109,8 +127,12 @@ function contestsSection() {
   let h = `<div class="friends-head"><span class="label">Concours</span>${ui.contestNew ? '' : `<button class="btn small" data-action="contest-new">${ic('trophy')} Lancer un concours</button>`}</div>`;
   if (ui.contestNew) h += contestForm();
   h += list.map(c => contestCardHtml(c, ps)).join('');
-  h += duel ? contestCardHtml(duel, ps) : challengeCard().replace('<span class="label">Défi de la semaine</span>', '');
-  if (!duel) h += `<p class="muted" style="font-size:12px;margin:-4px 4px 8px">Le duel sur un exercice arrive dès que vous avez un exercice en commun ces 6 dernières semaines.</p>`;
+  if (duel) h += contestCardHtml(duel, ps);
+  else if (!list.length && !ui.contestNew) h += `<div class="card contest empty-ct"><b>Pas encore d'exercice en commun</b>
+    <p class="muted" style="margin:4px 0 10px;font-size:14px">Le duel de la semaine se lance tout seul dès que vous avez fait un même exercice avec charge (couché, squat, tractions lestées…). En attendant, lancez votre propre concours.</p>
+    <button class="btn small primary" data-action="contest-new" style="margin:0">${ic('trophy')} Lancer un concours</button></div>`;
+  const W = palmares(ps);
+  if (W.size) h += `<div class="ct-palm">${ic('crown')} Palmarès 3 mois : ${ps.filter(P => W.get(P.id)).sort((a, b) => W.get(b.id) - W.get(a.id)).map(P => `${esc(P.name)} <b>${W.get(P.id)}</b>`).join(' · ')}</div>`;
   return h;
 }
 
