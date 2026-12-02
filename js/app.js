@@ -1171,7 +1171,7 @@ function viewReglages() {
   return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button>
     <span class="label">Couleur de l'app</span>
     <div class="themes">${THEMES.map(([k, l, c]) => `<button class="theme-sw${(st.theme || 'vert') === k ? ' on' : ''}" data-action="set-theme" data-t="${k}" style="--c:${c}"><i></i>${l}</button>`).join('')}</div>
-    <p class="muted" style="font-size:13px;margin:6px 0 0">Pour l'icône d'écran d'accueil assortie : supprime l'app de l'écran d'accueil puis rajoute-la depuis Safari (tes données restent).</p>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">L'icône d'écran d'accueil ne change que si tu réinstalles l'app. <b style="color:var(--warn)">Attention : sur iPhone, supprimer l'app de l'écran d'accueil efface ses données.</b> Sauvegarde d'abord (cloud et fichier ci-dessous), puis restaure après. Les photos de progression ne sont pas incluses dans les sauvegardes.</p>
     <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
     <span class="label">Séance</span>
