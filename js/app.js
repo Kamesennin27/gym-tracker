@@ -535,20 +535,58 @@ function cycleCard() {
 function volumePicker() {
   return `<div class="seg seg3">${Object.entries(VOLUMES).map(([k, v]) => `<button class="${volKey() === k ? 'on' : ''}" data-action="set-volume" data-v="${k}">${v.icon} ${v.label}</button>`).join('')}</div>`;
 }
+/** Volume réel : séries validées par muscle principal et par semaine (4 dernières semaines, ou depuis la 1ʳᵉ séance). */
+function realWeeklyVolume() {
+  const now = Date.now(), from = now - 28 * 864e5;
+  const ss = state.sessions.filter(s => s.start >= from);
+  if (!ss.length) return null;
+  const older = state.sessions.some(s => s.start < from);
+  const first = Math.min(...ss.map(s => s.start));
+  const weeks = older ? 4 : Math.max(1, Math.min(4, Math.ceil((now - first) / (7 * 864e5))));
+  const sets = {}, days = {};
+  ss.forEach(s => {
+    const d = isoOf(s.start);
+    s.exercises.forEach(e => {
+      const m = muscleOf(e.name);
+      if (m === 'Autre') return;
+      sets[m] = (sets[m] || 0) + e.sets.length;
+      (days[m] = days[m] || new Set()).add(d);
+    });
+  });
+  const freq = {};
+  Object.keys(sets).forEach(m => { sets[m] /= weeks; freq[m] = days[m].size / weeks; });
+  return { sets, freq, weeks };
+}
+
 function volumeCard() {
-  const { freq, sets } = muscleFrequency(), [lo, hi] = weeklyZone();
+  const real = realWeeklyVolume();
+  const mode = ui.volMode || (real ? 'reel' : 'prevu');
+  const plan = muscleFrequency(), [lo, hi] = weeklyZone();
+  const { freq, sets } = mode === 'reel' && real ? real : plan;
   const ms = MUSCLES.filter(m => m !== 'Autre' && sets[m]);
-  if (!ms.length) return '';
+  if (!ms.length && !real) return '';
   const max = Math.max(hi * 1.3, ...ms.map(m => sets[m]));
-  return `<span class="label">Volume prévu par semaine ${helpLink('volume')}</span>
+  const wk = real ? Math.round(real.weeks * 10) / 10 : 0;
+  // explication : combien de fois chaque séance revient dans le cycle
+  const c = planCycle(), counts = {};
+  c.forEach(id => { counts[id] = (counts[id] || 0) + 1; });
+  const cycleTxt = c.length ? state.programs.filter(p => counts[p.id]).map(p => `${esc(p.name)} ×${counts[p.id]}`).join(', ') : '';
+  return `<span class="label">Volume par semaine ${helpLink('volume')}</span>
     <div class="card">
       ${volumePicker()}
-      <p class="muted" style="font-size:14px;margin:0 0 8px">${vol().desc} Zone visée : <b style="color:var(--text)">${lo}–${hi} séries par muscle et par semaine</b>, calculé avec tes programmes et ${plural(state.settings.weeklyGoal || state.programs.length, 'séance')} par semaine.</p>
+      <div class="seg" style="margin-bottom:10px">
+        <button class="${mode === 'reel' ? 'on' : ''}" data-action="vol-mode" data-m="reel" ${real ? '' : 'disabled'}>Réel</button>
+        <button class="${mode === 'prevu' ? 'on' : ''}" data-action="vol-mode" data-m="prevu">Prévu (cycle)</button>
+      </div>
+      <p class="muted" style="font-size:14px;margin:0 0 8px">${mode === 'reel'
+        ? `Séries <b style="color:var(--text)">réellement faites</b> par semaine, moyenne sur ${wk >= 4 ? 'les 4 dernières semaines' : `${String(wk).replace('.', ',')} semaine${wk > 1 ? 's' : ''}`}. Zone visée : <b style="color:var(--text)">${lo}–${hi} séries</b>.`
+        : `Prévision d'après ton cycle${cycleTxt ? ` (${cycleTxt} sur ${plural(c.length, 'séance')})` : ''} et ${plural(state.settings.weeklyGoal || state.programs.length, 'séance')} par semaine. Zone visée : <b style="color:var(--text)">${lo}–${hi} séries</b>. Si tu fais un muscle plus souvent, ajoute sa séance plusieurs fois dans ton cycle.`}</p>
       ${ms.map(m => {
         const v = Math.round(sets[m]), st = v < lo ? 'low' : v > hi ? 'high' : 'ok', f = Math.round(freq[m] * 10) / 10;
+        const other = mode === 'reel' ? plan.sets[m] : real && real.sets[m];
         return `<div class="mbar"><span class="mname">${m}<small>${fmt(f)}×/sem</small></span>
           <div class="mtrack"><div class="mzone" style="left:${100 * lo / max}%;width:${100 * (hi - lo) / max}%"></div><div class="mfill ${st}" style="width:${100 * v / max}%"></div></div>
-          <span class="mval">${v}${st === 'ok' ? ' ✓' : st === 'high' ? ' ⚠' : ''}</span></div>`;
+          <span class="mval">${v}${st === 'ok' ? ' ✓' : st === 'high' ? ' ⚠' : ''}${other != null ? `<small class="mval-o">${mode === 'reel' ? 'prévu' : 'réel'} ${Math.round(other)}</small>` : ''}</span></div>`;
       }).join('')}
       <p class="muted" style="font-size:12px;margin:8px 0 0">Seul le muscle principal de chaque exercice est compté (le développé couché compte pour les pecs, pas pour les triceps).</p>
     </div>`;
@@ -1182,6 +1220,7 @@ Object.assign(actions, {
     save(); render(); window.scrollTo(0, 0);
     toast(`${t.label} créé, adapté à l'objectif ${goal().label} 💪`, 3000);
   },
+  'vol-mode'(d) { ui.volMode = d.m; render(); },
   async 'set-volume'(d) {
     if (d.v === volKey()) return;
     state.settings.volume = d.v; save();

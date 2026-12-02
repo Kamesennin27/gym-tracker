@@ -943,3 +943,7 @@ body::before { content: ''; position: fixed; z-index: -1; pointer-events: none; 
 .anat .mz, .anat .mz-n { stroke: rgba(0, 0, 0, .5); stroke-width: .8; stroke-linejoin: round; }
 .anat .mz-n { opacity: .9; }
 .anat-finger { fill: none; stroke: rgba(0, 0, 0, .55); stroke-width: .9; stroke-linecap: round; }
+
+.mval { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.1; }
+.mval-o { font-size: 10px; color: var(--muted); font-weight: 600; }
+.mbar { grid-template-columns: 92px 1fr 52px; }
