@@ -718,21 +718,18 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(var(--accent-rgb),
 .art-card > *:not(.art) { position: relative; z-index: 1; }
 .art { position: absolute; top: 0; right: 0; bottom: 0; width: 62%; z-index: 0; pointer-events: none;
   background-size: cover; background-position: center 25%; opacity: .55;
-  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 95%); mask-image: linear-gradient(to left, #000 35%, transparent 95%);
-  animation: kenburns 16s ease-in-out infinite alternate; }
+  -webkit-mask-image: linear-gradient(to left, #000 35%, transparent 95%); mask-image: linear-gradient(to left, #000 35%, transparent 95%);  }
 .art.soft { opacity: .35; }
 .art.faint { opacity: .18; width: 50%; }
-@keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.12) translateX(-2%); } }
 .hero .art { opacity: .5; }
 .hero-ex span { position: relative; background: rgba(24, 28, 31, .85); }
 
 .banner { position: relative; height: 150px; border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; border: 1px solid rgba(var(--accent-rgb), .25); }
-.banner-bg { position: absolute; inset: 0; background-size: cover; background-position: center 30%; animation: kenburns-bg 18s ease-in-out infinite alternate; filter: var(--img-hue); }
+.banner-bg { position: absolute; inset: 0; background-size: cover; background-position: center 30%;  filter: var(--img-hue); }
 .banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5, 6, 7, .92) 5%, rgba(5, 6, 7, .1) 65%); }
 .banner-txt { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 1; display: flex; flex-direction: column; }
 .banner-txt b { font-size: 22px; font-weight: 900; letter-spacing: -.01em; text-shadow: 0 2px 12px rgba(0, 0, 0, .8); }
 .banner-txt span { color: #b7c9bf; font-size: 14px; }
-@keyframes kenburns-bg { from { background-size: 100%; } to { background-size: 112%; } }
 
 .vs-art { position: relative; background-size: cover; background-position: center 30%; border-radius: var(--radius); padding: 18px 8px 14px; overflow: hidden; }
 .vs-art::before { content: ''; position: absolute; inset: 0; background: rgba(5, 6, 7, .55); }
@@ -789,7 +786,6 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(var(--accent-rgb),
 /* illustration limitée au haut d'une carte haute, cadrée entière */
 .art.top { bottom: auto; height: 230px; width: 58%; background-size: cover; background-position: center 35%; opacity: .45;
   -webkit-mask-image: radial-gradient(ellipse 90% 85% at 75% 35%, #000 35%, transparent 75%); mask-image: radial-gradient(ellipse 90% 85% at 75% 35%, #000 35%, transparent 75%); }
-@keyframes kenburns-bg { from { background-size: 100%; } to { background-size: 105%; } }
 /* Bannières d'onglets : illustration entière à droite, titre à gauche (pas de zoom) */
 .banner.sm { height: 128px; background-color: #050607; background-repeat: no-repeat; background-size: auto 100%; animation: none; }
 .banner.sm::after { background: linear-gradient(to right, #050607 40%, rgba(5, 6, 7, .55) 62%, rgba(5, 6, 7, 0) 85%); }
@@ -1051,8 +1047,7 @@ body.wr-open { overflow: hidden; }
 .wr-s.g5 { background: radial-gradient(120% 80% at 100% 0%, #0e7490, #010607 70%); }
 .wr-s.g6 { background: radial-gradient(120% 80% at 50% 0%, #a16207, #080601 70%); }
 .wr-img { position: absolute; inset: 0; background-size: cover; background-position: center 20%; opacity: .32; mask-image: linear-gradient(to bottom, #000 10%, transparent 75%); -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 75%); }
-.wr-s.on .wr-img { animation: wrZoom 7s ease-out both; }
-@keyframes wrZoom { from { transform: scale(1.12); } }
+
 .wr-c { position: relative; z-index: 2; padding: 90px 28px 60px; width: 100%; max-width: 520px; margin: 0 auto; }
 .wr-c h1 { font-size: 34px; line-height: 1.08; margin: 6px 0 14px; letter-spacing: -.5px; }
 .wr-k { text-transform: uppercase; letter-spacing: 2px; font-size: 13px; font-weight: 800; opacity: .75; }
