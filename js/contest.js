@@ -65,6 +65,8 @@ function contestRank(c, ps = people()) {
 }
 
 /* ---------- Duel de la semaine (automatique) ---------- */
+/** Défis au poids du corps faisables par tous, un par semaine quand il n'y a pas d'exercice commun. */
+const BW_CHALLENGES = ['Tractions', 'Dips', 'Squats au poids du corps', 'Relevés de jambes', 'Pompes'];   // ordre calé pour démarrer par les pompes
 function weeklyDuel(ps = people(), w0 = dayN(mondayOf(todayISO()))) {
   const hist = (P, k, from) => pHist(P, k).some(x => x[0] >= from && x[0] < w0 && x[2] > 0);
   // exercices avec charge faits par tout le monde : ces 6 dernières semaines, sinon sur tout l'historique
@@ -76,11 +78,14 @@ function weeklyDuel(ps = people(), w0 = dayN(mondayOf(todayISO()))) {
     const sets = ps.map(fams);
     keys = [...(sets[0] || [])].filter(f => sets.every(s => s.has(f))).map(f => 'fam:' + f);
   }
-  if (!keys.length) return { id: 'duel-' + w0, ex: '*', name: 'Ton meilleur exercice', type: 'gain', from: w0, to: w0 + 6, auto: true };
+  if (!keys.length) {   // aucun exercice commun : défi au poids du corps, le même pour tout le monde
+    const name = BW_CHALLENGES[Math.floor(w0 / 7) % BW_CHALLENGES.length];
+    return { id: 'duel-' + w0, ex: keyEx(name), name, type: 'reps', from: w0, to: w0 + 6, auto: true, bw: true };
+  }
   keys.sort((a, b) => sum(ps.map(P => histOf(P, b).length)) - sum(ps.map(P => histOf(P, a).length)) || a.localeCompare(b));
   const pool = keys.slice(0, 6), wk = Math.floor(w0 / 7);
   const ex = pool[wk % pool.length];
-  let type = ['relatif', 'progres', 'lourd'][wk % 3];
+  let type = ['relatif', 'lourd'][wk % 2];
   if (type === 'relatif' && !ps.every(P => P.bw)) type = 'progres';
   return { id: 'duel-' + w0, ex, name: exNameIn(ps, ex), type, from: w0, to: w0 + 6, auto: true };
 }
@@ -124,6 +129,7 @@ function contestCardHtml(c, ps) {
       ${!c.auto && c.by === state.profile.id && !ended ? `<button class="icon-sm" data-action="contest-del" data-id="${esc(c.id)}" aria-label="Annuler">✕</button>` : ''}
       ${!c.auto && c.by !== state.profile.id ? `<button class="icon-sm" data-action="contest-hide" data-id="${esc(c.id)}" aria-label="Masquer">✕</button>` : ''}</div>
     ${R.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v != null ? medals[i] || i + 1 : '·'}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}${ended && top && top.P === x.P ? ` ${ic('crown')}` : ''}</span><b>${x.v != null ? (T.detail ? T.detail(x.P, c.ex, c.from, c.to, c.name) : T.fmt(x.v)) : '<span class="muted" style="font-weight:500">pas encore</span>'}</b></div>`).join('')}
+    ${c.bw && !ended ? `<div class="ct-bw"><span class="muted">Une série au maximum, sans lest, à la fin de n'importe quelle séance.</span><button class="btn small" data-action="duel-add" data-name="${esc(c.name)}">+ Ajouter à ma séance</button></div>` : ''}
     <div class="ct-foot muted">${ended ? (top ? `Terminé · victoire de <b style="color:var(--text)">${esc(top.P.name)}</b>` : 'Terminé · égalité') : left <= 0 ? 'Dernier jour !' : `Encore ${plural(left + 1, 'jour')} · jusqu'au ${fmtDay(c.to, { weekday: 'short', day: 'numeric', month: 'short' })}`}</div>
   </div>`;
 }
@@ -162,6 +168,14 @@ function contestsSection() {
 }
 
 Object.assign(actions, {
+  'duel-add'(d) {
+    if (!state.active) startSession(null);
+    const A = state.active;
+    if (!A.exercises.some(e => keyEx(e.name) === keyEx(d.name))) A.exercises.push(makeActiveEx({ name: d.name, sets: 1, reps: '5-50', rest: 120 }));
+    save(); ui.tab = 'seance'; ui.focus = false; render();
+    setTimeout(() => { const els = document.querySelectorAll('.ex'); if (els.length) els[els.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
+    toast(`${d.name} ajouté : une série au max, sans lest`, 2600);
+  },
   'contest-new'() { ui.contestNew = ui.contestNew ? null : { type: 'lourd', days: 7, ex: '' }; render(); },
   'contest-type'(d) { ui.contestNew.ex = ($('#ct-ex') || {}).value || ui.contestNew.ex; ui.contestNew.type = d.t; render(); },
   'contest-days'(d) { ui.contestNew.ex = ($('#ct-ex') || {}).value || ui.contestNew.ex; ui.contestNew.days = +d.d; render(); },
