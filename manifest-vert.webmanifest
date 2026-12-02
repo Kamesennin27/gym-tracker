@@ -1,0 +1,26 @@
+{
+  "name": "Gym Tracker",
+  "short_name": "Gym",
+  "description": "Suivi musculation et poids de corps, hors connexion.",
+  "lang": "fr",
+  "start_url": "./vert.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#050607",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "./vert.html"
+}

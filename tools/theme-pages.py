@@ -8,20 +8,21 @@ chaque thème a donc sa page et son manifeste, avec les bonnes images écrites e
 """
 import json, re, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-THEMES = ['rouge', 'glace', 'or', 'violet', 'noel']
+THEMES = ['vert', 'rouge', 'glace', 'or', 'violet', 'noel']
 html = (ROOT / 'index.html').read_text()
 manifest = json.loads((ROOT / 'manifest.webmanifest').read_text())
 for t in THEMES:
-    h = re.sub(r'icons/splash-(\d+x\d+)\.png', rf'icons/splash-\1-{t}.png', html)
-    h = h.replace('href="icons/apple-touch-icon.png"', f'href="icons/apple-touch-icon-{t}.png"')
+    sfx = '' if t == 'vert' else f'-{t}'   # le vert utilise les images d'origine
+    h = re.sub(r'icons/splash-(\d+x\d+)\.png', rf'icons/splash-\1{sfx}.png', html)
+    h = h.replace('href="icons/apple-touch-icon.png"', f'href="icons/apple-touch-icon{sfx}.png"')
     h = h.replace('href="manifest.webmanifest"', f'href="manifest-{t}.webmanifest"')
     if t == 'noel':
         h = h.replace('src="icons/icon-192.png" alt="" class="top-logo"', 'src="icons/icon-192-noel.png" alt="" class="top-logo"')
     h = h.replace('<html lang="fr">', f'<html lang="fr" data-theme="{t}">', 1)
     h = h.replace('  <script src="js/core.js"></script>', f'  <script>window.FORCE_THEME = \'{t}\';</script>\n  <script src="js/core.js"></script>', 1)
-    assert f'splash-1179x2556-{t}.png' in h and 'FORCE_THEME' in h, t
+    assert f'splash-1179x2556{sfx}.png' in h and 'FORCE_THEME' in h, t
     (ROOT / f'{t}.html').write_text(h)
     m = dict(manifest, start_url=f'./{t}.html', id=f'./{t}.html',
-             icons=[dict(i, src=i['src'].replace('.png', f'-{t}.png')) for i in manifest['icons']])
+             icons=[dict(i, src=i['src'].replace('.png', f'{sfx}.png')) for i in manifest['icons']])
     (ROOT / f'manifest-{t}.webmanifest').write_text(json.dumps(m, ensure_ascii=False, indent=2) + '\n')
 print('pages générées :', ', '.join(f'{t}.html' for t in THEMES))
