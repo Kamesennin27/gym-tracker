@@ -57,6 +57,7 @@ function coachContext() {
       L.push(`- ${e.name}${e.reps ? ` (${repsLabel(e.reps)} reps)` : ''}${presc} : ${done.length ? '✓ ' + setsStr(done) : 'rien de fait'}${todo.length ? ` · reste ${setsStr(todo)}` : ''}${e.last ? ` · dernière fois ${setsStr(e.last.sets)}` : ''}`);
     });
   }
+  [painContext(), balanceContext()].filter(Boolean).forEach(x => L.push(x));
   return L.join('\n');
 }
 

@@ -425,7 +425,7 @@ function prescribe(name, rr, nSets) {
 }
 const KIND_TAG = {
   up: ['up', '↑ Progression'], keep: ['keep', '= Consolider'], deload: ['deload', '↓ Deload'],
-  calc: ['calc', '⚙︎ Calculé'], new: ['new', '★ Nouveau'], bw: ['keep', 'Poids du corps'],
+  calc: ['calc', '⚙︎ Calculé'], pain: ['deload', '⚠ Gêne'], painstop: ['pain', '⛔ Douleur'], new: ['new', '★ Nouveau'], bw: ['keep', 'Poids du corps'],
 };
 
 /* ---------- Échauffement ---------- */

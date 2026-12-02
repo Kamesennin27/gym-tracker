@@ -5,6 +5,7 @@
    ========================================================= */
 
 const COLORS = ['#4ade80', '#60a5fa', '#fb923c', '#f472b6', '#facc15', '#a78bfa'];
+if (typeof applyTheme === 'function') applyTheme();   // couleur principale des graphiques = thème
 /** Graphiques affichés (pour les info-bulles) ; vidé à chaque rendu. */
 const CHART_REG = {};
 let chartSeq = 0;

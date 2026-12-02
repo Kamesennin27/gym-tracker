@@ -187,7 +187,7 @@ function anatomy(side, lvl, opts = {}) {
   const parts = ANAT[side].map(([m, d, mirror, ang]) => {
     const v = lvl[m], tracked = MUSCLES.includes(m);
     const fill = tracked ? colorOf(v, m) : '#46524b';
-    const attrs = tracked ? `class="mz${!opts.color && v != null && v < 0.5 ? ' tired' : ''}" data-action="${act}" data-m="${m}"` : 'class="mz-n"';
+    const attrs = tracked ? `class="mz${!opts.color && v != null && v < 0.5 ? ' tired' : ''}${state.pains && state.pains[m] ? ' pain lvl' + state.pains[m].lvl : ''}" data-action="${act}" data-m="${m}"` : 'class="mz-n"';
     const layer = dd => `<path d="${dd}" fill="${fill}" ${attrs}/><path d="${dd}" fill="url(#${id}f${ang})" class="gloss"/><path d="${dd}" fill="url(#${id}g)" class="gloss"/>`;
     const layerM = dd => `${mir(dd)} fill="${fill}" ${attrs}/>${mir(dd)} fill="url(#${id}f${ang})" class="gloss"/>${mir(dd)} fill="url(#${id}g)" class="gloss"/>`;
     return layer(d) + (mirror ? layerM(d) : '');
@@ -235,6 +235,7 @@ function recoveryCard() {
     </div>
     <div class="recov-bodies">${anatomy('front', fresh ? Object.fromEntries(MUSCLES.map(m => [m, 1])) : lvl)}${anatomy('back', fresh ? Object.fromEntries(MUSCLES.map(m => [m, 1])) : lvl)}</div>
     <div class="recov-scale"><span>Fatigué</span><i></i><span>Prêt</span></div>
+    ${painPanel()}
     ${fresh ? '' : `<button class="recov-more" data-action="recov-toggle">${ui.recovOpen ? 'Masquer le détail ▴' : `Détail par muscle ▾`}</button>
     ${ui.recovOpen ? `<div class="recov-list">${rows.map(m => `
       <div class="recov-row" data-action="recov-info" data-m="${m}"><span>${m}</span>
@@ -312,6 +313,7 @@ function countdownTick(rem) {
 Object.assign(actions, {
   'recov-toggle'() { ui.recovOpen = !ui.recovOpen; render(); },
   'recov-info'(d) {
+    if (ui.painPick) { actions['pain-set'](d); return; }
     const { lvl, last, by } = recoveryLevels(), v = lvl[d.m];
     if (v == null) { toast(`${d.m} : pas encore travaillé`); return; }
     const R = recoveryLevels(), hh = R.hits[d.m].reduce((a, x) => ((x.t + x.T) > (a.t + a.T) ? x : a));

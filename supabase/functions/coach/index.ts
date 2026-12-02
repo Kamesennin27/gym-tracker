@@ -24,6 +24,19 @@ Règles :
 - Pas de conseils dangereux (dopage, régimes extrêmes, charges déraisonnables).
 - Si la question n'a rien à voir avec l'entraînement, la nutrition sportive ou la récupération, recentre poliment.`;
 
+const PROGRAM_SYSTEM = `Tu es un préparateur physique qui conçoit des programmes de musculation pour l'application Gym Tracker.
+Tu réponds UNIQUEMENT avec un objet JSON valide (aucun texte autour), au format exact :
+{"title": "nom court du plan", "summary": "2 à 3 phrases en français qui expliquent la logique du plan",
+ "programs": [{"name": "Pec / Triceps", "exercises": [{"name": "Développé couché", "sets": 4, "reps": "6-8", "rest": 150}]}],
+ "cycle": ["Pec / Triceps", "Dos / Biceps", "repos"]}
+Règles :
+- Respecte la demande (nombre de jours, durée, priorités) ; à défaut, appuie-toi sur l'objectif, le niveau et le volume de l'utilisateur fournis dans ses données.
+- 4 à 7 exercices par séance ; mouvements polyarticulaires en premier ; "reps" sous forme "6-8" ; "rest" en secondes (60 à 240) ; "sets" entre 2 et 5.
+- Vise 8 à 16 séries par muscle et par semaine selon l'objectif, chaque muscle travaillé au moins 2 fois par semaine si possible.
+- Utilise de préférence les noms d'exercices de la liste fournie, en français.
+- "cycle" = l'ordre des jours, avec "repos" pour les jours de repos ; chaque nom de séance du cycle doit exister dans "programs".
+- Évite les exercices qui sollicitent une zone douloureuse signalée.`;
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
@@ -38,7 +51,7 @@ Deno.serve(async (req) => {
   if (!who.ok) return json({ error: "Non connecté" }, 401);
   const user = await who.json();
 
-  let body: { question?: string; context?: string; history?: { role: string; content: string }[] };
+  let body: { question?: string; context?: string; mode?: string; history?: { role: string; content: string }[] };
   try { body = await req.json(); } catch { return json({ error: "Requête invalide" }, 400); }
   const question = String(body.question || "").trim().slice(0, 1000);
   if (!question) return json({ error: "Question vide" }, 400);
@@ -59,7 +72,12 @@ Deno.serve(async (req) => {
   else { quotaError = `${q.status} ${(await q.text()).slice(0, 160)}`; console.error("quota", quotaError); }   // quota inconnu : on répond quand même
   if (remaining != null && remaining < 0) return json({ error: `Limite de ${DAILY_LIMIT} questions par jour atteinte, réessaie demain 💪`, remaining: 0 }, 429);
 
-  const messages = [
+  const isProgram = body.mode === "program";
+  const messages = isProgram ? [
+    { role: "system", content: PROGRAM_SYSTEM },
+    { role: "system", content: `Données de l'utilisateur :\n${context || "(aucune donnée)"}` },
+    { role: "user", content: question },
+  ] : [
     { role: "system", content: SYSTEM },
     { role: "system", content: `Données de l'utilisateur (résumé généré par l'app) :\n${context || "(aucune donnée)"}` },
     ...history,
@@ -71,11 +89,19 @@ Deno.serve(async (req) => {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${groqKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 900 }),
+      body: JSON.stringify(isProgram
+        ? { model, messages, temperature: 0.5, max_tokens: 4000, response_format: { type: "json_object" } }
+        : { model, messages, temperature: 0.4, max_tokens: 900 }),
     });
     if (r.ok) {
       const data = await r.json();
       const answer = data?.choices?.[0]?.message?.content?.trim();
+      if (answer && isProgram) {
+        try {
+          const m = answer.match(/\{[\s\S]*\}/);
+          return json({ program: JSON.parse(m ? m[0] : answer), model, remaining, quotaError, v: 2 });
+        } catch { lastErr = "JSON invalide"; continue; }   // modèle suivant
+      }
       if (answer) return json({ answer, model, remaining, quotaError, v: 2 });
       lastErr = "Réponse vide";
     } else {

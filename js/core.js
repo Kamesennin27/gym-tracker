@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.24.1';
+const APP_VERSION = '0.25.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -93,7 +93,7 @@ function toast(msg, ms = 2200) {
 /** Illustration de fond (dossier img/), fondue vers la gauche. */
 const art = (name, cls = '') => `<div class="art ${cls}" style="background-image:url(img/${name}.jpg)" aria-hidden="true"></div>`;
 /** Bannière illustrée pleine largeur. */
-const banner = (name, title, sub = '', cls = '', pos = '30%') => `<div class="banner ${cls}" style="background-image:url(img/${name}.jpg);background-position:${cls.includes('sm') ? 'right' : 'center'} ${pos}"><div class="banner-txt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
+const banner = (name, title, sub = '', cls = '', pos = '30%') => `<div class="banner ${cls}"><div class="banner-bg" style="background-image:url(img/${name}.jpg);background-position:${cls.includes('sm') ? 'right' : 'center'} ${pos}"></div><div class="banner-txt"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div></div>`;
 
 function hideToast() { clearTimeout(toast._t); $('#toast').classList.remove('show'); }
 
@@ -142,6 +142,17 @@ function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* rien
 
 let state = load();
 if (!state.profile.id) state.profile.id = uid();
+
+/* ---------- Thème de couleur ---------- */
+const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa']];
+function applyTheme() {
+  const t = THEMES.find(x => x[0] === state.settings.theme) || THEMES[0];
+  document.documentElement.dataset.theme = t[0];
+  if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
+  const link = document.querySelector('link[rel=apple-touch-icon]');
+  if (link) link.href = t[0] === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${t[0]}.png`;
+}
+applyTheme();
 
 /* ---------- Métadonnées d'exercice ---------- */
 function meta(name) { return state.exMeta[norm(name)] || {}; }

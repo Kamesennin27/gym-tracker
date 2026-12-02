@@ -28,6 +28,7 @@ function makeActiveEx(px, ready) {
     presc.w = Math.max(step, round(presc.w * ready.f, step));
     presc.why += ` · ${ready.txt}`;
   } else if (ready && ready.up) presc.why += ` · ${ready.txt}`;
+  n = applyPain(presc, px.name, n);
   const sets = Array.from({ length: n }, (_, i) => {
     const ls = last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null;
     return { w: presc.w != null ? presc.w : (ls ? ls.w : null), r: presc.reps != null ? presc.reps : (ls ? ls.r : rr.max), done: false };
@@ -304,7 +305,7 @@ function viewSeanceIdle() {
     const lastS = state.sessions[state.sessions.length - 1];
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
     let nextIdx = lastIdx >= 0 ? (lastIdx + 1) % state.programs.length : 0;
-    h += recapCard() + backupNudge();
+    h += balanceNudge() + recapCard() + backupNudge();
     h += weekStrip();
     const pr = planCycle().length ? projection(14) : null, td0 = todayISO();
     const nextIso = pr ? [...pr.keys()].find(k => pr.get(k) !== 'rest') : null;
@@ -319,6 +320,7 @@ function viewSeanceIdle() {
         <div class="hero-name">${esc(np.name)}</div>
         <div class="hero-meta">${plural(np.exercises.length, 'exercice')} · ~${estMinutes(np)} min · ${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</div>
         <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}</div>
+        ${painBanner(np)}
         ${cy ? `<div class="hero-after">Ensuite : ${cy.after.map(id => esc(state.programs.find(p => p.id === id).name)).join(' → ')}</div>` : ''}
         <button class="btn primary big glow" data-action="start" data-id="${np.id}" style="margin:14px 0 0">Commencer 💪</button>
       </div>`;
@@ -374,12 +376,13 @@ function replaceEx(ei, name) {
   save(); render(); scrollToEx(ei);
 }
 
-function coachBox(P) {
+function coachBox(P, ei) {
   if (!P) return '';
+  const alts = P.alts && ei != null ? `<div class="pain-alts">${P.alts.map(n => `<button class="chip" data-action="ex-replace-with" data-ei="${ei}" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
   const [cls, lbl] = KIND_TAG[P.kind] || KIND_TAG.keep;
   return `<div class="coach">
     <div class="coach-top"><span class="tag ${cls}">${lbl}</span><span>🎯 <b>${P.w != null ? `${fmt(P.w)} kg × ${P.reps}` : `${P.reps} reps`}</b> ${helpLink('coach')}</span></div>
-    <div class="coach-why">${esc(P.why)}</div></div>`;
+    <div class="coach-why">${esc(P.why)}</div>${alts}</div>`;
 }
 
 function rpeRow(ei, si) {
@@ -444,7 +447,7 @@ function viewSeanceActive() {
       ${ex.replace ? replacePanel(ex, ei) : ''}
       ${ex.superset && next ? `<div class="ss-label">⇄ Superset → enchaîne avec <b>${esc(next.name)}</b></div>` : ''}
       ${note ? `<div class="note" data-action="ex-note" data-ei="${ei}">📝 ${esc(note)}</div>` : ''}
-      ${!allDone ? coachBox(ex.presc) : ''}
+      ${!allDone ? coachBox(ex.presc, ei) : ''}
       <div class="last">${ex.last ? `Dernière fois (${fmtDate(ex.last.date, { day: 'numeric', month: 'short' })}) : <b>${setsStr(ex.last.sets)}</b>` : 'Première fois sur cet exercice'}
         ${best ? ` · record 1RM ≈ <b>${fmt(round(best, 0.5))}</b>` : ''}</div>
       ${showWarm ? `<div class="warm">
@@ -493,11 +496,11 @@ function viewProgrammes() {
       <div class="muted" style="margin-top:6px">${p.exercises.map(e => `${esc(e.name)}${e.sets && e.reps ? ` <span style="opacity:.7">${e.sets}×${repsLabel(parseReps(e.reps))}</span>` : ''}${e.superset ? ' ⇄' : ''}`).join(' · ') || 'Aucun exercice'}</div>
     </div>`).join('');
   if (state.programs.length) {
-    h = banner('barre-sol', 'Tes programmes', 'Cycle, volume et séances', 'sm', '62%') + cycleCard() + h;
+    h = banner('barre-sol', 'Tes programmes', 'Cycle, volume et séances', 'sm', '62%') + aiProgPanel() + cycleCard() + h;
     h += volumeCard();
     h += `<button class="btn" data-action="apply-goal">${goal().icon} Adapter séries / reps / repos (${goal().label} · volume ${vol().label.toLowerCase()})</button>`;
   } else {
-    h += `<span class="label">Partir d'un modèle</span>` + Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc}</span></button>`).join('');
+    h += aiProgPanel() + `<span class="label">Partir d'un modèle</span>` + Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc}</span></button>`).join('');
   }
   h += `<button class="btn big" data-action="new-program">+ Nouveau programme</button>`;
   if (state.programs.length) h += `<details class="card"><summary>Ajouter un modèle complet</summary><div style="margin-top:10px">${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div></details>`;
@@ -756,7 +759,7 @@ function viewOverview() {
     }).join('')}</div>`;
   }
 
-  h += predictCard();
+  h += predictCard() + balanceCard();
   const wgi = weightGoalInfo();
   if (wgi && wgi.cur != null) h += `<button class="card wg-mini" data-action="tab" data-tab="poids">
       <span>🎯 ${MODE_LABEL[wgi.mode]} · <b>${fmt1(wgi.cur)} → ${fmt1(wgi.G.target)} kg</b></span>
@@ -1166,6 +1169,9 @@ function viewPoids() {
 function viewReglages() {
   const st = state.settings;
   return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button>
+    <span class="label">Couleur de l'app</span>
+    <div class="themes">${THEMES.map(([k, l, c]) => `<button class="theme-sw${(st.theme || 'vert') === k ? ' on' : ''}" data-action="set-theme" data-t="${k}" style="--c:${c}"><i></i>${l}</button>`).join('')}</div>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Pour l'icône d'écran d'accueil assortie : supprime l'app de l'écran d'accueil puis rajoute-la depuis Safari (tes données restent).</p>
     <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
     <span class="label">Séance</span>
@@ -1501,6 +1507,7 @@ Object.assign(actions, {
   },
 
   /* Progrès */
+  'set-theme'(d) { state.settings.theme = d.t; save(); applyTheme(); haptic(); render(); },
   'prog-mode'(d) { ui.progMode = d.m; ui.exDetail = null; render(); },
   'set-period'(d) { ui.period = d.p; render(); },
   'set-sex'(d) { state.profile.sex = d.s; save(); render(); },
