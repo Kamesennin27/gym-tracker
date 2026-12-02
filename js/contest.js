@@ -1,0 +1,125 @@
+'use strict';
+
+/* =========================================================
+   Concours entre amis : duel de la semaine sur un exercice
+   commun (automatique) et concours lancés par les joueurs,
+   partagés via le profil synchronisé (champ « ct »).
+   ========================================================= */
+
+// historique d'un exercice dans un profil partagé : [jour, 1RM estimé, charge max, reps à charge max, tonnage, séries]
+const CONTEST_TYPES = {
+  lourd: { name: 'Plus lourde charge', short: 'charge max', icon: 'dumbbell',
+    val: (P, k, a, b) => best(hIn(P, k, a, b).map(x => x[2]) ), fmt: v => `${fmt(v)} kg` },
+  relatif: { name: 'Le plus fort pour son poids', short: '1RM ÷ poids de corps', icon: 'scale', needBw: true,
+    val: (P, k, a, b) => { const v = best(hIn(P, k, a, b).map(x => x[1])); return v != null && P.bw ? v / P.bw : null; }, fmt: v => `${fmt(Math.round(v * 100) / 100)}× PdC` },
+  reps: { name: 'Max de reps en une série', short: 'meilleure série (idéal au poids du corps)', icon: 'flame',
+    val: (P, k, a, b) => best(hIn(P, k, a, b).map(x => x[3])), fmt: v => plural(v, 'rep') },
+  progres: { name: 'Plus grosse progression', short: 'vs ton niveau d\'avant', icon: 'chartup',
+    val: (P, k, a, b) => {
+      const cur = best(hIn(P, k, a, b).map(x => x[1])), before = best(hIn(P, k, a - 90, a - 1).map(x => x[1]));
+      return cur != null && before ? cur / before - 1 : null;
+    }, fmt: v => fmtPct(v) },
+  volume: { name: 'Plus gros volume', short: 'tonnage cumulé', icon: 'bars',
+    val: (P, k, a, b) => { const h = hIn(P, k, a, b); return h.length ? sum(h.map(x => x[4])) : null; }, fmt: v => fmtK(v) },
+};
+const best = xs => (xs.length ? Math.max(...xs) : null);
+const hIn = (P, k, a, b) => pHist(P, k).filter(x => x[0] >= a && x[0] <= b);
+const exNameIn = (ps, k) => { const P = ps.find(x => x.ex && x.ex[k]); return P ? P.ex[k].n : k; };
+
+/** Classement d'un concours (les absents restent affichés, sans score). */
+function contestRank(c, ps = people()) {
+  const T = CONTEST_TYPES[c.type];
+  return ps.map(P => ({ P, v: T.val(P, c.ex, c.from, c.to) }))
+    .sort((x, y) => (y.v ?? -Infinity) - (x.v ?? -Infinity));
+}
+
+/* ---------- Duel de la semaine (automatique) ---------- */
+function weeklyDuel(ps = people()) {
+  const w0 = dayN(mondayOf(todayISO()));
+  // exercices faits par tout le monde ces 6 dernières semaines (avec charge)
+  const keys = Object.keys((ps[0] && ps[0].ex) || {}).filter(k => ps.every(P => pHist(P, k).some(x => x[0] >= w0 - 42 && x[2] > 0)));
+  if (!keys.length) return null;
+  keys.sort((a, b) => sum(ps.map(P => pHist(P, b).length)) - sum(ps.map(P => pHist(P, a).length)) || a.localeCompare(b));
+  const pool = keys.slice(0, 6), wk = Math.floor(w0 / 7);
+  const ex = pool[wk % pool.length];
+  let type = ['relatif', 'progres', 'lourd'][wk % 3];
+  if (type === 'relatif' && !ps.every(P => P.bw)) type = 'progres';
+  return { id: 'duel-' + w0, ex, name: exNameIn(ps, ex), type, from: w0, to: w0 + 6, auto: true };
+}
+
+/* ---------- Concours lancés par les joueurs ---------- */
+/** Tous les concours visibles : les miens + ceux de mes amis (dédoublonnés). */
+function allContests() {
+  const map = new Map();
+  (state.contests || []).forEach(c => map.set(c.id, c));
+  state.friends.forEach(f => (f.ct || []).forEach(c => { if (!map.has(c.id) && !(state.contestHidden || []).includes(c.id)) map.set(c.id, c); }));
+  const t = today();
+  return [...map.values()].filter(c => c.to >= t - 5 && CONTEST_TYPES[c.type]).sort((a, b) => (a.to < t) - (b.to < t) || a.to - b.to);
+}
+/** Concours partagés dans mon profil (ceux que j'ai lancés, encore récents). */
+const myContestsForProfile = () => (state.contests || []).filter(c => c.to >= today() - 10).slice(-8);
+
+function contestCardHtml(c, ps) {
+  const T = CONTEST_TYPES[c.type], R = contestRank(c, ps), t = today();
+  const ended = c.to < t, left = c.to - t, top = R[0] && R[0].v != null && (!R[1] || R[1].v == null || R[1].v < R[0].v) ? R[0] : null;
+  const medals = ['🥇', '🥈', '🥉'];
+  return `<div class="card contest${c.auto ? ' duel' : ''}${ended ? ' ended' : ''}">
+    <div class="ct-head"><span class="ct-ic">${ic(T.icon)}</span>
+      <div style="flex:1;min-width:0"><div class="ct-k">${c.auto ? 'Duel de la semaine' : `Concours${c.byName ? ' lancé par ' + esc(c.byName) : ''}`}</div>
+        <b class="ct-t">${esc(c.name)}</b><div class="muted" style="font-size:13px">${T.name} · ${T.short}</div></div>
+      ${!c.auto && c.by === state.profile.id && !ended ? `<button class="icon-sm" data-action="contest-del" data-id="${esc(c.id)}" aria-label="Annuler">✕</button>` : ''}
+      ${!c.auto && c.by !== state.profile.id ? `<button class="icon-sm" data-action="contest-hide" data-id="${esc(c.id)}" aria-label="Masquer">✕</button>` : ''}</div>
+    ${R.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v != null ? medals[i] || i + 1 : '·'}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}${ended && top && top.P === x.P ? ` ${ic('crown')}` : ''}</span><b>${x.v != null ? T.fmt(x.v) : '<span class="muted" style="font-weight:500">pas encore</span>'}</b></div>`).join('')}
+    <div class="ct-foot muted">${ended ? (top ? `Terminé · victoire de <b style="color:var(--text)">${esc(top.P.name)}</b>` : 'Terminé · égalité') : left <= 0 ? 'Dernier jour !' : `Encore ${plural(left + 1, 'jour')} · jusqu'au ${fmtDay(c.to, { weekday: 'short', day: 'numeric', month: 'short' })}`}</div>
+  </div>`;
+}
+
+function contestForm() {
+  const F = ui.contestNew;
+  const names = [...new Set([...allExerciseNames(), ...state.friends.flatMap(f => Object.values(f.ex || {}).map(e => e.n))])].sort((a, b) => a.localeCompare(b, 'fr'));
+  return `<div class="card contest-form">
+    <div class="ex-head"><b>Nouveau concours</b><button class="icon-sm" data-action="contest-new" aria-label="Fermer">✕</button></div>
+    <label class="muted" style="font-size:13px">Exercice</label>
+    <input id="ct-ex" class="txt" list="ct-ex-names" value="${esc(F.ex || '')}" placeholder="Ex. : Tractions, Développé couché…" autocomplete="off">
+    <datalist id="ct-ex-names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <label class="muted" style="font-size:13px;display:block;margin-top:10px">Type</label>
+    <div class="ct-types">${Object.entries(CONTEST_TYPES).map(([k, T]) => `<button class="chip${F.type === k ? ' on' : ''}" data-action="contest-type" data-t="${k}">${ic(T.icon)} ${T.name}</button>`).join('')}</div>
+    <label class="muted" style="font-size:13px;display:block;margin-top:10px">Durée</label>
+    <div class="seg seg3">${[[7, '1 semaine'], [14, '2 semaines'], [30, '1 mois']].map(([d, l]) => `<button class="${F.days === d ? 'on' : ''}" data-action="contest-days" data-d="${d}">${l}</button>`).join('')}</div>
+    <button class="btn primary" data-action="contest-go" style="margin-top:12px">Lancer le concours</button>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Tes amis le voient automatiquement. Seules les séances faites à partir d'aujourd'hui comptent.</p>
+  </div>`;
+}
+
+/** Section « Concours » de l'onglet Amis. */
+function contestsSection() {
+  if (!state.friends.length) return '';
+  const ps = people(), duel = weeklyDuel(ps), list = allContests();
+  let h = `<div class="friends-head"><span class="label">Concours</span>${ui.contestNew ? '' : `<button class="btn small" data-action="contest-new">${ic('trophy')} Lancer un concours</button>`}</div>`;
+  if (ui.contestNew) h += contestForm();
+  h += list.map(c => contestCardHtml(c, ps)).join('');
+  h += duel ? contestCardHtml(duel, ps) : challengeCard().replace('<span class="label">Défi de la semaine</span>', '');
+  if (!duel) h += `<p class="muted" style="font-size:12px;margin:-4px 4px 8px">Le duel sur un exercice arrive dès que vous avez un exercice en commun ces 6 dernières semaines.</p>`;
+  return h;
+}
+
+Object.assign(actions, {
+  'contest-new'() { ui.contestNew = ui.contestNew ? null : { type: 'lourd', days: 7, ex: '' }; render(); },
+  'contest-type'(d) { ui.contestNew.ex = ($('#ct-ex') || {}).value || ui.contestNew.ex; ui.contestNew.type = d.t; render(); },
+  'contest-days'(d) { ui.contestNew.ex = ($('#ct-ex') || {}).value || ui.contestNew.ex; ui.contestNew.days = +d.d; render(); },
+  'contest-go'() {
+    const F = ui.contestNew, name = (($('#ct-ex') || {}).value || '').trim();
+    if (!name) { toast('Choisis un exercice'); return; }
+    const t = today(), c = { id: uid(), ex: keyEx(name), name, type: F.type, from: t, to: t + F.days - 1, by: state.profile.id, byName: state.profile.name || 'Moi', at: Date.now() };
+    state.contests = [...(state.contests || []), c];
+    ui.contestNew = null; save(); render(); haptic();
+    toast(`Concours lancé : ${name} · ${CONTEST_TYPES[c.type].name.toLowerCase()}`, 3000);
+    if (typeof pushProfile === 'function') pushProfile();
+  },
+  async 'contest-del'(d) {
+    if (!await askConfirm('Annuler ce concours ?\n\nIl disparaîtra aussi chez tes amis à leur prochaine synchro.', { okText: 'Annuler le concours', danger: true })) return;
+    state.contests = (state.contests || []).filter(c => c.id !== d.id); save(); render();
+    if (typeof pushProfile === 'function') pushProfile();
+  },
+  'contest-hide'(d) { state.contestHidden = [...(state.contestHidden || []), d.id]; save(); render(); },
+});

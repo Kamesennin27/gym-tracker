@@ -30,7 +30,7 @@ function buildProfile() {
   const last7 = W.filter(w => dayN(w.date) > t - 7).map(w => w.kg);
   const bw = last7.length ? r1(sum(last7) / last7.length) : (W.length ? W[W.length - 1].kg : null);
   return {
-    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4,
+    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [],
     goal: goalKey(), at: Date.now(), bw, ex,
     s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
@@ -168,7 +168,7 @@ function viewAmis() {
         <span class="muted">›</span>
       </button>`;
     }).join('');
-    h += challengeCard() + socialFeedHtml();
+    h += contestsSection() + socialFeedHtml();
     h += viewRankings();
   } else {
     h += `<div class="card art-card friends-empty">${art('duo-banc')}<p>Ajoute un ami pour comparer vos records, vos courbes et vos classements 🏆</p></div>`;
