@@ -142,8 +142,8 @@ function primaryOfProgram(p) {
 /* ---------- Modèle de récupération ----------
    Durée de base (h) pour une séance « standard » (~6 séries effectives sur le muscle),
    modulée par le volume (séries) et l'effort (RPE). Muscles secondaires comptés pour moitié. */
-const RECOVERY_BASE = { Quadriceps: 72, Ischios: 72, Fessiers: 60, Dos: 60, Pectoraux: 54, Épaules: 42, Biceps: 40, Triceps: 40, Mollets: 36, Abdos: 30 };
-const READY_PLAN = 0.8;          // seuil pour programmer une séance (80 % récupéré)
+const RECOVERY_BASE = { Quadriceps: 60, Ischios: 60, Fessiers: 54, Dos: 52, Pectoraux: 48, Épaules: 38, Biceps: 36, Triceps: 36, Mollets: 30, Abdos: 24 };
+const READY_PLAN = 0.75;         // seuil pour programmer une séance (75 % récupéré)
 const rpeFactor = r => (!r ? 1 : r >= 10 ? 1.2 : r >= 9 ? 1.1 : r >= 8 ? 1 : r >= 7 ? 0.85 : 0.7);
 /** Charge par muscle d'une liste d'exercices [{name, sets:[{rpe}]}] ou d'un programme ({name, sets: n}). */
 function muscleLoads(exercises) {
@@ -157,7 +157,7 @@ function muscleLoads(exercises) {
 }
 /** Durée de récupération (ms) d'un muscle après une charge donnée. */
 function recoveryMs(m, load) {
-  const f = Math.max(0.7, Math.min(1.45, 0.55 + 0.075 * load));
+  const f = Math.max(0.75, Math.min(1.35, 0.6 + 0.06 * load));
   return (RECOVERY_BASE[m] || 48) * f * 3600e3;
 }
 /** Sollicitations récentes : muscle → [{t: fin de séance, T: durée, by: séance}]. */
