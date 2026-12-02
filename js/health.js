@@ -170,3 +170,47 @@ Object.assign(actions, {
   'bal-see'() { ui.tab = 'progres'; ui.progMode = 'vue'; render(); setTimeout(() => { const el = document.querySelector('.balance'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 80); },
   'bal-hide'() { state.balDismiss = mondayOf(todayISO()); save(); render(); },
 });
+
+/* ---------- Carte des muscles en direct (séance en cours) ---------- */
+/** Séries faites / prévues par muscle dans la séance : muscle principal 1, secondaire 0,5. */
+function sessionMuscleSets(a = state.active) {
+  const done = {}, plan = {};
+  (a ? a.exercises : []).forEach(e => {
+    const main = muscleOf(e.name);
+    musclesOfEx(e.name).forEach(m => {
+      const f = m === main ? 1 : 0.5;
+      plan[m] = (plan[m] || 0) + f * e.sets.length;
+      done[m] = (done[m] || 0) + f * e.sets.filter(s => s.done).length;
+    });
+  });
+  return { done, plan };
+}
+function liveMuscleCard() {
+  const a = state.active;
+  if (!a || !a.exercises.length) return '';
+  const { done, plan } = sessionMuscleSets(a);
+  const rgb = (getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb') || '74, 222, 128').trim();
+  const color = (v, m) => (v > 0 ? `rgba(${rgb},${(0.35 + 0.65 * Math.min(1, v / 6)).toFixed(2)})` : plan[m] ? '#33403a' : '#46524b');
+  const opts = { color, action: 'live-muscle' };
+  const rows = Object.keys(plan).filter(m => plan[m] >= 1).sort((x, y) => plan[y] - plan[x]);
+  if (ui.liveMap === false) return `<button class="card live-map-mini" data-action="live-map">${ic('person')} Muscles du jour : ${rows.map(m => `${m} <b>${fmt(Math.round(done[m] * 10) / 10)}</b>`).join(' · ')} <span class="muted">▾</span></button>`;
+  return `<div class="card live-map">
+    <div class="ex-head"><b>Muscles du jour</b><button class="link" data-action="live-map">Réduire ▴</button></div>
+    <div class="live-map-row">
+      <div class="live-bodies">${anatomy('front', done, opts)}${anatomy('back', done, opts)}</div>
+      <div class="live-list">${rows.map(m => {
+        const over = done[m] > 11;
+        return `<div class="${done[m] >= plan[m] ? 'full' : ''}${over ? ' over' : ''}"><span>${m}</span><b>${fmt(Math.round(done[m] * 10) / 10)}<small>/${fmt(Math.round(plan[m] * 10) / 10)}</small></b></div>`;
+      }).join('')}</div>
+    </div>
+    <div class="muted" style="font-size:12px">Séries faites / prévues · une série compte pour moitié sur les muscles secondaires</div>
+  </div>`;
+}
+Object.assign(actions, {
+  'live-map'() { ui.liveMap = ui.liveMap === false; render(); },
+  'live-muscle'(d) {
+    const { done, plan } = sessionMuscleSets();
+    const v = done[d.m] || 0, p = plan[d.m] || 0;
+    toast(p ? `${d.m} : ${fmt(Math.round(v * 10) / 10)} série${v >= 2 ? 's' : ''} sur ${fmt(Math.round(p * 10) / 10)} prévues${v > 11 ? ' · au-delà de ~11 par séance, les gains plafonnent' : ''}` : `${d.m} : pas au programme aujourd'hui`, 3200);
+  },
+});

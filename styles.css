@@ -1218,3 +1218,16 @@ body.wr-open { overflow: hidden; }
   transform-origin: 50% 100%; animation: gingerPeek 3.2s ease-in-out infinite; }
 @keyframes gingerPeek { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(-5px) rotate(-6deg); } 70% { transform: translateY(-3px) rotate(5deg); } }
 @media (prefers-reduced-motion: reduce) { :root[data-theme="noel"] body::after { animation: none; } }
+
+/* Carte des muscles en direct */
+.live-map { padding: 10px 12px; }
+.live-map-row { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; align-items: center; margin: 6px 0; }
+.live-bodies { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.live-bodies .anat { max-height: 150px; }
+.live-list { display: grid; gap: 4px; font-size: 13px; }
+.live-list > div { display: flex; justify-content: space-between; gap: 6px; padding: 4px 8px; border-radius: 8px; background: var(--card2); }
+.live-list b { font-variant-numeric: tabular-nums; } .live-list small { color: var(--muted); font-weight: 600; }
+.live-list .full { background: rgba(var(--accent-rgb), .14); } .live-list .full b { color: var(--accent); }
+.live-list .over b { color: var(--warn); }
+.live-map-mini { display: block; width: 100%; text-align: left; font-size: 13px; color: var(--text); }
+.live-map-mini .ic { color: var(--accent); }

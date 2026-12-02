@@ -403,6 +403,7 @@ function viewSeanceActive() {
     </div>
     <div class="progress"><div style="width:${total ? 100 * done / total : 0}%"></div></div>
     ${liveStats()}
+    ${liveMuscleCard()}
     ${a.exercises.length ? `<button class="btn focus-btn" data-action="focus-on">🎯 Mode focus : une série à la fois, gros boutons</button>` : ''}`;
 
   a.exercises.forEach((ex, ei) => {
