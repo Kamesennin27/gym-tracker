@@ -1261,3 +1261,6 @@ body.wr-open { overflow: hidden; }
 .av-grid button.on { box-shadow: 0 0 0 3px var(--accent), 0 0 16px rgba(var(--accent-rgb), .6); transform: scale(1.04); }
 .av-grid button:active { transform: scale(.94); }
 .emoji-grid button.on { outline: 2px solid var(--accent); }
+
+.friends-head { display: flex; align-items: center; justify-content: space-between; } .friends-head .btn { margin: 10px 0 0; }
+.pill.old-app { background: rgba(251, 191, 36, .15); color: #fbbf24; }

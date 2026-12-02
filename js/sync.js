@@ -219,10 +219,10 @@ function syncTick() {
     if (!pullTimer) pullTimer = setInterval(() => {
       if (ui.tab !== 'amis' || document.visibilityState !== 'visible') return;
       pullFriends().then(ch => { if (ch) render(); });
-    }, 60000);
+    }, 20000);
   }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { pushProfile(); syncTick(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncTick(); pushProfile(); });   // envoi aussi en quittant l'app
 window.addEventListener('online', () => { pushProfile(); syncTick(); });
 
 /* =========================================================

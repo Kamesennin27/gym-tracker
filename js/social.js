@@ -30,7 +30,7 @@ function buildProfile() {
   const last7 = W.filter(w => dayN(w.date) > t - 7).map(w => w.kg);
   const bw = last7.length ? r1(sum(last7) / last7.length) : (W.length ? W[W.length - 1].kg : null);
   return {
-    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null,
+    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION,
     goal: goalKey(), at: Date.now(), bw, ex,
     s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
@@ -123,6 +123,8 @@ function goalPicker() {
     </button>`).join('')}</div>`;
 }
 
+/** Vrai si la version d'app d'un ami est plus ancienne que v (ou inconnue = avant 0.31). */
+const verOlder = (a, v) => { if (!a) return true; const p = s => String(s).split('.').map(Number); const x = p(a), y = p(v); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function viewAmis() {
   if (ui.friend) {
     const f = state.friends.find(x => x.id === ui.friend);
@@ -157,11 +159,11 @@ function viewAmis() {
     </div></details>`;
 
   if (state.friends.length) {
-    h += `<span class="label">Mes amis</span>` + state.friends.map(f => {
+    h += `<div class="friends-head"><span class="label">Mes amis</span>${syncOn() ? `<button class="btn small ghost" data-action="sync-now">${ic('sync')} Actualiser</button>` : ''}</div>` + state.friends.map(f => {
       const fs = pStats(f);
       return `<button class="card friend" data-action="open-friend" data-id="${esc(f.id)}">
         ${avatar(f)}
-        <div style="flex:1;text-align:left;min-width:0"><b>${esc(f.name)}</b>${f.syncCode ? ' <span class="pill" style="font-size:11px">🔄 auto</span>' : ''}
+        <div style="flex:1;text-align:left;min-width:0"><b>${esc(f.name)}</b>${f.syncCode ? ' <span class="pill" style="font-size:11px">🔄 auto</span>' : ''}${verOlder(f.ver, '0.31.0') ? ' <span class="pill old-app" style="font-size:11px">app pas à jour</span>' : ''}
           <div class="muted" style="font-size:14px">${(GOALS[f.goal] || GOALS.mixte).icon} ${(GOALS[f.goal] || GOALS.mixte).label} · ${plural(fs.n, 'séance')} / 30 j · màj ${daysAgo(f.at)}</div></div>
         <span class="muted">›</span>
       </button>`;
