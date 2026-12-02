@@ -45,7 +45,15 @@ function coachContext() {
   const R = recoveryLevels();
   const tired = Object.entries(R.lvl).filter(([, v]) => v < 1).map(([m, v]) => `${m} ${Math.round(v * 100)} %`);
   if (tired.length) L.push(`Récupération actuelle : ${tired.join(', ')} (le reste est récupéré).`);
-  if (state.active) L.push(`Séance en cours : ${state.active.name}.`);
+  const A = state.active;
+  if (A) {
+    L.push(`SÉANCE EN COURS : ${A.name}, commencée il y a ${fmtDur(Date.now() - A.start)}${A.readiness && A.readiness.txt ? ` (forme du jour : ${A.readiness.txt})` : ''}. Détail (✓ = série faite, sinon prévue) :`);
+    A.exercises.forEach(e => {
+      const done = e.sets.filter(x => x.done), todo = e.sets.filter(x => !x.done);
+      const presc = e.presc && e.presc.w != null ? `, charge conseillée ${fmt(e.presc.w)} kg` : '';
+      L.push(`- ${e.name}${e.reps ? ` (${repsLabel(e.reps)} reps)` : ''}${presc} : ${done.length ? '✓ ' + setsStr(done) : 'rien de fait'}${todo.length ? ` · reste ${setsStr(todo)}` : ''}${e.last ? ` · dernière fois ${setsStr(e.last.sets)}` : ''}`);
+    });
+  }
   return L.join('\n');
 }
 
