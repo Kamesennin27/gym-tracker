@@ -4,7 +4,7 @@
 // Secrets nécessaires : GROQ_API_KEY (ajouté par toi). SUPABASE_URL et
 // SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 
-const DAILY_LIMIT = 20;
+const DAILY_LIMIT = Number(Deno.env.get("DAILY_LIMIT") || 30);
 const MODELS = [Deno.env.get("GROQ_MODEL") || "openai/gpt-oss-120b", "llama-3.3-70b-versatile"];
 
 const CORS = {
@@ -77,9 +77,10 @@ Deno.serve(async (req) => {
       lastErr = "Réponse vide";
     } else {
       lastErr = `Groq ${r.status}`;
-      if (r.status === 429) return json({ error: "Quota gratuit de l'IA atteint pour le moment, réessaie plus tard." }, 429);
+      if (r.status === 429) { lastErr = "quota"; continue; }   // quota de ce modèle épuisé → modèle suivant
       if (r.status === 401) return json({ error: "Clé Groq refusée : vérifie GROQ_API_KEY dans les secrets Supabase." }, 500);
     }
   }
+  if (lastErr === "quota") return json({ error: "Quota gratuit de l'IA atteint pour le moment, réessaie dans un moment." }, 429);
   return json({ error: `IA indisponible (${lastErr})` }, 502);
 });
