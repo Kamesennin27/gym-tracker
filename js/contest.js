@@ -181,3 +181,48 @@ Object.assign(actions, {
   },
   'contest-hide'(d) { state.contestHidden = [...(state.contestHidden || []), d.id]; save(); render(); },
 });
+
+/* ---------- Planning partagé : les prochaines séances de chacun ---------- */
+/** Mes 8 prochains jours pour le profil partagé : [jour, nom de la séance] ou [jour, 0] pour un repos. */
+function myPlanForProfile() {
+  try {
+    const pr = projection(8);
+    return [...pr.entries()].map(([iso, v]) => [dayN(iso), v === 'rest' ? 0 : ((state.programs.find(p => p.id === v) || {}).name || '')]).filter(x => x[1] !== '');
+  } catch (e) { return []; }
+}
+/** Planning d'une personne sur les jours demandés : { jour: {done, plan, rest} }. */
+function planOf(P) {
+  const t = today(), out = new Map();
+  const nx = P.me ? myPlanForProfile() : (P.nx || []);
+  nx.forEach(([d, n]) => { if (d >= t) out.set(d, n ? { plan: n } : { rest: true }); });
+  (P.s || []).forEach(x => { if (x[0] >= t - 6) out.set(x[0], { done: x[4] || 'Séance' }); });
+  return out;
+}
+const dayWord = d => { const x = d - today(); return x === 0 ? "aujourd'hui" : x === 1 ? 'demain' : fmtDay(d, { weekday: 'long' }); };
+/** « Prochaine : Dos / Biceps · demain » sous le nom d'un ami. */
+function nextLine(P) {
+  if (!P.nx) return '';
+  const t = today(), n = P.nx.find(([d, name]) => d >= t && name && !(P.s || []).some(x => x[0] === d));
+  return n ? `<div class="next-line">${ic('calendar')} Prochaine : <b>${esc(n[1])}</b> · ${dayWord(n[0])}</div>` : '';
+}
+const abbr = n => String(n).split(/[\s/+]+/).filter(Boolean).map(w => w.slice(0, 3)).slice(0, 2).join(' ');
+function planGridCard() {
+  if (!state.friends.length) return '';
+  const ps = people(), t = today(), days = Array.from({ length: 7 }, (_, i) => t + i);
+  const plans = ps.map(planOf), shared = ps.map(P => P.me || !!P.nx);
+  const allTrain = days.map(d => plans.every((pl, i) => shared[i] && pl.get(d) && !pl.get(d).rest));
+  const cell = (pl, d, i) => {
+    const c = pl.get(d);
+    if (!shared[i] && !(c && c.done)) return '<span class="pg-c na">?</span>';
+    if (!c) return '<span class="pg-c">·</span>';
+    if (c.done) return `<span class="pg-c done" title="${esc(c.done)}">${ic('tick')}<small>${esc(abbr(c.done))}</small></span>`;
+    if (c.rest) return `<span class="pg-c rest">${ic('moon')}</span>`;
+    return `<span class="pg-c plan" title="${esc(c.plan)}">${esc(abbr(c.plan))}</span>`;
+  };
+  return `<span class="label">Planning de la semaine</span>
+  <div class="card plan-grid"><div class="pg-scroll"><div class="pg" style="grid-template-columns:32px repeat(7,minmax(0,1fr))">
+    <span></span>${days.map((d, j) => `<span class="pg-h${allTrain[j] ? ' all' : ''}">${['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d * 864e5).getUTCDay()]}<b>${new Date(d * 864e5).getUTCDate()}</b>${allTrain[j] ? ic('users') : ''}</span>`).join('')}
+    ${ps.map((P, i) => `<span class="pg-n" title="${esc(P.me ? 'Moi' : P.name)}">${avatar(P)}</span>${days.map(d => cell(plans[i], d, i)).join('')}`).join('')}
+  </div></div>
+  <div class="muted" style="font-size:12px;margin-top:8px">${allTrain.some(Boolean) ? `${ic('users')} Vous vous entraînez tous ${allTrain.filter(Boolean).length > 1 ? 'ces jours-là' : 'ce jour-là'} : l'occasion d'y aller ensemble. ` : ''}${shared.some(s => !s) ? '« ? » : planning pas encore partagé (l\'ami doit mettre l\'app à jour et avoir un cycle).' : ''}</div></div>`;
+}

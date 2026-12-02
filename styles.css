@@ -1334,3 +1334,17 @@ body.wr-open { overflow: hidden; }
 .comp-mini .ic { color: var(--accent); }
 
 .ct-palm { font-size: 13px; color: var(--muted); margin: -2px 4px 12px; } .ct-palm b { color: #facc15; } .ct-palm .ic { color: #facc15; }
+
+/* Planning partagé */
+.next-line { font-size: 13px; color: var(--muted); margin-top: 2px; } .next-line b { color: var(--accent); } .next-line .ic { color: var(--accent); }
+.pg-scroll { overflow-x: auto; }
+.pg { display: grid; gap: 4px; align-items: center; }
+.pg-h { display: grid; justify-items: center; font-size: 11px; color: var(--muted); padding: 4px 0; border-radius: 8px; }
+.pg-h b { font-size: 14px; color: var(--text); }
+.pg-h.all { background: rgba(var(--accent-rgb), .14); color: var(--accent); } .pg-h .ic { width: 12px; height: 12px; }
+.pg-n { display: flex; align-items: center; } .pg-n .avatar { width: 30px; height: 30px; font-size: 16px; }
+.pg-n b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pg-c { height: 40px; border-radius: 9px; display: grid; place-items: center; font-size: 9px; word-break: normal; overflow-wrap: break-word; font-weight: 700; color: var(--muted); background: var(--card2); text-align: center; line-height: 1.1; padding: 2px; overflow: hidden; }
+.pg-c.plan { color: var(--accent); box-shadow: inset 0 0 0 1.5px rgba(var(--accent-rgb), .55); background: none; }
+.pg-c.done { background: var(--accent); color: var(--accent-ink); } .pg-c.done .ic { width: 12px; height: 12px; color: inherit; } .pg-c.done small { font-size: 9px; }
+.pg-c.rest .ic { width: 15px; height: 15px; color: #93c5fd; } .pg-c.na { opacity: .5; }

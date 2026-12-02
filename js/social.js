@@ -30,7 +30,7 @@ function buildProfile() {
   const last7 = W.filter(w => dayN(w.date) > t - 7).map(w => w.kg);
   const bw = last7.length ? r1(sum(last7) / last7.length) : (W.length ? W[W.length - 1].kg : null);
   return {
-    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [],
+    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [], nx: typeof myPlanForProfile === 'function' ? myPlanForProfile() : [],
     goal: goalKey(), at: Date.now(), bw, ex,
     s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
@@ -165,11 +165,11 @@ function viewAmis() {
       return `<button class="card friend" data-action="open-friend" data-id="${esc(f.id)}">
         ${avatar(f)}
         <div style="flex:1;text-align:left;min-width:0"><b>${esc(f.name)}</b>${streakChip(f)}${f.syncCode ? ' <span class="pill" style="font-size:11px">🔄 auto</span>' : ''}${verOlder(f.ver, '0.31.0') ? ' <span class="pill old-app" style="font-size:11px">app pas à jour</span>' : ''}
-          <div class="muted" style="font-size:14px">${(GOALS[f.goal] || GOALS.mixte).icon} ${(GOALS[f.goal] || GOALS.mixte).label} · ${plural(fs.n, 'séance')} / 30 j · màj ${daysAgo(f.at)}</div></div>
+          <div class="muted" style="font-size:14px">${(GOALS[f.goal] || GOALS.mixte).icon} ${(GOALS[f.goal] || GOALS.mixte).label} · ${plural(fs.n, 'séance')} / 30 j · màj ${daysAgo(f.at)}</div>${nextLine(f)}</div>
         <span class="muted">›</span>
       </button>`;
     }).join('');
-    h += contestsSection() + socialFeedHtml();
+    h += planGridCard() + contestsSection() + socialFeedHtml();
     h += viewRankings();
   } else {
     h += `<div class="card art-card friends-empty">${art('duo-banc')}<p>Ajoute un ami pour comparer vos records, vos courbes et vos classements 🏆</p></div>`;
