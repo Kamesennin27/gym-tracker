@@ -127,6 +127,7 @@ function goalPicker() {
 /** Vrai si la version d'app d'un ami est plus ancienne que v (ou inconnue = avant 0.31). */
 const verOlder = (a, v) => { if (!a) return true; const p = s => String(s).split('.').map(Number); const x = p(a), y = p(v); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function viewAmis() {
+  if (ui.amisView === 'defis') return viewDefis();
   if (ui.friend) {
     const f = state.friends.find(x => x.id === ui.friend);
     if (f) return viewCompare(f);

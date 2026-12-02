@@ -155,7 +155,7 @@ function contestsSection() {
     <p class="muted" style="margin:4px 0 10px;font-size:14px">Le duel de la semaine se lance tout seul dès que vous avez fait un même exercice avec charge (couché, squat, tractions lestées…). En attendant, lancez votre propre concours.</p>
     <button class="btn small primary" data-action="contest-new" style="margin:0">${ic('trophy')} Lancer un concours</button></div>`;
   const W = palmares(ps);
-  if (W.size) h += `<div class="ct-palm">${ic('crown')} Palmarès 3 mois : ${ps.filter(P => W.get(P.id)).sort((a, b) => W.get(b.id) - W.get(a.id)).map(P => `${esc(P.name)} <b>${W.get(P.id)}</b>`).join(' · ')}</div>`;
+  h += `<div class="ct-palm">${W.size ? `${ic('crown')} Palmarès 3 mois : ${ps.filter(P => W.get(P.id)).sort((a, b) => W.get(b.id) - W.get(a.id)).map(P => `${esc(P.name)} <b>${W.get(P.id)}</b>`).join(' · ')} · ` : ''}<button class="link" data-action="defis-open">Historique des défis ›</button></div>`;
   return h;
 }
 
@@ -237,3 +237,49 @@ function planGridCard() {
   </div></div>
   <div class="muted" style="font-size:12px;margin-top:8px">${allTrain.some(Boolean) ? `${ic('users')} Vous vous entraînez tous ${allTrain.filter(Boolean).length > 1 ? 'ces jours-là' : 'ce jour-là'} : l'occasion d'y aller ensemble. ` : ''}${shared.some(s => !s) ? '« ? » : planning pas encore partagé (l\'ami doit mettre l\'app à jour et avoir un cycle).' : ''}</div></div>`;
 }
+
+/* ---------- Historique des défis ---------- */
+function viewDefis() {
+  const ps = people(), w0 = dayN(mondayOf(todayISO()));
+  // records de chacun sur chaque défi (tous temps)
+  const recRows = WEEKLY_CHALLENGES.map(ch => {
+    const k = keyEx(ch.name);
+    const R = ps.map(P => {
+      const L = challengeLoad(ch, P), h = pHist(P, k).filter(x => !ch.pct || (L && x[2] >= L - 1.25));
+      if (!h.length) return { P, v: null };
+      const b = h.reduce((a, x) => (x[3] > a[3] ? x : a));
+      return { P, v: b[3], d: b[0], w: b[2] };
+    });
+    const top = Math.max(...R.map(x => x.v || 0));
+    return `<div class="card df-rec"><div class="df-rec-h"><b>${esc(ch.name)}</b><span class="muted">${ch.pct ? `${Math.round(ch.pct.H * 100)} % du poids` : 'poids du corps'}</span></div>
+      ${R.map(x => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v && x.v === top ? ic('crown') : ''}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.me ? 'Moi' : x.P.name)}</span>
+        <b>${x.v ? `${plural(x.v, 'rep')}<small class="rel-kg">${x.w ? fmt(x.w) + ' kg · ' : ''}${fmtDay(x.d, { day: 'numeric', month: 'short' })}</small>` : '<span class="muted" style="font-weight:500">–</span>'}</b></div>`).join('')}</div>`;
+  }).join('');
+  // semaines passées
+  const weeks = [];
+  for (let i = 0; i <= 25; i++) {
+    const d = weeklyDuel(ps, w0 - 7 * i), R = contestRank(d, ps).filter(x => x.v != null);
+    if (!R.length && i > 0) continue;
+    weeks.push({ d, R, cur: i === 0, W: i > 0 ? contestWinner(d, ps) : null });
+    if (weeks.length >= 12) break;
+  }
+  const T = d => CONTEST_TYPES[d.type];
+  const wk = weeks.map(({ d, R, cur, W }) => `<div class="df-week${cur ? ' cur' : ''}">
+      <div class="df-wh"><span>${cur ? 'Cette semaine' : `Semaine du ${fmtDay(d.from, { day: 'numeric', month: 'short' })}`}</span><b>${esc(d.name)}</b></div>
+      ${R.length ? R.map((x, i) => `<span class="df-p${W && W === x.P ? ' win' : ''}">${W && W === x.P ? ic('crown') : ''}${esc(x.P.me ? 'Moi' : x.P.name)} <b>${T(d).fmt(x.v)}</b></span>`).join('') : '<span class="muted">pas encore de score</span>'}
+    </div>`).join('');
+  // concours lancés, terminés
+  const ended = [...(state.contests || []), ...state.friends.flatMap(f => f.ct || [])]
+    .filter((c, i, a) => a.findIndex(x => x.id === c.id) === i && c.to < today() && CONTEST_TYPES[c.type]).sort((a, b) => b.to - a.to).slice(0, 10);
+  const W = palmares(ps);
+  return `<button class="back" data-action="defis-close">‹ Amis</button>
+    <h2 class="detail-title">Historique des défis</h2>
+    ${W.size ? `<div class="card df-palm">${ic('trophy')} <span>Victoires sur 3 mois : ${ps.filter(P => W.get(P.id)).sort((a, b) => W.get(b.id) - W.get(a.id)).map(P => `${esc(P.me ? 'Moi' : P.name)} <b>${W.get(P.id)}</b>`).join(' · ')}</span></div>` : ''}
+    <span class="label">Records sur chaque défi</span>${recRows}
+    <span class="label">Semaine par semaine</span><div class="card">${wk || '<p class="muted">Aucun défi joué pour l\'instant.</p>'}</div>
+    ${ended.length ? `<span class="label">Concours terminés</span>${ended.map(c => contestCardHtml(c, ps)).join('')}` : ''}`;
+}
+Object.assign(actions, {
+  'defis-open'() { ui.amisView = 'defis'; render(); window.scrollTo(0, 0); },
+  'defis-close'() { ui.amisView = null; render(); window.scrollTo(0, 0); },
+});
