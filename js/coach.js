@@ -502,6 +502,19 @@ function buildProgram(name, exNames) {
  * Adapte reps / repos à l'objectif, et les séries à la FRÉQUENCE de chaque muscle :
  * séries par séance = (milieu de la zone hebdo ÷ passages par semaine) ÷ nb d'exercices du muscle dans la séance.
  */
+/** Garde une copie des programmes (et réglages liés) avant un recalcul automatique, pour revenir en arrière. */
+function snapshotPrograms(label, prevSettings) {
+  state.progUndo = { at: Date.now(), label, programs: JSON.parse(JSON.stringify(state.programs)), settings: prevSettings || { goal: state.profile.goal, volume: state.settings.volume } };
+}
+function restorePrograms() {
+  const U = state.progUndo;
+  if (!U) return;
+  state.programs = U.programs;
+  if (U.settings) { if (U.settings.goal) state.profile.goal = U.settings.goal; state.settings.volume = U.settings.volume; }
+  state.progUndo = null;
+  if (typeof perWeekOf === 'function') perWeekOf.cache = null;
+  save();
+}
 function applyGoalToPrograms() {
   const { freq } = muscleFrequency();
   const [lo, hi] = weeklyZone(), target = (lo + hi) / 2, [cmin, cmax] = vol().clamp;

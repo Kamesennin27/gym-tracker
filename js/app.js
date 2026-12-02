@@ -486,6 +486,13 @@ function viewSeanceActive() {
 }
 
 /* ---------- Programmes ---------- */
+function undoProgBanner() {
+  const U = state.progUndo;
+  if (!U) return '';
+  return `<div class="card undo-prog"><span class="undo-prog-ic">${ic('sync')}</span><div style="flex:1;min-width:0"><b>Programmes recalculés</b>
+    <div class="muted" style="font-size:13px">${esc(U.label)} · ${daysAgo(U.at)}. Le résultat ne te va pas ?</div></div>
+    <div class="undo-prog-btns"><button class="btn small primary" data-action="prog-undo">Revenir en arrière</button><button class="btn small ghost" data-action="prog-undo-keep">Garder</button></div></div>`;
+}
 function viewProgrammes() {
   if (ui.editing) {
     const p = state.programs.find(x => x.id === ui.editing);
@@ -499,7 +506,7 @@ function viewProgrammes() {
       <div class="muted" style="margin-top:6px">${p.exercises.map(e => `${esc(e.name)}${e.sets && e.reps ? ` <span style="opacity:.7">${e.sets}×${repsLabel(parseReps(e.reps))}</span>` : ''}${e.superset ? ' ⇄' : ''}`).join(' · ') || 'Aucun exercice'}</div>
     </div>`).join('');
   if (state.programs.length) {
-    h = banner('barre-sol', 'Tes programmes', 'Cycle, volume et séances', 'sm', '62%') + aiProgPanel() + cycleCard() + h;
+    h = banner('barre-sol', 'Tes programmes', 'Cycle, volume et séances', 'sm', '62%') + undoProgBanner() + aiProgPanel() + cycleCard() + h;
     h += volumeCard();
     h += `<button class="btn" data-action="apply-goal">${goal().icon} Adapter séries / reps / repos (${goal().label} · volume ${vol().label.toLowerCase()})</button>`;
   } else {
@@ -1261,16 +1268,24 @@ Object.assign(actions, {
   'vol-mode'(d) { ui.volMode = d.m; render(); },
   async 'set-volume'(d) {
     if (d.v === volKey()) return;
+    const before = { goal: state.profile.goal, volume: state.settings.volume };
     state.settings.volume = d.v; save();
-    if (state.programs.length && await askConfirm(`Volume ${VOLUMES[d.v].label} ${VOLUMES[d.v].icon}\n\nRecalculer le nombre de séries de tes programmes selon la fréquence de chaque muscle ?`)) {
-      applyGoalToPrograms(); toast('Programmes recalculés ✅');
+    if (state.programs.length && await askConfirm(`Volume ${VOLUMES[d.v].label} ${VOLUMES[d.v].icon}\n\nRecalculer le nombre de séries de tes programmes selon la fréquence de chaque muscle ?\n\nTu pourras revenir en arrière depuis l'onglet Programmes.`)) {
+      snapshotPrograms(`volume ${VOLUMES[d.v].label.toLowerCase()}`, before);
+      applyGoalToPrograms(); toastUndo('Programmes recalculés', () => restorePrograms(), 7000);
     }
     render();
   },
   async 'apply-goal'() {
     if (!await askConfirm(`Adapter tes programmes à l'objectif ${goal().label} (volume ${vol().label.toLowerCase()}) ?\n\nReps et repos selon l'objectif, nombre de séries selon le nombre de fois où tu travailles chaque muscle dans la semaine.`)) return;
-    applyGoalToPrograms(); render(); toast('Programmes adaptés ✅');
+    snapshotPrograms(`objectif ${goal().label}`);
+    applyGoalToPrograms(); render(); toastUndo('Programmes adaptés', () => restorePrograms(), 7000);
   },
+  async 'prog-undo'() {
+    if (!await askConfirm('Revenir à tes programmes d\'avant ?\n\nSéries, reps et repos reprennent leurs anciennes valeurs, ainsi que le réglage de volume / objectif.', { okText: 'Revenir en arrière' })) return;
+    restorePrograms(); render(); toast('Programmes restaurés');
+  },
+  'prog-undo-keep'() { state.progUndo = null; save(); render(); },
   'new-program'() {
     const p = { id: uid(), name: '', exercises: [{ id: uid(), name: '', sets: 3, reps: goal().compound.reps, rest: null }] };
     state.programs.push(p); save();

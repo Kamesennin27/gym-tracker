@@ -311,9 +311,11 @@ Object.assign(actions, {
   'set-emoji'(d) { state.profile.emoji = d.e; ui.emojiPick = false; save(); render(); },
   async 'set-goal'(d) {
     if (d.g === goalKey()) return;
+    const before = { goal: state.profile.goal, volume: state.settings.volume };
     state.profile.goal = d.g; save();
     if (state.programs.length && await askConfirm(`Objectif ${GOALS[d.g].label} ${GOALS[d.g].icon}\n\nAdapter les séries, reps et temps de repos de tes programmes à cet objectif ?`)) {
-      applyGoalToPrograms(); toast('Programmes adaptés ✅');
+      snapshotPrograms(`objectif ${GOALS[d.g].label}`, before);
+      applyGoalToPrograms(); toastUndo('Programmes adaptés', () => restorePrograms(), 7000);
     }
     render();
   },

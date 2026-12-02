@@ -85,10 +85,17 @@ const CHALLENGES = [
   { k: 'series', icon: 'flame', name: 'Le plus de séries', val: (P, w0) => sum(weekSs(P, w0).map(x => x[2])), fmt: v => plural(v, 'série') },
   { k: 'records', icon: 'trophy', name: 'Le plus de records', val: (P, w0) => sum(weekSs(P, w0).map(x => x[3] || 0)), fmt: v => plural(v, 'record') },
 ];
-const challengeOf = w0 => CHALLENGES[Math.floor(w0 / 7) % CHALLENGES.length];
+/** Défi de la semaine. « Hausse de volume » demande des semaines de référence : s'il en manque
+ *  (débutants dans l'app), on bascule sur « le plus de séries » pour que tout le monde joue. */
+function challengeOf(w0, ps) {
+  const C = CHALLENGES[Math.floor(w0 / 7) % CHALLENGES.length];
+  if (C.k === 'progres' && ps && ps.filter(P => C.val(P, w0) != null && weekSs(P, w0 - 7).length + weekSs(P, w0 - 14).length + weekSs(P, w0 - 21).length + weekSs(P, w0 - 28).length > 0).length < ps.length)
+    return CHALLENGES.find(x => x.k === 'series');
+  return C;
+}
 function challengeRank(w0, ps = people()) {
-  const C = challengeOf(w0);
-  return ps.map(P => ({ P, v: C.val(P, w0) })).filter(x => x.v != null).sort((a, b) => b.v - a.v);
+  const C = challengeOf(w0, ps);
+  return ps.map(P => ({ P, v: C.val(P, w0) ?? 0 })).sort((a, b) => b.v - a.v);
 }
 /** Vainqueur d'une semaine terminée (null si égalité en tête ou personne n'a rien fait). */
 function weekWinner(w0, ps) {
@@ -99,9 +106,9 @@ function weekWinner(w0, ps) {
 
 function challengeCard() {
   if (!state.friends.length) return '';
-  const ps = people(), w0 = dayN(mondayOf(todayISO())), C = challengeOf(w0), R = challengeRank(w0, ps);
+  const ps = people(), w0 = dayN(mondayOf(todayISO())), C = challengeOf(w0, ps), R = challengeRank(w0, ps);
   const left = w0 + 6 - today();
-  const lastW = weekWinner(w0 - 7, ps), lastC = challengeOf(w0 - 7);
+  const lastW = weekWinner(w0 - 7, ps), lastC = challengeOf(w0 - 7, ps);
   const wins = new Map();
   for (let i = 1; i <= 12; i++) { const W = weekWinner(w0 - 7 * i, ps); if (W) wins.set(W.id, (wins.get(W.id) || 0) + 1); }
   const medals = ['🥇', '🥈', '🥉'];
