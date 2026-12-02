@@ -108,7 +108,8 @@ function weeklyVolumeSeries(P, weeks = 12) {
 
 /* ---------- Vues ---------- */
 function crown(a, b) { return a > b ? ' <span class="crown">👑</span>' : ''; }
-const AVATARS = Array.from({ length: 16 }, (_, i) => 'a' + (i + 1));
+// rangés par thème : animaux · guerriers et statues · mèmes et personnages · symboles et matériel
+const AVATARS = ['a1', 'a2', 'a22', 'a6', 'a11', 'a19', 'a20', 'a18', 'a4', 'a26', 'a21', 'a3', 'a5', 'a17', 'a29', 'a32', 'a7', 'a8', 'a9', 'a10', 'a30', 'a31', 'a12', 'a23', 'a13', 'a14', 'a15', 'a24', 'a16', 'a27', 'a25', 'a28'];
 const avatarImg = id => (AVATARS.includes(id) ? `<img src="img/avatars/${id}.webp" alt="" loading="lazy" decoding="async">` : '');
 function avatar(P, cls = '') {
   const im = avatarImg(P && P.av);
