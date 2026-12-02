@@ -13,7 +13,7 @@ function guideSections() {
   return [
     ['start', '🚀 Démarrage rapide', `
       <ol>
-        <li><b>Choisis ton objectif</b> (Force, Mixte ou Hypertrophie) et un <b>modèle de programme</b>. Tu peux tout modifier ensuite dans <i>Programmes</i>.</li>
+        <li>Au premier lancement, l'app te guide en 5 étapes : pseudo et avatar, homme ou femme, poids et taille, <b>objectif</b> et séances par semaine, puis un <b>modèle de programme</b> (ou un programme créé par l'IA). Une courte visite te montre ensuite chaque onglet ; tu peux la revoir dans ⚙︎ → <i>Revoir la visite guidée</i>.</li>
         <li>À la salle, onglet <b>Séance</b> → touche le programme en vert (c'est le suivant logique).</li>
         <li>Pour chaque série : fais-la avec la charge proposée, corrige les reps si besoin, touche <b>✓</b>.</li>
         <li>Note la <b>difficulté (RPE)</b> qui s'affiche sous la série. Le minuteur de repos est déjà lancé.</li>
@@ -53,6 +53,9 @@ function guideSections() {
         <li><b>↘ Dégressive</b> (menu ⋯) : série ajoutée à −20 %, sans repos. <b>⏸ Rest-pause</b> : 20 s de pause puis max de reps. Pour finir un muscle en fin d'exercice.</li>
         <li><b>+ Ajouter un exercice</b> : choisis un muscle, puis un exercice de la bibliothèque ou de ton historique.</li>
         <li><b>+ Série / − Série</b> pour ajuster le nombre de séries à la volée.</li>
+        <li><b>Muscles du jour</b> : le personnage se colore à chaque série validée, avec séries faites / prévues par muscle (une série compte pour moitié sur les muscles secondaires). Au-delà de ~11 séries par muscle dans une séance, les gains plafonnent : le chiffre passe en orange.</li>
+        <li><b>Gênes</b> : si tu as signalé une gêne, les exercices concernés sont allégés (−20 %) ; pour une douleur, l'app propose des remplaçants qui épargnent la zone.</li>
+        <li><b>👻 Fantôme</b> : à la fin, le bilan te compare à la même séance faite il y a environ un mois. En option (⚙︎), la course s'affiche en direct pendant la séance.</li>
       </ul>
       <p class="tip">💡 L'écran reste allumé pendant la séance et tout est sauvegardé en continu : tu peux quitter l'app et revenir, rien n'est perdu.</p>`],
 
@@ -131,11 +134,16 @@ function guideSections() {
       <p class="tip">💡 L'estimation est fiable jusqu'à ~10-12 reps. Au-delà, elle sert surtout à suivre la tendance.</p>`],
 
     ['levels', '🏅 Niveaux de force et badges', `
-      <p><b>Niveaux</b> : sur le squat, le développé couché, le soulevé de terre, le développé militaire et le rowing barre, ton 1RM estimé est comparé à ton poids de corps. Ça te situe : Initié → Débutant → Novice → Intermédiaire → Avancé → Élite.</p>
-      <p>La barre montre ta progression vers le niveau suivant et combien de kg il te manque. Choisis les standards hommes ou femmes. Il faut avoir noté ton poids (onglet Corps).</p>
+      <p><b>Niveaux</b> (Progrès → Vue) : ton 1RM estimé est comparé à ton poids de corps, sur plus de 40 exercices : les grands mouvements (squat, couché, soulevé, militaire, rowing) avec des repères classiques, et l'isolation, les poulies et les machines avec des repères plus approximatifs. Ça te situe : Initié → Débutant → Novice → Intermédiaire → Avancé → Élite.</p>
+      <ul>
+        <li><b>Unilatéral</b> (« 1 bras », « unilatéral », « une jambe »…) : le double de ta charge est comparé au repère à deux bras. Pour les haltères, c'est la charge d'un haltère.</li>
+        <li><b>Exercice inconnu</b> : l'app prend le repère le plus proche du même muscle et l'indique (« ≈ repère : … »).</li>
+        <li><b>Non concernés</b> : dips, tractions et autres exercices au poids du corps (la charge notée n'est que le lest), et les exercices « Défi … ».</li>
+        <li>Les standards hommes ou femmes suivent ton choix dans ⚙︎ → Profil. Il faut avoir noté ton poids.</li>
+      </ul>
       <p class="tip">💡 Repère : Intermédiaire au couché = ton poids de corps, au squat = 1,5×, au soulevé = 1,75× (standards hommes).</p>
-      <p><b>Badges</b> (Progrès → Badges) : ${BADGES.length} trophées à débloquer, comme la régularité, les records, les tonnes soulevées ou le Club des 100 au couché. Les nouveaux s'affichent dans le bilan de fin de séance, avec des confettis 🎉.</p>`],
-
+      <p><b>Badges</b> (Progrès → Badges) : ${BADGES.length} trophées à débloquer, comme la régularité, les records, les tonnes soulevées ou le Club des 100 au couché.</p>
+`],
     ['progres', '📈 L\'onglet Progrès', `
       <ul>
         <li><b>Mouvements clés</b> : tes exercices les plus fréquents, avec 1RM actuel, évolution sur 30 jours et mini-courbe. Touche pour la fiche complète.</li>
@@ -145,32 +153,27 @@ function guideSections() {
         <li><b>Silhouette</b> : chaque muscle est coloré selon tes séries de la semaine (gris = rien, vert = dans la zone, jaune = beaucoup). Touche un muscle pour le détail.</li>
         <li><b>Séries par muscle</b> : la zone verte est le volume hebdomadaire recommandé pour ton objectif. En dessous = sous-entraîné, au-dessus ⚠ = risque de mal récupérer.</li>
         <li><b>Stagnations</b> : exercices sans record depuis 3 séances. Si beaucoup bloquent en même temps, fais une semaine de deload.</li>
-        <li><b>Séances</b> : calendrier du mois et détail de chaque séance. <b>Exercices</b> : la liste avec une fiche par exercice.</li>
+        <li><b>Séances</b> : calendrier du mois et détail de chaque séance (20 à la fois, « Voir plus » pour les anciennes). <b>Exercices</b> : la liste avec une fiche par exercice.</li>
+        <li><b>Prochains caps</b> : au rythme de tes 4 derniers mois, la date estimée du prochain palier (« 100 kg vers le 22 février ») et du niveau suivant. C'est un cap, pas une promesse : les gains ralentissent avec le temps.</li>
+        <li><b>Équilibre musculaire</b> (4 semaines) : pousser / tirer, quadriceps / ischios, pecs / dos, biceps / triceps, avec un conseil si ça dérive, et les muscles oubliés. Un gros écart déclenche une alerte sur l'accueil.</li>
+        <li><b>Bilan de l'année</b> : une story animée (séances, tonnage, profil, exercice favori, records, duel avec tes amis). Carte sur l'accueil en décembre et janvier, bouton en bas de Progrès → Vue toute l'année.</li>
       </ul>
       <p class="tip">💡 Le muscle et le type (poly / isolation) sont devinés à partir du nom. Corrige-les dans <i>Programmes → Modifier</i> si besoin.</p>`],
 
-    ['amis', '🤝 Amis, duels et classements', `
-      <p><b>🔄 Synchro en temps réel (recommandé)</b> : Amis → <b>Activer la synchro</b>, puis envoie ton <b>code ami</b> (ex. TXE2-MZ3H-HC). Ton pote l'entre dans « Ajouter un ami par son code ». Ensuite tout se met à jour seul : tes progrès partent après chaque séance, ceux de tes amis arrivent quand tu ouvres l'onglet Amis (et toutes les minutes tant qu'il est ouvert).</p>
+    ['amis', '🤝 Amis, défis et concours', `
+      <p><b>🔄 Synchro</b> : Amis → <b>Activer la synchro</b>, puis envoie ton <b>code ami</b>. Ton pote l'entre dans « Ajouter un ami par son code ». Ensuite tout se met à jour seul (bouton <b>Actualiser</b> pour forcer). Seul un résumé est partagé : jamais tes photos ni tes mensurations.</p>
+      <p><b>🏆 Défi de la semaine</b> : un programme fixe, le même pour tout le monde, qui tourne chaque lundi : pompes, tractions, couché à 70 % du poids de corps (45 % pour les femmes), dips, squat à 80 % (60 %), burpees. <b>Une série au maximum, le plus de reps gagne.</b> « Faire le défi » ajoute à ta séance un exercice dédié (« Défi pompes »…) avec ta charge déjà calculée. La carte annonce aussi le défi de la semaine suivante.</p>
+      <p><b>Concours</b> : « Lancer un concours » sur l'exercice de ton choix, pendant 1 semaine à 1 mois : plus lourde charge, plus fort pour son poids, max de reps en une série, plus grosse progression ou plus gros volume. Tes amis le voient automatiquement ; seules les séances faites après le lancement comptent.</p>
+      <p><b>Historique des défis</b> : tes records sur chaque défi, le vainqueur de chaque semaine et les concours terminés. Le palmarès compte les victoires sur 3 mois.</p>
       <ul>
-        <li><b>Fil d'activité</b> : les séances et records de tes amis des 2 dernières semaines.</li>
-        <li><b>Défi de la semaine</b> : le plus de séances, le plus gros volume ou le plus de records, en alternance chaque semaine.</li>
-        <li><b>Vie privée</b> : seul un résumé est partagé (pseudo, records, volume, séances), jamais tes photos ni tes mensurations, et seulement avec ceux qui ont ton code. « Désactiver » efface ta fiche du serveur.</li>
+        <li><b>Planning de la semaine</b> : les 7 prochains jours de chacun (séances faites, prévues, repos). Les jours où vous vous entraînez tous sont mis en avant pour y aller ensemble.</li>
+        <li><b>Classements</b> : <i>Absolu</i> (kg) ou <i>Relatif</i> : niveau de force selon le poids de corps et le sexe, avec la charge réelle affichée.</li>
+        <li><b>Fiche d'un ami</b> (touche son nom) : comparaison exercice par exercice, et <b>ses programmes</b> que tu peux copier en une touche.</li>
+        <li><b>Profil</b> : pseudo, avatar illustré (touche ton avatar), homme ou femme. Ta série de séances s'affiche à côté de ton nom chez tes amis.</li>
+        <li><b>Sans synchro</b> : « Envoyer mes progrès » génère un message à coller dans « Ajouter un ami avec un message ».</li>
       </ul>
-      <p><b>📨 Sans synchro</b>, avec un message :</p>
-      <ol>
-        <li>Ton ami installe l'app : <b>Amis → Inviter un ami</b> lui envoie le lien.</li>
-        <li>Chacun choisit un pseudo, puis touche <b>Envoyer mes progrès</b> et envoie le message (WhatsApp, iMessage…).</li>
-        <li>L'autre copie le message en entier et le colle dans <b>Ajouter / mettre à jour un ami</b>.</li>
-        <li>Pour mettre à jour, renvoyez-vous un code de temps en temps (après une grosse séance, c'est le moment 😏).</li>
-      </ol>
-      <ul>
-        <li><b>Duel</b> : séances, volume, records, total Squat + Couché + Soulevé, courbes superposées, 👑 sur chaque exercice.</li>
-        <li><b>Classements</b> : <i>Absolu</i> (kg) ou <i>Relatif au poids</i> (1RM ÷ poids de corps), le plus juste entre gabarits différents. Notez vos pesées pour l'activer.</li>
-        <li>Les courbes de tes amis apparaissent aussi sur tes fiches d'exercice.</li>
-      </ul>
-      <p class="tip">💡 Pour être comparés, utilisez les <b>mêmes noms d'exercices</b>. Les accents et les pluriels sont tolérés (« Tractions » = « traction »).</p>
-      <p>Il n'y a pas de serveur : le code contient seulement un résumé de tes performances, et chacun garde ses données sur son téléphone.</p>`],
-
+      <p class="tip">💡 L'étiquette « app pas à jour » à côté d'un ami signifie qu'il doit mettre son app à jour pour profiter des nouveautés.</p>
+`],
     ['corps', '🧍 Corps : poids, mensurations, photos', `
       <p><b>Poids</b></p>
       <ul>
@@ -180,6 +183,7 @@ function guideSections() {
       </ul>
       <p><b>Objectif de poids</b> : fixe un poids cible (et une date si tu veux). L'app affiche ta progression sur la moyenne 7 jours, ton rythme réel (tendance des 4 dernières semaines) comparé au rythme conseillé (prise ≈ +0,25 à 0,5 %/sem, sèche ≈ −0,5 à 1 %/sem), et la date d'arrivée estimée. Le graphique montre l'objectif (jaune) et la tendance (bleu).</p>
       <p><b>Mensurations</b> : bras, épaules, poitrine, taille, hanches, cuisse, mollet, cou. Mesure toutes les 2 à 4 semaines, à froid, au même endroit. La taille qui reste stable pendant que les bras grossissent, c'est une prise de masse propre.</p>
+      <p><b>Composition corporelle</b> (Mensurations) : renseigne ta taille une fois, puis note ton tour de cou et ton tour de taille au nombril (et les hanches pour les femmes) avec une pesée proche. L'app estime ton <b>% de masse grasse</b> (méthode US Navy, ±3-4 %), ta <b>masse maigre</b> et ton <b>FFMI</b> (indice de muscle : ~18-20 moyen, 22-23 très musclé, ~25 limite naturelle chez les hommes), et le bilan de ta prise de masse (« +2 kg dont 1,6 kg de masse maigre »).</p>
       <p><b>Photos</b> : face, profil, dos. Même lumière, même endroit, même heure. Touche 2 photos pour les comparer avec le curseur avant / après. Le miroir ment moins que la balance 😉</p>`],
 
     ['sante', '🍎 Importer le poids depuis Santé', `
@@ -197,6 +201,34 @@ function guideSections() {
         <li>Astuce : ajoute le raccourci à l'écran d'accueil ou dans le widget Raccourcis pour le lancer en un geste. Tu peux aussi l'automatiser (onglet Automatisation → chaque matin).</li>
       </ul>`],
 
+    ['serie', '🔥 Série de séances', `
+      <p>La série compte tes <b>jours de séance d'affilée</b>. Elle tombe à zéro s'il se passe plus de <b>14 jours</b> sans séance ; l'app te prévient dès 10 jours.</p>
+      <p class="ex-box">3 séances : série verte · 10 : bleue · 25 : violette · 50 : rouge · 100 : en or</p>
+      <p>Chaque palier a son logo et une animation à la fin de la séance qui le débloque. Ton record est gardé. Ta série est visible par tes amis.</p>
+`],
+    ['genes', '🛟 Gênes, douleurs et équilibre', `
+      <p>Sur la carte Récupération (accueil), touche <b>Signaler une gêne ou une douleur</b>, puis le muscle (ou touche-le sur le personnage).</p>
+      <ul>
+        <li><b>Gêne légère</b> : les exercices qui sollicitent la zone passent à −20 %, RPE 7 maximum.</li>
+        <li><b>Douleur</b> : l'app conseille de sauter l'exercice si c'est le muscle visé, sinon elle propose des remplaçants qui épargnent la zone. L'épaule compte aussi sur les développés, le bas du dos sur le squat et le soulevé.</li>
+        <li>Touche <b>C'est passé</b> quand ça va mieux. Après 10 jours, consulte un professionnel de santé.</li>
+      </ul>
+`],
+    ['ia', '🤖 Coach IA', `
+      <ul>
+        <li>Bouton en haut à droite : pose tes questions. Le coach voit un résumé de tes séances, records, volume, récupération, gênes, équilibre, composition et même ta séance en cours. Jamais tes photos.</li>
+        <li><b>Programme sur mesure</b> : Programmes → « Créer un programme avec l'IA ». Décris ce que tu veux, regarde l'aperçu, puis importe-le (en remplaçant ton cycle ou en ajoutant les séances).</li>
+        <li>30 questions par jour, gratuites. Sans réseau, une analyse locale répond aux questions rapides.</li>
+      </ul>
+`],
+    ['perso', '✨ Programmes partagés, thèmes, démo', `
+      <ul>
+        <li><b>Partager un programme</b> : bouton « Envoyer » sur un programme pour l'envoyer par message ; ton pote le colle dans Programmes → « Importer un programme reçu ». Tes amis synchronisés voient aussi tes programmes sur ta fiche (désactivable dans ⚙︎).</li>
+        <li><b>Retour en arrière</b> : après un changement de volume ou d'objectif qui recalcule tes programmes, un bandeau dans Programmes permet de revenir aux anciens réglages.</li>
+        <li><b>Thèmes</b> (⚙︎ → Couleur de l'app) : vert, rouge sang, bleu glace, or, violet et Noël (neige désactivable). Pour l'icône et l'écran de démarrage assortis, réinstalle l'app depuis le lien du thème affiché, après avoir sauvegardé.</li>
+        <li><b>Mode démo</b> (⚙︎) : un an de fausses données pour tout explorer. Tes vraies données ne sont pas touchées et tu les retrouves en quittant la démo.</li>
+      </ul>
+`],
     ['tips', '🔥 Progresser au maximum', `
       <ul>
         <li><b>La régularité avant tout</b> : fixe ton objectif de séances par semaine (⚙︎) et garde ta série de semaines 🔥.</li>
@@ -211,7 +243,7 @@ function guideSections() {
 
     ['data', '💾 Données, mises à jour, sauvegarde', `
       <ul>
-        <li><b>☁️ Sauvegarde cloud</b> (⚙︎) : une fois activée, toutes tes données sont sauvegardées automatiquement après chaque séance et quand tu quittes l'app. Garde ta <b>clé de récupération</b> (capture d'écran) : sur un nouveau téléphone, « Restaurer depuis le cloud » avec cette clé remet tout en place. Les photos ne sont pas incluses.</li>
+        <li><b>☁️ Sauvegarde cloud</b> (⚙︎) : une fois activée, toutes tes données (y compris taille, avatar, gênes, concours, série) sont sauvegardées automatiquement après chaque séance et quand tu quittes l'app. Garde ta <b>clé de récupération</b> (capture d'écran) : sur un nouveau téléphone, « Restaurer depuis le cloud » avec cette clé remet tout en place. Les photos ne sont pas incluses.</li>
         <li>Sans sauvegarde cloud, tout est stocké <b>uniquement sur ton téléphone</b>, sans compte. L'app marche hors connexion.</li>
         <li><b>Sauvegarde</b> : ⚙︎ → <b>Exporter mes données</b> de temps en temps (dans Fichiers ou iCloud Drive). <b>Importer</b> restaure une sauvegarde.</li>
         <li><b>Mise à jour</b> : ouvre l'app avec du réseau, ferme-la complètement, rouvre-la. La version s'affiche en bas des Réglages.</li>
