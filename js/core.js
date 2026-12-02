@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.37.1';
+const APP_VERSION = '0.37.2';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -133,7 +133,20 @@ function load() {
   }
   return defaultState();
 }
+/* Cache des calculs lourds : vidé à chaque sauvegarde (donc à chaque modification) et au changement de jour. */
+let DATA_REV = 0;
+function memo(fn, keyFn = (...a) => a.join('\u0001')) {
+  let rev = -1, day = '', m = new Map();
+  return (...a) => {
+    const d = todayISO();
+    if (rev !== DATA_REV || day !== d || m.size > 500) { m = new Map(); rev = DATA_REV; day = d; }
+    const k = keyFn(...a);
+    if (m.has(k)) return m.get(k);
+    const v = fn(...a); m.set(k, v); return v;
+  };
+}
 function save() {
+  DATA_REV++;
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch (e) { toast('⚠️ Erreur de sauvegarde'); }
 }
@@ -190,7 +203,8 @@ function meta(name) { return state.exMeta[norm(name)] || {}; }
 function setMeta(name, patch) { const k = norm(name); state.exMeta[k] = { ...(state.exMeta[k] || {}), ...patch }; save(); }
 
 /* ---------- Historique ---------- */
-function exHistory(name) {
+const exHistory = memo(exHistoryRaw);
+function exHistoryRaw(name) {
   const k = keyEx(name), out = [];
   state.sessions.forEach(s => {
     const e = s.exercises.find(x => keyEx(x.name) === k);

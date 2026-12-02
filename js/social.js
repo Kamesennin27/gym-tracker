@@ -9,7 +9,8 @@ const EMOJIS = ['💪', '🦍', '🐺', '🦁', '🐻', '🔥', '⚡', '🚀', '
 const SBD = [['squat', 'Squat'], ['developpe couche', 'Développé couché'], ['souleve de terre', 'Soulevé de terre']];
 
 /* ---------- Construction du profil partagé ---------- */
-function buildProfile() {
+const buildProfile = memo(buildProfileRaw, () => 'p');
+function buildProfileRaw() {
   const t = today(), ex = {};
   const recent = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 400);
   recent.forEach(s => {

@@ -931,7 +931,8 @@ function viewSeances() {
   return `<div class="stats">
       <div class="stat"><div class="muted">7 derniers jours</div><div class="big-num">${n7}</div><div class="muted" style="font-size:14px">${n7 > 1 ? 'séances' : 'séance'}</div></div>
       <div class="stat"><div class="muted">30 derniers jours</div><div class="big-num">${n30}</div><div class="muted" style="font-size:14px">${n30 > 1 ? 'séances' : 'séance'}</div></div>
-    </div><div class="card">${heatmap()}</div>` + calendar() + [...state.sessions].reverse().map(s => sessionCard(s, false)).join('');
+    </div><div class="card">${heatmap()}</div>` + calendar() + [...state.sessions].reverse().slice(0, ui.sessShown || 20).map(s => sessionCard(s, false)).join('')
+    + (state.sessions.length > (ui.sessShown || 20) ? `<button class="btn ghost" data-action="sess-more">Voir les séances plus anciennes (${state.sessions.length - (ui.sessShown || 20)} de plus)</button>` : '');
 }
 
 function viewExList() {
@@ -1551,6 +1552,7 @@ Object.assign(actions, {
   async 'theme-link-copy'() { try { await navigator.clipboard.writeText(themeLink()); toast('Lien copié : colle-le dans tes Notes'); } catch (e) { await askPrompt('Ton lien :', themeLink()); } },
   'toggle-snow'() { state.settings.snow = state.settings.snow === false; save(); applyTheme(); render(); },
   'set-theme'(d) { state.settings.theme = d.t; save(); applyTheme(); haptic(); render(); },
+  'sess-more'() { ui.sessShown = (ui.sessShown || 20) + 30; render(); },
   'lvl-all'() { ui.lvlAll = !ui.lvlAll; render(); },
   'prog-mode'(d) { ui.progMode = d.m; ui.exDetail = null; render(); },
   'set-period'(d) { ui.period = d.p; render(); },

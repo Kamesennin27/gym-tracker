@@ -30,6 +30,12 @@ const CONTEST_TYPES = {
       const cur = best(hIn(P, k, a, b).map(x => x[1])), before = best(hIn(P, k, a - 90, a - 1).map(x => x[1]));
       return cur != null && before ? cur / before - 1 : null;
     }, fmt: v => fmtPct(v) },
+  repsAt: { name: 'Max de reps à charge imposée', short: '% de ton poids de corps', icon: 'dumbbell',
+    val: (P, k, a, b) => {
+      const ch = WEEKLY_CHALLENGES.find(x => keyEx(x.name) === k), L = ch && challengeLoad(ch, P);
+      if (!L) return null;
+      return best(hIn(P, k, a, b).filter(x => x[2] >= L - 1.25).map(x => x[3]));
+    }, fmt: v => plural(v, 'rep') },
   volume: { name: 'Plus gros volume', short: 'tonnage cumulé', icon: 'bars',
     val: (P, k, a, b) => { const h = hIn(P, k, a, b); return h.length ? sum(h.map(x => x[4])) : null; }, fmt: v => fmtK(v) },
 };
@@ -46,6 +52,7 @@ const hIn = (P, k, a, b) => histOf(P, k).filter(x => x[0] >= a && x[0] <= b);
 /** Classement d'un concours (les absents restent affichés, sans score). */
 function contestRank(c, ps = people()) {
   const T = CONTEST_TYPES[c.type];
+  if (!T) return [];   // type inconnu (ancienne version) : ignoré plutôt que planter
   return ps.map(P => ({ P, v: T.val(P, c.ex, c.from, c.to, c.name) }))
     .sort((x, y) => (y.v ?? -Infinity) - (x.v ?? -Infinity));
 }
@@ -128,7 +135,7 @@ function contestForm() {
     <input id="ct-ex" class="txt" list="ct-ex-names" value="${esc(F.ex || '')}" placeholder="Ex. : Tractions, Développé couché…" autocomplete="off">
     <datalist id="ct-ex-names">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
     <label class="muted" style="font-size:13px;display:block;margin-top:10px">Type</label>
-    <div class="ct-types">${Object.entries(CONTEST_TYPES).map(([k, T]) => `<button class="chip${F.type === k ? ' on' : ''}" data-action="contest-type" data-t="${k}">${ic(T.icon)} ${T.name}</button>`).join('')}</div>
+    <div class="ct-types">${Object.entries(CONTEST_TYPES).filter(([k]) => k !== 'repsAt').map(([k, T]) => `<button class="chip${F.type === k ? ' on' : ''}" data-action="contest-type" data-t="${k}">${ic(T.icon)} ${T.name}</button>`).join('')}</div>
     <label class="muted" style="font-size:13px;display:block;margin-top:10px">Durée</label>
     <div class="seg seg3">${[[7, '1 semaine'], [14, '2 semaines'], [30, '1 mois']].map(([d, l]) => `<button class="${F.days === d ? 'on' : ''}" data-action="contest-days" data-d="${d}">${l}</button>`).join('')}</div>
     <button class="btn primary" data-action="contest-go" style="margin-top:12px">Lancer le concours</button>
