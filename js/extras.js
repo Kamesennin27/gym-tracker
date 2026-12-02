@@ -83,6 +83,7 @@ function exQuick(name) {
 
 /* ---------- Rappel de sauvegarde ---------- */
 function backupNudge() {
+  if (DEMO) return '';
   if (state.cloud && state.cloud.key) return '';
   if (state.sessions.length < 3) return '';
   const last = Math.max(state.lastExport || 0, (state.seen || {}).backupNudge || 0);

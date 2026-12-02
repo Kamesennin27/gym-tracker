@@ -1,0 +1,164 @@
+'use strict';
+
+/* =========================================================
+   Mode démo : un profil séparé, rempli avec un an de fausses
+   données réalistes, pour tout voir sans toucher aux vraies.
+   Les vraies données restent sous « gymtracker:v1 » ; la démo
+   vit sous « gymtracker:demo » et rien n'est envoyé au serveur.
+   ========================================================= */
+
+/** Générateur pseudo-aléatoire reproductible (la démo est la même à chaque fois). */
+function demoRng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// nom, séries, reps, repos, charge de départ → d'arrivée (kg ; 0 = poids du corps sans lest)
+const DEMO_PROGRAMS = [
+  ['Pec / Triceps', [
+    ['Développé couché', 4, '6-8', 150, 72.5, 95], ['Développé incliné haltères', 3, '8-10', 120, 24, 32],
+    ['Écarté poulie', 3, '12-15', 75, 12.5, 20], ['Dips', 3, '8-12', 90, 0, 20], ['Extension triceps poulie', 3, '10-12', 75, 22.5, 32.5]]],
+  ['Dos / Biceps', [
+    ['Tractions', 4, '6-8', 150, 0, 22.5], ['Rowing barre', 3, '8-10', 120, 60, 80],
+    ['Tirage horizontal', 3, '10-12', 90, 55, 72.5], ['Curl barre', 3, '8-10', 75, 30, 40], ['Curl marteau', 3, '10-12', 60, 14, 20]]],
+  ['Jambes', [
+    ['Squat', 4, '5-6', 180, 90, 125], ['Soulevé de terre', 3, '4-6', 180, 120, 160],
+    ['Presse à cuisses', 3, '10-12', 120, 160, 230], ['Leg curl', 3, '10-12', 75, 40, 57.5], ['Mollets debout', 4, '12-15', 60, 60, 85]]],
+  ['Épaules / Bras', [
+    ['Développé militaire', 4, '6-8', 150, 45, 60], ['Élévations latérales', 4, '12-15', 60, 9, 14],
+    ['Oiseau', 3, '12-15', 60, 8, 12], ['Curl incliné', 3, '10-12', 60, 12, 16], ['Barre au front', 3, '10-12', 75, 27.5, 37.5]]],
+  ['Pec / Dos', [
+    ['Développé couché haltères', 3, '8-10', 120, 28, 36], ['Tirage vertical', 3, '8-10', 120, 60, 77.5],
+    ['Pec deck', 3, '12-15', 60, 50, 70], ['Rowing haltère', 3, '10-12', 90, 30, 42]]],
+];
+
+function buildDemoState() {
+  const R = demoRng(27), rnd = (a, b) => a + R() * (b - a), pick = xs => xs[Math.floor(R() * xs.length)];
+  const D = 864e5, td = today(), DAYS = 365;
+  const programs = DEMO_PROGRAMS.map(([name, exs], i) => ({
+    id: 'demo-p' + (i + 1), name,
+    exercises: exs.map(([n, sets, reps, rest], j) => ({ id: `demo-e${i}${j}`, name: n, sets, reps, rest, superset: false })),
+  }));
+  const P = id => programs.find(p => p.id === id);
+  const cycle = ['demo-p1', 'demo-p2', 'demo-p3', REST, 'demo-p4', 'demo-p5', REST];
+
+  // courbe de progression : rapide au début, plateau à l'automne, reprise ensuite
+  const curve = x => { const base = 1 - Math.pow(1 - x, 1.7); return x > 0.55 && x < 0.7 ? Math.min(base, 1 - Math.pow(1 - 0.55, 1.7) + (x - 0.55) * 0.15) : base; };
+  const best = new Map(), sessions = [];
+  let ci = 0, day = td - DAYS;
+  while (day < td) {
+    const date = isoFromDayN(day), month = +date.slice(5, 7);
+    const vacation = month === 8 && +date.slice(8, 10) >= 4 && +date.slice(8, 10) <= 18;
+    const step = cycle[ci % cycle.length];
+    if (vacation) { day++; continue; }
+    if (step === REST) { ci++; day++; continue; }
+    if (R() < 0.09) { day++; continue; }                   // séance décalée d'un jour
+    const prog = P(step), x = (day - (td - DAYS)) / DAYS, f = curve(x);
+    const deload = Math.floor((day - (td - DAYS)) / 7) % 6 === 5;
+    const wkend = [0, 6].includes(new Date(day * D).getUTCDay());
+    const start = new Date(date + 'T00:00:00');
+    start.setHours(wkend ? Math.floor(rnd(9, 12)) : pick([7, 12, 18, 18, 19, 19, 20]), Math.floor(rnd(0, 59)));
+    const exercises = DEMO_PROGRAMS.find(p => p[0] === prog.name)[1].map(([n, sets, reps, , w0, w1]) => {
+      const rr = parseReps(reps), k = keyEx(n);
+      let w = w0 + (w1 - w0) * f + rnd(-0.03, 0.03) * Math.max(w1, 20);
+      if (deload) w *= 0.9;
+      w = Math.max(0, round(w, n.match(/haltère|Élévations|Oiseau|Curl (incliné|marteau)/i) ? 1 : 2.5));
+      const nSets = deload ? Math.max(2, sets - 1) : sets;
+      const out = [];
+      for (let i = 0; i < nSets; i++) {
+        const r = Math.max(rr.min - 1, Math.min(rr.max, Math.round(rnd(rr.min, rr.max + 0.8)) - (i >= nSets - 1 && R() < 0.5 ? 1 : 0)));
+        const rpe = deload ? pick([6, 6.5, 7]) : Math.min(10, pick([7, 7.5, 8, 8, 8.5, 9]) + (i === nSets - 1 ? 0.5 : 0));
+        const s = { w: w || 0, r, rpe, done: true };
+        const e = e1rm(s), prev = best.get(k) || 0;
+        s.pr = prev > 0 && e > prev + 1e-6;
+        if (e > prev) best.set(k, e);
+        out.push(s);
+      }
+      return { name: n, sets: out };
+    });
+    const mins = Math.round(rnd(52, 88));
+    sessions.push({ id: 'demo-s' + day, programId: prog.id, name: prog.name, start: +start, end: +start + mins * 6e4, exercises,
+      readiness: R() < 0.7 ? { f: 1, txt: '' } : null });
+    ci++; day++;
+  }
+
+  // poids : prise de masse propre 73,5 → ~78 kg
+  const weights = [];
+  for (let d = td - DAYS; d <= td; d += R() < 0.6 ? 2 : 3) {
+    const x = (d - (td - DAYS)) / DAYS;
+    weights.push({ date: isoFromDayN(d), kg: r1(73.5 + 4.6 * curve(x) + rnd(-0.5, 0.5)) });
+  }
+  const measures = [];
+  for (let m = 0; m <= 12; m++) {
+    const x = m / 12, d = td - DAYS + m * 30;
+    if (d > td) break;
+    measures.push({ date: isoFromDayN(d), v: { bras: r1(35 + 2.6 * x + rnd(-.2, .2)), avantbras: r1(29 + 1.2 * x), epaules: r1(116 + 5 * x), poitrine: r1(98 + 5 * x),
+      taille: r1(79 + 1.6 * x + rnd(-.4, .4)), hanches: r1(94 + 1.5 * x), cuisse: r1(55 + 3 * x), mollet: r1(36 + 1 * x), cou: r1(37 + 1 * x) } });
+  }
+
+  // amis : profils au format partagé (voir buildProfile)
+  const friend = (id, name, emoji, goal, bw, perWeek, lifts) => {
+    const s = [], ex = {};
+    lifts.forEach(([n]) => { ex[keyEx(n)] = { n, h: [] }; });
+    for (let d = td - DAYS; d < td; d++) {
+      if (R() > perWeek / 7) continue;
+      const x = (d - (td - DAYS)) / DAYS, two = lifts.filter(() => R() < 0.4);
+      let vol = 0, sets = 0, prs = 0;
+      two.forEach(([n, a, b]) => {
+        const e = r1(a + (b - a) * curve(x) + rnd(-2, 2)), top = round(e / 1.25, 2.5), v = Math.round(top * 6 * 4);
+        const h = ex[keyEx(n)].h, pr = h.length && e > Math.max(...h.map(y => y[1]));
+        h.push([d, e, top, 6, v, 4]); vol += v; sets += 4; prs += pr ? 1 : 0;
+      });
+      vol += Math.round(rnd(2500, 5000)); sets += 10;
+      s.push([d, vol, sets, prs, pick(['Push', 'Pull', 'Legs', 'Haut du corps'])]);
+    }
+    const w = [];
+    for (let d = dayN(mondayOf(isoFromDayN(td - 180))); d <= td; d += 7) w.push([d, r1(bw - 1 + 2 * (d - td + 180) / 180)]);
+    return { v: 1, id, name, emoji, goal, at: Date.now() - 3 * 36e5, bw, ex, s, w, syncCode: null };
+  };
+  const friends = [
+    friend('demo-f1', 'Lucas', '🐺', 'force', 83, 4.2, [['Squat', 125, 160], ['Développé couché', 95, 112.5], ['Soulevé de terre', 160, 195], ['Développé militaire', 55, 67.5], ['Rowing barre', 80, 95]]),
+    friend('demo-f2', 'Mehdi', '🦁', 'hypertrophie', 76, 5, [['Squat', 95, 120], ['Développé couché', 80, 97.5], ['Soulevé de terre', 130, 160], ['Tractions', 85, 100], ['Développé militaire', 47.5, 57.5]]),
+  ];
+
+  return hydrate({
+    profile: { id: 'demo-me', name: 'Démo', emoji: '🔥', goal: 'mixte', sex: 'H' },
+    programs, sessions, weights, measures, friends, exMeta: {},
+    settings: { ...defaultSettings(), weeklyGoal: 5 },
+    plan: { cycle, mode: 'ordre', anchor: { i: (ci % cycle.length), at: Date.now() } },
+    weightGoal: { target: 80, date: null, start: weights[0].kg, startDate: weights[0].date },
+  });
+}
+
+/* ---------- Entrée / sortie ---------- */
+Object.assign(actions, {
+  async 'demo-on'() {
+    if (!await askConfirm('Ouvrir le mode démo ?\n\nUn profil séparé avec un an de fausses séances, records, pesées et deux amis. Tes vraies données ne sont pas touchées : tu les retrouves en quittant la démo.', { okText: 'Ouvrir la démo' })) return;
+    try {
+      localStorage.setItem('gymtracker:demo', JSON.stringify(buildDemoState()));
+      localStorage.setItem('gymtracker:mode', 'demo');
+    } catch (e) { toast('⚠️ Impossible de créer la démo : ' + e.message, 4000); return; }
+    location.reload();
+  },
+  async 'demo-off'() {
+    if (!await askConfirm('Quitter le mode démo ?\n\nTu retrouves tes vraies données. Ce que tu as fait dans la démo est effacé.', { okText: 'Quitter la démo' })) return;
+    try { localStorage.removeItem('gymtracker:mode'); localStorage.removeItem('gymtracker:demo'); } catch (e) { /* rien */ }
+    try { indexedDB.deleteDatabase('gymtracker-photos-demo'); } catch (e) { /* rien */ }
+    location.reload();
+  },
+});
+
+function demoCard() {
+  return DEMO
+    ? `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Tu es dans la démo : un an de fausses données. Rien n'est envoyé au serveur.</p><button class="btn primary" data-action="demo-off" style="margin:0">Quitter la démo et retrouver mes données</button></div>`
+    : `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Explore toute l'app avec un an de fausses séances, records, pesées et deux amis. Tes vraies données restent intactes.</p><button class="btn" data-action="demo-on" style="margin:0">${ic('sparkles')} Ouvrir la démo</button></div>`;
+}
+
+// Pastille permanente en mode démo
+if (DEMO) {
+  document.body.classList.add('is-demo');
+  const pill = document.createElement('button');
+  pill.className = 'demo-pill'; pill.dataset.action = 'demo-off';
+  pill.innerHTML = 'DÉMO <span>· Quitter</span>';
+  (document.querySelector('.topbar') || document.body).appendChild(pill);
+}

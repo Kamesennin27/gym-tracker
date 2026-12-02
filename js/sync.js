@@ -57,7 +57,7 @@ const getProfiles = codes => sb('/rest/v1/rpc/get_profiles', { method: 'POST', b
 /* ---------- Publication / lecture ---------- */
 let pushing = null;
 async function pushProfile() {
-  if (!syncOn() || !navigator.onLine) return;
+  if (DEMO || !syncOn() || !navigator.onLine) return;
   if (pushing) return pushing;
   pushing = (async () => {
     try {
@@ -74,7 +74,7 @@ async function pushProfile() {
 }
 
 async function pullFriends(silent = true) {
-  if (!syncOn() || !navigator.onLine) return false;
+  if (DEMO || !syncOn() || !navigator.onLine) return false;
   const added = await pullFollowers();
   const codes = state.friends.filter(f => f.syncCode).map(f => f.syncCode);
   if (!codes.length) return added;
@@ -187,6 +187,7 @@ function socialFeedHtml() {
 /* ---------- Actions ---------- */
 Object.assign(actions, {
   async 'sync-on'() {
+    if (DEMO) return toast('Désactivé en mode démo');
     state.sync = { ...(state.sync || {}), enabled: true, code: (state.sync && state.sync.code) || newFriendCode() };
     save(); render();
     await pushProfile();
@@ -247,7 +248,7 @@ function backupPayload() {
 let backingUp = null;
 async function cloudBackup(force = false) {
   const c = state.cloud;
-  if (!c || !c.key || !syncConfigured() || !navigator.onLine) return;
+  if (DEMO || !c || !c.key || !syncConfigured() || !navigator.onLine) return;
   if (!force && c.at && Date.now() - c.at < 2 * 60e3) return;
   if (backingUp) return backingUp;
   backingUp = (async () => {
@@ -307,6 +308,7 @@ function cloudCard() {
 
 Object.assign(actions, {
   async 'cloud-on'() {
+    if (DEMO) return toast('Désactivé en mode démo');
     state.cloud = { key: newRecoveryKey(), at: null };
     ui.showKey = true; save(); render();
     await cloudBackup(true); render();
@@ -320,6 +322,7 @@ Object.assign(actions, {
     state.cloud = null; save(); render();
   },
   async 'cloud-restore'() {
+    if (DEMO) return toast('Désactivé en mode démo');
     const k = await askPrompt('Entre ta clé de récupération (XXXX-XXXX-XXXX-XXXX) :');
     if (k) await cloudRestore(k);
   },

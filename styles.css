@@ -1086,3 +1086,9 @@ body.wr-open { overflow: hidden; }
 .wr-s.on .wr-in:nth-child(6) { animation-delay: .6s; } .wr-s.on .wr-in:nth-child(n+7) { animation-delay: .72s; }
 @keyframes wrIn { from { opacity: 0; transform: translateY(22px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .wr-s.on .wr-in, .wr-s.on .wr-img, .wr-s.on .wr-months i { animation: none; opacity: 1; } }
+
+/* v0.24 — mode démo */
+.demo-pill { position: absolute; z-index: 60; left: 50%; transform: translateX(-50%); bottom: -11px;
+  background: #facc15; color: #1a1300; border: 0; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 900; letter-spacing: 1px;
+  box-shadow: 0 0 14px rgba(250, 204, 21, .5); }
+.demo-pill span { font-weight: 600; letter-spacing: 0; opacity: .75; }

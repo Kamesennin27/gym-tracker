@@ -65,7 +65,7 @@ const PhotoDB = {
   open() {
     if (this.db) return Promise.resolve(this.db);
     return new Promise((res, rej) => {
-      const r = indexedDB.open('gymtracker-photos', 1);
+      const r = indexedDB.open(DEMO ? 'gymtracker-photos-demo' : 'gymtracker-photos', 1);
       r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' });
       r.onsuccess = () => { this.db = r.result; res(this.db); };
       r.onerror = () => rej(r.error);
