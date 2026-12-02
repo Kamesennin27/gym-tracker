@@ -116,6 +116,7 @@ async function fillPhotos() {
   if (!grid) return;
   let photos;
   try { photos = await PhotoDB.all(); } catch (e) { grid.innerHTML = '<div class="card muted">Stockage des photos indisponible sur ce navigateur.</div>'; return; }
+  if (!grid.isConnected) return;   // l'écran a changé pendant le chargement des photos
   ui.phCount = photos.length;
   const sel = (ui.phSel || []).filter(id => photos.some(p => p.id === id));
   ui.phSel = sel;
@@ -129,6 +130,7 @@ async function fillPhotos() {
         <img src="${photoURL(p)}" alt="${esc(p.pose)}" loading="lazy"><span>${esc(p.pose)}</span>${sel.includes(p.id) ? `<b class="ph-n">${sel.indexOf(p.id) + 1}</b>` : ''}</button>`).join('')}</div>`).join('');
   }
   const cmp = document.getElementById('photo-cmp');
+  if (!cmp) return;
   const S = sel.map(id => photos.find(p => p.id === id)).sort((a, b) => (a.date < b.date ? -1 : 1));
   if (S.length === 2) {
     cmp.innerHTML = `<div class="card">
