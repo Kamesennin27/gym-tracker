@@ -110,14 +110,5 @@ function iconify(root) {
 /** Variante pour une chaîne : texte échappé + icônes. */
 const iconHTML = txt => esc(String(txt)).replace(EMOJI_RE, (m, e) => ic(EMOJI_ICON[e])).replace(ANIMAL_RE, '');
 /** Retire les emojis (pour les listes déroulantes). */
-const stripEmoji = txt => String(txt).replace(EMOJI_RE, '').replace(ANIMAL_RE, '').replace(/\s{2,}/g, ' ').trim();
 
 /* ---------- Avatars : pastille avec l'initiale ---------- */
-const AVATAR_HUES = [142, 200, 25, 330, 48, 265, 180, 0, 95, 220, 290, 12];
-function avatarHue(P) {
-  const i = typeof EMOJIS !== 'undefined' ? EMOJIS.indexOf(P.emoji) : -1;
-  if (i >= 0) return AVATAR_HUES[i % AVATAR_HUES.length];
-  let h = 0; for (const c of String(P.name || '?')) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return h;
-}
-const initial = P => esc((String(P.name || '?').trim()[0] || '?').toUpperCase());

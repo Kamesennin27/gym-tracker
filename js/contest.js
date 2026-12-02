@@ -30,28 +30,9 @@ const CONTEST_TYPES = {
       const cur = best(hIn(P, k, a, b).map(x => x[1])), before = best(hIn(P, k, a - 90, a - 1).map(x => x[1]));
       return cur != null && before ? cur / before - 1 : null;
     }, fmt: v => fmtPct(v) },
-  gain: { name: 'Meilleur gain de force', short: 'ton exercice le plus en progrès vs ton propre record', icon: 'chartup',
-    val: (P, k, a) => forceGainIn(P, false, a), detail: (P, k, a) => { const g = forceGainIn(P, true, a); return g ? `${fmtPct(g.v)} <small class="rel-kg">${esc(g.n)}</small>` : ''; }, fmt: v => fmtPct(v) },
-  repsAt: { name: 'Max de reps à charge imposée', short: '% de ton poids de corps', icon: 'dumbbell',
-    val: (P, k, a, b) => {
-      const ch = WEEKLY_CHALLENGES.find(x => keyEx(x.name) === k), L = ch && challengeLoad(ch, P);
-      if (!L) return null;
-      return best(hIn(P, k, a, b).filter(x => x[2] >= L - 1.25).map(x => x[3]));
-    }, fmt: v => plural(v, 'rep') },
   volume: { name: 'Plus gros volume', short: 'tonnage cumulé', icon: 'bars',
     val: (P, k, a, b) => { const h = hIn(P, k, a, b); return h.length ? sum(h.map(x => x[4])) : null; }, fmt: v => fmtK(v) },
 };
-/** Meilleur gain de 1RM estimé de la semaine en cours vs record des 6 mois précédents. */
-function forceGainIn(P, withName, w0 = dayN(mondayOf(todayISO()))) {
-  let bestG = null;
-  Object.values(P.ex || {}).forEach(e => {
-    const h = e.h || [], cur = h.filter(x => x[0] >= w0 && x[0] < w0 + 7), prev = h.filter(x => x[0] < w0 && x[0] >= w0 - 180);
-    if (!cur.length || !prev.length) return;
-    const g = Math.max(...cur.map(x => x[1])) / Math.max(...prev.map(x => x[1])) - 1;
-    if (!bestG || g > bestG.v) bestG = { v: g, n: e.n };
-  });
-  return withName ? bestG : bestG && bestG.v;
-}
 const best = xs => (xs.length ? Math.max(...xs) : null);
 const famOf = n => { const S = standardFor(n); return S && !S.approx ? S.key : null; };
 /** Historique d'un exercice, ou de toutes les variantes d'un même mouvement si k = « fam:… ». */
@@ -61,7 +42,6 @@ function histOf(P, k) {
   return Object.values(P.ex || {}).filter(e => famOf(e.n) === f).flatMap(e => e.h || []);
 }
 const hIn = (P, k, a, b) => histOf(P, k).filter(x => x[0] >= a && x[0] <= b);
-const exNameIn = (ps, k) => { if (String(k).startsWith('fam:')) return (STANDARDS[k.slice(4)] || {}).name || k.slice(4); const P = ps.find(x => x.ex && x.ex[k]); return P ? P.ex[k].n : k; };
 
 /** Classement d'un concours (les absents restent affichés, sans score). */
 function contestRank(c, ps = people()) {

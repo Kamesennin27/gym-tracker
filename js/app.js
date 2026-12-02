@@ -1621,7 +1621,9 @@ Object.assign(actions, {
   /* Réglages */
   async export() {
     state.lastExport = Date.now(); save();
-    const json = JSON.stringify({ app: 'gym-tracker', version: 3, exportedAt: new Date().toISOString(), data: state });
+    const data = JSON.parse(JSON.stringify(state));
+    if (data.sync) delete data.sync.auth;   // jeton de connexion : inutile et à ne pas laisser traîner dans un fichier
+    const json = JSON.stringify({ app: 'gym-tracker', version: 3, exportedAt: new Date().toISOString(), data });
     const name = `gym-tracker-${todayISO()}.json`;
     const file = new File([json], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {

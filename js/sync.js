@@ -222,7 +222,7 @@ function syncTick() {
     }, 20000);
   }
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncTick(); pushProfile(); });   // envoi aussi en quittant l'app
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncTick(); else cloudBackup(); pushProfile(); });   // en quittant l'app : profil + sauvegarde cloud
 window.addEventListener('online', () => { pushProfile(); syncTick(); });
 
 /* =========================================================
