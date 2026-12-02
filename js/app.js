@@ -143,7 +143,7 @@ function releaseWakeLock() { try { if (wakeLock) wakeLock.release(); } catch (e)
 /* =========================================================
    Rendu
    ========================================================= */
-const TITLES = { seance: 'Séance', programmes: 'Programmes', progres: 'Progrès', amis: 'Amis', poids: 'Corps', reglages: 'Réglages', guide: 'Mode d\'emploi' };
+const TITLES = { seance: 'Séance', programmes: 'Programmes', progres: 'Progrès', amis: 'Amis', poids: 'Corps', reglages: 'Réglages', guide: 'Mode d\'emploi', coachia: 'Coach IA' };
 
 function render() {
   $('#title').textContent = state.active && ui.tab === 'seance' ? 'Séance en cours' : TITLES[ui.tab];
@@ -159,7 +159,7 @@ function render() {
     render.key = key; render.tab = ui.tab;
   }
   try {
-  $('#view').innerHTML = (ui.tab === 'guide' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]();
+  $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]();
   } catch (err) { console.error(err); crashScreen(err); }
   updateTimerUI();
   $('#timer-next').textContent = nextInfo();
@@ -321,6 +321,7 @@ function viewSeanceIdle() {
         <button class="btn primary big glow" data-action="start" data-id="${np.id}" style="margin:14px 0 0">Commencer 💪</button>
       </div>`;
     h += recoveryCard();
+    h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">🤖</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
     const others = state.programs.filter((_, i) => i !== nextIdx);
     if (others.length) h += '<span class="label">Autres séances</span>' + others.map(p => {
       const last = lastSessionOf(p.id);
@@ -1601,7 +1602,7 @@ document.addEventListener('click', e => {
   if (state.active && b.dataset.ei != null && /^ex-(move|rename|note|plates|ss|drop|rp)$/.test(act)) {
     const ex = state.active.exercises[+b.dataset.ei]; if (ex) ex.menu = false;
   }
-  if (/^(tab|help|prog-mode|close-summary|open-friend|close-friend)$/.test(act)) hideToast();
+  if (/^(tab|help|ai-open|prog-mode|close-summary|open-friend|close-friend)$/.test(act)) hideToast();
   if (/^(toggle-set|set-rpe|step|timer-|start|ck-go|focus-|warm-done|add-set|rest-now|tab$|finish)/.test(act)) haptic();
   const fn = actions[act];
   if (fn) fn(b.dataset, b, e);

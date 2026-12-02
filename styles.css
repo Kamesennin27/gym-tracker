@@ -953,3 +953,25 @@ body::before { content: ''; position: fixed; z-index: -1; pointer-events: none; 
 .cyc-here.on { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 10px rgba(74, 222, 128, .4); }
 
 .cyc-row.rest select { color: var(--muted); font-style: italic; }
+
+/* v0.21 — Coach IA */
+.top-actions .icon-btn:first-child { font-size: 22px; }
+.ai-cta { display: flex; align-items: center; gap: 12px; width: 100%; border: 1px solid rgba(96, 165, 250, .3);
+  background: radial-gradient(120% 100% at 0% 0%, rgba(96, 165, 250, .14), transparent 60%), var(--card); }
+.ai-cta-ic { font-size: 30px; filter: drop-shadow(0 0 8px rgba(96, 165, 250, .6)); }
+.ai-chat { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+.ai-msg { max-width: 88%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.45; animation: rise .3s both; }
+.ai-msg.user { align-self: flex-end; background: linear-gradient(180deg, #4ade80, #22c55e); color: var(--accent-ink); border-bottom-right-radius: 6px; font-weight: 600; }
+.ai-msg.assistant { align-self: flex-start; background: var(--card); border: 1px solid rgba(96, 165, 250, .25); border-bottom-left-radius: 6px; }
+.ai-msg.assistant p { margin: 0 0 6px; } .ai-msg.assistant p:last-child { margin: 0; }
+.ai-msg.assistant ul { margin: 4px 0; padding-left: 18px; } .ai-msg.assistant li { margin-bottom: 4px; }
+.ai-msg small { display: block; margin-top: 6px; font-size: 11px; color: var(--muted); }
+.ai-msg.typing { display: flex; gap: 5px; padding: 14px 16px; }
+.ai-msg.typing i { width: 8px; height: 8px; border-radius: 50%; background: #60a5fa; animation: dot 1.2s infinite ease-in-out; }
+.ai-msg.typing i:nth-child(2) { animation-delay: .15s; } .ai-msg.typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+.ai-sugg { margin-bottom: 10px; }
+.ai-sugg .chip { background: var(--card2); color: var(--text); border: 1px solid rgba(255, 255, 255, .06); }
+.ai-input { display: grid; grid-template-columns: 1fr 52px; gap: 8px; align-items: end; position: sticky; bottom: calc(var(--tabbar-h) + var(--safe-b) + 8px); }
+.ai-input textarea { resize: none; min-height: 48px; font-family: inherit; font-size: 16px; }
+.ai-input .btn { margin: 0; min-height: 48px; font-size: 20px; }
