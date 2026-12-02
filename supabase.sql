@@ -108,9 +108,10 @@ revoke all on table public.ai_usage from anon, authenticated;
 create or replace function public.ai_take_quota(uid uuid, max_per_day int)
 returns int
 language plpgsql security definer set search_path = public as $$
+#variable_conflict use_column
 declare n int;
 begin
-  insert into public.ai_usage as u (uid, day, count) values (uid, (now() at time zone 'Europe/Paris')::date, 1)
+  insert into public.ai_usage as u (uid, day, count) values (ai_take_quota.uid, (now() at time zone 'Europe/Paris')::date, 1)
   on conflict (uid, day) do update set count = u.count + 1
   returning u.count into n;
   if n > max_per_day then return -1; end if;
