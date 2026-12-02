@@ -177,15 +177,17 @@ const ANAT = {
   ],
 };
 let anatSeq = 0;
-function anatomy(side, lvl) {
+/** Silhouette anatomique ; opts.color(v, muscle) et opts.action permettent de l'utiliser pour autre chose que la récupération. */
+function anatomy(side, lvl, opts = {}) {
+  const colorOf = opts.color || (v => recColor(v)), act = opts.action || 'recov-info';
   const id = 'a' + (++anatSeq);
   const mir = d => `<path d="${d}" transform="translate(200 0) scale(-1 1)"`;
   const angles = [...new Set(ANAT[side].map(x => x[3]))];
   const pats = angles.map(a => `<pattern id="${id}f${a}" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(${a})"><line x1="0" y1="0" x2="0" y2="2.6" stroke="#000" stroke-opacity=".28" stroke-width=".7"/></pattern>`).join('');
   const parts = ANAT[side].map(([m, d, mirror, ang]) => {
     const v = lvl[m], tracked = MUSCLES.includes(m);
-    const fill = tracked ? recColor(v) : '#46524b';
-    const attrs = tracked ? `class="mz${v != null && v < 0.5 ? ' tired' : ''}" data-action="recov-info" data-m="${m}"` : 'class="mz-n"';
+    const fill = tracked ? colorOf(v, m) : '#46524b';
+    const attrs = tracked ? `class="mz${!opts.color && v != null && v < 0.5 ? ' tired' : ''}" data-action="${act}" data-m="${m}"` : 'class="mz-n"';
     const layer = dd => `<path d="${dd}" fill="${fill}" ${attrs}/><path d="${dd}" fill="url(#${id}f${ang})" class="gloss"/><path d="${dd}" fill="url(#${id}g)" class="gloss"/>`;
     const layerM = dd => `${mir(dd)} fill="${fill}" ${attrs}/>${mir(dd)} fill="url(#${id}f${ang})" class="gloss"/>${mir(dd)} fill="url(#${id}g)" class="gloss"/>`;
     return layer(d) + (mirror ? layerM(d) : '');

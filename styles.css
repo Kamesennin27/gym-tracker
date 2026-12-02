@@ -1092,3 +1092,7 @@ body.wr-open { overflow: hidden; }
   background: #facc15; color: #1a1300; border: 0; border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 900; letter-spacing: 1px;
   box-shadow: 0 0 14px rgba(250, 204, 21, .5); }
 .demo-pill span { font-weight: 600; letter-spacing: 0; opacity: .75; }
+
+/* v0.24.1 — silhouette détaillée pour le volume par muscle */
+.vol-bodies > div { display: grid; justify-items: center; gap: 2px; }
+.vol-bodies > div > span { font-size: 12px; color: var(--muted); }

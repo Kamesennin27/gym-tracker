@@ -48,45 +48,17 @@ function confetti() {
 }
 
 /* ---------- Silhouette musculaire ---------- */
-const BODY_COMMON = [
-  ['c', 60, 24, 14], ['r', 54, 37, 12, 10, 3], ['r', 17, 110, 11, 34, 5], ['r', 92, 110, 11, 34, 5],
-  ['r', 42, 130, 36, 10, 4], ['r', 43, 204, 13, 44, 6], ['r', 64, 204, 13, 44, 6],
-];
-const BODY_FRONT = [
-  ['Épaules', 'c', 31, 63, 11], ['Épaules', 'c', 89, 63, 11],
-  ['Pectoraux', 'r', 41, 56, 18, 25, 6], ['Pectoraux', 'r', 61, 56, 18, 25, 6],
-  ['Abdos', 'r', 47, 84, 26, 44, 6],
-  ['Biceps', 'r', 19, 76, 12, 32, 6], ['Biceps', 'r', 89, 76, 12, 32, 6],
-  ['Quadriceps', 'r', 40, 142, 18, 58, 8], ['Quadriceps', 'r', 62, 142, 18, 58, 8],
-];
-const BODY_BACK = [
-  ['Épaules', 'c', 31, 63, 11], ['Épaules', 'c', 89, 63, 11],
-  ['Dos', 'p', 'M40 54 L80 54 L77 126 L43 126 Z'],
-  ['Triceps', 'r', 19, 76, 12, 32, 6], ['Triceps', 'r', 89, 76, 12, 32, 6],
-  ['Fessiers', 'r', 41, 128, 18, 22, 8], ['Fessiers', 'r', 61, 128, 18, 22, 8],
-  ['Ischios', 'r', 40, 152, 18, 48, 8], ['Ischios', 'r', 62, 152, 18, 48, 8],
-  ['Mollets', 'r', 43, 204, 13, 40, 6], ['Mollets', 'r', 64, 204, 13, 40, 6],
-];
 function muscleColor(v, lo, hi) {
-  if (!v) return '#2e3340';
+  if (!v) return '#3a4440';
   if (v < lo) return `rgba(74,222,128,${(0.22 + 0.5 * v / lo).toFixed(2)})`;
   return v <= hi ? '#4ade80' : '#facc15';
 }
-function shape(s, fill, m) {
-  const a = m ? ` data-action="muscle-info" data-m="${m}" class="mz"` : '';
-  if (s[0] === 'c') return `<circle cx="${s[1]}" cy="${s[2]}" r="${s[3]}" fill="${fill}"${a}/>`;
-  if (s[0] === 'p') return `<path d="${s[1]}" fill="${fill}"${a}/>`;
-  return `<rect x="${s[1]}" y="${s[2]}" width="${s[3]}" height="${s[4]}" rx="${s[5]}" fill="${fill}"${a}/>`;
-}
 function bodyMap(counts) {
   const [lo, hi] = weeklyZone();
-  const fig = (parts, label) => `<div class="body-fig"><svg viewBox="0 0 120 252">
-      ${BODY_COMMON.map(s => shape(s, '#1f232c')).join('')}
-      ${parts.map(([m, ...s]) => shape(s, muscleColor(counts[m] || 0, lo, hi), m)).join('')}
-    </svg><span>${label}</span></div>`;
-  return `<div class="body-map">${fig(BODY_FRONT, 'Face')}${fig(BODY_BACK, 'Dos')}</div>
+  const opts = { color: v => muscleColor(v || 0, lo, hi), action: 'muscle-info' };
+  return `<div class="recov-bodies vol-bodies"><div>${anatomy('front', counts, opts)}<span>Face</span></div><div>${anatomy('back', counts, opts)}<span>Dos</span></div></div>
     <div class="legend" style="justify-content:center">
-      <span><span class="lg-dot" style="background:#2e3340"></span>0</span>
+      <span><span class="lg-dot" style="background:#3a4440"></span>0</span>
       <span><span class="lg-dot" style="background:rgba(74,222,128,.45)"></span>&lt; ${lo}</span>
       <span><span class="lg-dot" style="background:#4ade80"></span>${lo}–${hi}</span>
       <span><span class="lg-dot" style="background:#facc15"></span>&gt; ${hi}</span>
