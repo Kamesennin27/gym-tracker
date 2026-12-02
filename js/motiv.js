@@ -236,9 +236,9 @@ function wrappedSlides(o) {
       <div class="wr-l wr-in">${fmt1(o.bw.a)} → ${fmt1(o.bw.b)} kg entre ta première et ta dernière pesée</div>` });
   }
   if (o.friends.length) {
-    const rows = [{ P: { name: state.profile.name || 'Moi', emoji: state.profile.emoji, me: true }, n: o.n, ton: o.ton }, ...o.friends].sort((a, b) => b.n - a.n || b.ton - a.ton);
+    const rows = [{ P: { name: state.profile.name || 'Moi', emoji: state.profile.emoji, av: state.profile.avatar, me: true }, n: o.n, ton: o.ton }, ...o.friends].sort((a, b) => b.n - a.n || b.ton - a.ton);
     S.push({ cls: 'g3', img: 'duo-bras-croises', html: `<div class="wr-k wr-in">Le duel de l'année</div><h1 class="wr-in">${rows[0].P.me ? 'Tu remportes l\'année !' : `${esc(rows[0].P.name)} t'a battu… cette fois.`}</h1>
-      <div class="wr-duel wr-in">${rows.map((r, i) => `<div class="${r.P.me ? 'me' : ''}"><span class="avatar">${esc(r.P.emoji || '💪')}</span><b>${esc(r.P.name)}</b>${i === 0 ? ic('crown') : ''}<span>${plural(r.n, 'séance')}<br>${fmtK(r.ton)}</span></div>`).join('')}</div>` });
+      <div class="wr-duel wr-in">${rows.map((r, i) => `<div class="${r.P.me ? 'me' : ''}">${avatar(r.P)}<b>${esc(r.P.name)}</b>${i === 0 ? ic('crown') : ''}<span>${plural(r.n, 'séance')}<br>${fmtK(r.ton)}</span></div>`).join('')}</div>` });
   }
   S.push({ cls: 'g1', html: `<div class="wr-k wr-in">${o.y} en un coup d'œil</div>
     <div class="wr-grid wr-in">

@@ -30,7 +30,7 @@ function buildProfile() {
   const last7 = W.filter(w => dayN(w.date) > t - 7).map(w => w.kg);
   const bw = last7.length ? r1(sum(last7) / last7.length) : (W.length ? W[W.length - 1].kg : null);
   return {
-    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪',
+    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null,
     goal: goalKey(), at: Date.now(), bw, ex,
     s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
@@ -108,7 +108,12 @@ function weeklyVolumeSeries(P, weeks = 12) {
 
 /* ---------- Vues ---------- */
 function crown(a, b) { return a > b ? ' <span class="crown">👑</span>' : ''; }
-function avatar(P) { return `<span class="avatar">${esc(P.emoji || '💪')}</span>`; }
+const AVATARS = Array.from({ length: 16 }, (_, i) => 'a' + (i + 1));
+const avatarImg = id => (AVATARS.includes(id) ? `<img src="img/avatars/${id}.webp" alt="" loading="lazy" decoding="async">` : '');
+function avatar(P, cls = '') {
+  const im = avatarImg(P && P.av);
+  return im ? `<span class="avatar img ${cls}">${im}</span>` : `<span class="avatar ${cls}">${esc((P && P.emoji) || '💪')}</span>`;
+}
 
 function goalPicker() {
   return `<div class="goal-pick">${Object.entries(GOALS).map(([k, g]) => `
@@ -126,13 +131,15 @@ function viewAmis() {
   const me = buildProfile(), st = pStats(me);
   let h = `${banner('duo-bras-croises', 'Entraînez-vous ensemble', 'Records, défis et classements entre potes')}<div class="card profile">
       <div class="prof-row">
-        <button class="avatar big" data-action="pick-emoji" aria-label="Changer d'avatar">${esc(state.profile.emoji)}</button>
+        <button class="avatar big${state.profile.avatar ? ' img' : ''}" data-action="pick-emoji" aria-label="Changer d'avatar">${avatarImg(state.profile.avatar) || esc(state.profile.emoji)}</button>
         <div style="flex:1;min-width:0">
           <input class="txt" data-profile="name" value="${esc(state.profile.name)}" placeholder="Ton pseudo" maxlength="24">
           <div class="muted" style="margin-top:4px">${GOALS[goalKey()].icon} ${GOALS[goalKey()].label} · ${plural(st.n, 'séance')} sur 30 j</div>
         </div>
       </div>
-      ${ui.emojiPick ? `<div class="emoji-grid">${EMOJIS.map(e => `<button data-action="set-emoji" data-e="${e}">${e}</button>`).join('')}</div>` : ''}
+      ${ui.emojiPick ? `<div class="av-grid">${AVATARS.map(id => `<button class="${state.profile.avatar === id ? 'on' : ''}" data-action="set-avatar" data-a="${id}">${avatarImg(id)}</button>`).join('')}</div>
+        <div class="muted" style="font-size:12px;margin:10px 0 4px">ou un emoji</div>
+        <div class="emoji-grid">${EMOJIS.map(e => `<button class="${!state.profile.avatar && state.profile.emoji === e ? 'on' : ''}" data-action="set-emoji" data-e="${e}">${e}</button>`).join('')}</div>` : ''}
       <button class="btn ${syncOn() ? '' : 'primary big'}" data-action="share-profile" style="margin:12px 0 8px">📤 Envoyer mes progrès</button>
       <button class="btn" data-action="invite" style="margin:0">📲 Inviter un ami à installer l'app</button>
     </div>
@@ -308,7 +315,8 @@ Object.assign(actions, {
   'rank-mode'(d) { ui.rankRel = d.rel === '1'; render(); },
   'rank-ex'(d) { openExercise(pName(people().find(P => P.ex[d.k]), d.k)); },
   'pick-emoji'() { ui.emojiPick = !ui.emojiPick; render(); },
-  'set-emoji'(d) { state.profile.emoji = d.e; ui.emojiPick = false; save(); render(); },
+  'set-emoji'(d) { state.profile.emoji = d.e; state.profile.avatar = null; ui.emojiPick = false; save(); render(); if (typeof pushProfile === 'function') pushProfile(); },
+  'set-avatar'(d) { state.profile.avatar = d.a; ui.emojiPick = false; save(); haptic(); render(); if (typeof pushProfile === 'function') pushProfile(); },
   async 'set-goal'(d) {
     if (d.g === goalKey()) return;
     const before = { goal: state.profile.goal, volume: state.settings.volume };

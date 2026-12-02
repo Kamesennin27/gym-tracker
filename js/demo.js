@@ -114,7 +114,7 @@ function buildDemoState() {
     }
     const w = [];
     for (let d = dayN(mondayOf(isoFromDayN(td - 180))); d <= td; d += 7) w.push([d, r1(bw - 1 + 2 * (d - td + 180) / 180)]);
-    return { v: 1, id, name, emoji, goal, at: Date.now() - 3 * 36e5, bw, ex, s, w, syncCode: null };
+    return { v: 1, id, name, emoji, av: id === 'demo-f1' ? 'a4' : 'a11', goal, at: Date.now() - 3 * 36e5, bw, ex, s, w, syncCode: null };
   };
   const friends = [
     friend('demo-f1', 'Lucas', '🐺', 'force', 83, 4.2, [['Squat', 125, 160], ['Développé couché', 95, 112.5], ['Soulevé de terre', 160, 195], ['Développé militaire', 55, 67.5], ['Rowing barre', 80, 95]]),
@@ -122,7 +122,7 @@ function buildDemoState() {
   ];
 
   return hydrate({
-    profile: { id: 'demo-me', name: 'Démo', emoji: '🔥', goal: 'mixte', sex: 'H' },
+    profile: { id: 'demo-me', name: 'Démo', emoji: '🔥', avatar: 'a2', goal: 'mixte', sex: 'H' },
     programs, sessions, weights, measures, friends, exMeta: {},
     settings: { ...defaultSettings(), weeklyGoal: 5 },
     plan: { cycle, mode: 'ordre', anchor: { i: (ci % cycle.length), at: Date.now() } },
