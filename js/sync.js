@@ -148,22 +148,6 @@ function activityFeed(limit = 12) {
   return items.sort((a, b) => b.day - a.day).slice(0, limit);
 }
 
-const CHALLENGES = [
-  ['n', '📅 Le plus de séances', v => plural(v, 'séance')],
-  ['vol', '🏋️ Le plus gros volume', v => fmtK(v)],
-  ['prs', '🏆 Le plus de records', v => plural(v, 'record')],
-];
-function weeklyChallenge() {
-  const mon = dayN(mondayOf(todayISO()));
-  const [key, title, fmtV] = CHALLENGES[Math.floor(mon / 7) % CHALLENGES.length];
-  const rows = people().map(P => {
-    const ss = (P.s || []).filter(x => x[0] >= mon && x[0] < mon + 7);
-    const v = key === 'n' ? ss.length : key === 'vol' ? sum(ss.map(x => x[1])) : sum(ss.map(x => x[3] || 0));
-    return { P, v };
-  }).sort((a, b) => b.v - a.v);
-  return { title, fmtV, rows, ends: mon + 6 };
-}
-
 /* ---------- Vue (insérée dans l'onglet Amis) ---------- */
 function syncCard() {
   if (!syncConfigured()) return `<div class="card sync-card"><b>🔄 Synchro en temps réel</b>
@@ -192,11 +176,7 @@ function syncCard() {
 
 function socialFeedHtml() {
   if (!state.friends.length) return '';
-  const ch = weeklyChallenge(), medals = ['🥇', '🥈', '🥉'];
-  let h = `<span class="label">Défi de la semaine</span>
-    <div class="card challenge"><div class="ex-head"><b>${ch.title}</b><span class="muted" style="font-size:13px">fin ${fmtDay(ch.ends, { weekday: 'long' })}</span></div>
-      ${ch.rows.map((r, i) => `<div class="rank-row${r.P.me ? ' me' : ''}"><span>${r.v ? medals[i] || i + 1 : '·'}</span>${avatar(r.P)}<span class="rank-name">${esc(r.P.name)}</span><span></span><b>${ch.fmtV(r.v)}</b></div>`).join('')}
-    </div>`;
+  let h = '';
   const feed = activityFeed();
   if (feed.length) h += `<span class="label">Activité</span><div class="card feed">${feed.map(it => `
       <div class="feed-row">${avatar(it.f)}<div><b>${esc(it.f.name)}</b> a fait <b>${esc(it.name)}</b>

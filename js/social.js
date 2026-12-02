@@ -158,7 +158,7 @@ function viewAmis() {
         <span class="muted">›</span>
       </button>`;
     }).join('');
-    h += socialFeedHtml();
+    h += challengeCard() + socialFeedHtml();
     h += viewRankings();
   } else {
     h += `<div class="card art-card friends-empty">${art('duo-banc')}<p>Ajoute un ami pour comparer vos records, vos courbes et vos classements 🏆</p></div>`;

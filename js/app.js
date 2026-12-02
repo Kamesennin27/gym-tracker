@@ -296,6 +296,7 @@ function viewSeanceIdle() {
         <div class="goal-foot"><span class="chip" data-action="tab" data-tab="progres">${g.icon} ${g.label}</span>${ws.streak ? `<span class="streak">🔥 ${ws.streak} sem.</span>` : ''}${cycleInfo() ? `<span class="chip">🔄 S${cycleInfo().idx + 1}/${cycleInfo().weeks}</span>` : ''}</div>
       </div>
     </div>`;
+  h += wrappedCard();
 
   if (!state.programs.length) {
     h += `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
@@ -755,6 +756,7 @@ function viewOverview() {
     }).join('')}</div>`;
   }
 
+  h += predictCard();
   const wgi = weightGoalInfo();
   if (wgi && wgi.cur != null) h += `<button class="card wg-mini" data-action="tab" data-tab="poids">
       <span>🎯 ${MODE_LABEL[wgi.mode]} · <b>${fmt1(wgi.cur)} → ${fmt1(wgi.G.target)} kg</b></span>
@@ -762,6 +764,8 @@ function viewOverview() {
       <span class="muted" style="font-size:13px">${wgi.reached ? 'Objectif atteint 🎉' : `${fmt1(Math.abs(wgi.remaining))} kg restants${wgi.tr ? ` · ${wgi.tr.perWeek > 0 ? '+' : '−'}${fmt(Math.abs(Math.round(wgi.tr.perWeek * 100) / 100))} kg/sem` : ''}`}</span></button>`;
   h += levelsCard();
   h += `<span class="label">Régularité</span><div class="card">${heatmap()}</div>`;
+  const wy = new Date().getFullYear();
+  if (state.sessions.some(s => new Date(s.start).getFullYear() === wy)) h += `<button class="btn wr-open-btn" data-action="wrapped-open" data-y="${wy}">${ic('sparkles')} Mon bilan ${wy}</button>`;
 
   // Volume & fréquence par semaine
   const t0 = dayN(mondayOf(todayISO())), weeks = [];
@@ -965,6 +969,8 @@ function viewExDetail(name) {
       <span>90 j : ${p90 != null ? `<b class="${p90 >= 0 ? 'down' : 'up'}">${fmtPct(p90)}</b>` : '–'}</span>
       <span>${plural(H.length, 'séance')}</span>
     </div>`;
+    const F = liftForecast(name, H);
+    if (F) h += `<div class="card fc-inline"><span class="muted" style="font-size:13px">Au rythme actuel (${F.tr.perWeek >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(F.tr.perWeek * 10) / 10))} kg/sem)</span><div>${forecastLine(F)}</div></div>`;
 
     const from = today() - periodDays(), HP = H.filter(x => x.day > from);
     const series = [
