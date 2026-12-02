@@ -117,3 +117,4 @@ begin
   return max_per_day - n;
 end $$;
 revoke all on function public.ai_take_quota(uuid, int) from public, anon, authenticated;
+grant execute on function public.ai_take_quota(uuid, int) to service_role;
