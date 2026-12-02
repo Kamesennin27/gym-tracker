@@ -2,10 +2,15 @@
    Stratégie « stale-while-revalidate » : on sert le cache tout de suite,
    puis on met à jour en arrière-plan (la nouvelle version s'affiche au lancement suivant).
    Change CACHE si tu ajoutes/renommes des fichiers. */
-const CACHE = 'gym-tracker-v67';
+const CACHE = 'gym-tracker-v69';
 const ASSETS = [
   './',
   './index.html',
+  './rouge.html',
+  './glace.html',
+  './or.html',
+  './violet.html',
+  './noel.html',
   './styles.css',
   './js/core.js',
   './js/icons.js',
@@ -68,7 +73,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const key = req.mode === 'navigate' ? './index.html' : req;
+  const themed = new URL(req.url).pathname.match(/\/(rouge|glace|or|violet|noel)\.html$/);
+  const key = req.mode === 'navigate' ? (themed ? `./${themed[1]}.html` : './index.html') : req;
   e.respondWith(
     caches.open(CACHE).then(async cache => {
       const cached = await cache.match(key, { ignoreSearch: true });

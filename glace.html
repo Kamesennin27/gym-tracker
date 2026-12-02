@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr" data-theme="glace">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050607">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Gym">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest-glace.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon-glace.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1290x2796-glace.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1179x2556-glace.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1284x2778-glace.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1170x2532-glace.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1125x2436-glace.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1242x2688-glace.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-828x1792-glace.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/splash-750x1334-glace.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1206x2622-glace.png">
+  <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/splash-1320x2868-glace.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Gym Tracker</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon-192.png" alt="" class="top-logo"><h1 id="title">Séance</h1></div>
+    <div class="top-actions">
+      <button class="icon-btn" data-action="ai-open" aria-label="Coach IA"><svg class="ti-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11.5H9.5L4.5 20.5z"/><path d="M12 7.3l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z"/></svg></button>
+      <button class="icon-btn" data-action="help" aria-label="Mode d'emploi"><svg class="ti-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.5 2.5 0 0 1 5 .4c0 1.7-2.5 2-2.5 3.6M12 16.8h.01"/></svg></button>
+      <button class="icon-btn" data-action="tab" data-tab="reglages" aria-label="Réglages"><svg class="ti-top" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <div id="timer" class="timer hidden" role="timer">
+    <div class="timer-row">
+      <div class="ring">
+        <svg viewBox="0 0 80 80" aria-hidden="true"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle id="ring-fg" class="ring-fg" cx="40" cy="40" r="34"/></svg>
+        <div id="timer-time" class="timer-time">0:00</div>
+      </div>
+      <div class="timer-side">
+        <div id="timer-next" class="timer-next">Repos</div>
+        <div class="timer-btns">
+          <button class="tbtn" data-action="timer-add" data-s="-15">−15</button>
+          <button class="tbtn" data-action="timer-add" data-s="15">+15</button>
+          <button class="tbtn" data-action="timer-skip">Passer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar">
+    <button data-action="tab" data-tab="seance"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Séance</button>
+    <button data-action="tab" data-tab="programmes"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/></svg>Programmes</button>
+    <button data-action="tab" data-tab="progres"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M5.5 15.5l4.5-5 3.5 3 5.5-7"/><path d="M15 6.5h4v4"/></svg>Progrès</button>
+    <button data-action="tab" data-tab="amis"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.8-3.3 3-5.2 5.5-5.2s4.7 1.9 5.5 5.2"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.3c2.3-.2 4 1.3 4.7 4.2"/></svg>Amis</button>
+    <button data-action="tab" data-tab="poids"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.6" r="2.1"/><path d="M12 7.5v6.5M6.5 9.8 12 8.4l5.5 1.4M9.3 21l2.7-7 2.7 7"/></svg>Corps</button>
+  </nav>
+
+  <div id="toast" class="toast" aria-live="polite"></div>
+  <script>window.FORCE_THEME = 'glace';</script>
+  <script src="js/core.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/coach.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/social.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/body.js"></script>
+  <script src="js/guide.js"></script>
+  <script src="js/focus.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/health.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/aiprog.js"></script>
+  <script src="js/motiv.js"></script>
+  <script src="js/demo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

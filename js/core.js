@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.27.3';
+const APP_VERSION = '0.28.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -140,11 +140,14 @@ function save() {
 function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* rien */ } }
 
+const FRESH = (() => { try { return !localStorage.getItem(KEY); } catch (e) { return false; } })();
 let state = load();
 if (!state.profile.id) state.profile.id = uid();
 
 /* ---------- Thème de couleur ---------- */
 const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)']];
+// page d'installation d'un thème (noel.html…) : thème choisi d'office sur une app neuve
+if (window.FORCE_THEME && (FRESH || !state.settings.theme)) { state.settings.theme = window.FORCE_THEME; save(); }
 // lien « ?theme=rouge » : choisit la couleur dès l'ouverture dans Safari (pour l'icône d'écran d'accueil)
 try {
   const qt = new URLSearchParams(location.search).get('theme');

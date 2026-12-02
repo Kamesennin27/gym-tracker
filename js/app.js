@@ -1166,7 +1166,7 @@ function viewPoids() {
 }
 
 /* ---------- Réglages ---------- */
-const themeLink = () => `${location.origin}${location.pathname.replace(/index\.html$/, '')}?theme=${state.settings.theme || 'vert'}`;
+const themeLink = () => `${location.origin}${location.pathname.replace(/[a-z]+\.html$/, '')}${state.settings.theme && state.settings.theme !== 'vert' ? state.settings.theme + '.html' : ''}`;
 function viewReglages() {
   const st = state.settings;
   return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button>
