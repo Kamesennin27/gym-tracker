@@ -1153,7 +1153,7 @@ function viewPoids() {
       <div class="stat"><div class="muted">Moyenne 7 jours</div><div class="big-num">${a7 != null ? fmt1(a7) : '–'}</div>${deltaHtml(a7 != null && p7 != null ? a7 - p7 : null, 'vs 7 j préc.')}</div>
       <div class="stat"><div class="muted">Dernière pesée</div><div class="big-num">${last ? fmt1(last.kg) : '–'}</div><div class="muted" style="font-size:14px">${last ? fmtDate(last.date) : 'aucune'}</div></div>
     </div>`;
-  h += weightGoalCard(W);
+  h += weightGoalCard(W) + compCard(true);
   const pts = W.filter(w => dayN(w.date) > t - periodDays());
   const G = state.weightGoal, tr = weightTrend(W);
   const series = [
@@ -1201,7 +1201,8 @@ function viewReglages() {
       <code>${esc(themeLink())}</code><button class="btn small" data-action="theme-link-copy" style="margin:8px 0 0;width:100%">${ic('clipboard')} Copier le lien</button></div>` : ''}
     <span class="label">Profil</span>
     <div class="card"><div class="setting"><span>Je suis <small class="muted" style="display:block">pour les niveaux de force et les classements relatifs</small></span>
-      <div class="sex-pick" style="margin:0"><button class="${(state.profile.sex || 'H') === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Homme</button><button class="${state.profile.sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Femme</button></div></div></div>
+      <div class="sex-pick" style="margin:0"><button class="${(state.profile.sex || 'H') === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Homme</button><button class="${state.profile.sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Femme</button></div></div>
+      <div class="setting"><span>Taille <small class="muted" style="display:block">pour la composition corporelle (Corps → Mensurations)</small></span>${heightForm(true)}</div></div>
     <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
     <span class="label">Séance</span>

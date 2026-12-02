@@ -30,7 +30,7 @@ function measureSeries(key) {
 function viewMesures() {
   const M = sortedMeasures();
   const lastVal = k => { const s = measureSeries(k); return s.length ? s[s.length - 1].y : null; };
-  let h = `<div class="card">
+  let h = compCard() + `<span class="label">Nouvelle mesure</span><div class="card">
       <input type="date" id="m-date" class="txt" value="${todayISO()}" max="${todayISO()}" style="margin-bottom:10px">
       <div class="grid-m">${MEASURES.map(([k, l]) => `<label>${l}<span class="fld"><input data-mfield="${k}" inputmode="decimal" placeholder="${lastVal(k) != null ? inVal(lastVal(k)) : '–'}"><span>cm</span></span></label>`).join('')}</div>
       <button class="btn primary big" data-action="add-measure" style="margin:12px 0 0">Enregistrer</button>
@@ -213,4 +213,83 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'photo-file' && e.target.files[0]) { addPhoto(e.target.files[0]); e.target.value = ''; }
+});
+
+/* ---------- Composition corporelle (taille + mensurations) ----------
+   Masse grasse estimée par la méthode de l'US Navy (cou, taille, hanches pour les femmes),
+   masse maigre = poids × (1 − %MG), FFMI normalisé = masse maigre / taille² + 6,1 × (1,8 − taille). */
+const sexF = () => state.profile.sex === 'F';
+function weightAround(iso) {
+  const n = dayN(iso), near = state.weights.filter(w => Math.abs(dayN(w.date) - n) <= 3).map(w => w.kg);
+  if (near.length) return sum(near) / near.length;
+  let best = null;
+  state.weights.forEach(w => { const d = Math.abs(dayN(w.date) - n); if (d <= 14 && (!best || d < best.d)) best = { d, kg: w.kg }; });
+  return best ? best.kg : null;
+}
+function navyBodyFat(h, neck, waist, hip) {
+  const L = Math.log10;
+  const v = sexF()
+    ? 495 / (1.29579 - 0.35004 * L(waist + hip - neck) + 0.221 * L(h)) - 450
+    : 495 / (1.0324 - 0.19077 * L(waist - neck) + 0.15456 * L(h)) - 450;
+  return Number.isFinite(v) && v > 2 && v < 60 ? v : null;
+}
+function compSeries() {
+  const h = state.profile.height;
+  if (!h) return [];
+  const cur = {}, out = [];
+  sortedMeasures().forEach(m => {
+    Object.assign(cur, m.v);
+    if (m.v.cou == null && m.v.taille == null && m.v.hanches == null) return;
+    if (!cur.cou || !cur.taille || (sexF() && !cur.hanches)) return;
+    const w = weightAround(m.date), bf = navyBodyFat(h, cur.cou, cur.taille, cur.hanches);
+    if (!w || bf == null) return;
+    const hm = h / 100, lean = w * (1 - bf / 100);
+    out.push({ date: m.date, x: dayN(m.date), w, bf, lean, fat: w - lean, ffmi: lean / (hm * hm) + 6.1 * (1.8 - hm) });
+  });
+  return out;
+}
+const FFMI_SCALE = () => (sexF()
+  ? [[14.5, 'sous la moyenne'], [16.5, 'dans la moyenne'], [18, 'musclée'], [19.5, 'très musclée'], [21, 'exceptionnelle'], [99, 'au-delà de la limite naturelle habituelle']]
+  : [[18, 'sous la moyenne'], [20, 'dans la moyenne'], [22, 'musclé'], [23.5, 'très musclé'], [25, 'exceptionnel'], [99, 'au-delà de la limite naturelle habituelle']]);
+const ffmiLabel = v => FFMI_SCALE().find(([t]) => v < t)[1];
+
+function heightForm(compact) {
+  return `<div class="h-form"><span class="fld"><input id="h-in" inputmode="numeric" placeholder="${sexF() ? '165' : '178'}" value="${state.profile.height || ''}"><span>cm</span></span>
+    <button class="btn small primary" data-action="save-height">${state.profile.height ? 'Modifier' : 'Enregistrer'}</button></div>${compact ? '' : '<p class="muted" style="font-size:12px;margin:6px 0 0">Ta taille, une seule fois.</p>'}`;
+}
+function compCard(mini) {
+  const C = compSeries(), last = C[C.length - 1];
+  if (mini) return last ? `<button class="card comp-mini" data-action="body-mode" data-m="mesures"><span>${ic('person')} Composition</span><b>${fmt1(last.bf)} % gras · FFMI ${fmt1(last.ffmi)}</b><span class="muted">›</span></button>` : '';
+  let h = `<span class="label">Composition corporelle</span><div class="card comp">`;
+  if (!state.profile.height) return h + `<p style="margin:0 0 8px">Renseigne ta taille pour estimer ton taux de gras, ta masse maigre et ton indice de muscle (FFMI) à partir de tes mensurations.</p>${heightForm()}</div>`;
+  if (!last) return h + `<p style="margin:0">Note ton <b>tour de cou</b> et ton <b>tour de taille</b>${sexF() ? ' ainsi que tes <b>hanches</b>' : ''} ci-dessous (et une pesée proche de la date) pour voir ta composition.</p>
+    <p class="muted" style="font-size:12px;margin:6px 0 0">Taille au nombril, cou juste sous la pomme d'Adam, ruban à plat, sans serrer.</p>
+    <details style="margin-top:8px"><summary class="muted" style="font-size:13px">Taille : ${state.profile.height} cm</summary>${heightForm(true)}</details></div>`;
+  const sc = FFMI_SCALE(), lo = sexF() ? 12 : 16, hi = sexF() ? 23 : 27, pos = Math.max(0, Math.min(1, (last.ffmi - lo) / (hi - lo)));
+  const first = C.find(p => p.x >= last.x - 120), ref = first && first !== last ? first : null;   // tendance sur ~4 mois
+  let change = '';
+  if (ref) {
+    const dw = last.w - ref.w, dl = last.lean - ref.lean, df = last.fat - ref.fat, sg = v => `${v >= 0 ? '+' : '−'}${fmt1(Math.abs(v))}`;
+    change = `<div class="comp-change">Depuis le ${fmtDate(ref.date, { day: 'numeric', month: 'short' })} : <b>${sg(dw)} kg</b>, dont <b class="lean">${sg(dl)} kg de masse maigre</b> et <b class="fat">${sg(df)} kg de gras</b></div>`;
+  }
+  const ch = C.length > 1 ? chart({ series: [{ label: 'FFMI', pts: C.map(p => ({ x: p.x, y: p.ffmi })) }], aria: 'FFMI', yFmt: v => fmt1(v) }) : '';
+  return h + `<div class="comp-stats">
+      <div><small>Masse grasse</small><b>${fmt1(last.bf)} %</b><span>${fmt1(last.fat)} kg</span></div>
+      <div><small>Masse maigre</small><b>${fmt1(last.lean)} kg</b><span>sur ${fmt1(last.w)} kg</span></div>
+      <div><small>FFMI</small><b>${fmt1(last.ffmi)}</b><span>${ffmiLabel(last.ffmi)}</span></div></div>
+    <div class="ffmi-bar">${sc.slice(0, -1).map(([t]) => `<i style="left:${(Math.max(0, Math.min(1, (t - lo) / (hi - lo))) * 100).toFixed(1)}%"></i>`).join('')}<b style="left:${(pos * 100).toFixed(1)}%"></b></div>
+    <div class="ffmi-legend"><span>${lo}</span><span>moyenne</span><span>très musclé${sexF() ? 'e' : ''}</span><span>limite ~${sexF() ? 21 : 25}</span></div>
+    ${change}${ch ? `<div style="margin-top:8px">${ch}</div>` : ''}
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Estimation (méthode US Navy, environ ±3-4 %) : fiable pour suivre une tendance, pas pour une valeur exacte. Mesure toujours dans les mêmes conditions.</p>
+    <details style="margin-top:6px"><summary class="muted" style="font-size:13px">Taille : ${state.profile.height} cm</summary>${heightForm(true)}</details>
+  </div>`;
+}
+const compContext = () => { const C = compSeries(), l = C[C.length - 1]; return l ? `Composition estimée (${fmtDate(l.date)}) : ${fmt1(l.bf)} % de masse grasse, masse maigre ${fmt1(l.lean)} kg, FFMI ${fmt1(l.ffmi)} (${ffmiLabel(l.ffmi)}), taille ${state.profile.height} cm.` : (state.profile.height ? `Taille : ${state.profile.height} cm.` : ''); };
+
+Object.assign(actions, {
+  'save-height'() {
+    const v = num(($('#h-in') || {}).value);
+    if (!v || v < 120 || v > 230) { toast('Taille en cm, entre 120 et 230'); return; }
+    state.profile.height = Math.round(v); save(); render(); toast('Taille enregistrée');
+  },
 });
