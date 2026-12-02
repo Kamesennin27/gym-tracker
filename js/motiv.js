@@ -72,25 +72,40 @@ function predictCard() {
 
 /* ---------- Défi hebdo entre amis ---------- */
 const weekSs = (P, w0) => (P.s || []).filter(x => x[0] >= w0 && x[0] < w0 + 7);
+/** Meilleur gain de force de la semaine : 1RM estimé de la semaine vs record précédent (180 j), meilleur exercice. */
+function forceGain(P, w0) {
+  let best = null;
+  Object.values(P.ex || {}).forEach(e => {
+    const h = e.h || [], cur = h.filter(x => x[0] >= w0 && x[0] < w0 + 7), prev = h.filter(x => x[0] < w0 && x[0] >= w0 - 180);
+    if (!cur.length || !prev.length) return;
+    const g = Math.max(...cur.map(x => x[1])) / Math.max(...prev.map(x => x[1])) - 1;
+    if (best == null || g > best) best = g;
+  });
+  return best;
+}
+const hasHistory = (P, w0) => [1, 2, 3, 4].some(i => weekSs(P, w0 - 7 * i).length);
+const goalOf = P => (P.me ? state.settings.weeklyGoal : P.wg) || 4;
 const CHALLENGES = [
-  { k: 'seances', icon: 'calendar', name: 'Le plus de séances', val: (P, w0) => weekSs(P, w0).length, fmt: v => plural(v, 'séance') },
-  { k: 'progres', icon: 'chartup', name: 'Plus grosse hausse de volume', sub: 'tonnage de la semaine vs ta moyenne des 4 précédentes : chacun contre soi-même',
+  { k: 'force', icon: 'chartup', name: 'Plus gros gain de force', sub: 'ton meilleur 1RM estimé de la semaine vs ton propre record, sur ton meilleur exercice',
+    val: (P, w0) => forceGain(P, w0), fmt: v => fmtPct(v), needsHistory: true },
+  { k: 'objectif', icon: 'target', name: 'Objectif de la semaine', sub: 'séances faites ÷ ton propre objectif hebdo : chacun son rythme',
+    val: (P, w0) => weekSs(P, w0).length / goalOf(P), fmt: v => `${fmt(Math.round(v * 100))} %` },
+  { k: 'records', icon: 'trophy', name: 'Le plus de records', sub: 'records battus cette semaine, tous exercices',
+    val: (P, w0) => sum(weekSs(P, w0).map(x => x[3] || 0)), fmt: v => plural(v, 'record') },
+  { k: 'progres', icon: 'bars', name: 'Plus grosse hausse de volume', sub: 'tonnage de la semaine vs ta moyenne des 4 précédentes : chacun contre soi-même',
     val: (P, w0) => {
       const cur = sum(weekSs(P, w0).map(x => x[1]));
       const prev = [1, 2, 3, 4].map(i => sum(weekSs(P, w0 - 7 * i).map(x => x[1]))).filter(v => v > 0);
       if (!prev.length) return cur ? null : 0;
       const part = Math.min(7, Math.max(1, today() - w0 + 1)) / 7;   // semaine en cours : comparé au prorata
       return cur / (part * sum(prev) / prev.length) - 1;
-    }, fmt: v => fmtPct(v) },
-  { k: 'series', icon: 'flame', name: 'Le plus de séries', val: (P, w0) => sum(weekSs(P, w0).map(x => x[2])), fmt: v => plural(v, 'série') },
-  { k: 'records', icon: 'trophy', name: 'Le plus de records', val: (P, w0) => sum(weekSs(P, w0).map(x => x[3] || 0)), fmt: v => plural(v, 'record') },
+    }, fmt: v => fmtPct(v), needsHistory: true },
 ];
-/** Défi de la semaine. « Hausse de volume » demande des semaines de référence : s'il en manque
- *  (débutants dans l'app), on bascule sur « le plus de séries » pour que tout le monde joue. */
+/** Défi de la semaine. Les défis « contre soi-même » demandent un historique : s'il manque à quelqu'un
+ *  (nouvel utilisateur), on bascule sur « Objectif de la semaine » pour que tout le monde joue. */
 function challengeOf(w0, ps) {
   const C = CHALLENGES[Math.floor(w0 / 7) % CHALLENGES.length];
-  if (C.k === 'progres' && ps && ps.filter(P => C.val(P, w0) != null && weekSs(P, w0 - 7).length + weekSs(P, w0 - 14).length + weekSs(P, w0 - 21).length + weekSs(P, w0 - 28).length > 0).length < ps.length)
-    return CHALLENGES.find(x => x.k === 'series');
+  if (C.needsHistory && ps && !ps.every(P => hasHistory(P, w0))) return CHALLENGES.find(x => x.k === 'objectif');
   return C;
 }
 function challengeRank(w0, ps = people()) {
