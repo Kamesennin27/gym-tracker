@@ -84,7 +84,7 @@ const STD_FIRST = ['arriere epaule machine', 'arriere epaule poulie', 'developpe
 const STD_LAST = ['curl haltere', 'ecarte haltere'];
 const STD_ORDER = [...STD_FIRST, ...Object.keys(STANDARDS).filter(k => !STD_FIRST.includes(k) && !STD_LAST.includes(k)), ...STD_LAST];
 /** Exercices au poids du corps (charge notée = lest seulement) : pas de repère de force fiable. */
-const BW_RE = /\bdips?\b|traction|pull-?up|chin-?up|\bpompes?\b|push-?up|gainage|crunch|relev[ée] de jambe/i;
+const BW_RE = /^d[ée]fi\b|\bdips?\b|traction|pull-?up|chin-?up|\bpompes?\b|push-?up|gainage|crunch|relev[ée] de jambe/i;
 const UNI_RE = /unilat|1 bras|un bras|une main|1 main|une jambe|1 jambe|single|one arm/i;
 /** Repère de force d'un exercice : correspondance exacte, puis par nom, puis le plus proche du même muscle. */
 function standardFor(name) {

@@ -32,6 +32,12 @@ const CONTEST_TYPES = {
     }, fmt: v => fmtPct(v) },
   gain: { name: 'Meilleur gain de force', short: 'ton exercice le plus en progrès vs ton propre record', icon: 'chartup',
     val: (P, k, a) => forceGainIn(P, false, a), detail: (P, k, a) => { const g = forceGainIn(P, true, a); return g ? `${fmtPct(g.v)} <small class="rel-kg">${esc(g.n)}</small>` : ''; }, fmt: v => fmtPct(v) },
+  repsAt: { name: 'Max de reps à charge imposée', short: '% de ton poids de corps', icon: 'dumbbell',
+    val: (P, k, a, b) => {
+      const ch = WEEKLY_CHALLENGES.find(x => keyEx(x.name) === k), L = ch && challengeLoad(ch, P);
+      if (!L) return null;
+      return best(hIn(P, k, a, b).filter(x => x[2] >= L - 1.25).map(x => x[3]));
+    }, fmt: v => plural(v, 'rep') },
   volume: { name: 'Plus gros volume', short: 'tonnage cumulé', icon: 'bars',
     val: (P, k, a, b) => { const h = hIn(P, k, a, b); return h.length ? sum(h.map(x => x[4])) : null; }, fmt: v => fmtK(v) },
 };
@@ -66,28 +72,25 @@ function contestRank(c, ps = people()) {
 
 /* ---------- Duel de la semaine (automatique) ---------- */
 /** Défis au poids du corps faisables par tous, un par semaine quand il n'y a pas d'exercice commun. */
-const BW_CHALLENGES = ['Tractions', 'Dips', 'Squats au poids du corps', 'Relevés de jambes', 'Pompes'];   // ordre calé pour démarrer par les pompes
+/** Programme fixe de défis de la semaine : le même exercice et la même règle pour tout le monde.
+ *  pct : charge en % du poids de corps (H / F) ; sinon au poids du corps, sans lest. */
+const WEEKLY_CHALLENGES = [
+  { name: 'Défi pompes', rule: 'Une série au maximum de pompes, corps gainé, poitrine au sol.' },
+  { name: 'Défi tractions', rule: 'Une série au maximum de tractions, sans lest, bras tendus en bas, menton au-dessus de la barre.' },
+  { name: 'Défi couché', pct: { H: 0.7, F: 0.45 }, rule: 'Une série au maximum au développé couché, barre touchant la poitrine.' },
+  { name: 'Défi dips', rule: 'Une série au maximum de dips, sans lest, bras à 90° en bas.' },
+  { name: 'Défi squat', pct: { H: 0.8, F: 0.6 }, rule: 'Une série au maximum au squat, cuisses au moins parallèles au sol.' },
+  { name: 'Défi burpees', rule: 'Une série au maximum de burpees sans pause, poitrine au sol et saut en haut.' },
+];
+const challengeAt = w0 => WEEKLY_CHALLENGES[((Math.floor(w0 / 7) + 1) % WEEKLY_CHALLENGES.length + WEEKLY_CHALLENGES.length) % WEEKLY_CHALLENGES.length];
+/** Charge imposée à une personne pour un défi chargé (ou null). */
+function challengeLoad(ch, P) {
+  if (!ch.pct || !P.bw) return null;
+  return Math.max(2.5, round(P.bw * ch.pct[sexOf(P)], 2.5));
+}
 function weeklyDuel(ps = people(), w0 = dayN(mondayOf(todayISO()))) {
-  const hist = (P, k, from) => pHist(P, k).some(x => x[0] >= from && x[0] < w0 && x[2] > 0);
-  // exercices avec charge faits par tout le monde : ces 6 dernières semaines, sinon sur tout l'historique
-  const all = Object.keys((ps[0] && ps[0].ex) || {});
-  let keys = all.filter(k => ps.every(P => hist(P, k, w0 - 42)));
-  if (!keys.length) keys = all.filter(k => ps.every(P => hist(P, k, -Infinity)));
-  if (!keys.length) {   // même mouvement sous des noms différents (« Développé couché » / « Développé couché barre »)
-    const fams = P => new Set(Object.values(P.ex || {}).filter(e => (e.h || []).some(x => x[0] < w0 && x[2] > 0)).map(e => famOf(e.n)).filter(Boolean));
-    const sets = ps.map(fams);
-    keys = [...(sets[0] || [])].filter(f => sets.every(s => s.has(f))).map(f => 'fam:' + f);
-  }
-  if (!keys.length) {   // aucun exercice commun : défi au poids du corps, le même pour tout le monde
-    const name = BW_CHALLENGES[Math.floor(w0 / 7) % BW_CHALLENGES.length];
-    return { id: 'duel-' + w0, ex: keyEx(name), name, type: 'reps', from: w0, to: w0 + 6, auto: true, bw: true };
-  }
-  keys.sort((a, b) => sum(ps.map(P => histOf(P, b).length)) - sum(ps.map(P => histOf(P, a).length)) || a.localeCompare(b));
-  const pool = keys.slice(0, 6), wk = Math.floor(w0 / 7);
-  const ex = pool[wk % pool.length];
-  let type = ['relatif', 'lourd'][wk % 2];
-  if (type === 'relatif' && !ps.every(P => P.bw)) type = 'progres';
-  return { id: 'duel-' + w0, ex, name: exNameIn(ps, ex), type, from: w0, to: w0 + 6, auto: true };
+  const ch = challengeAt(w0);
+  return { id: 'duel-' + w0, ex: keyEx(ch.name), name: ch.name, type: ch.pct ? 'repsAt' : 'reps', from: w0, to: w0 + 6, auto: true, ch };
 }
 /** Vainqueur d'un concours terminé (null si personne ou égalité en tête). */
 function contestWinner(c, ps) {
@@ -124,12 +127,14 @@ function contestCardHtml(c, ps) {
   const medals = ['🥇', '🥈', '🥉'];
   return `<div class="card contest${c.auto ? ' duel' : ''}${ended ? ' ended' : ''}">
     <div class="ct-head"><span class="ct-ic">${ic(T.icon)}</span>
-      <div style="flex:1;min-width:0"><div class="ct-k">${c.auto ? 'Duel de la semaine' : `Concours${c.byName ? ' lancé par ' + esc(c.byName) : ''}`}</div>
-        <b class="ct-t">${esc(c.name)}</b><div class="muted" style="font-size:13px">${T.name} · ${T.short}</div></div>
+      <div style="flex:1;min-width:0"><div class="ct-k">${c.auto ? 'Défi de la semaine' : `Concours${c.byName ? ' lancé par ' + esc(c.byName) : ''}`}</div>
+        <b class="ct-t">${esc(c.name)}</b><div class="muted" style="font-size:13px">${c.ch ? `Même défi pour tout le monde · max de reps en une série${c.ch.pct ? ` à ${Math.round(c.ch.pct.H * 100)} % du poids de corps` : ''}` : `${T.name} · ${T.short}`}</div></div>
       ${!c.auto && c.by === state.profile.id && !ended ? `<button class="icon-sm" data-action="contest-del" data-id="${esc(c.id)}" aria-label="Annuler">✕</button>` : ''}
       ${!c.auto && c.by !== state.profile.id ? `<button class="icon-sm" data-action="contest-hide" data-id="${esc(c.id)}" aria-label="Masquer">✕</button>` : ''}</div>
     ${R.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v != null ? medals[i] || i + 1 : '·'}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}${ended && top && top.P === x.P ? ` ${ic('crown')}` : ''}</span><b>${x.v != null ? (T.detail ? T.detail(x.P, c.ex, c.from, c.to, c.name) : T.fmt(x.v)) : '<span class="muted" style="font-weight:500">pas encore</span>'}</b></div>`).join('')}
-    ${c.bw && !ended ? `<div class="ct-bw"><span class="muted">Une série au maximum, sans lest, à la fin de n'importe quelle séance.</span><button class="btn small" data-action="duel-add" data-name="${esc(c.name)}">+ Ajouter à ma séance</button></div>` : ''}
+    ${c.ch && !ended ? `<div class="ct-bw"><span class="muted">${esc(c.ch.rule)}${c.ch.pct ? ` Charge : ${Math.round(c.ch.pct.H * 100)} % de ton poids de corps (${Math.round(c.ch.pct.F * 100)} % pour les femmes)${(() => { const me = ps.find(P => P.me), L = me && challengeLoad(c.ch, me); return L ? `, soit <b style="color:var(--text)">${fmt(L)} kg</b> pour toi` : ', note ton poids pour la calculer'; })()}.` : ''}</span>
+      <button class="btn small primary" data-action="duel-add" data-name="${esc(c.name)}">Faire le défi</button></div>
+      <div class="ct-next muted">Semaine prochaine : <b>${esc(challengeAt(c.from + 7).name)}</b></div>` : ''}
     <div class="ct-foot muted">${ended ? (top ? `Terminé · victoire de <b style="color:var(--text)">${esc(top.P.name)}</b>` : 'Terminé · égalité') : left <= 0 ? 'Dernier jour !' : `Encore ${plural(left + 1, 'jour')} · jusqu'au ${fmtDay(c.to, { weekday: 'short', day: 'numeric', month: 'short' })}`}</div>
   </div>`;
 }
@@ -171,10 +176,15 @@ Object.assign(actions, {
   'duel-add'(d) {
     if (!state.active) startSession(null);
     const A = state.active;
-    if (!A.exercises.some(e => keyEx(e.name) === keyEx(d.name))) A.exercises.push(makeActiveEx({ name: d.name, sets: 1, reps: '5-50', rest: 120 }));
+    if (!A.exercises.some(e => keyEx(e.name) === keyEx(d.name))) {
+      const ch = WEEKLY_CHALLENGES.find(x => x.name === d.name), ex = makeActiveEx({ name: d.name, sets: 1, reps: '1-100', rest: 120 });
+      const L = ch && challengeLoad(ch, { me: true, bw: bodyweightNow() });
+      ex.sets = [{ w: L || 0, r: null, done: false }]; ex.presc = { kind: 'calc', w: L, reps: 'max', why: ch ? ch.rule : '' };
+      A.exercises.push(ex);
+    }
     save(); ui.tab = 'seance'; ui.focus = false; render();
     setTimeout(() => { const els = document.querySelectorAll('.ex'); if (els.length) els[els.length - 1].scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 120);
-    toast(`${d.name} ajouté : une série au max, sans lest`, 2600);
+    toast(`${d.name} ajouté à ta séance : une série au maximum`, 2600);
   },
   'contest-new'() { ui.contestNew = ui.contestNew ? null : { type: 'lourd', days: 7, ex: '' }; render(); },
   'contest-type'(d) { ui.contestNew.ex = ($('#ct-ex') || {}).value || ui.contestNew.ex; ui.contestNew.type = d.t; render(); },
