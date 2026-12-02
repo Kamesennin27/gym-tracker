@@ -1170,3 +1170,39 @@ body.wr-open { overflow: hidden; }
 @keyframes snowSway { from { translate: -12px 0; } to { translate: 12px 0; } }
 /* Thèmes rouges : une progression reste verte (le rouge voudrait dire « baisse ») */
 :root[data-theme="noel"] .down, :root[data-theme="rouge"] .down, :root[data-theme="noel"] .fc-rate.up, :root[data-theme="rouge"] .fc-rate.up { color: #4ade80; }
+
+/* =========================================================
+   Thème Noël — décorations (uniquement avec data-theme="noel")
+   ========================================================= */
+/* Guirlande lumineuse sous l'en-tête */
+:root[data-theme="noel"] .topbar::after { content: ''; position: absolute; left: 0; right: 0; bottom: -9px; height: 16px; pointer-events: none; z-index: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='16'%3E%3Cpath d='M0 3 Q15 10 30 3 Q45 10 60 3 Q75 10 90 3' fill='none' stroke='%23324233' stroke-width='1.3'/%3E%3Crect x='13.4' y='6' width='3.2' height='2.4' rx='.6' fill='%23a3a3a3'/%3E%3Cellipse cx='15' cy='11.2' rx='2.9' ry='3.8' fill='%23ff3b4e'/%3E%3Crect x='43.4' y='6' width='3.2' height='2.4' rx='.6' fill='%23a3a3a3'/%3E%3Cellipse cx='45' cy='11.2' rx='2.9' ry='3.8' fill='%23ffd23f'/%3E%3Crect x='73.4' y='6' width='3.2' height='2.4' rx='.6' fill='%23a3a3a3'/%3E%3Cellipse cx='75' cy='11.2' rx='2.9' ry='3.8' fill='%2346e27a'/%3E%3C/svg%3E") repeat-x 0 0 / 90px 16px;
+  filter: drop-shadow(0 0 4px rgba(255, 210, 120, .55)); animation: noelTwinkle 1.6s ease-in-out infinite alternate; }
+@keyframes noelTwinkle { from { filter: brightness(.75) drop-shadow(0 0 2px rgba(255, 210, 120, .3)); } to { filter: brightness(1.25) drop-shadow(0 0 6px rgba(255, 210, 120, .8)); } }
+
+/* Neige posée sur le haut des cartes principales */
+:root[data-theme="noel"] :is(.hero, .goal2, .recov-card, .banner, .wrapped-cta)::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 13px; z-index: 3; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='14' preserveAspectRatio='none'%3E%3Cpath d='M0 0H120V6C112 10 106 5 100 8C94 12 88 6 80 9C72 13 66 6 58 8C50 11 44 5 36 8C28 12 20 6 12 9C6 11 2 7 0 8Z' fill='%23f4f8ff'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 13px;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+:root[data-theme="noel"] :is(.goal2, .recov-card) { position: relative; overflow: hidden; }
+
+/* Boules de Noël à la place des points des titres de section */
+:root[data-theme="noel"] .label::before { width: 10px; height: 12px; border-radius: 0; box-shadow: none; vertical-align: -1px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Crect x='3.5' y='0' width='3' height='2.2' rx='.5' fill='%23e8c45a'/%3E%3Ccircle cx='5' cy='7' r='4.6' fill='%23e63946'/%3E%3Ccircle cx='3.4' cy='5.6' r='1.3' fill='%23fff' opacity='.6'/%3E%3C/svg%3E") center / contain no-repeat; }
+:root[data-theme="noel"] .label:nth-of-type(3n+2)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Crect x='3.5' y='0' width='3' height='2.2' rx='.5' fill='%23e8c45a'/%3E%3Ccircle cx='5' cy='7' r='4.6' fill='%23f5c518'/%3E%3Ccircle cx='3.4' cy='5.6' r='1.3' fill='%23fff' opacity='.6'/%3E%3C/svg%3E"); }
+:root[data-theme="noel"] .label:nth-of-type(3n)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Crect x='3.5' y='0' width='3' height='2.2' rx='.5' fill='%23e8c45a'/%3E%3Ccircle cx='5' cy='7' r='4.6' fill='%2322c55e'/%3E%3Ccircle cx='3.4' cy='5.6' r='1.3' fill='%23fff' opacity='.6'/%3E%3C/svg%3E"); }
+
+/* Brin de houx après « Aujourd'hui » */
+:root[data-theme="noel"] .hero-k::after { content: ''; display: inline-block; width: 22px; height: 16px; margin-left: 6px; vertical-align: -3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath d='M11 9C8 8 6 9 3 7C4 6 3 4 1 4C4 2 6 3 7 1C8 3 10 3 11 5C11 7 10 8 11 9Z' fill='%2316a34a'/%3E%3Cpath d='M11 9C14 8 16 9 19 7C18 6 19 4 21 4C18 2 16 3 15 1C14 3 12 3 11 5C11 7 12 8 11 9Z' fill='%2322c55e'/%3E%3Ccircle cx='9.4' cy='10.6' r='2.3' fill='%23e63946'/%3E%3Ccircle cx='12.8' cy='10.8' r='2.3' fill='%23ff4d5e'/%3E%3Ccircle cx='11' cy='13.4' r='2.3' fill='%23c1121f'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Étoile dorée au-dessus de l'onglet actif */
+:root[data-theme="noel"] .tabbar button.active::after { content: ''; position: absolute; top: -7px; left: 50%; width: 13px; height: 13px; transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.6 5.6 21.1 7 14l-5.3-5 7.2-.9z' fill='%23ffd23f'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(255, 210, 63, .8)); animation: noelStar 2.4s ease-in-out infinite; }
+@keyframes noelStar { 50% { transform: translateX(-50%) rotate(18deg) scale(1.15); } }
+
+/* Bouton « Commencer » façon sucre d'orge */
+:root[data-theme="noel"] .btn.primary.big { background-image: repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0) 0 14px, rgba(255, 255, 255, .16) 14px 28px); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { :root[data-theme="noel"] .topbar::after, :root[data-theme="noel"] .tabbar button.active::after { animation: none; } }
