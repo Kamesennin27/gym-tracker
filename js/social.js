@@ -31,7 +31,7 @@ function buildProfileRaw() {
   const last7 = W.filter(w => dayN(w.date) > t - 7).map(w => w.kg);
   const bw = last7.length ? r1(sum(last7) / last7.length) : (W.length ? W[W.length - 1].kg : null);
   return {
-    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [], nx: typeof myPlanForProfile === 'function' ? myPlanForProfile() : [],
+    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [], nx: typeof myPlanForProfile === 'function' ? myPlanForProfile() : [], pg: typeof myProgramsForProfile === 'function' ? myProgramsForProfile() : [],
     goal: goalKey(), at: Date.now(), bw, ex,
     s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
@@ -279,6 +279,7 @@ function viewCompare(f) {
       }).join('')}
       <p class="muted" style="font-size:13px;margin:8px 0 0">1RM estimé actuel · progression sur 90 jours · force relative (× poids de corps)</p>
     </div>
+    ${friendProgramsHtml(f)}
     <button class="btn ghost danger" data-action="del-friend" data-id="${esc(f.id)}">Retirer ${esc(f.name)}</button>`;
   return h;
 }

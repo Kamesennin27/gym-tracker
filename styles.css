@@ -1372,3 +1372,4 @@ body.wr-open { overflow: hidden; }
 .tour-tip b { font-size: 19px; } .tour-tip p { margin: 6px 0 12px; color: #cbd5d1; font-size: 15px; }
 .tour-k { font-size: 12px; color: var(--accent); font-weight: 800; letter-spacing: 1px; }
 .tour-btns { display: flex; justify-content: space-between; } .tour-btns .btn { margin: 0; }
+.fp-card .ex-head b { font-size: 17px; } .fp-card .btn { margin: 0; }

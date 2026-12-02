@@ -488,7 +488,7 @@ function viewProgrammes() {
   }
   let h = state.programs.map(p => `
     <div class="card">
-      <div class="ex-head"><h2>${esc(p.name)} <span class="pill">${fmt(Math.round(perWeekOf(p) * 10) / 10)}×/sem</span></h2><button class="btn small" data-action="edit-program" data-id="${p.id}">Modifier</button></div>
+      <div class="ex-head"><h2>${esc(p.name)} <span class="pill">${fmt(Math.round(perWeekOf(p) * 10) / 10)}×/sem</span></h2><div class="row" style="margin:0;gap:6px"><button class="btn small ghost" data-action="prog-send" data-id="${p.id}">Envoyer</button><button class="btn small" data-action="edit-program" data-id="${p.id}">Modifier</button></div></div>
       <div class="prog-muscles">${[...primaryOfProgram(p)].map(m => `<span>${m}</span>`).join('')}${[...musclesOfProgram(p)].filter(m => !primaryOfProgram(p).has(m)).map(m => `<span class="sec">${m}</span>`).join('')}</div>
       <div class="muted" style="margin-top:6px">${p.exercises.map(e => `${esc(e.name)}${e.sets && e.reps ? ` <span style="opacity:.7">${e.sets}×${repsLabel(parseReps(e.reps))}</span>` : ''}${e.superset ? ' ⇄' : ''}`).join(' · ') || 'Aucun exercice'}</div>
     </div>`).join('');
@@ -499,7 +499,7 @@ function viewProgrammes() {
   } else {
     h += aiProgPanel() + `<span class="label">Partir d'un modèle</span>` + Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc}</span></button>`).join('');
   }
-  h += `<button class="btn big" data-action="new-program">+ Nouveau programme</button>`;
+  h += `<button class="btn big" data-action="new-program">+ Nouveau programme</button><button class="btn ghost" data-action="prog-import">Importer un programme reçu</button>`;
   if (state.programs.length) h += `<details class="card"><summary>Ajouter un modèle complet</summary><div style="margin-top:10px">${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div></details>`;
   return h;
 }
@@ -1201,6 +1201,7 @@ function viewReglages() {
       <div class="setting"><span>Bilan de forme avant la séance</span><input type="checkbox" data-sbool="checkin" ${st.checkin !== false ? 'checked' : ''}></div>
       <div class="setting"><span>Demander le RPE après chaque série</span><input type="checkbox" data-sbool="askRPE" ${st.askRPE ? 'checked' : ''}></div>
       <div class="setting"><span>Course contre le fantôme pendant la séance <small class="muted" style="display:block">sinon : seulement le verdict à la fin</small></span><input type="checkbox" data-sbool="ghostLive" ${st.ghostLive ? 'checked' : ''}></div>
+      <div class="setting"><span>Partager mes programmes avec mes amis <small class="muted" style="display:block">ils peuvent les voir et les copier</small></span><input type="checkbox" data-sbool="sharePrograms" ${st.sharePrograms !== false ? 'checked' : ''}></div>
       <div class="setting"><span>Garder l'écran allumé en séance</span><input type="checkbox" data-sbool="keepAwake" ${st.keepAwake ? 'checked' : ''}></div>
     </div>
     <span class="label">Disques</span>
