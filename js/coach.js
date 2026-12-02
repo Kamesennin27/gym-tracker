@@ -99,7 +99,13 @@ function presetFor(name, isMain) {
 /** Fréquence (passages / semaine) et séries prévues par muscle, d'après les programmes et l'objectif de séances. */
 /** Cycle : ordre dans lequel on enchaîne ses séances (un programme peut y figurer plusieurs fois), sans jour fixe. */
 const perWeekKey = () => JSON.stringify([state.plan, state.sessions.length, todayISO(), state.programs.map(p => p.exercises.map(x => x.name))]);
-const planCycle = () => ((state.plan && state.plan.cycle) || []).filter(id => state.programs.some(p => p.id === id));
+const REST = '__rest';
+/** Cycle complet (séances + repos) tel que l'utilisateur l'a écrit. */
+const fullCycle = () => ((state.plan && state.plan.cycle) || []).filter(id => id === REST || state.programs.some(p => p.id === id));
+/** Séances du cycle seulement (sans les repos). */
+const planCycle = () => fullCycle().filter(id => id !== REST);
+/** 'ordre' : on suit le cycle à la lettre (repos compris). 'auto' : choix selon la récupération. */
+const planMode = () => (state.plan && state.plan.mode === 'auto' ? 'auto' : 'ordre');
 /** Nombre de fois par semaine où revient un programme : cycle > réglage du programme > répartition de l'objectif. */
 function perWeekOf(p) {
   const c = planCycle();
@@ -190,8 +196,10 @@ function tiredText(muscles, day, hits) {
 /** Créneaux du cycle restant à faire dans le tour en cours (indices, dans l'ordre du cycle). */
 /** Point de départ choisi par l'utilisateur (« c'est ma prochaine séance ») : {i, at}. */
 function cycleAnchor() {
-  const a = state.plan && state.plan.anchor, n = planCycle().length;
-  return a && n ? { i: Math.min(a.i, n - 1), at: a.at } : null;
+  const a = state.plan && state.plan.anchor, full = fullCycle(), n = planCycle().length;
+  if (!a || !n) return null;
+  const i = full.slice(0, Math.min(a.i, full.length)).filter(id => id !== REST).length;
+  return { i: Math.min(i, n - 1), at: a.at };
 }
 function remainingSlots() {
   const c = planCycle(), all = () => c.map((_, i) => i), A = cycleAnchor();
@@ -212,6 +220,49 @@ function remainingSlots() {
  * Repos / séances forcés via le calendrier. Renvoie Map iso → id de programme | 'rest' (+ .why : iso → muscles qui récupèrent).
  */
 function projection(days = 60) {
+  return planMode() === 'auto' ? projectionAuto(days) : projectionOrdre(days);
+}
+
+/**
+ * Mode « Mon ordre » : chaque jour = l'étape suivante du cycle (séance ou repos).
+ * Une séance non faite reste en attente (tout glisse d'un jour) ; un repos prévu passe avec le jour.
+ */
+function projectionOrdre(days = 60) {
+  const full = fullCycle(), n = full.length, out = new Map();
+  out.why = new Map(); out.slot = new Map();
+  if (!planCycle().length) return out;
+  const pl = state.plan || {}, restD = pl.restDates || [], workD = pl.workDates || [];
+  const A = pl.anchor && pl.anchor.i < n ? pl.anchor : null;
+  const t0 = today();
+  const sess = [...state.sessions].filter(s => !A || s.start > A.at).sort((a, b) => a.start - b.start);
+  const byDay = new Map();
+  sess.forEach(s => { const d = dayN(isoOf(s.start)); (byDay.get(d) || byDay.set(d, []).get(d)).push(s); });
+  let p = A ? A.i : 0;
+  let S = A ? dayN(isoOf(A.at)) : (sess.length ? dayN(isoOf(sess[0].start)) : t0);
+  S = Math.max(S, t0 - 120);
+  const doSession = s => {
+    for (let k = 0; k < n; k++) { const j = (p + k) % n; if (full[j] === s.programId) { p = (j + 1) % n; return; } }
+  };
+  // rejoue le passé jusqu'à hier (et aujourd'hui si une séance est déjà faite)
+  for (let d = S; d < t0; d++) {
+    const ss = byDay.get(d);
+    if (ss) ss.forEach(doSession);
+    else if (full[p] === REST) p = (p + 1) % n;          // repos prévu : consommé
+  }
+  const doneToday = byDay.has(t0);
+  if (doneToday) byDay.get(t0).forEach(doSession);
+  for (let k = doneToday ? 1 : 0; k < days; k++) {
+    const d = t0 + k, iso = isoFromDayN(d);
+    if (restD.includes(iso)) { out.set(iso, 'rest'); out.why.set(iso, 'repos ajouté par toi'); continue; }
+    if (full[p] === REST && workD.includes(iso)) { let g = 0; while (full[p] === REST && g++ < n) p = (p + 1) % n; }
+    if (full[p] === REST) { out.set(iso, 'rest'); out.why.set(iso, 'Jour de repos prévu dans ton cycle'); out.slot.set(iso, p); p = (p + 1) % n; continue; }
+    out.set(iso, full[p]); out.slot.set(iso, p); p = (p + 1) % n;
+  }
+  return out;
+}
+
+/** Mode automatique : ordre du cycle + récupération musculaire. */
+function projectionAuto(days = 60) {
   const c = planCycle(), out = new Map();
   out.why = new Map(); out.slot = new Map();
   if (!c.length) return out;

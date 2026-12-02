@@ -312,7 +312,7 @@ function viewSeanceIdle() {
     const doneToday = state.sessions.some(s => isoOf(s.start) === td0);
     const restToday = pr && pr.get(td0) === 'rest';
     h += `<div class="card hero art-card">${art(restToday && !doneToday ? 'repos' : programArt(np))}
-        <div class="hero-k">${doneToday ? 'Prochaine séance · ' + nextDayLabel() : restToday ? 'Repos conseillé aujourd\'hui 😴 · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
+        <div class="hero-k">${doneToday ? 'Prochaine séance · ' + nextDayLabel() : restToday ? (planMode() === 'auto' ? 'Repos conseillé aujourd\'hui 😴' : 'Repos aujourd\'hui 😴') + ' · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
         ${restToday && !doneToday ? `<div class="hero-why">${esc(pr.why.get(td0) || '')}. Tu peux quand même lancer la séance si tu te sens prêt.</div>` : ''}
         <div class="hero-name">${esc(np.name)}</div>
         <div class="hero-meta">${plural(np.exercises.length, 'exercice')} · ~${estMinutes(np)} min · ${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</div>
@@ -513,23 +513,36 @@ function nextDayLabel() {
 }
 
 function cycleCard() {
-  const c = planCycle(), pr = projection(3), firstIso = [...pr.keys()].find(k => pr.get(k) !== 'rest');
-  const nx = firstIso != null ? { i: pr.slot.get(firstIso), pid: pr.get(firstIso) } : null;
-  const opts = id => state.programs.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  const full = fullCycle(), auto = planMode() === 'auto';
+  const pr = projection(3), firstIso = [...pr.keys()][0];
+  // étape surlignée : celle du jour (séance ou repos) dans le cycle complet
+  let cur = firstIso != null ? pr.slot.get(firstIso) : null;
+  if (auto && cur != null) { let k = -1; cur = full.findIndex(id => id !== REST && ++k === cur); }
+  const opts = id => `<option value="${REST}" ${id === REST ? 'selected' : ''}>😴 Repos</option>` + state.programs.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  const nSess = full.filter(id => id !== REST).length, nRest = full.length - nSess;
   return `<span class="label">🔁 Mon cycle ${helpLink('planning')}</span>
     <div class="card plan">
-      <p class="muted" style="font-size:13px;margin:0 0 8px">L'ordre dans lequel tu enchaînes tes séances, <b style="color:var(--text)">sans jour fixe</b>. Une séance peut revenir plusieurs fois (ex. Pecs → Dos → Épaules-bras → Pecs → Dos → Jambes). L'accueil te propose toujours la suivante.</p>
-      ${c.map((id, i) => `<div class="cyc-row${nx && nx.i === i ? ' next' : ''}">
+      <div class="seg" style="margin-bottom:10px">
+        <button class="${!auto ? 'on' : ''}" data-action="plan-mode" data-m="ordre">📋 Mon ordre</button>
+        <button class="${auto ? 'on' : ''}" data-action="plan-mode" data-m="auto">🧠 Automatique</button>
+      </div>
+      <p class="muted" style="font-size:13px;margin:0 0 8px">${auto
+        ? `L'app choisit chaque jour la séance selon ton ordre <b style="color:var(--text)">et la récupération de tes muscles</b> ; elle place les repos elle-même. Les repos du cycle sont ignorés dans ce mode.`
+        : `L'app suit ton cycle <b style="color:var(--text)">à la lettre</b>, un jour = une étape. Place tes jours de repos 😴 où tu veux. Séance ratée ? Elle glisse au lendemain et tout se décale.`}</p>
+      ${full.map((id, i) => `<div class="cyc-row${cur === i ? ' next' : ''}${id === REST ? ' rest' : ''}">
         <span class="cyc-n">${i + 1}</span>
         <select data-cycle-i="${i}">${opts(id)}</select>
-        <button class="icon-sm cyc-here${nx && nx.i === i ? ' on' : ''}" data-action="cyc-here" data-i="${i}" aria-label="C'est ma prochaine séance">▶</button>
+        <button class="icon-sm cyc-here${cur === i ? ' on' : ''}" data-action="cyc-here" data-i="${i}" aria-label="J'en suis là">▶</button>
         <button class="icon-sm" data-action="cyc-move" data-i="${i}" data-d="-1" ${i === 0 ? 'disabled' : ''} aria-label="Monter">↑</button>
         <button class="icon-sm" data-action="cyc-del" data-i="${i}" aria-label="Retirer">✕</button>
       </div>`).join('')}
-      <button class="btn small" data-action="cyc-add" style="width:100%;margin-top:6px">+ Ajouter une séance au cycle</button>
-      ${c.length ? `<div class="recov-note">🧠 <b>Planning selon la récupération</b> : chaque jour, l'app propose la séance suivante du cycle si ses muscles principaux sont récupérés (durée selon le muscle, le nombre de séries et l'effort). Sinon, elle intercale une séance indépendante (ex. jambes) ou te conseille le repos. Les séances du haut du corps gardent leur ordre. Une séance ratée ? Tout se recalcule. <span class="muted">(v${APP_VERSION})</span></div>
-      <p class="muted" style="font-size:13px;margin:8px 0 0">Rythme prévu : <b style="color:var(--text)">~${fmt(Math.round(sum(state.programs.map(perWeekOf)) * 10) / 10)} séances / semaine</b>. Repos ou séance forcés : touche le jour dans le calendrier (Progrès → Séances).</p>` : ''}
-      ${nx ? `<p class="muted" style="font-size:13px;margin:4px 0 0">Prochaine : <b style="color:var(--accent)">${esc(state.programs.find(p => p.id === nx.pid).name)}</b> (étape ${nx.i + 1}/${c.length}). Pas la bonne ? Touche <b style="color:var(--text)">▶</b> sur l'étape où tu en es.</p>` : ''}
+      <div class="row" style="margin-top:6px">
+        <button class="btn small" data-action="cyc-add" style="flex:1">+ Séance</button>
+        <button class="btn small" data-action="cyc-add-rest" style="flex:1">+ 😴 Repos</button>
+      </div>
+      ${full.length ? `<p class="muted" style="font-size:13px;margin:10px 0 0">${auto ? '' : `Cycle de ${plural(full.length, 'jour')} : ${plural(nSess, 'séance')}${nRest ? ` + ${plural(nRest, 'repos').replace('reposs', 'repos')}` : ''}. `}Rythme : <b style="color:var(--text)">~${fmt(Math.round(sum(state.programs.map(perWeekOf)) * 10) / 10)} séances / semaine</b>.
+        ${firstIso ? `Aujourd'hui : <b style="color:var(--accent)">${pr.get(firstIso) === 'rest' ? 'repos 😴' : esc((state.programs.find(p => p.id === pr.get(firstIso)) || {}).name || '')}</b>${firstIso !== todayISO() ? ' (déjà fait, suite demain)' : ''}.` : ''}
+        Pas la bonne étape ? Touche <b style="color:var(--text)">▶</b> là où tu en es.</p>` : ''}
     </div>`;
 }
 
@@ -858,7 +871,7 @@ function dayPanel(iso, byDay, proj = projection(120)) {
       ? `<p style="margin:8px 0 0">😴 <b>Repos</b> <span class="muted">· ${esc(proj.why.get(iso) || '')}</span></p>
          <button class="btn small" data-action="day-toggle" data-iso="${iso}" style="width:100%;margin-top:10px">💪 Faire une séance ce jour-là quand même</button>`
       : `<p style="margin:8px 0 0">Prévu : <b style="color:var(--accent)">${p ? esc(p.name) : '–'}</b></p>
-         <p class="muted" style="font-size:13px;margin:4px 0 0">Choisie selon ton cycle et la récupération de tes muscles. Si tu ne la fais pas ce jour-là, tout se recalcule.</p>
+         <p class="muted" style="font-size:13px;margin:4px 0 0">${planMode() === 'auto' ? 'Choisie selon ton cycle et la récupération de tes muscles.' : 'Étape suivante de ton cycle.'} Si tu ne la fais pas ce jour-là, elle glisse au lendemain.</p>
          ${iso === td && p && !state.active ? `<button class="btn primary glow" data-action="start" data-id="${p.id}" style="margin:10px 0 0">Commencer ${esc(p.name)} 💪</button>` : ''}
          <button class="btn small ghost" data-action="day-toggle" data-iso="${iso}" style="width:100%;margin-top:10px">😴 Mettre ce jour en repos</button>`;
   } else if (!ss.length) h += `<p class="muted" style="margin:8px 0 0">Pas de séance ce jour-là.</p>`;
@@ -1510,20 +1523,23 @@ Object.assign(actions, {
   'cyc-here'(d) {
     state.plan = state.plan || {};
     state.plan.anchor = { i: +d.i, at: Date.now() };
+    state.plan.restDates = []; state.plan.workDates = [];
     perWeekOf.cache = null;
     save(); render();
-    const p = state.programs.find(x => x.id === planCycle()[+d.i]);
-    toast(`Cycle recalé : prochaine séance ${p ? p.name : ''} ✅`, 3000);
+    const id = fullCycle()[+d.i], p = state.programs.find(x => x.id === id);
+    toast(id === REST ? 'Cycle recalé : aujourd\'hui repos 😴' : `Cycle recalé : aujourd'hui ${p ? p.name : ''} ✅`, 3000);
   },
+  'plan-mode'(d) { state.plan = state.plan || {}; state.plan.mode = d.m; perWeekOf.cache = null; save(); render(); },
   'cyc-add'() {
     state.plan = state.plan || {};
-    const c = state.plan.cycle = planCycle();
-    const next = state.programs.find(p => !c.includes(p.id)) || state.programs[c.length % state.programs.length];
+    const c = state.plan.cycle = fullCycle(), sc = c.filter(id => id !== REST);
+    const next = state.programs.find(p => !sc.includes(p.id)) || state.programs[sc.length % state.programs.length];
     c.push(next.id); save(); render();
   },
-  'cyc-del'(d) { const c = state.plan.cycle = planCycle(); c.splice(+d.i, 1); save(); render(); },
+  'cyc-add-rest'() { state.plan = state.plan || {}; const c = state.plan.cycle = fullCycle(); c.push(REST); save(); render(); },
+  'cyc-del'(d) { const c = state.plan.cycle = fullCycle(); c.splice(+d.i, 1); save(); render(); },
   'cyc-move'(d) {
-    const c = state.plan.cycle = planCycle(), i = +d.i, j = i + +d.d;
+    const c = state.plan.cycle = fullCycle(), i = +d.i, j = i + +d.d;
     if (j < 0 || j >= c.length) return;
     [c[i], c[j]] = [c[j], c[i]]; save(); render();
   },

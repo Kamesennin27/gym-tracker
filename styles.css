@@ -951,3 +951,5 @@ body::before { content: ''; position: fixed; z-index: -1; pointer-events: none; 
 .cyc-row { grid-template-columns: 30px 1fr 40px 40px 40px; }
 .cyc-here { font-size: 14px; }
 .cyc-here.on { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 10px rgba(74, 222, 128, .4); }
+
+.cyc-row.rest select { color: var(--muted); font-style: italic; }

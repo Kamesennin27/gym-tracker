@@ -81,25 +81,18 @@ function guideSections() {
       <p>La carte <b>Volume prévu par semaine</b> (onglet Programmes) montre la fréquence et le total de séries de chaque muscle par rapport à la zone visée.</p>
       <p class="tip">💡 Moins de séries ne veut pas dire moins d'efforts : chaque série doit compter. Note ton RPE honnêtement, le coach ajuste les charges.</p>`],
 
-    ['planning', '🔁 Cycle et récupération', `
-      <p>Pas de jours fixes. Dans <b>Programmes → Mon cycle</b>, range tes séances dans l'ordre où tu les enchaînes (une séance peut revenir plusieurs fois) :</p>
-      <p class="ex-box">Pecs → Dos → Épaules-bras → Pecs → Dos → Jambes</p>
-      <p><b>Chaque jour, l'app choisit selon la récupération de tes muscles :</b></p>
+    ['planning', '🔁 Cycle et planning', `
+      <p>Dans <b>Programmes → Mon cycle</b>, écris ton cycle jour par jour : tes séances <b>et tes jours de repos</b> (bouton « + 😴 Repos »).</p>
+      <p class="ex-box">Pec/triceps → Dos/biceps → 😴 → Épaules/bras → Jambes → 😴 → on recommence</p>
+      <p><b>📋 Mon ordre</b> (par défaut) : l'app suit ton cycle à la lettre, un jour = une étape.</p>
       <ul>
-        <li><b>Récupération par muscle</b> : durée de base pour une séance standard (~6 séries) — jambes ~60 h, dos et fessiers ~52-54 h, pecs ~48 h, épaules ~38 h, bras ~36 h, mollets ~30 h. Plus de séries ou un RPE élevé l'allongent (jusqu'à +35 %), peu de séries la raccourcissent. Les muscles secondaires (triceps aux développés, biceps aux tirages, fessiers aux squats) comptent pour moitié.</li>
-        <li>Si les <b>muscles principaux</b> de la séance suivante du cycle sont récupérés à 75 %, c'est elle. Exemple : Dos le lendemain de Pecs, aucun problème.</li>
-        <li>Sinon, l'app intercale une séance « flottante », c'est-à-dire sans aucun muscle en commun avec tes autres séances (en pratique <b>Jambes</b>). Sinon, elle te conseille le <b>repos</b>. Les séances du haut du corps gardent toujours leur ordre.</li>
-        <li><b>Recaler le cycle</b> : si l'app ne propose pas la bonne séance (par exemple tu avais commencé ton cycle avant d'installer l'app), touche <b>▶</b> sur l'étape où tu en es dans Programmes → Mon cycle.</li>
-        <li>Séance ratée ou faite dans un autre ordre ? Tout se recalcule à partir de ce que tu as réellement fait.</li>
+        <li><b>Séance ratée</b> : elle glisse au lendemain et toute la suite se décale. Un repos prévu passe normalement.</li>
+        <li><b>Séance faite dans un autre ordre</b> : l'app repart de l'étape qui suit celle que tu as faite.</li>
+        <li><b>Recaler</b> : si l'app n'est pas à la bonne étape, touche <b>▶</b> sur l'étape du jour.</li>
+        <li><b>Calendrier</b> (Progrès → Séances) : touche un jour pour ajouter un repos imprévu ou faire une séance un jour de repos.</li>
       </ul>
-      <p class="ex-box">Lun Pecs · Mar Dos · Mer Jambes (biceps fatigués) · Jeu Épaules-bras · Ven repos (triceps) · Sam Pecs · Dim Dos…</p>
-      <ul>
-        <li><b>Carte Récupération</b> (accueil) : chaque muscle en rouge (fatigué), orange (presque prêt) ou vert (prêt), avec le temps restant. Touche ▾ pour voir la silhouette.</li>
-        <li><b>Muscles de chaque séance</b> : affichés dans Programmes (en vert les principaux, en gris les secondaires). Si un exercice est mal classé, corrige son muscle dans Modifier. La prévision se met à jour aussitôt.</li>
-        <li><b>Un repos te paraît bizarre ?</b> Touche le jour dans le calendrier : l'app dit quel muscle bloque et pourquoi.</li>
-        <li><b>Le calendrier</b> (Progrès → Séances) et la bande de la semaine montrent les séances faites et prévues. Touche un jour pour forcer un repos ou une séance.</li>
-        <li><b>Le coach</b> déduit la fréquence de chaque muscle de cette prévision et adapte le nombre de séries.</li>
-      </ul>`],
+      <p><b>🧠 Automatique</b> (option) : l'app choisit chaque jour selon ton ordre <i>et</i> la récupération de tes muscles, et place les repos elle-même.</p>
+      <p>Dans les deux modes, la <b>carte Récupération</b> de l'accueil t'informe de l'état de chaque muscle.</p>`],
 
     ['forme', '🔋 Bilan de forme et cycles', `
       <p><b>Bilan de forme</b> : avant chaque séance, 3 touches (sommeil, énergie, courbatures).</p>
