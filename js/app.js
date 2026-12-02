@@ -298,7 +298,7 @@ function viewSeanceIdle() {
         <div class="goal-foot"><span class="chip" data-action="tab" data-tab="progres">${g.icon} ${g.label}</span>${ws.streak ? `<span class="streak">🔥 ${ws.streak} sem.</span>` : ''}${cycleInfo() ? `<span class="chip">🔄 S${cycleInfo().idx + 1}/${cycleInfo().weeks}</span>` : ''}</div>
       </div>
     </div>`;
-  h += wrappedCard();
+  h += streakCard() + wrappedCard();
 
   if (!state.programs.length) {
     h += `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
@@ -1475,6 +1475,7 @@ Object.assign(actions, {
     state.sessions.push({ id: a.id, programId: a.programId, name: a.name, start: a.start, end: Date.now(), exercises: exs, ...(a.readiness ? { ready: a.readiness } : {}) });
     state.active = null; stopTimer(); releaseWakeLock(); save();
     ui.summaryBadges = checkBadges();
+    setTimeout(checkStreakTier, 1400);
     pushProfile(); cloudBackup(true);
     ui.tab = 'seance'; ui.summary = a.id; ui.focusEi = null; ui.nextEi = null; ui.countUp = true; render(); window.scrollTo(0, 0);
     if (ui.summaryBadges.length || exs.some(e => e.sets.some(x => x.pr))) confetti();

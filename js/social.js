@@ -163,7 +163,7 @@ function viewAmis() {
       const fs = pStats(f);
       return `<button class="card friend" data-action="open-friend" data-id="${esc(f.id)}">
         ${avatar(f)}
-        <div style="flex:1;text-align:left;min-width:0"><b>${esc(f.name)}</b>${f.syncCode ? ' <span class="pill" style="font-size:11px">🔄 auto</span>' : ''}${verOlder(f.ver, '0.31.0') ? ' <span class="pill old-app" style="font-size:11px">app pas à jour</span>' : ''}
+        <div style="flex:1;text-align:left;min-width:0"><b>${esc(f.name)}</b>${streakChip(f)}${f.syncCode ? ' <span class="pill" style="font-size:11px">🔄 auto</span>' : ''}${verOlder(f.ver, '0.31.0') ? ' <span class="pill old-app" style="font-size:11px">app pas à jour</span>' : ''}
           <div class="muted" style="font-size:14px">${(GOALS[f.goal] || GOALS.mixte).icon} ${(GOALS[f.goal] || GOALS.mixte).label} · ${plural(fs.n, 'séance')} / 30 j · màj ${daysAgo(f.at)}</div></div>
         <span class="muted">›</span>
       </button>`;

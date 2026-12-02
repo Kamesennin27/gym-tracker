@@ -360,3 +360,63 @@ function ghostCard() {
     <div class="ghost-foot muted">Séance complète du fantôme : ${u(R.total)}</div>
   </div>`;
 }
+
+/* ---------- Série de séances (streak) ---------- */
+// La série compte les jours de séance d'affilée ; elle tombe si plus de STREAK_GAP jours séparent deux séances.
+const STREAK_GAP = 14;
+const STREAK_TIERS = [
+  { at: 3, img: 's1', name: 'Série verte', title: 'Lancé' },
+  { at: 10, img: 's2', name: 'Série bleue', title: 'Régulier' },
+  { at: 25, img: 's3', name: 'Série violette', title: 'Acharné' },
+  { at: 50, img: 's4', name: 'Série rouge', title: 'Inarrêtable' },
+  { at: 100, img: 's5', name: 'Série en or', title: 'Légende' },
+];
+function streakOfDays(days) {
+  const ds = [...new Set(days)].sort((a, b) => a - b);
+  if (!ds.length) return { n: 0, best: 0 };
+  let best = 1, run = 1;
+  for (let i = 1; i < ds.length; i++) { run = ds[i] - ds[i - 1] <= STREAK_GAP ? run + 1 : 1; best = Math.max(best, run); }
+  const last = ds[ds.length - 1], since = today() - last;
+  if (since > STREAK_GAP) return { n: 0, best, lost: true, last };
+  return { n: run, best, last, left: STREAK_GAP - since };
+}
+const myStreak = () => streakOfDays(state.sessions.map(s => dayN(isoOf(s.start))));
+const peerStreak = P => (P.me ? myStreak() : streakOfDays((P.s || []).map(x => x[0])));
+const streakTier = n => { let t = null; STREAK_TIERS.forEach((x, i) => { if (n >= x.at) t = { ...x, i }; }); return t; };
+const streakImg = (t, cls = '') => `<img class="streak-img ${cls}" src="img/streak/${t ? t.img : 's1'}.webp" alt="${t ? t.name : ''}" loading="lazy">`;
+/** Petit logo de série à côté d'un nom (rien sous le 1er palier). */
+function streakChip(P) {
+  const S = peerStreak(P), t = streakTier(S.n);
+  return t ? `<span class="streak-chip" title="${t.name} : ${S.n} séances">${streakImg(t)}<b>${S.n}</b></span>` : '';
+}
+function streakCard() {
+  const S = myStreak();
+  if (!state.sessions.length) return '';
+  const t = streakTier(S.n), next = STREAK_TIERS.find(x => x.at > S.n);
+  const prevAt = t ? t.at : 0, pct = next ? (S.n - prevAt) / (next.at - prevAt) : 1;
+  const warn = S.n && S.left <= 4;
+  return `<div class="card streak-card${t ? ' t' + (t.i + 1) : ''}${S.n ? '' : ' off'}">
+    <div class="streak-badge">${streakImg(t || STREAK_TIERS[0], t ? '' : 'locked')}</div>
+    <div style="flex:1;min-width:0">
+      ${S.n ? `<div class="hero-k">${t ? esc(t.name) + ' · ' + esc(t.title) : 'Série en cours'}</div>
+        <b class="streak-n">${plural(S.n, 'séance')} d'affilée</b>`
+      : `<div class="hero-k">Série perdue</div><b class="streak-n">Relance-la aujourd'hui</b>`}
+      ${next ? `<div class="streak-bar"><span style="width:${(Math.max(0, Math.min(1, pct)) * 100).toFixed(0)}%"></span></div>
+        <div class="muted" style="font-size:12px">${S.n ? `Encore ${plural(next.at - S.n, 'séance')} pour la ${next.name.toLowerCase()}` : `${plural(next.at, 'séance')} pour débloquer la ${next.name.toLowerCase()}`}${S.best > S.n ? ` · record ${S.best}` : ''}</div>`
+      : `<div class="muted" style="font-size:12px">Palier maximum atteint 👑 · record ${S.best}</div>`}
+      ${warn ? `<div class="streak-warn">${ic('warn')} Plus que ${plural(S.left, 'jour')} pour garder ta série</div>` : ''}
+    </div></div>`;
+}
+/** À la fin d'une séance : animation si un nouveau palier est atteint. */
+function checkStreakTier() {
+  const S = myStreak(), t = streakTier(S.n), seen = state.streakSeen ?? -1, cur = t ? t.i : -1;
+  if (cur > seen) {
+    state.streakSeen = cur; save();
+    const el = document.createElement('div');
+    el.className = 'pr-flash st-flash';
+    el.innerHTML = `<div class="st-box">${streakImg(t, 'big')}<div class="st-k">Nouveau palier</div><div class="st-t">${esc(t.name)}</div><div class="st-d">${esc(t.title)} · ${plural(S.n, 'séance')} d'affilée</div></div>`;
+    el.addEventListener('click', () => el.remove());
+    document.body.appendChild(el); haptic(); confetti();
+    setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3100);
+  } else if (cur < seen) { state.streakSeen = cur; save(); }   // série perdue : on pourra refêter les paliers
+}
