@@ -135,7 +135,7 @@ async function aiAsk(question, kind) {
       const history = state.ai.messages.slice(-7, -1).map(({ role, content }) => ({ role, content }));
       const r = await sb('/functions/v1/coach', { method: 'POST', body: JSON.stringify({ question, context: coachContext(), history }) });
       answer = r && r.answer;
-      if (r && r.remaining != null) state.ai.remaining = r.remaining;
+      if (r) state.ai.remaining = typeof r.remaining === 'number' && r.remaining >= 0 ? r.remaining : null;
     } catch (e) {
       const m = String(e.message || '');
       if (/429/.test(m)) toast('Limite de questions atteinte pour aujourd\'hui', 3500);

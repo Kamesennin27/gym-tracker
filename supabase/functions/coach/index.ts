@@ -50,11 +50,14 @@ Deno.serve(async (req) => {
   // Quota quotidien
   const q = await fetch(`${url}/rest/v1/rpc/ai_take_quota`, {
     method: "POST",
-    headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" },
+    // les nouvelles clés secrètes (sb_secret_…) ne sont pas des JWT : on ne les met que dans « apikey »
+    headers: { apikey: service, ...(service.startsWith("eyJ") ? { Authorization: `Bearer ${service}` } : {}), "Content-Type": "application/json" },
     body: JSON.stringify({ uid: user.id, max_per_day: DAILY_LIMIT }),
   });
-  const remaining = q.ok ? await q.json() : -1;
-  if (q.ok && remaining < 0) return json({ error: `Limite de ${DAILY_LIMIT} questions par jour atteinte, réessaie demain 💪`, remaining: 0 }, 429);
+  let remaining: number | null = null;
+  if (q.ok) remaining = Number(await q.json());
+  else console.error("quota", q.status, await q.text());   // quota inconnu : on répond quand même
+  if (remaining != null && remaining < 0) return json({ error: `Limite de ${DAILY_LIMIT} questions par jour atteinte, réessaie demain 💪`, remaining: 0 }, 429);
 
   const messages = [
     { role: "system", content: SYSTEM },
@@ -73,7 +76,7 @@ Deno.serve(async (req) => {
     if (r.ok) {
       const data = await r.json();
       const answer = data?.choices?.[0]?.message?.content?.trim();
-      if (answer) return json({ answer, model, remaining: Math.max(0, remaining) });
+      if (answer) return json({ answer, model, remaining });
       lastErr = "Réponse vide";
     } else {
       lastErr = `Groq ${r.status}`;
