@@ -404,7 +404,7 @@ function viewSeanceActive() {
     </div>
     <div class="progress"><div style="width:${total ? 100 * done / total : 0}%"></div></div>
     ${liveStats()}
-    ${ghostCard()}
+    ${state.settings.ghostLive ? ghostCard() : ''}
     ${liveMuscleCard()}
     ${a.exercises.length ? `<button class="btn focus-btn" data-action="focus-on">🎯 Mode focus : une série à la fois, gros boutons</button>` : ''}`;
 
@@ -1189,6 +1189,7 @@ function viewReglages() {
       <div class="setting"><span>Objectif séances / semaine</span><input data-sfield="weeklyGoal" inputmode="numeric" value="${st.weeklyGoal}"></div>
       <div class="setting"><span>Bilan de forme avant la séance</span><input type="checkbox" data-sbool="checkin" ${st.checkin !== false ? 'checked' : ''}></div>
       <div class="setting"><span>Demander le RPE après chaque série</span><input type="checkbox" data-sbool="askRPE" ${st.askRPE ? 'checked' : ''}></div>
+      <div class="setting"><span>Course contre le fantôme pendant la séance <small class="muted" style="display:block">sinon : seulement le verdict à la fin</small></span><input type="checkbox" data-sbool="ghostLive" ${st.ghostLive ? 'checked' : ''}></div>
       <div class="setting"><span>Garder l'écran allumé en séance</span><input type="checkbox" data-sbool="keepAwake" ${st.keepAwake ? 'checked' : ''}></div>
     </div>
     <span class="label">Disques</span>
