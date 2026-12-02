@@ -167,6 +167,7 @@ function render() {
   iconify($('#view'));
   if (ui.justDone) { const el = document.getElementById('set-' + ui.justDone); if (el) el.classList.add('pop'); ui.justDone = null; }
   if (ui.countUp) { countUp(); ui.countUp = false; }
+  if (typeof maybeTour === 'function') maybeTour();
   if (ui.tab === 'poids' && ui.bodyMode === 'photos') fillPhotos();
 }
 
@@ -213,21 +214,7 @@ function weekStats() {
   return { goal: goalN, now, streak };
 }
 
-function viewOnboarding() {
-  return `${banner('duo-bras-croises', 'Bienvenue 💪', 'Ta machine de guerre pour la salle')}<div class="card onboard">
-      <h2>Bienvenue 👋</h2>
-      <p class="muted">Trois choix et le coach s'occupe du reste : charges, reps, échauffement, progression.</p>
-      <span class="label">1 · Ton pseudo</span>
-      <input class="txt" data-profile="name" value="${esc(state.profile.name)}" placeholder="ex. Romain" maxlength="24">
-      <span class="label">2 · Ton objectif</span>
-      ${goalPicker()}
-      <span class="label">3 · Ton programme</span>
-      ${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc} · ${t.progs.map(p => p[0]).join(', ')}</span></button>`).join('')}
-      <button class="btn ghost" data-action="new-program">Je crée mon propre programme</button>
-      <button class="btn ghost" data-action="help" data-s="start">📖 Comment ça marche ?</button>
-      ${syncConfigured() ? `<button class="btn ghost" data-action="cloud-restore">☁️ J'ai déjà un compte : restaurer ma sauvegarde</button>` : ''}
-    </div>`;
-}
+function viewOnboarding() { return viewOnboardingSteps(); }
 
 function viewSummary(s) {
   const vol = sessionVolume(s);
@@ -1192,7 +1179,7 @@ function viewPoids() {
 const themeLink = () => `${location.origin}${location.pathname.replace(/[a-z]+\.html$/, '')}${state.settings.theme || 'vert'}.html`;
 function viewReglages() {
   const st = state.settings;
-  return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button>
+  return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button><button class="btn ghost" data-action="tour-replay">Revoir la visite guidée</button>
     <span class="label">Couleur de l'app</span>
     <div class="themes">${THEMES.map(([k, l, c, bg]) => `<button class="theme-sw${(st.theme || 'vert') === k ? ' on' : ''}" data-action="set-theme" data-t="${k}" style="--c:${c}${bg ? `;--bg-sw:${bg}` : ''}"><i></i>${l}</button>`).join('')}</div>
     ${st.theme === 'noel' ? `<div class="card" style="margin:8px 0 0"><div class="setting"><span>Neige qui tombe</span><input type="checkbox" data-action="toggle-snow" ${st.snow !== false ? 'checked' : ''}></div></div>` : ''}
