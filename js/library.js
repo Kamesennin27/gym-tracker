@@ -24,13 +24,83 @@ Object.entries(LIBRARY).forEach(([m, names]) => names.forEach(n => LIB_MUSCLE.se
    Index : Débutant, Novice, Intermédiaire, Avancé, Élite. */
 const LEVEL_NAMES = ['Initié', 'Débutant', 'Novice', 'Intermédiaire', 'Avancé', 'Élite'];
 const LEVEL_COLORS = ['#64748b', '#94a3b8', '#60a5fa', '#4ade80', '#facc15', '#f472b6'];
+/* Niveaux de force : 1RM estimé ÷ poids de corps (seuils Débutant → Élite).
+   Grands mouvements : repères classiques. Isolation, machines, poulies : repères approximatifs
+   inspirés des bases de données de pratiquants. side: true = charge par haltère / par côté. */
+const STD = (name, m, iso, H, re, opts = {}) => ({ name, m, iso, H, re, F: opts.F || H.map(x => Math.round(x * (['Quadriceps', 'Ischios', 'Fessiers', 'Mollets'].includes(m) ? 0.72 : 0.6) * 100) / 100), ...opts });
 const STANDARDS = {
-  'squat': { name: 'Squat', H: [0.75, 1.0, 1.5, 2.0, 2.5], F: [0.5, 0.75, 1.0, 1.5, 1.9] },
-  'developpe couche': { name: 'Développé couché', H: [0.5, 0.75, 1.0, 1.5, 2.0], F: [0.25, 0.5, 0.75, 1.0, 1.4] },
-  'souleve de terre': { name: 'Soulevé de terre', H: [1.0, 1.25, 1.75, 2.5, 3.0], F: [0.5, 1.0, 1.25, 1.75, 2.4] },
-  'developpe militaire': { name: 'Développé militaire', H: [0.35, 0.55, 0.75, 1.0, 1.3], F: [0.2, 0.35, 0.5, 0.75, 1.0] },
-  'rowing barre': { name: 'Rowing barre', H: [0.5, 0.75, 1.0, 1.5, 1.75], F: [0.25, 0.4, 0.65, 0.9, 1.2] },
+  'squat': STD('Squat', 'Quadriceps', false, [0.75, 1.0, 1.5, 2.0, 2.5], /^squat|back squat|squat barre/i, { F: [0.5, 0.75, 1.0, 1.5, 1.9] }),
+  'developpe couche': STD('Développé couché', 'Pectoraux', false, [0.5, 0.75, 1.0, 1.5, 2.0], /^d[ée]velopp[ée] couch[ée](?!.*halt)|bench press/i, { F: [0.25, 0.5, 0.75, 1.0, 1.4] }),
+  'souleve de terre': STD('Soulevé de terre', 'Dos', false, [1.0, 1.25, 1.75, 2.5, 3.0], /^soulev[ée] de terre(?! roumain)|deadlift(?! roumain)/i, { F: [0.5, 1.0, 1.25, 1.75, 2.4] }),
+  'developpe militaire': STD('Développé militaire', 'Épaules', false, [0.35, 0.55, 0.75, 1.0, 1.3], /militaire|overhead press|d[ée]velopp[ée] [ée]paules? barre/i, { F: [0.2, 0.35, 0.5, 0.75, 1.0] }),
+  'rowing barre': STD('Rowing barre', 'Dos', false, [0.5, 0.75, 1.0, 1.5, 1.75], /rowing (barre|t-?bar|pendlay)|barbell row/i, { F: [0.25, 0.4, 0.65, 0.9, 1.2] }),
+  // Pectoraux
+  'developpe incline barre': STD('Développé incliné barre', 'Pectoraux', false, [0.4, 0.6, 0.85, 1.2, 1.55], /inclin[ée].*barre|barre.*inclin/i),
+  'developpe couche haltere': STD('Développé couché haltères', 'Pectoraux', false, [0.2, 0.32, 0.47, 0.68, 0.9], /couch[ée].*halt|halt.*couch/i, { side: true }),
+  'developpe incline haltere': STD('Développé incliné haltères', 'Pectoraux', false, [0.16, 0.28, 0.42, 0.6, 0.8], /inclin[ée].*halt|halt.*inclin/i, { side: true }),
+  'chest press': STD('Chest press machine', 'Pectoraux', false, [0.4, 0.65, 0.95, 1.3, 1.7], /chest press|presse? (à |a )?pec|d[ée]velopp[ée].*machine/i),
+  'ecarte poulie': STD('Écarté poulie', 'Pectoraux', true, [0.1, 0.2, 0.35, 0.55, 0.8], /[ée]cart[ée].*poulie|cable fly|vis-?[àa]-?vis/i),
+  'pec deck': STD('Pec deck', 'Pectoraux', true, [0.3, 0.5, 0.8, 1.1, 1.5], /pec ?deck|butterfly|[ée]cart[ée].*machine/i),
+  'ecarte haltere': STD('Écarté haltères', 'Pectoraux', true, [0.06, 0.12, 0.2, 0.3, 0.42], /[ée]cart[ée]/i, { side: true }),
+  // Dos
+  'tirage vertical': STD('Tirage vertical', 'Dos', false, [0.5, 0.75, 1.0, 1.3, 1.6], /tirage (vertical|poitrine|nuque)|lat ?pull/i),
+  'tirage horizontal': STD('Tirage horizontal', 'Dos', false, [0.5, 0.75, 1.0, 1.35, 1.7], /tirage horizontal|rowing (assis|poulie|machine)|seated row/i),
+  'rowing haltere': STD('Rowing haltère', 'Dos', false, [0.25, 0.42, 0.65, 0.95, 1.25], /rowing.*halt|halt.*rowing|row.*dumbbell/i, { side: true }),
+  'pull over': STD('Pull-over poulie', 'Dos', true, [0.2, 0.35, 0.55, 0.8, 1.05], /pull-?over/i),
+  'shrug': STD('Shrugs', 'Dos', true, [0.6, 1.0, 1.4, 1.9, 2.4], /shrug|haussement/i),
+  // Épaules
+  'developpe epaule haltere': STD('Développé épaules haltères', 'Épaules', false, [0.14, 0.24, 0.37, 0.52, 0.7], /(d[ée]velopp[ée]|press).*(halt|arnold)|arnold/i, { side: true }),
+  'elevation laterale': STD('Élévations latérales', 'Épaules', true, [0.05, 0.1, 0.17, 0.26, 0.38], /[ée]l[ée]vations? lat[ée]rales?(?!.*poulie)|lateral raise/i, { side: true }),
+  'elevation laterale poulie': STD('Élévations latérales poulie', 'Épaules', true, [0.03, 0.06, 0.11, 0.17, 0.25], /[ée]l[ée]vations?.*poulie|(?<!uni)lat[ée]rales?.*poulie|poulie.*(?<!uni)lat[ée]ral/i, { side: true }),
+  'oiseau': STD('Oiseau (haltères)', 'Épaules', true, [0.05, 0.09, 0.16, 0.25, 0.36], /oiseau|rear delt fly|reverse fly(?!.*machine)/i, { side: true }),
+  'arriere epaule poulie': STD('Arrière d\'épaule poulie', 'Épaules', true, [0.03, 0.06, 0.11, 0.17, 0.25], /arri[èe]re.*(poulie|c[âa]ble)|(poulie|c[âa]ble).*arri[èe]re/i, { side: true }),
+  'arriere epaule machine': STD('Arrière d\'épaule machine', 'Épaules', true, [0.2, 0.35, 0.55, 0.8, 1.1], /reverse ?pec|pec deck invers|arri[èe]re.*machine|machine.*arri[èe]re/i),
+  'face pull': STD('Face pull', 'Épaules', true, [0.2, 0.33, 0.5, 0.72, 0.95], /face ?pull/i),
+  // Bras
+  'curl barre': STD('Curl barre', 'Biceps', true, [0.2, 0.37, 0.55, 0.8, 1.05], /curl (barre|ez|biceps barre)|barbell curl/i),
+  'curl haltere': STD('Curl haltères', 'Biceps', true, [0.1, 0.18, 0.3, 0.45, 0.62], /curl(?!.*(barre|poulie|pupitre|marteau|hammer|inclin|ischio|jambe|leg)).*(halt)?|^curl biceps$/i, { side: true }),
+  'curl marteau': STD('Curl marteau', 'Biceps', true, [0.1, 0.2, 0.32, 0.48, 0.65], /marteau|hammer/i, { side: true }),
+  'curl incline': STD('Curl incliné', 'Biceps', true, [0.07, 0.13, 0.22, 0.33, 0.46], /curl.*inclin/i, { side: true }),
+  'curl pupitre': STD('Curl pupitre', 'Biceps', true, [0.15, 0.28, 0.45, 0.65, 0.88], /pupitre|preacher|larry scott/i),
+  'curl poulie': STD('Curl poulie', 'Biceps', true, [0.15, 0.28, 0.45, 0.68, 0.92], /curl.*poulie|cable curl/i),
+  'extension triceps poulie': STD('Extension triceps poulie', 'Triceps', true, [0.2, 0.35, 0.55, 0.8, 1.1], /triceps.*poulie|poulie.*triceps|push-?down|corde/i),
+  'barre au front': STD('Barre au front', 'Triceps', true, [0.15, 0.28, 0.45, 0.68, 0.95], /barre (au |front)|skull|barre front/i),
+  'extension triceps nuque': STD('Extension triceps nuque', 'Triceps', true, [0.1, 0.2, 0.33, 0.5, 0.7], /nuque|overhead.*(triceps|extension)|triceps.*(nuque|au-dessus)/i),
+  'kickback triceps': STD('Kickback triceps', 'Triceps', true, [0.04, 0.08, 0.14, 0.22, 0.32], /kickback(?!.*fess)/i, { side: true }),
+  'developpe couche prise serree': STD('Développé couché prise serrée', 'Triceps', false, [0.45, 0.65, 0.9, 1.3, 1.7], /prise serr[ée]e|close grip/i),
+  // Jambes
+  'front squat': STD('Front squat', 'Quadriceps', false, [0.6, 0.85, 1.2, 1.6, 2.0], /front squat/i),
+  'presse a cuisse': STD('Presse à cuisses', 'Quadriceps', false, [1.25, 2.0, 3.0, 4.0, 5.0], /presse(?! .*mollet)|leg press/i),
+  'hack squat': STD('Hack squat', 'Quadriceps', false, [0.75, 1.25, 1.8, 2.5, 3.2], /hack/i),
+  'leg extension': STD('Leg extension', 'Quadriceps', true, [0.5, 0.8, 1.15, 1.6, 2.1], /leg ?ext|extension (des )?(jambes|quadri)/i),
+  'fente': STD('Fentes / bulgares', 'Quadriceps', false, [0.3, 0.5, 0.75, 1.05, 1.4], /fente|bulgar|split squat|lunge/i),
+  'souleve de terre roumain': STD('Soulevé de terre roumain', 'Ischios', false, [0.75, 1.1, 1.5, 2.0, 2.5], /roumain|rdl|jambes tendues|stiff/i),
+  'leg curl': STD('Leg curl', 'Ischios', true, [0.35, 0.55, 0.8, 1.1, 1.45], /leg ?curl|curl (ischio|jambes?)/i),
+  'hip thrust': STD('Hip thrust', 'Fessiers', false, [0.75, 1.25, 1.85, 2.6, 3.4], /hip ?thrust|glute bridge|pont fessier/i),
+  'mollet debout': STD('Mollets', 'Mollets', true, [0.75, 1.25, 1.9, 2.6, 3.4], /mollet|calf/i),
 };
+/** Ordre de recherche : les noms précis avant les familles générales. */
+const STD_FIRST = ['arriere epaule machine', 'arriere epaule poulie', 'developpe couche prise serree', 'curl incline', 'elevation laterale poulie', 'extension triceps nuque', 'souleve de terre roumain', 'front squat'];
+const STD_LAST = ['curl haltere', 'ecarte haltere'];
+const STD_ORDER = [...STD_FIRST, ...Object.keys(STANDARDS).filter(k => !STD_FIRST.includes(k) && !STD_LAST.includes(k)), ...STD_LAST];
+/** Exercices au poids du corps (charge notée = lest seulement) : pas de repère de force fiable. */
+const BW_RE = /\bdips?\b|traction|pull-?up|chin-?up|\bpompes?\b|push-?up|gainage|crunch|relev[ée] de jambe/i;
+const UNI_RE = /unilat|1 bras|un bras|une main|1 main|une jambe|1 jambe|single|one arm/i;
+/** Repère de force d'un exercice : correspondance exacte, puis par nom, puis le plus proche du même muscle. */
+function standardFor(name) {
+  if (BW_RE.test(name)) return null;
+  const k = keyEx(name);
+  let key = STANDARDS[k] ? k : STD_ORDER.find(x => STANDARDS[x].re.test(name)), approx = false;
+  if (!key) {
+    const m = muscleOf(name), iso = !isCompound(name);
+    key = Object.keys(STANDARDS).find(x => STANDARDS[x].m === m && STANDARDS[x].iso === iso) || Object.keys(STANDARDS).find(x => STANDARDS[x].m === m);
+    approx = true;
+  }
+  if (!key) return null;
+  const st = STANDARDS[key];
+  const factor = UNI_RE.test(name) && !st.side ? 2 : 1;   // un bras / une jambe : on compare le double au repère à deux bras
+  return { key, st, factor, approx, uni: factor === 2 };
+}
 
 /* ---------- Badges ---------- */
 const BADGES = [

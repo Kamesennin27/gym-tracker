@@ -40,8 +40,8 @@ function liftForecast(name, H = exHistory(name)) {
   if (!tr) return null;
   const k = keyEx(name), goalKg = nextMilestone(tr.now);
   const out = { name, tr, goalKg, goalEta: etaDay(tr, goalKg) };
-  const L = STANDARDS[k] ? strengthLevel(k, tr.now, bodyweightNow(), state.profile.sex || 'H') : null;
-  if (L && L.next) { out.lvlName = L.nextName; out.lvlKg = round(L.next, 2.5); out.lvlEta = etaDay(tr, L.next); }
+  const SK = standardFor(name), L = SK && !SK.approx ? strengthLevel(SK.key, tr.now * SK.factor, bodyweightNow(), state.profile.sex || 'H') : null;
+  if (L && L.next) { const nx = L.next / SK.factor; out.lvlName = L.nextName; out.lvlKg = round(nx, SK.factor > 1 || SK.st.side ? 1 : 2.5); out.lvlEta = etaDay(tr, nx); }
   return out;
 }
 

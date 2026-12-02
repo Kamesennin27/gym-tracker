@@ -702,22 +702,34 @@ function cycleBlock() {
 }
 
 function levelsCard() {
-  const bw = bodyweightNow(), sex = state.profile.sex || 'H';
-  const names = allExerciseNames();
-  const lifts = Object.entries(STANDARDS).map(([k, st]) => { const name = names.find(n => keyEx(n) === k); return name ? { k, st, name, e1: currentE1RM(name) } : null; }).filter(x => x && x.e1);
+  const bw = bodyweightNow(), sex = state.profile.sex || 'H', t = today();
+  // exercices avec charge faits ces 4 derniers mois
+  const seen = new Map();
+  state.sessions.filter(s => dayN(isoOf(s.start)) > t - 120).forEach(s => s.exercises.forEach(e => { if (e.sets.some(x => (x.w || 0) > 0)) seen.set(keyEx(e.name), e.name); }));
+  const order = ['Pectoraux', 'Dos', 'Épaules', 'Quadriceps', 'Ischios', 'Fessiers', 'Biceps', 'Triceps', 'Mollets'];
+  const lifts = [...seen.values()].map(name => { const S = standardFor(name); const e1 = currentE1RM(name); return S && e1 ? { name, S, e1, m: S.st.m } : null; })
+    .filter(Boolean).sort((a, b) => order.indexOf(a.m) - order.indexOf(b.m) || (a.S.st.iso - b.S.st.iso) || b.e1 - a.e1);
   if (!lifts.length) return '';
   const head = `<span class="label">Niveaux de force ${helpLink('levels')}</span>`;
-  if (!bw) return head + `<div class="card"><p class="muted" style="margin-top:0">Note ton poids de corps pour voir ton niveau sur chaque mouvement (débutant → élite).</p><button class="btn small" data-action="tab" data-tab="poids">⚖️ Noter mon poids</button></div>`;
+  if (!bw) return head + `<div class="card"><p class="muted" style="margin-top:0">Note ton poids de corps pour voir ton niveau sur chaque exercice (débutant → élite).</p><button class="btn small" data-action="tab" data-tab="poids">⚖️ Noter mon poids</button></div>`;
+  const row = ({ name, S, e1 }) => {
+    const L = strengthLevel(S.key, e1 * S.factor, bw, sex), f = S.factor;
+    const note = S.approx ? `≈ repère : ${S.st.name}` : S.uni ? 'unilatéral : charge ×2 comparée au repère' : S.st.side ? (/poulie|c[âa]ble/i.test(name + S.st.name) ? 'charge par côté' : 'charge par haltère') : '';
+    return `<button class="lvl" data-action="open-ex" data-name="${esc(name)}">
+      <div class="lvl-top"><b>${esc(name)}</b><span class="lvl-badge" style="background:${LEVEL_COLORS[L.idx]}">${L.name}</span></div>
+      <div class="lvl-bar">${[0, 1, 2, 3, 4].map(i => `<span class="${i < L.idx ? 'full' : ''}">${i === L.idx ? `<i style="width:${(L.pct * 100).toFixed(0)}%"></i>` : ''}</span>`).join('')}</div>
+      <div class="muted" style="font-size:13px">${fmt(round(e1, 0.5))} kg · ${fmt(Math.round(L.ratio * 100) / 100)}× ton poids${L.next ? ` · <b style="color:var(--text)">${L.nextName}</b> à ${fmt(round(L.next / f, S.st.side || f > 1 ? 1 : 2.5))} kg (encore ${fmt(Math.max(0, round(L.toNext / f, 0.5)))} kg)` : ' · niveau max 👑'}</div>
+      ${note ? `<div class="lvl-note">${esc(note)}</div>` : ''}
+    </button>`;
+  };
+  const main = lifts.filter(x => !x.S.st.iso).slice(0, 6), rest = lifts.filter(x => !main.includes(x));
   return head + `<div class="card">
     <div class="seg" style="margin-bottom:10px"><button class="${sex === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Standards hommes</button><button class="${sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Standards femmes</button></div>
-    ${lifts.map(({ k, st, name, e1 }) => {
-      const L = strengthLevel(k, e1, bw, sex);
-      return `<button class="lvl" data-action="open-ex" data-name="${esc(name)}">
-        <div class="lvl-top"><b>${st.name}</b><span class="lvl-badge" style="background:${LEVEL_COLORS[L.idx]}">${L.name}</span></div>
-        <div class="lvl-bar">${[0, 1, 2, 3, 4].map(i => `<span class="${i < L.idx ? 'full' : ''}">${i === L.idx ? `<i style="width:${(L.pct * 100).toFixed(0)}%"></i>` : ''}</span>`).join('')}</div>
-        <div class="muted" style="font-size:13px">${fmt(round(e1, 0.5))} kg · ${fmt(Math.round(L.ratio * 100) / 100)}× ton poids${L.next ? ` · <b style="color:var(--text)">${L.nextName}</b> à ${fmt(round(L.next, 2.5))} kg (encore ${fmt(Math.max(0, round(L.toNext, 0.5)))} kg)` : ' · niveau max 👑'}</div>
-      </button>`;
-    }).join('')}</div>`;
+    ${main.map(row).join('')}
+    ${rest.length ? (ui.lvlAll ? rest.map(row).join('') + `<button class="link" data-action="lvl-all" style="margin-top:8px">Masquer ▴</button>`
+      : `<button class="btn small ghost" data-action="lvl-all" style="margin:8px 0 0;width:100%">Voir les ${plural(rest.length, 'autre')} exercices (isolation, machines…) ▾</button>`) : ''}
+    <p class="muted" style="font-size:12px;margin:8px 0 0">1RM estimé ÷ poids de corps. Squat, couché, soulevé, militaire, rowing : repères classiques. Isolation, poulies et machines : repères approximatifs (les machines varient d'une salle à l'autre).</p>
+  </div>`;
 }
 
 function viewBadges() {
@@ -995,8 +1007,8 @@ function viewExDetail(name) {
       if (fh.length) series.push({ label: `${f.emoji} ${f.name}`, pts: fh.map(x => ({ x: x[0], y: x[1] })), color: COLORS[(i + 1) % COLORS.length] });
     });
     h += `<div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}<p class="muted" style="font-size:12px;margin:6px 0 0">Touche la courbe pour lire les valeurs.</p></div>`;
-    const lvlK = STANDARDS[k] ? strengthLevel(k, tm, bodyweightNow(), state.profile.sex || 'H') : null;
-    if (lvlK) h += `<div class="card lvl-inline"><span class="lvl-badge" style="background:${LEVEL_COLORS[lvlK.idx]}">${lvlK.name}</span> <span class="muted">${fmt(Math.round(lvlK.ratio * 100) / 100)}× ton poids${lvlK.next ? ` · ${lvlK.nextName} à ${fmt(round(lvlK.next, 2.5))} kg` : ''}</span></div>`;
+    const SK = standardFor(name), lvlK = SK ? strengthLevel(SK.key, tm * SK.factor, bodyweightNow(), state.profile.sex || 'H') : null;
+    if (lvlK) h += `<div class="card lvl-inline"><span class="lvl-badge" style="background:${LEVEL_COLORS[lvlK.idx]}">${lvlK.name}</span> <span class="muted">${fmt(Math.round(lvlK.ratio * 100) / 100)}× ton poids${lvlK.next ? ` · ${lvlK.nextName} à ${fmt(round(lvlK.next / SK.factor, SK.factor > 1 || SK.st.side ? 1 : 2.5))} kg` : ''}${SK.approx ? ` · ≈ repère ${esc(SK.st.name)}` : ''}</span></div>`;
 
     // Tableau des charges
     const repsList = [1, 3, 5, 6, 8, 10, 12, 15];
@@ -1534,6 +1546,7 @@ Object.assign(actions, {
   async 'theme-link-copy'() { try { await navigator.clipboard.writeText(themeLink()); toast('Lien copié : colle-le dans tes Notes'); } catch (e) { await askPrompt('Ton lien :', themeLink()); } },
   'toggle-snow'() { state.settings.snow = state.settings.snow === false; save(); applyTheme(); render(); },
   'set-theme'(d) { state.settings.theme = d.t; save(); applyTheme(); haptic(); render(); },
+  'lvl-all'() { ui.lvlAll = !ui.lvlAll; render(); },
   'prog-mode'(d) { ui.progMode = d.m; ui.exDetail = null; render(); },
   'set-period'(d) { ui.period = d.p; render(); },
   'set-sex'(d) { state.profile.sex = d.s; save(); render(); },

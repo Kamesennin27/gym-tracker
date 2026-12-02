@@ -1264,3 +1264,4 @@ body.wr-open { overflow: hidden; }
 
 .friends-head { display: flex; align-items: center; justify-content: space-between; } .friends-head .btn { margin: 10px 0 0; }
 .pill.old-app { background: rgba(251, 191, 36, .15); color: #fbbf24; }
+.lvl-note { font-size: 11px; color: var(--muted); opacity: .8; margin-top: 2px; }
