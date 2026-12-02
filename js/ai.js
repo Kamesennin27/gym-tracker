@@ -1,5 +1,8 @@
 'use strict';
 
+// ancien « 0 restante » enregistré à tort par les versions ≤ 0.22.4
+if (state.ai && !('diag' in state.ai)) { state.ai.remaining = null; state.ai.diag = ''; }
+
 /* =========================================================
    Coach IA : discussion avec une IA (Groq, via la fonction
    Supabase « coach ») qui reçoit un résumé de tes données.
@@ -127,7 +130,7 @@ function viewCoachIA() {
       <textarea id="ai-q" class="txt" rows="1" placeholder="Ta question…" ${ui.aiBusy ? 'disabled' : ''}>${esc(ui.aiDraft || '')}</textarea>
       <button class="btn primary" data-action="ai-send" ${ui.aiBusy ? 'disabled' : ''} aria-label="Envoyer">➤</button>
     </div>
-    <p class="muted" style="font-size:11px;text-align:center;margin:8px 0 0">${(state.ai && state.ai.remaining != null) ? `${plural(state.ai.remaining, 'question')} restante${state.ai.remaining > 1 ? 's' : ''} aujourd'hui · ` : ''}Conseils généraux, pas un avis médical. Un résumé de tes données est envoyé à l'IA (Groq) pour répondre ; jamais tes photos.
+    <p class="muted" style="font-size:11px;text-align:center;margin:8px 0 0">${state.ai && state.ai.diag ? `<span style="color:var(--warn)">${esc(state.ai.diag)}</span><br>` : ''}${(state.ai && state.ai.remaining != null) ? `${plural(state.ai.remaining, 'question')} restante${state.ai.remaining > 1 ? 's' : ''} aujourd'hui · ` : ''}Conseils généraux, pas un avis médical. Un résumé de tes données est envoyé à l'IA (Groq) pour répondre ; jamais tes photos.
       ${msgs.length ? '<button class="link" data-action="ai-clear">Effacer la discussion</button>' : ''}</p>`;
 }
 
@@ -143,7 +146,11 @@ async function aiAsk(question, kind) {
       const history = state.ai.messages.slice(-7, -1).map(({ role, content }) => ({ role, content }));
       const r = await sb('/functions/v1/coach', { method: 'POST', body: JSON.stringify({ question, context: coachContext(), history }) });
       answer = r && r.answer;
-      if (r) state.ai.remaining = typeof r.remaining === 'number' && r.remaining >= 0 ? r.remaining : null;
+      if (r) {
+        // r.v absent = ancienne fonction (affichait 0 à tort) → on n'affiche rien
+        state.ai.remaining = r.v && typeof r.remaining === 'number' && r.remaining >= 0 ? r.remaining : null;
+        state.ai.diag = !r.v ? 'Fonction « coach » à redéployer sur Supabase (ancienne version)' : r.quotaError ? `Compteur indisponible : ${r.quotaError}` : '';
+      }
     } catch (e) {
       const m = String(e.message || '');
       if (/429/.test(m)) toast('Limite de questions atteinte pour aujourd\'hui', 3500);

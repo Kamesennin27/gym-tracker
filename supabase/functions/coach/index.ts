@@ -54,9 +54,9 @@ Deno.serve(async (req) => {
     headers: { apikey: service, ...(service.startsWith("eyJ") ? { Authorization: `Bearer ${service}` } : {}), "Content-Type": "application/json" },
     body: JSON.stringify({ uid: user.id, max_per_day: DAILY_LIMIT }),
   });
-  let remaining: number | null = null;
+  let remaining: number | null = null, quotaError = "";
   if (q.ok) remaining = Number(await q.json());
-  else console.error("quota", q.status, await q.text());   // quota inconnu : on répond quand même
+  else { quotaError = `${q.status} ${(await q.text()).slice(0, 160)}`; console.error("quota", quotaError); }   // quota inconnu : on répond quand même
   if (remaining != null && remaining < 0) return json({ error: `Limite de ${DAILY_LIMIT} questions par jour atteinte, réessaie demain 💪`, remaining: 0 }, 429);
 
   const messages = [
@@ -76,7 +76,7 @@ Deno.serve(async (req) => {
     if (r.ok) {
       const data = await r.json();
       const answer = data?.choices?.[0]?.message?.content?.trim();
-      if (answer) return json({ answer, model, remaining });
+      if (answer) return json({ answer, model, remaining, quotaError, v: 2 });
       lastErr = "Réponse vide";
     } else {
       lastErr = `Groq ${r.status}`;
