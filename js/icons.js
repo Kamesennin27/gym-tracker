@@ -7,6 +7,7 @@
    ========================================================= */
 
 const ICONS = {
+  ghost: '<path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5l-2.2-1.6-2.1 1.6-2.2-1.6-2.2 1.6-2.1-1.6Z"/><circle cx="9.7" cy="10.8" r=".8" fill="currentColor"/><circle cx="14.3" cy="10.8" r=".8" fill="currentColor"/>',
   muscle: '<path d="M21.5 20.5H10.4c-3.8 0-6.6-3-6-6.7l.7-4.3-.6-2C4 5.2 5.7 3 8.2 3c2 0 3.5 1.4 3.5 3.3 0 1.1-.6 2-1.5 2.5l-.4 3.9c1.3-3.3 4.7-5 8-4 2.2.7 3.6 2.5 3.7 4.7z" fill="currentColor" fill-opacity=".22"/><path d="M10 12.7c.6 2.2 2.6 3.6 5 3.5"/><path d="M7.2 6.2c1-.5 2.2-.1 2.8.8"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
   sleep: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M15 3.5h4l-4 4h4"/>',
@@ -71,7 +72,7 @@ const EMOJI_ICON = {
   '🔄': 'sync', '🔁': 'sync', '⚠': 'warn', '🔥': 'flame', '🥵': 'flame', '🌋': 'mountain', '📋': 'clipboard', '💡': 'bulb',
   '☁': 'cloud', '📈': 'chartup', '📉': 'chartdown', '📊': 'bars', '⚖': 'scale', '🎚': 'sliders', '📝': 'note', '🤝': 'users',
   '🎉': 'sparkles', '✨': 'sparkles', '👏': 'sparkles', '⚡': 'bolt', '🍎': 'heart', '🏋': 'dumbbell', '📖': 'book', '📤': 'share',
-  '📨': 'share', '📲': 'share', '🔘': 'plate', '🧠': 'ai', '🤖': 'ai', '🚀': 'rocket', '📸': 'camera', '📷': 'camera', '👋': 'hand',
+  '📨': 'share', '📲': 'share', '🔘': 'plate', '🧠': 'ai', '🤖': 'ai', '👻': 'ghost', '🚀': 'rocket', '📸': 'camera', '📷': 'camera', '👋': 'hand',
   '😄': 'smile', '😉': 'smile', '😏': 'smile', '😃': 'smile', '🙂': 'smile', '😐': 'meh', '🤏': 'meh', '★': 'star', '📏': 'ruler',
   '📅': 'calendar', '🔒': 'lock', '🐢': 'clock', '🛠': 'wrench', '🛟': 'lifebuoy', '➤': 'send', '🪫': 'batterylow', '🔋': 'battery',
   '💾': 'save', '❓': 'help', '🧍': 'person', '🌅': 'sunrise', '🦉': 'moon', '💎': 'gem', '🏛': 'columns', '🧱': 'bricks', '🏗': 'bricks',

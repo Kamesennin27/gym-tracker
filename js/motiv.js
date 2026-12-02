@@ -301,3 +301,55 @@ function openWrapped(y) {
 Object.assign(actions, {
   'wrapped-open'(d) { openWrapped(+d.y || wrappedYear()); },
 });
+
+/* ---------- Course contre ton fantôme ---------- */
+/** La séance fantôme : même programme, idéalement ~4 semaines avant ; sinon la dernière fois. */
+function ghostSession(a = state.active) {
+  if (!a) return null;
+  const same = state.sessions.filter(s => s.id !== a.id && s.start < a.start &&
+    ((a.programId && s.programId === a.programId) || norm(s.name) === norm(a.name)) && sessionVolume(s) > 0);
+  if (!same.length) return null;
+  const old = same.filter(s => a.start - s.start >= 18 * 864e5);
+  const pick = old.length ? old.reduce((b, s) => (Math.abs(a.start - s.start - 28 * 864e5) < Math.abs(a.start - b.start - 28 * 864e5) ? s : b)) : same[same.length - 1];
+  return { s: pick, old: !!old.length };
+}
+const setLoad = x => (x.w || 0) * (x.r || 0);   // tonnage (poids du corps : non compté)
+/** Avance (+) ou retard (−) au même stade de la séance, exercice par exercice. */
+function ghostRace(a = state.active) {
+  const G = ghostSession(a);
+  if (!G) return null;
+  let me = 0, ghost = 0, meReps = 0, ghReps = 0;
+  const gx = new Map(G.s.exercises.map(e => [keyEx(e.name), e]));
+  a.exercises.forEach(e => {
+    const g = gx.get(keyEx(e.name));
+    if (!g) return;
+    const doneSets = e.sets.filter(x => x.done), k = doneSets.length;
+    me += sum(doneSets.map(setLoad)); meReps += sum(doneSets.map(x => x.r || 0));
+    ghost += sum(g.sets.slice(0, k).map(setLoad)); ghReps += sum(g.sets.slice(0, k).map(x => x.r || 0));
+  });
+  const total = sessionVolume(G.s);
+  const useReps = !total;                                     // séance au poids du corps : on compare les reps
+  return { G, me: useReps ? meReps : me, ghost: useReps ? ghReps : ghost, total: useReps ? sum(G.s.exercises.map(e => sum(e.sets.map(x => x.r || 0)))) : total, useReps };
+}
+function ghostCard() {
+  const R = ghostRace();
+  if (!R) return '';
+  const a = state.active, diff = R.me - R.ghost, when = fmtDate(R.G.s.start, { day: 'numeric', month: 'short' });
+  const u = v => (R.useReps ? plural(Math.round(Math.abs(v)), 'rep') : fmtK(Math.abs(v)));
+  // dépassement : petite fête une fois par séance
+  const sign = R.me === 0 ? 0 : Math.sign(diff);
+  if (sign > 0 && a.ghostSign != null && a.ghostSign <= 0 && !a.ghostPassed) {
+    a.ghostPassed = true; save();
+    setTimeout(() => { haptic(); toast(`👻 Tu viens de doubler ton fantôme du ${when} !`, 2600); }, 250);
+  }
+  if (a.ghostSign !== sign) { a.ghostSign = sign; save(); }
+  const max = Math.max(R.total, R.me, 1);
+  return `<div class="card ghost-card">
+    <div class="ghost-top"><span class="ghost-ic">${ic('ghost')}</span>
+      <div style="flex:1;min-width:0"><b>${R.me === 0 ? 'Ton fantôme t\'attend' : diff >= 0 ? `${u(diff)} d'avance` : `${u(diff)} de retard`}</b>
+        <div class="muted" style="font-size:12px">contre toi ${R.G.old ? `il y a ${Math.round((a.start - R.G.s.start) / (7 * 864e5))} semaines` : 'la dernière fois'} (${when}), au même stade de la séance</div></div></div>
+    <div class="ghost-track me"><span style="width:${(100 * R.me / max).toFixed(1)}%"></span><i>Toi</i></div>
+    <div class="ghost-track gh"><span style="width:${(100 * R.ghost / max).toFixed(1)}%"></span><i>Fantôme</i></div>
+    <div class="ghost-foot muted">Séance complète du fantôme : ${u(R.total)}</div>
+  </div>`;
+}

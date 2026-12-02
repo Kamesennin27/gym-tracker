@@ -1231,3 +1231,18 @@ body.wr-open { overflow: hidden; }
 .live-list .over b { color: var(--warn); }
 .live-map-mini { display: block; width: 100%; text-align: left; font-size: 13px; color: var(--text); }
 .live-map-mini .ic { color: var(--accent); }
+
+/* Course contre le fantôme */
+.ghost-card { padding: 10px 12px; }
+.ghost-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ghost-ic .ic { width: 30px; height: 30px; color: #c4b5fd; filter: drop-shadow(0 0 6px rgba(196, 181, 253, .6)); animation: ghostFloat 2.6s ease-in-out infinite; }
+@keyframes ghostFloat { 50% { transform: translateY(-3px); } }
+.ghost-track { position: relative; height: 18px; border-radius: 9px; background: var(--card2); margin: 4px 0; overflow: hidden; }
+.ghost-track span { position: absolute; inset: 0 auto 0 0; border-radius: 9px; transition: width .6s cubic-bezier(.2, .8, .2, 1); }
+.ghost-track.me span { background: linear-gradient(90deg, var(--accent-3), var(--accent)); box-shadow: 0 0 10px rgba(var(--accent-rgb), .45); }
+.ghost-track.gh span { background: repeating-linear-gradient(-45deg, rgba(196, 181, 253, .45) 0 6px, rgba(196, 181, 253, .25) 6px 12px); }
+.ghost-track i { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); font-size: 11px; font-weight: 800; font-style: normal; color: #fff; text-shadow: 0 1px 2px #000; }
+.ghost-foot { font-size: 12px; margin-top: 4px; }
+.ghost-result { text-align: center; margin: 8px 0 4px; font-weight: 700; color: #c4b5fd; }
+.ghost-result.win { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .ghost-ic .ic { animation: none; } }

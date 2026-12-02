@@ -243,6 +243,7 @@ function viewSummary(s) {
         <div><div class="big-num count" data-to="${sessionSets(s)}">${sessionSets(s)}</div><div class="muted">séries</div></div>
         <div><div class="big-num count" data-to="${Math.round(vol)}" data-f="k">${fmtK(vol)}</div><div class="muted">soulevés</div></div>
       </div>
+      ${(() => { const G = ghostSession(s); if (!G || !G.old) return ''; const gv = sessionVolume(G.s); return gv ? `<div class="ghost-result ${vol >= gv ? 'win' : ''}">${ic('ghost')} ${vol >= gv ? 'Fantôme battu' : 'Le fantôme gagne cette fois'} : ${fmtK(vol)} contre ${fmtK(gv)} le ${fmtDate(G.s.start, { day: 'numeric', month: 'short' })} (${fmtPct((vol - gv) / gv)})</div>` : ''; })()}
       ${pvol ? `<div class="${vol >= pvol ? 'down' : 'up'}" style="text-align:center">Volume ${fmtPct((vol - pvol) / pvol)} vs la dernière ${esc(s.name)}</div>` : ''}
       ${byEx.size ? `<div class="pr-list">${[...byEx].map(([n, x]) => `<div>🏆 <b>${esc(n)}</b> : ${fmt(x.w)} × ${x.r} <span class="muted">(1RM ≈ ${fmt(round(e1rm(x), 0.5))} kg)</span></div>`).join('')}</div>` : ''}
       ${(ui.summaryBadges || []).length ? `<div class="pr-list" style="background:rgba(96,165,250,.12)">${ui.summaryBadges.map(id => { const b = badgeById(id); return b ? `<div>${b[1]} Badge débloqué : <b>${b[2]}</b> <span class="muted">· ${b[3]}</span></div>` : ''; }).join('')}</div>` : ''}
@@ -403,6 +404,7 @@ function viewSeanceActive() {
     </div>
     <div class="progress"><div style="width:${total ? 100 * done / total : 0}%"></div></div>
     ${liveStats()}
+    ${ghostCard()}
     ${liveMuscleCard()}
     ${a.exercises.length ? `<button class="btn focus-btn" data-action="focus-on">🎯 Mode focus : une série à la fois, gros boutons</button>` : ''}`;
 
