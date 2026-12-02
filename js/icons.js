@@ -92,7 +92,7 @@ const ic = (name, cls = '') => `<svg class="ic ic-${name} ${cls}" viewBox="0 0 2
 function iconify(root) {
   if (!root) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
-    acceptNode: n => (n.parentElement && n.parentElement.closest('textarea,input,select,option,script,style,svg') ? NodeFilter.FILTER_REJECT
+    acceptNode: n => (n.parentElement && n.parentElement.closest('textarea,input,select,option,script,style,svg,.avatar,.emoji-grid,.keep-emoji') ? NodeFilter.FILTER_REJECT
       : (EMOJI_RE.lastIndex = ANIMAL_RE.lastIndex = 0, EMOJI_RE.test(n.nodeValue) || ANIMAL_RE.test(n.nodeValue)) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
   });
   const nodes = [];
