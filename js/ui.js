@@ -22,15 +22,15 @@ function ask({ title = '', text = '', okText = 'OK', cancelText = 'Annuler', dan
     bg.className = 'sheet-bg';
     bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">
         <div class="sheet-grab"></div>
-        ${icon ? `<div class="sheet-icon">${icon}</div>` : ''}
+        ${icon ? `<div class="sheet-icon">${iconHTML(icon)}</div>` : ''}
         <h3 class="sheet-title"></h3><p class="sheet-text"></p>
         ${input ? `<input class="txt sheet-input" ${input.inputmode ? `inputmode="${input.inputmode}"` : ''} autocomplete="off">` : ''}
         <div class="sheet-btns">
           ${alertOnly ? '' : '<button class="btn ghost" data-r="cancel"></button>'}
           <button class="btn ${danger ? 'danger-fill' : 'primary'}" data-r="ok"></button>
         </div></div>`;
-    bg.querySelector('.sheet-title').textContent = title;
-    bg.querySelector('.sheet-text').textContent = text;
+    bg.querySelector('.sheet-title').innerHTML = iconHTML(title);
+    bg.querySelector('.sheet-text').innerHTML = iconHTML(text);
     if (!title) bg.querySelector('.sheet-title').remove();
     if (!text) bg.querySelector('.sheet-text').remove();
     bg.querySelector('[data-r=ok]').textContent = okText;
@@ -90,7 +90,7 @@ if ('serviceWorker' in navigator) {
     if (document.querySelector('.update-bar')) return;
     const bar = document.createElement('button');
     bar.className = 'update-bar';
-    bar.innerHTML = '✨ <b>Nouvelle version prête</b> · touche pour l\'installer';
+    bar.innerHTML = ic('sparkles') + ' <b>Nouvelle version prête</b> · touche pour l\'installer';
     bar.addEventListener('click', () => location.reload());
     document.body.appendChild(bar);
   });
@@ -101,7 +101,7 @@ function crashScreen(err) {
   const v = document.getElementById('view');
   if (!v) return;
   v.innerHTML = `<div class="card crash">
-    <div style="font-size:40px">🛠️</div>
+    <div style="font-size:40px">${ic('wrench')}</div>
     <b>Oups, un écran a planté</b>
     <p class="muted">Tes données sont intactes. Reviens à l'accueil ; si ça se reproduit, exporte tes données (⚙︎) et envoie ce message au développeur :</p>
     <code>${esc(String(err && (err.stack || err.message) || err).slice(0, 400))}</code>

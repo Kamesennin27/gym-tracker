@@ -10,7 +10,7 @@ let undoFn = null, undoTimer = null;
 function toastUndo(msg, restore, ms = 5000) {
   const t = $('#toast');
   t.innerHTML = '';
-  const span = document.createElement('span'); span.textContent = msg;
+  const span = document.createElement('span'); span.innerHTML = iconHTML(msg);
   const btn = document.createElement('button'); btn.className = 'undo-btn'; btn.textContent = 'Annuler';
   t.append(span, btn);
   t.classList.add('show', 'has-undo');

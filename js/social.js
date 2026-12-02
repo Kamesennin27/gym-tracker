@@ -108,7 +108,7 @@ function weeklyVolumeSeries(P, weeks = 12) {
 
 /* ---------- Vues ---------- */
 function crown(a, b) { return a > b ? ' <span class="crown">👑</span>' : ''; }
-function avatar(P) { return `<span class="avatar">${esc(P.emoji || '💪')}</span>`; }
+function avatar(P) { return `<span class="avatar mono" style="--h:${avatarHue(P)}">${initial(P)}</span>`; }
 
 function goalPicker() {
   return `<div class="goal-pick">${Object.entries(GOALS).map(([k, g]) => `
@@ -126,13 +126,13 @@ function viewAmis() {
   const me = buildProfile(), st = pStats(me);
   let h = `${banner('duo-bras-croises', 'Entraînez-vous ensemble', 'Records, défis et classements entre potes')}<div class="card profile">
       <div class="prof-row">
-        <button class="avatar big" data-action="pick-emoji" aria-label="Changer d'avatar">${esc(state.profile.emoji)}</button>
+        <button class="avatar big mono" style="--h:${avatarHue(state.profile)}" data-action="pick-emoji" aria-label="Changer de couleur">${initial(state.profile)}</button>
         <div style="flex:1;min-width:0">
           <input class="txt" data-profile="name" value="${esc(state.profile.name)}" placeholder="Ton pseudo" maxlength="24">
           <div class="muted" style="margin-top:4px">${GOALS[goalKey()].icon} ${GOALS[goalKey()].label} · ${plural(st.n, 'séance')} sur 30 j</div>
         </div>
       </div>
-      ${ui.emojiPick ? `<div class="emoji-grid">${EMOJIS.map(e => `<button data-action="set-emoji" data-e="${e}">${e}</button>`).join('')}</div>` : ''}
+      ${ui.emojiPick ? `<div class="emoji-grid">${EMOJIS.map((e, i) => `<button class="avatar mono${state.profile.emoji === e ? ' on' : ''}" style="--h:${AVATAR_HUES[i % AVATAR_HUES.length]}" data-action="set-emoji" data-e="${e}">${initial(state.profile)}</button>`).join('')}</div>` : ''}
       <button class="btn ${syncOn() ? '' : 'primary big'}" data-action="share-profile" style="margin:12px 0 8px">📤 Envoyer mes progrès</button>
       <button class="btn" data-action="invite" style="margin:0">📲 Inviter un ami à installer l'app</button>
     </div>

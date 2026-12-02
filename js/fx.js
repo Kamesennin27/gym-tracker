@@ -150,7 +150,7 @@ function prFlash(title, detail) {
   const el = document.createElement('div');
   el.className = 'pr-flash';
   el.innerHTML = `<div class="pr-box"><div class="pr-img" style="background-image:url(img/flex.jpg)"></div>
-    <div class="pr-t">🏆 ${esc(title)}</div><div class="pr-d">${esc(detail)}</div></div>`;
+    <div class="pr-t">${ic('trophy')} ${esc(title)}</div><div class="pr-d">${iconHTML(detail)}</div></div>`;
   el.addEventListener('click', () => el.remove());
   document.body.appendChild(el);
   setTimeout(() => el.classList.add('out'), 1700);

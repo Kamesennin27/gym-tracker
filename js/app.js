@@ -162,7 +162,8 @@ function render() {
   $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]();
   } catch (err) { console.error(err); crashScreen(err); }
   updateTimerUI();
-  $('#timer-next').textContent = nextInfo();
+  $('#timer-next').innerHTML = iconHTML(nextInfo());
+  iconify($('#view'));
   if (ui.justDone) { const el = document.getElementById('set-' + ui.justDone); if (el) el.classList.add('pop'); ui.justDone = null; }
   if (ui.countUp) { countUp(); ui.countUp = false; }
   if (ui.tab === 'poids' && ui.bodyMode === 'photos') fillPhotos();
@@ -321,7 +322,7 @@ function viewSeanceIdle() {
         <button class="btn primary big glow" data-action="start" data-id="${np.id}" style="margin:14px 0 0">Commencer 💪</button>
       </div>`;
     h += recoveryCard();
-    h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">🤖</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
+    h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
     const others = state.programs.filter((_, i) => i !== nextIdx);
     if (others.length) h += '<span class="label">Autres séances</span>' + others.map(p => {
       const last = lastSessionOf(p.id);
@@ -519,7 +520,7 @@ function cycleCard() {
   // étape surlignée : celle du jour (séance ou repos) dans le cycle complet
   let cur = firstIso != null ? pr.slot.get(firstIso) : null;
   if (auto && cur != null) { let k = -1; cur = full.findIndex(id => id !== REST && ++k === cur); }
-  const opts = id => `<option value="${REST}" ${id === REST ? 'selected' : ''}>😴 Repos</option>` + state.programs.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  const opts = id => `<option value="${REST}" ${id === REST ? 'selected' : ''}>— Repos —</option>` + state.programs.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   const nSess = full.filter(id => id !== REST).length, nRest = full.length - nSess;
   return `<span class="label">🔁 Mon cycle ${helpLink('planning')}</span>
     <div class="card plan">
