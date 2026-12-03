@@ -1394,3 +1394,4 @@ body.wr-open { overflow: hidden; }
 .se-set { display: grid; grid-template-columns: 28px 1fr 1fr 0.8fr 36px; gap: 6px; align-items: center; margin-top: 6px; }
 .se-set .sn { text-align: center; color: var(--muted); font-weight: 700; }
 .se-set .fld input { font-size: 16px; }
+.equip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 13px; } .equip .chip { padding: 5px 10px; font-size: 13px; }
