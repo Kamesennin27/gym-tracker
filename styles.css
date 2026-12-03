@@ -28,8 +28,11 @@ body {
   font: 17px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 24px);
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   overscroll-behavior-y: none;
+  overflow-x: clip;   /* rien ne doit élargir la page (animations comprises) : sinon iOS garde un zoom après rotation */
 }
+html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
 body.has-timer { padding-bottom: calc(var(--tabbar-h) + var(--timer-h) + var(--safe-b) + 24px); }
 
 button, input { font: inherit; color: inherit; }

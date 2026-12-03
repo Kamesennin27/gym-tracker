@@ -146,6 +146,10 @@ function releaseWakeLock() { try { if (wakeLock) wakeLock.release(); } catch (e)
    ========================================================= */
 const TITLES = { seance: 'Séance', programmes: 'Programmes', progres: 'Progrès', amis: 'Amis', poids: 'Corps', reglages: 'Réglages', guide: 'Mode d\'emploi', coachia: 'Coach IA' };
 
+// Rotation : iOS peut garder un décalage ou une mise en page « paysage » au retour en portrait.
+let _rotT = null;
+window.addEventListener('orientationchange', () => { clearTimeout(_rotT); _rotT = setTimeout(() => { window.scrollTo(0, window.scrollY); document.documentElement.scrollLeft = 0; render(); }, 350); });
+window.addEventListener('resize', () => { clearTimeout(_rotT); _rotT = setTimeout(() => { if (document.documentElement.scrollLeft) document.documentElement.scrollLeft = 0; }, 250); });
 function render() {
   $('#title').textContent = state.active && ui.tab === 'seance' ? 'Séance en cours' : TITLES[ui.tab];
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.tab));
