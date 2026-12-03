@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.44.0';
+const APP_VERSION = '0.45.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -158,7 +158,7 @@ let state = load();
 if (!state.profile.id) state.profile.id = uid();
 
 /* ---------- Thème de couleur ---------- */
-const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)']];
+const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)'], ['kawaii', 'Kawaii', '#ff6fae', 'linear-gradient(135deg, #ffb3d4 50%, #ff4f9a 50%)']];
 // page d'installation d'un thème (noel.html…) : thème choisi d'office sur une app neuve
 if (window.FORCE_THEME && (FRESH || !state.settings.theme)) { state.settings.theme = window.FORCE_THEME; save(); }
 /** Après une restauration : l'app installée depuis une page de thème garde ce thème. */
@@ -169,15 +169,18 @@ try {
   if (qt && THEMES.some(x => x[0] === qt)) { state.settings.theme = qt; save(); }
 } catch (e) { /* rien */ }
 /** Neige qui tombe (thème Noël) : légère, ne bloque aucun geste. */
-function snow(on) {
+/** Particules d'ambiance : 'snow' (Noël), 'hearts' (Kawaii) ou rien. */
+function snow(kind) {
   let el = document.querySelector('.snow');
-  if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (el) el.remove(); return; }
+  if (el && el.dataset.kind !== kind) { el.remove(); el = null; }
+  if (!kind || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (el) el.remove(); return; }
   if (el || !document.body) return;
+  const H = kind === 'hearts';
   el = document.createElement('div');
-  el.className = 'snow'; el.setAttribute('aria-hidden', 'true');
-  for (let i = 0; i < 36; i++) {
-    const f = document.createElement('i'), s = 2 + Math.random() * 4;
-    f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${(9 + Math.random() * 12).toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s`;
+  el.className = H ? 'snow hearts' : 'snow'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < (H ? 16 : 36); i++) {
+    const f = document.createElement('i'), s = H ? 8 + Math.random() * 9 : 2 + Math.random() * 4;
+    f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${((H ? 14 : 9) + Math.random() * 12).toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s`;
     el.appendChild(f);
   }
   document.body.appendChild(el);
@@ -186,7 +189,7 @@ function applyTheme() {
   const t = THEMES.find(x => x[0] === state.settings.theme) || THEMES[0];
   document.documentElement.dataset.theme = t[0];
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
-  snow(t[0] === 'noel' && state.settings.snow !== false);
+  snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : null);
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = t[0] === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${t[0]}.png`;
   // écrans de démarrage assortis (pris en compte par l'iPhone à l'ajout sur l'écran d'accueil)
@@ -194,7 +197,7 @@ function applyTheme() {
     l.href = l.getAttribute('href').replace(/splash-(\d+x\d+)(-[a-z]+)?\.png/, `splash-$1${t[0] === 'vert' ? '' : '-' + t[0]}.png`);
   });
   const logo = document.querySelector('.top-logo');
-  if (logo) logo.src = t[0] === 'noel' ? 'icons/icon-192-noel.png' : 'icons/icon-192.png';   // bonnets de Noël
+  if (logo) logo.src = t[0] === 'noel' || t[0] === 'kawaii' ? `icons/icon-192-${t[0]}.png` : 'icons/icon-192.png';   // bonnets / nœuds
 }
 applyTheme();
 
