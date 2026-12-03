@@ -654,6 +654,7 @@ function viewEditor(p) {
 
 /* ---------- Progrès ---------- */
 function viewProgres() {
+  if (ui.sessEdit) return viewSessEdit();
   const seg = `<div class="seg seg4">
       <button class="${ui.progMode === 'vue' ? 'on' : ''}" data-action="prog-mode" data-m="vue">Vue</button>
       <button class="${ui.progMode === 'seances' ? 'on' : ''}" data-action="prog-mode" data-m="seances">Séances</button>
@@ -846,7 +847,7 @@ function sessionCard(s, compact) {
       ${compact ? '' : `<span class="muted">${open ? '▴' : '▾'}</span>`}
     </button>
     ${open ? `<div class="hist-body">${s.exercises.map(e => `<div class="hist-ex" data-action="open-ex" data-name="${esc(e.name)}"><div>${esc(e.name)} <span class="muted">›</span></div><div class="muted">${setsStr(e.sets)}</div></div>`).join('')}
-      ${compact ? '' : `<button class="btn small ghost danger" data-action="del-session" data-id="${s.id}">Supprimer cette séance</button>`}</div>` : ''}
+      ${compact ? '' : `<div class="row" style="margin:8px 0 0"><button class="btn small" data-action="se-open" data-id="${s.id}" style="flex:1">Modifier</button><button class="btn small ghost danger" data-action="del-session" data-id="${s.id}" style="flex:1">Supprimer</button></div>`}</div>` : ''}
   </div>`;
 }
 

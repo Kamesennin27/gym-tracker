@@ -1384,3 +1384,13 @@ body.wr-open { overflow: hidden; }
 .ex-quick-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .ex-quick-acts .muted { width: 100%; font-size: 13px; } .ex-quick-acts .btn { margin: 0; flex: 1; }
 .ex-acts .btn, .ex-acts2 .btn, .ex-quick-acts .btn { white-space: nowrap; font-size: 14px; padding-left: 6px; padding-right: 6px; }
+
+/* Modifier une séance */
+.se-l { display: block; font-size: 13px; color: var(--muted); } .se-l .txt, .se-l .fld { margin-top: 4px; }
+.se-head { display: grid; gap: 10px; }
+.se-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.se-row .fld input { min-width: 40px; }
+.se-ex .ex-head { gap: 8px; } .se-exname { font-weight: 700; font-size: 16px; }
+.se-set { display: grid; grid-template-columns: 28px 1fr 1fr 0.8fr 36px; gap: 6px; align-items: center; margin-top: 6px; }
+.se-set .sn { text-align: center; color: var(--muted); font-weight: 700; }
+.se-set .fld input { font-size: 16px; }
