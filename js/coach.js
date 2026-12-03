@@ -101,6 +101,21 @@ function presetFor(name, isMain) {
 const perWeekKey = () => JSON.stringify([state.plan, state.sessions.length, todayISO(), state.programs.map(p => p.exercises.map(x => x.name))]);
 const REST = '__rest';
 /** Cycle complet (séances + repos) tel que l'utilisateur l'a écrit. */
+/** Cycle qui respecte « g séances par semaine » : semaines types avec repos bien répartis,
+ *  répétées jusqu'à retomber sur la 1re séance (ex. 3 séances à 4/semaine → 3 semaines). */
+const WEEK_PATTERNS = { 1: [1, 0, 0, 0, 0, 0, 0], 2: [1, 0, 0, 1, 0, 0, 0], 3: [1, 0, 1, 0, 1, 0, 0], 4: [1, 1, 0, 1, 1, 0, 0], 5: [1, 1, 0, 1, 1, 1, 0], 6: [1, 1, 1, 0, 1, 1, 1], 7: [1, 1, 1, 1, 1, 1, 1] };
+function cycleForGoal(ids, g) {
+  if (!ids.length) return [];
+  g = Math.max(1, Math.min(7, Math.round(g || 4)));
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a), weeks = ids.length / gcd(ids.length, g), out = [];
+  let k = 0;
+  for (let w = 0; w < weeks; w++) WEEK_PATTERNS[g].forEach(x => out.push(x ? ids[k++ % ids.length] : REST));
+  if (out.length <= 21) return out;   // lisible : on garde les semaines types
+  // sinon : un cycle court où les séances sont réparties au mieux
+  const L = Math.max(ids.length, Math.round(ids.length * 7 / g)), c = Array(L).fill(REST);
+  ids.forEach((id, i) => { c[Math.round(i * L / ids.length)] = id; });
+  return c;
+}
 const fullCycle = () => ((state.plan && state.plan.cycle) || []).filter(id => id === REST || state.programs.some(p => p.id === id));
 /** Séances du cycle seulement (sans les repos). */
 const planCycle = () => fullCycle().filter(id => id !== REST);
@@ -343,7 +358,18 @@ function usesPlates(name) {
   const m = meta(name);
   return m.plates != null ? m.plates : BARBELL_RE.test(name) && !/halt[eè]re|machine|poulie|smith|guid[ée]e/i.test(name);
 }
-const stepFor = () => state.settings.increment || 2.5;
+/** Matériel d'un exercice : choix de l'utilisateur, sinon déduit du nom. */
+function equipKind(name) {
+  const e = meta(name).equip;
+  if (e) return e;
+  const k = keyEx(name);
+  if (/machine|poulie|smith|guide|presse|cable/.test(k)) return /poulie|cable/.test(k) ? 'poulie' : 'machine';
+  if (/barre|ez/.test(k)) return 'barre';
+  if (/haltere|kettlebell|goblet|fente|marteau|oiseau|shrug|pull over|^curl bicep$|^curl$|^elevation laterale$|^ecarte$|^rowing un bras$/.test(k)) return 'halteres';
+  return null;
+}
+/** Pas de charge : haltères de 1 en 1 sous 10 kg puis de 2 en 2 ; sinon le réglage (2,5 kg par défaut). */
+const stepFor = (name, w) => (name && equipKind(name) === 'halteres' ? (w != null && w < 10 ? 1 : 2) : state.settings.increment || 2.5);
 
 function platesFor(w) {
   const { bar, plates } = state.settings;
@@ -377,11 +403,37 @@ function plateauOf(name, H = exHistory(name)) {
  *  - calc    : reps trop éloignées de l'objectif → charge calculée depuis le 1RM estimé
  *  - new / bw: première fois / poids du corps
  */
+/** Première fois sur un exercice : 1RM estimé depuis un mouvement proche déjà fait,
+ *  sinon depuis le repère « débutant » et le poids de corps. Volontairement prudent. */
+const EQ_F = { barre: 1, machine: 1, poulie: 0.9, halteres: 0.42 };
+function startEstimate(name) {
+  const fam = moveFamily(name), kT = equipKind(name), inc = /incline/.test(keyEx(name));
+  if (fam) {
+    const src = allExerciseNames().filter(n => keyEx(n) !== keyEx(name) && moveFamily(n) === fam && muscleOf(n) === muscleOf(name))
+      .map(n => ({ n, H: exHistory(n) })).filter(x => x.H.length && x.H.some(h => h.top)).sort((a, b) => b.H.length - a.H.length)[0];
+    if (src) {
+      let e = currentE1RM(src.n, src.H) * (EQ_F[kT] || 1) / (EQ_F[equipKind(src.n)] || 1);
+      const incS = /incline/.test(keyEx(src.n));
+      if (inc && !incS) e *= 0.85; else if (!inc && incS) e /= 0.85;
+      if (UNI_RE.test(name) && !UNI_RE.test(src.n) && kT !== 'halteres') e /= 2;
+      return { e1: e, from: src.n };
+    }
+  }
+  const S = standardFor(name), bw = bodyweightNow();
+  if (S && !S.approx && !S.st.iso && bw) return { e1: S.st[state.profile.sex === 'F' ? 'F' : 'H'][1] * 0.9 * bw / S.factor, from: null };   // repère « novice », polyarticulaires seulement
+  return null;
+}
 function prescribe(name, rr, nSets) {
-  const g = { ...goal(), rpe: targetRPE() }, rir = 10 - g.rpe, step = stepFor();
+  const g = { ...goal(), rpe: targetRPE() }, rir = 10 - g.rpe, step = stepFor(name);
   rr = rr || parseReps(presetFor(name, false).reps);
   const H = exHistory(name);
   if (!H.length) {
+    const est = startEstimate(name);
+    if (est && est.e1 > 0) {
+      const st = stepFor(name), w = Math.max(st, floorTo(loadFor(est.e1, rr.max + rir) * 0.95, st));
+      if (w > 0) return { kind: 'new', w, reps: rr.max,
+        why: `Première fois : ${fmt(w)} kg × ${rr.max} ${est.from ? `estimé d'après ton ${est.from}` : 'estimé d\'après ton poids de corps'}. Ajuste après la 1re série si c'est trop facile ou trop dur : le coach calibrera la suite.` };
+    }
     return { kind: 'new', w: null, reps: rr.max,
       why: `Première fois : prends une charge pour ${rr.max} reps en gardant ${rirTxt(rir)} en réserve (RPE ${fmt(g.rpe)}). Note le RPE, le coach calibrera la suite.` };
   }
@@ -405,8 +457,8 @@ function prescribe(name, rr, nSets) {
   const enough = sets.length >= Math.min(nSets || 1, 10);
   if (enough && sets.every(s => (s.r || 0) >= rr.max)) {
     const easy = work.every(s => s.rpe && s.rpe <= g.rpe - 1.5);
-    const inc = easy ? step * 2 : step;
-    return { kind: 'up', w: last.top + inc, reps: rr.min,
+    const st = stepFor(name, last.top), inc = easy ? st * 2 : st;
+    return { kind: 'up', w: round(last.top + inc, st), reps: rr.min,
       why: `${rr.max} reps sur toutes les séries${easy ? ' et RPE bas' : ''} → +${fmt(inc)} kg, retour à ${rr.min} reps.` };
   }
   const failed = work.some(s => (s.r || 0) < rr.min);
@@ -455,7 +507,7 @@ function autoregulate(ex, s) {
   if (c && c.deload) return null;
   const diff = s.rpe - targetRPE();
   if (Math.abs(diff) < 1 || !s.w) return null;
-  const nw = round(s.w * (1 - 0.03 * diff), stepFor());
+  const nw = round(s.w * (1 - 0.03 * diff), stepFor(ex.name, s.w));
   if (nw === s.w || nw <= 0) return null;
   let changed = false;
   ex.sets.forEach(x => { if (!x.done && x.w === s.w) { x.w = nw; changed = true; } });
@@ -617,12 +669,26 @@ function checkBadges(silent) {
 const badgeById = id => BADGES.find(b => b[0] === id);
 
 /* ---------- Remplacements ---------- */
-function alternatives(name) {
-  const m = muscleOf(name), k = keyEx(name), set = new Map();
+/** Famille de mouvement (pour proposer des remplaçants vraiment équivalents). */
+const MOVE_FAMILIES = [
+  ['leg-curl', /leg curl|curl (jambe|ischio|allonge|assis)|nordic/], ['leg-ext', /leg extension|extension (jambe|quadri)/],
+  ['tirage-h', /rowing|tirage horizontal|t ?bar|seal row|tirage assis/], ['tirage-v', /traction|tirage vertical|pull ?down|chin|tirage poitrine|tirage nuque/],
+  ['charniere', /souleve|deadlift|rdl|good morning|hip thrust|pont fessier|extension lombaire|hyperextension/],
+  ['pousse-v', /militaire|developpe epaule|shoulder press|arnold|press epaule/],
+  ['pousse-h', /developpe couche|developpe incline|developpe decline|incline|chest press|pompe|dips|developpe machine|presse pectoraux/],
+  ['squat', /squat|presse|fente|hack|pendulum|leg press|split|step up/],
+  ['ecarte', /ecarte|pec deck|butterfly|cross ?over/], ['lateral', /elevation laterale|laterale/], ['arriere', /oiseau|arriere epaule|face pull|reverse fly/],
+  ['curl', /curl/], ['triceps', /triceps|barre au front|kickback|skull/], ['mollet', /mollet|calf/], ['abdos', /crunch|gainage|releve|abdo|planche|roue/],
+];
+const moveFamily = name => { const k = keyEx(name); const f = MOVE_FAMILIES.find(([, re]) => re.test(k)); return f ? f[0] : null; };
+function alternatives(name, exclude = []) {
+  const m = muscleOf(name), k = keyEx(name), set = new Map(), fam = moveFamily(name);
   (LIBRARY[m] || []).forEach(n => set.set(keyEx(n), n));
   allExerciseNames().forEach(n => { if (muscleOf(n) === m) set.set(keyEx(n), n); });
-  set.delete(k);
+  set.delete(k); exclude.forEach(n => set.delete(keyEx(n)));
   const comp = isCompound(name);
-  const score = x => (isCompound(x.name) === comp ? 2 : 0) + (x.last ? 1 : 0);
-  return [...set.values()].map(n => ({ name: n, last: lastPerf(n) })).sort((a, b) => score(b) - score(a));
+  const score = x => (fam && x.fam === fam ? 4 : 0) + (isCompound(x.name) === comp ? 2 : 0) + (x.last ? 1 : 0);
+  return [...set.values()].map(n => ({ name: n, fam: moveFamily(n), last: lastPerf(n) }))
+    .filter(x => !fam || !x.fam || x.fam === fam || !comp)   // un rowing ne propose pas un soulevé de terre
+    .sort((a, b) => score(b) - score(a));
 }

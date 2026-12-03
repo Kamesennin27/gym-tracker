@@ -140,7 +140,6 @@ function viewAmis() {
         <div style="flex:1;min-width:0">
           <input class="txt" data-profile="name" value="${esc(state.profile.name)}" placeholder="Ton pseudo" maxlength="24">
           <div class="muted" style="margin-top:4px">${GOALS[goalKey()].icon} ${GOALS[goalKey()].label} · ${plural(st.n, 'séance')} sur 30 j</div>
-          <div class="sex-pick"><button class="${(state.profile.sex || 'H') === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Homme</button><button class="${state.profile.sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Femme</button></div>
         </div>
       </div>
       ${ui.emojiPick ? `<div class="av-grid">${AVATARS.map(id => `<button class="${state.profile.avatar === id ? 'on' : ''}" data-action="set-avatar" data-a="${id}">${avatarImg(id)}</button>`).join('')}</div>

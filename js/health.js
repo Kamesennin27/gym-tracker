@@ -38,7 +38,7 @@ function painAlternatives(name) {
 function applyPain(presc, name, nSets) {
   const pn = painFor(name);
   if (!pn) return nSets;
-  const zone = pn.m.toLowerCase(), step = stepFor();
+  const zone = pn.m.toLowerCase(), step = stepFor(name);
   if (pn.lvl === 1) {
     if (presc.w != null) presc.w = Math.max(step, floorTo(presc.w * 0.8, step));
     presc.kind = 'pain';
@@ -193,7 +193,7 @@ function liveMuscleCard() {
   const color = (v, m) => (v > 0 ? `rgba(${rgb},${(0.35 + 0.65 * Math.min(1, v / 6)).toFixed(2)})` : plan[m] ? '#33403a' : '#46524b');
   const opts = { color, action: 'live-muscle' };
   const rows = Object.keys(plan).filter(m => plan[m] >= 1).sort((x, y) => plan[y] - plan[x]);
-  if (ui.liveMap === false) return `<button class="card live-map-mini" data-action="live-map">${ic('person')} Muscles du jour : ${rows.map(m => `${m} <b>${fmt(Math.round(done[m] * 10) / 10)}</b>`).join(' · ')} <span class="muted">▾</span></button>`;
+  if (ui.liveMap !== true) return `<button class="card live-map-mini" data-action="live-map">${ic('person')} Muscles du jour : ${rows.map(m => `${m} <b>${fmt(Math.round(done[m] * 10) / 10)}</b>`).join(' · ')} <span class="muted">▾</span></button>`;
   return `<div class="card live-map">
     <div class="ex-head"><b>Muscles du jour</b><button class="link" data-action="live-map">Réduire ▴</button></div>
     <div class="live-map-row">
@@ -207,7 +207,7 @@ function liveMuscleCard() {
   </div>`;
 }
 Object.assign(actions, {
-  'live-map'() { ui.liveMap = ui.liveMap === false; render(); },
+  'live-map'() { ui.liveMap = ui.liveMap !== true; render(); },
   'live-muscle'(d) {
     const { done, plan } = sessionMuscleSets();
     const v = done[d.m] || 0, p = plan[d.m] || 0;

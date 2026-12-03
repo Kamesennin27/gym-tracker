@@ -1386,7 +1386,7 @@ body.wr-open { overflow: hidden; }
 .fp-card .ex-head b { font-size: 17px; } .fp-card .btn { margin: 0; }
 
 /* Séance : actions d'exercice plus accessibles */
-.ex-opt { border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; }
+.ex-opt { border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 999px; width: 38px; height: 34px; padding: 0; font: inherit; font-size: 20px; font-weight: 800; line-height: 1; flex: none; white-space: nowrap; }
 .ex-opt.on { border-color: var(--accent); color: var(--accent); }
 .ex-acts { margin-bottom: 0; } .ex-acts .btn { flex: 1; } .ex-acts2 { margin-top: 6px; } .ex-acts2 .btn { flex: 1; }
 .ex-quick-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
@@ -1515,3 +1515,22 @@ body.wr-open { overflow: hidden; }
 :root[data-theme="kawaii"] .balance::after { background-image: url("img/kawaii/tape.webp"); top: 8px; bottom: auto; width: 46px; }
 :root[data-theme="kawaii"] .empty::after { background-image: url("img/kawaii/sakura.webp"); }
 :root[data-theme="kawaii"] .ghost-card::after { background-image: url("img/kawaii/kettlebell.webp"); }
+.cyc-fix { display: grid; gap: 8px; margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(251, 191, 36, .08); border: 1px solid rgba(251, 191, 36, .25); font-size: 13px; }
+.shake { animation: shake .4s; border-color: var(--danger) !important; }
+@keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.sh-btns { display: flex; align-items: center; gap: 8px; flex: none; }
+.sh-btns .btn { margin: 0; }
+.sh-quit { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card2); color: var(--muted); font-size: 16px; font-weight: 700; }
+.btn.prog.rec { border: 1px solid var(--accent); box-shadow: 0 0 0 1px rgba(var(--accent-rgb), .35), 0 0 18px rgba(var(--accent-rgb), .12); }
+.ob-rec { display: block; color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .02em; margin-bottom: 2px; }
+/* Accueil : pas d'onglets ni de raccourcis tant que le profil n'est pas créé */
+html.onboarding .tabbar, html.onboarding .topbar button { display: none; }
+html.onboarding body { padding-bottom: calc(var(--safe-b) + 24px); }
+.sum-cmp { margin: 12px 0 0; background: var(--card2); border-radius: 12px; padding: 4px 12px; }
+.sc-row { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.sc-row:last-child { border-bottom: 0; }
+.sc-n { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-row .muted { grid-column: 1; font-size: 13px; }
+.sc-d { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 800; font-size: 14px; color: var(--muted); }
+.sc-d.p { color: var(--accent); } .sc-d.m { color: #fca5a5; }
+.coach-word { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(var(--accent-rgb), .08); font-size: 14px; line-height: 1.45; }

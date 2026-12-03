@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.46.0';
+const APP_VERSION = '0.47.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -78,7 +78,14 @@ const loadFor = (oneRM, reps) => oneRM / (1 + reps / 30);
 const setStr = s => (s.t === 'drop' ? '↘' : s.t === 'rp' ? 'RP ' : '') + (s.w ? `${fmt(s.w)}×${s.r ?? '?'}` : `${s.r ?? '?'} reps`) + (s.rpe ? `@${fmt(s.rpe)}` : '') + (s.pr ? ' 🏆' : '');
 const setsStr = sets => sets.map(setStr).join(' · ');
 const volumeOf = sets => sum(sets.map(s => (s.w || 0) * (s.r || 0)));
-const sessionVolume = s => sum(s.exercises.map(e => volumeOf(e.sets)));
+/** Volume d'un exercice : tractions, dips et pompes comptent aussi le poids du corps (pompes ≈ 65 %). */
+const BW_VOL_RE = /traction|pull-?up|chin-?up|\bdips?\b(?!.*(machine|assis))|\bpompes?\b|push-?up/i;
+function exVolume(e) {
+  if (!BW_VOL_RE.test(e.name) || typeof bodyweightNow !== 'function') return volumeOf(e.sets);
+  const bw = bodyweightNow() || 0, f = /pompe|push/i.test(e.name) ? 0.65 : 1;
+  return sum(e.sets.map(s => (bw * f + (s.w || 0)) * (s.r || 0)));
+}
+const sessionVolume = s => sum(s.exercises.map(exVolume));
 const sessionSets = s => sum(s.exercises.map(e => e.sets.length));
 const sessionPRs = s => sum(s.exercises.map(e => e.sets.filter(x => x.pr).length));
 

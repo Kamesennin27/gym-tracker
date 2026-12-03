@@ -39,7 +39,12 @@ function guideSections() {
         <li><b>Encadré vert 🎯</b> : la charge et les reps du jour, déjà pré-remplies dans les séries.</li>
         <li><b>Série surlignée en vert</b> = celle à faire. Après ✓, l'app défile toute seule vers la suivante.</li>
         <li><b>Gestes</b> : glisse une série vers la <b>droite pour la valider</b>, vers la <b>gauche pour la supprimer</b> (avec Annuler).</li>
-        <li><b>Stats en direct</b> sous la barre de progression : volume soulevé, heure de fin estimée, records du jour.</li>
+        <li><b>Stats en direct</b> sous la barre de progression : volume soulevé (tractions, dips et pompes comptent ton poids de corps), heure de fin estimée et minutes restantes, records du jour.</li>
+        <li><b>Saisie rapide</b> : la charge et les reps que tu tapes sur une série se recopient sur les séries suivantes. Si c'est la même chose, un seul appui sur ✓ suffit.</li>
+        <li><b>Première fois sur un exercice</b> : le coach propose une charge de départ estimée d'après un mouvement proche que tu fais déjà (ou ton poids de corps). Ajuste après la 1re série si besoin.</li>
+        <li><b>Reprise après une pause</b> : après 10 jours sans un exercice, la charge baisse de 10 à 20 % selon la durée de la pause, puis remonte vite.</li>
+        <li><b>Haltères</b> : les charges vont de 1 en 1 kg sous 10 kg, puis de 2 en 2 kg. Barres et machines suivent ton incrément (Réglages).</li>
+        <li><b>Abandonner</b> une séance : bouton ✕ à côté de « Terminer ».</li>
         <li><b>Historique express</b> : touche le nom d'un exercice pour voir ta courbe et tes 5 dernières séances.</li>
         <li><b>Boutons − / +</b> sous la série à faire : ±${fmt(state.settings.increment || 2.5)} kg ou ±1 rep sans ouvrir le clavier. Les séries suivantes identiques suivent automatiquement.</li>
         <li><b>🎯 Mode focus</b> : une seule série à l'écran, chiffres géants et gros boutons. Parfait téléphone posé sur le banc. L'app passe toute seule à la série et à l'exercice suivants.</li>
@@ -88,6 +93,8 @@ function guideSections() {
       <p>Dans <b>Programmes → Mon cycle</b>, écris ton cycle jour par jour : tes séances <b>et tes jours de repos</b> (bouton « + 😴 Repos »).</p>
       <p class="ex-box">Pec/triceps → Dos/biceps → 😴 → Épaules/bras → Jambes → 😴 → on recommence</p>
       <p><b>📋 Mon ordre</b> (par défaut) : l'app suit ton cycle à la lettre, un jour = une étape.</p>
+      <p>Ton cycle ne colle pas à ton objectif de séances par semaine ? Un bouton « Placer les repos » apparaît et répartit les jours de repos pour toi.</p>
+      <p><b>📅 Rappels</b> : « Ajouter mes séances au Calendrier » crée les 4 prochaines semaines dans le Calendrier de l'iPhone, avec une alerte 30 min avant. Refais-le si tu changes ton cycle.</p>
       <ul>
         <li><b>Séance ratée</b> : elle glisse au lendemain et toute la suite se décale. Un repos prévu passe normalement.</li>
         <li><b>Séance faite dans un autre ordre</b> : l'app repart de l'étape qui suit celle que tu as faite.</li>

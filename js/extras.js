@@ -284,12 +284,12 @@ document.addEventListener('touchend', () => {
    ========================================================= */
 function liveStats() {
   const a = state.active;
-  const vol = sum(a.exercises.map(e => volumeOf(e.sets.filter(s => s.done))));
+  const vol = sum(a.exercises.map(e => exVolume({ name: e.name, sets: e.sets.filter(s => s.done) })));
   const left = sum(a.exercises.map(e => e.sets.filter(s => !s.done).length * ((e.rest || state.settings.defaultRest) + 45)));
   const end = new Date(Date.now() + left * 1000);
   return `<div class="live-stats">
     <div><b>${fmtK(vol)}</b><span>soulevés</span></div>
-    <div><b>${left ? end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '✓'}</b><span>${left ? 'fin estimée' : 'terminé'}</span></div>
+    <div><b>${left ? end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h') : '✓'}</b><span>${left ? `encore ${Math.max(1, Math.round((end - Date.now()) / 6e4))} min` : 'terminé'}</span></div>
     <div><b>${sum(a.exercises.map(e => e.sets.filter(s => s.pr).length))}</b><span>records</span></div>
   </div>`;
 }
@@ -319,5 +319,50 @@ Object.assign(actions, {
     const R = recoveryLevels(), hh = R.hits[d.m].reduce((a, x) => ((x.t + x.T) > (a.t + a.T) ? x : a));
     const dd = today() - dayN(isoOf(hh.t));
     toast(`${d.m} · ${Math.round(v * 100)} % · ${hh.by} ${dd === 0 ? "aujourd'hui" : dd === 1 ? 'hier' : fmtDate(hh.t, { weekday: 'long' })} (${String(Math.round(hh.load * 10) / 10).replace('.', ',')} séries · ${Math.round(hh.T / 3600e3)} h de récup) · ${readyIn(last, d.m)}`, 4500);
+  },
+});
+
+/* =========================================================
+   Rappels de séance : export des 4 prochaines semaines vers le
+   Calendrier (fichier .ics avec alarme). Une web app ne peut pas
+   programmer de notification seule sur iPhone, le Calendrier si.
+   ========================================================= */
+function icsEsc(t) { return String(t).replace(/[\;,]/g, m => '\\' + m).replace(/\n/g, '\\n'); }
+function buildIcs(hhmm, durMin = 60) {
+  const P = projection(28), [h, m] = hhmm.split(':').map(Number), pad = n => String(n).padStart(2, '0');
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gym Tracker//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  let n = 0;
+  P.forEach((pid, iso) => {
+    if (pid === 'rest' || iso < todayISO()) return;
+    const p = state.programs.find(x => x.id === pid); if (!p) return;
+    const d = iso.replace(/-/g, ''), st = `${d}T${pad(h)}${pad(m)}00`;
+    const end = new Date(`${iso}T${pad(h)}:${pad(m)}:00`); end.setMinutes(end.getMinutes() + durMin);
+    const en = `${end.getFullYear()}${pad(end.getMonth() + 1)}${pad(end.getDate())}T${pad(end.getHours())}${pad(end.getMinutes())}00`;
+    lines.push('BEGIN:VEVENT', `UID:gt-${d}-${pid}@gym-tracker`, `DTSTAMP:${stamp}`, `DTSTART:${st}`, `DTEND:${en}`,
+      `SUMMARY:${icsEsc('🏋️ ' + p.name)}`, `DESCRIPTION:${icsEsc(p.exercises.map(e => e.name).join(', '))}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc('Séance ' + p.name + ' dans 30 min')}`, 'TRIGGER:-PT30M', 'END:VALARM', 'END:VEVENT');
+    n++;
+  });
+  lines.push('END:VCALENDAR');
+  return { text: lines.join('\r\n'), n };
+}
+Object.assign(actions, {
+  async 'cal-export'() {
+    const v = await askPrompt('À quelle heure tu t\'entraînes d\'habitude ? (ex. 18:30)', state.settings.remindAt || '18:30');
+    if (!v) return;
+    const mm = String(v).trim().match(/^(\d{1,2})[:hH.]?(\d{2})?$/);
+    if (!mm || +mm[1] > 23 || +(mm[2] || 0) > 59) { toast('Heure au format 18:30'); return; }
+    const hhmm = `${mm[1].padStart(2, '0')}:${mm[2] || '00'}`;
+    state.settings.remindAt = hhmm; save();
+    const { text, n } = buildIcs(hhmm);
+    if (!n) { toast('Aucune séance prévue dans les 4 prochaines semaines'); return; }
+    const file = new File([text], 'seances-gym-tracker.ics', { type: 'text/calendar' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: 'Mes séances' }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    toast(`${plural(n, 'séance')} prête${n > 1 ? 's' : ''} à ajouter au Calendrier`, 3000);
   },
 });

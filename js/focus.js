@@ -47,7 +47,7 @@ function viewFocus() {
     const P = ex.presc;
     if (P && si === 0) h += `<div class="focus-coach">${coachBox(P)}</div>`;
     if (s.t) h += `<div class="focus-type">${s.t === 'drop' ? '↘ Série dégressive : enchaîne sans repos' : '⏸ Rest-pause : 15-20 s de pause, puis max de reps'}</div>`;
-    h += bigCtl(ei, si, 'w', s.w, 'kg', `${fmt(stepFor())} kg`);
+    h += bigCtl(ei, si, 'w', s.w, 'kg', `${fmt(stepFor(ex.name, s.w))} kg`);
     h += bigCtl(ei, si, 'r', s.r, 'reps', '1');
     if (plates && s.w) h += `<div class="focus-plates">${plateSVG(s.w, true)}<div class="muted">Par côté : <b>${platesStr(s.w)}</b></div></div>`;
     h += `<button class="btn primary focus-go" data-action="toggle-set" data-ei="${ei}" data-si="${si}">✓ Série ${si + 1} faite</button>`;

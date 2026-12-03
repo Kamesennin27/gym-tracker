@@ -57,7 +57,8 @@ function viewOnboardingSteps() {
   return `<div class="card onboard ob">${obDots(i)}
       <h2>Ton programme</h2>
       <p class="muted">Choisis une base, tu pourras tout modifier ensuite.</p>
-      ${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="ob-seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc} · ${t.progs.map(p => p[0]).join(', ')}</span></button>`).join('')}
+      ${(() => { const g = state.settings.weeklyGoal || 4, rec = g <= 3 ? 'fb' : g === 4 ? 'ul' : 'ppl';
+        return Object.entries(TEMPLATES).sort(([a], [b]) => (b === rec) - (a === rec)).map(([k, t]) => `<button class="btn prog${k === rec ? ' rec' : ''}" data-action="ob-seed" data-t="${k}">${k === rec ? `<span class="ob-rec">★ Recommandé pour ${g} séances / semaine</span>` : ''}<span class="prog-name">${t.label}</span><span class="muted">${t.desc} · ${t.progs.map(p => p[0]).join(', ')}</span></button>`).join(''); })()}
       <button class="btn" data-action="ob-ai">${ic('sparkles')} Le faire créer par l'IA</button>
       <button class="btn ghost" data-action="ob-own">Je crée mon propre programme</button>
       <div class="ob-nav"><button class="btn ghost" data-action="ob-step" data-d="-1">Retour</button></div></div>`;
@@ -66,7 +67,7 @@ function viewOnboardingSteps() {
 /** Enregistre ce qui a été saisi sur l'étape en cours. */
 function obSave() {
   const i = ui.obStep || 0, v = id => ($('#' + id) || {}).value;
-  if (i === 1) { const n = (v('ob-name') || '').trim(); if (n) state.profile.name = n.slice(0, 24); }
+  if (i === 1) { const n = (v('ob-name') || '').trim(); if (n) state.profile.name = n.slice(0, 24); if (!state.profile.sex) state.profile.sex = 'H'; }
   if (i === 2) {
     const kg = num(v('ob-kg')), h = num(v('ob-h'));
     if (kg && kg > 30 && kg < 300) {
@@ -76,10 +77,10 @@ function obSave() {
   }
   save();
 }
-/** Fin de l'accueil : cycle de base (séances + 1 repos) puis visite guidée. */
+/** Fin de l'accueil : cycle calé sur le nombre de séances par semaine, puis visite guidée. */
 function obFinish() {
   if (!(state.plan && state.plan.cycle && state.plan.cycle.length) && state.programs.length) {
-    state.plan = { ...(state.plan || {}), mode: 'ordre', cycle: [...state.programs.map(p => p.id), REST], anchor: { i: 0, at: Date.now() } };
+    state.plan = { ...(state.plan || {}), mode: 'ordre', cycle: cycleForGoal(state.programs.map(p => p.id), state.settings.weeklyGoal || 4), anchor: { i: 0, at: Date.now() } };
   }
   ui.obStep = 0; ui.tab = 'seance'; save(); render(); window.scrollTo(0, 0);
 }
@@ -139,6 +140,9 @@ Object.assign(actions, {
   'ob-step'(d) {
     if (!ui.obStep && +d.d > 0 && state.tourDone == null) state.tourDone = false;   // nouvel utilisateur : la visite suivra
     if (!d.skip) obSave();
+    if (ui.obStep === 1 && +d.d > 0 && !(state.profile.name || '').trim()) {
+      toast('Choisis un pseudo : c\'est le nom que verront tes amis'); const el = $('#ob-name'); if (el) { el.focus(); el.classList.add('shake'); } return;
+    }
     ui.obStep = Math.max(0, Math.min(OB_STEPS - 1, (ui.obStep || 0) + +d.d));
     render(); window.scrollTo(0, 0);
   },
