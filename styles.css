@@ -1395,3 +1395,12 @@ body.wr-open { overflow: hidden; }
 .se-set .sn { text-align: center; color: var(--muted); font-weight: 700; }
 .se-set .fld input { font-size: 16px; }
 .equip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; font-size: 13px; } .equip .chip { padding: 5px 10px; font-size: 13px; }
+
+/* Cycle menstruel */
+.mc-card { border-color: rgba(244, 114, 182, .35); }
+.mc-bar { position: relative; height: 12px; border-radius: 6px; background: var(--card2); margin: 10px 0 6px; overflow: visible; }
+.mc-bar i { position: absolute; top: 0; bottom: 0; opacity: .75; } .mc-bar i:first-child { border-radius: 6px 0 0 6px; } .mc-bar i:last-of-type { border-radius: 0 6px 6px 0; }
+.mc-bar b { position: absolute; top: 50%; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); background: #fff; box-shadow: 0 0 0 3px var(--bg), 0 0 10px rgba(255, 255, 255, .6); }
+.mc-tip { font-size: 14px; margin: 8px 0 0; color: #d5dbe0; }
+.mc-ins { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; } .mc-ins div { background: var(--card2); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; font-size: 13px; }
+.mc-ins b { white-space: nowrap; }

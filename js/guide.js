@@ -230,6 +230,16 @@ function guideSections() {
         <li><b>Mode démo</b> (⚙︎) : un an de fausses données pour tout explorer. Tes vraies données ne sont pas touchées et tu les retrouves en quittant la démo.</li>
       </ul>
 `],
+    ['cycle', '📅 Cycle menstruel', `
+      <p>Pour les profils « Femme » : active <b>Suivi du cycle menstruel</b> dans ⚙︎ → Profil. Une carte apparaît sur l'accueil.</p>
+      <ul>
+        <li>Touche <b>Mes règles ont commencé</b> le premier jour (ou ajoute des dates passées via <i>Gérer</i>). La durée moyenne de ton cycle est calculée sur tes derniers cycles.</li>
+        <li>La carte affiche le jour du cycle, la phase (règles, folliculaire, ovulation, lutéale), la date estimée des prochaines règles et un conseil d'entraînement.</li>
+        <li><b>Tes tendances</b> : après 3 cycles et assez de séances, l'app compare tes performances selon la phase. Les effets varient beaucoup d'une femme à l'autre.</li>
+        <li><b>Contraception hormonale</b> : l'app suit seulement les règles, sans phases.</li>
+        <li><b>Confidentialité</b> : ces données restent sur ton téléphone, ne sont jamais partagées avec tes amis, et ne vont au Coach IA que si tu l'autorises.</li>
+      </ul>`],
+
     ['tips', '🔥 Progresser au maximum', `
       <ul>
         <li><b>La régularité avant tout</b> : fixe ton objectif de séances par semaine (⚙︎) et garde ta série de semaines 🔥.</li>

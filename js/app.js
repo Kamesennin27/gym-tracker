@@ -289,7 +289,7 @@ function viewSeanceIdle() {
         <div class="goal-foot"><span class="chip" data-action="tab" data-tab="progres">${g.icon} ${g.label}</span>${ws.streak ? `<span class="streak">🔥 ${ws.streak} sem.</span>` : ''}${cycleInfo() ? `<span class="chip">🔄 S${cycleInfo().idx + 1}/${cycleInfo().weeks}</span>` : ''}</div>
       </div>
     </div>`;
-  h += streakCard() + wrappedCard();
+  h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
 
   if (!state.programs.length) {
     h += `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
@@ -1203,7 +1203,10 @@ function viewReglages() {
     <span class="label">Profil</span>
     <div class="card"><div class="setting"><span>Je suis <small class="muted" style="display:block">pour les niveaux de force et les classements relatifs</small></span>
       <div class="sex-pick" style="margin:0"><button class="${(state.profile.sex || 'H') === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Homme</button><button class="${state.profile.sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Femme</button></div></div>
-      <div class="setting"><span>Taille <small class="muted" style="display:block">pour la composition corporelle (Corps → Mensurations)</small></span>${heightForm(true)}</div></div>
+      <div class="setting"><span>Taille <small class="muted" style="display:block">pour la composition corporelle (Corps → Mensurations)</small></span>${heightForm(true)}</div>
+      ${state.profile.sex === 'F' ? `<div class="setting"><span>Suivi du cycle menstruel <small class="muted" style="display:block">phase du jour et conseils sur l'accueil, données gardées sur ton téléphone</small></span><input type="checkbox" data-action="mc-toggle" data-k="on" ${(state.mcycle || {}).on ? 'checked' : ''}></div>
+      ${(state.mcycle || {}).on ? `<div class="setting"><span>Contraception hormonale <small class="muted" style="display:block">suit seulement les règles, sans phases</small></span><input type="checkbox" data-action="mc-toggle" data-k="hormonal" ${(state.mcycle || {}).hormonal ? 'checked' : ''}></div>
+      <div class="setting"><span>Partager la phase avec le Coach IA <small class="muted" style="display:block">désactivé par défaut</small></span><input type="checkbox" data-action="mc-toggle" data-k="ai" ${(state.mcycle || {}).ai ? 'checked' : ''}></div>` : ''}` : ''}</div>
     <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
     <span class="label">Séance</span>
