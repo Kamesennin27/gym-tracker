@@ -1008,7 +1008,7 @@ function viewExDetail(name) {
     h += `<div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}<p class="muted" style="font-size:12px;margin:6px 0 0">Touche la courbe pour lire les valeurs.</p></div>`;
     const SK = standardFor(name), lvlK = SK ? strengthLevel(SK.key, tm * SK.factor, bodyweightNow(), state.profile.sex || 'H') : null;
     if (lvlK) h += `<div class="card lvl-inline"><span class="lvl-badge" style="background:${LEVEL_COLORS[lvlK.idx]}">${lvlK.name}</span> <span class="muted">${fmt(Math.round(lvlK.ratio * 100) / 100)}× ton poids${lvlK.next ? ` · ${lvlK.nextName} à ${fmt(round(lvlK.next / SK.factor, SK.factor > 1 || SK.st.side ? 1 : 2.5))} kg` : ''}${SK.approx ? ` · ≈ repère ${esc(SK.st.name)}` : ''}</span>
-      ${!SK.st.iso ? `<div class="equip"><span class="muted">Fait à :</span>${[['barre', 'Barre'], ['halteres', 'Haltères'], ['machine', 'Machine / Smith']].map(([k, l]) => `<button class="chip${(meta(name).equip || '') === k ? ' on' : ''}" data-action="ex-equip" data-name="${esc(name)}" data-e="${k}">${l}</button>`).join('')}</div>
+      ${equipOptions(name).length ? `<div class="equip"><span class="muted">Fait à :</span>${equipOptions(name).map(([k, l]) => `<button class="chip${(meta(name).equip || '') === k ? ' on' : ''}" data-action="ex-equip" data-name="${esc(name)}" data-e="${k}">${l}</button>`).join('')}</div>
       <div class="muted" style="font-size:12px;margin-top:4px">Repère utilisé : ${esc(SK.st.name)}</div>` : ''}</div>`;
 
     // Tableau des charges

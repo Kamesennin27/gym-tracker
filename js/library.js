@@ -43,6 +43,10 @@ const STANDARDS = {
   'developpe incline machine': STD('Développé incliné machine', 'Pectoraux', false, [0.35, 0.6, 0.9, 1.25, 1.65], /inclin[ée].*(machine|smith|guid|convergent|hammer)|(machine|smith|guid[ée]e?).*inclin/i),
   'squat machine': STD('Squat Smith / pendulum', 'Quadriceps', false, [0.75, 1.15, 1.6, 2.15, 2.75], /squat.*(smith|guid|machine|pendul|belt)|(smith|guid[ée]e?).*squat|pendulum|belt squat|v-?squat/i),
   'rowing machine': STD('Rowing machine', 'Dos', false, [0.5, 0.8, 1.15, 1.55, 2.0], /rowing.*(machine|guid|convergent|hammer)|(machine|convergent).*row|\brow machine/i),
+  'elevation laterale machine': STD('Élévations latérales machine', 'Épaules', true, [0.15, 0.25, 0.4, 0.6, 0.85], /[ée]l[ée]vations?.*(machine|guid)|lateral raise machine|(machine|guid[ée]e?).*lat[ée]ral/i),
+  'curl machine': STD('Curl machine', 'Biceps', true, [0.2, 0.35, 0.55, 0.8, 1.05], /curl.*(machine|guid)|(machine|guid[ée]e?).*curl|biceps.*machine/i),
+  'extension triceps machine': STD('Extension triceps machine', 'Triceps', true, [0.25, 0.45, 0.7, 1.0, 1.35], /(triceps|extension).*(machine|guid)|(machine|guid[ée]e?).*triceps/i),
+  'dips machine': STD('Dips machine', 'Triceps', false, [0.5, 0.8, 1.15, 1.6, 2.1], /dips?.*(machine|assis)|(machine|assis).*dips?/i),
   'chest press': STD('Chest press machine', 'Pectoraux', false, [0.4, 0.65, 0.95, 1.3, 1.7], /chest press|presse? (à |a )?pec|d[ée]velopp[ée].*machine/i),
   'ecarte poulie': STD('Écarté poulie', 'Pectoraux', true, [0.1, 0.2, 0.35, 0.55, 0.8], /[ée]cart[ée].*poulie|cable fly|vis-?[àa]-?vis/i),
   'pec deck': STD('Pec deck', 'Pectoraux', true, [0.3, 0.5, 0.8, 1.1, 1.5], /pec ?deck|butterfly|[ée]cart[ée].*machine/i),
@@ -85,21 +89,39 @@ const STANDARDS = {
   'mollet debout': STD('Mollets', 'Mollets', true, [0.75, 1.25, 1.9, 2.6, 3.4], /mollet|calf/i),
 };
 /** Ordre de recherche : les noms précis avant les familles générales. */
-const STD_FIRST = ['developpe militaire machine', 'developpe couche machine', 'developpe incline machine', 'squat machine', 'rowing machine', 'arriere epaule machine', 'arriere epaule poulie', 'developpe couche prise serree', 'curl incline', 'elevation laterale poulie', 'extension triceps nuque', 'souleve de terre roumain', 'front squat'];
+const STD_FIRST = ['elevation laterale machine', 'curl machine', 'extension triceps machine', 'dips machine', 'developpe militaire machine', 'developpe couche machine', 'developpe incline machine', 'squat machine', 'rowing machine', 'arriere epaule machine', 'arriere epaule poulie', 'developpe couche prise serree', 'curl incline', 'elevation laterale poulie', 'extension triceps nuque', 'souleve de terre roumain', 'front squat'];
 const STD_LAST = ['curl haltere', 'ecarte haltere'];
 const STD_ORDER = [...STD_FIRST, ...Object.keys(STANDARDS).filter(k => !STD_FIRST.includes(k) && !STD_LAST.includes(k)), ...STD_LAST];
 /** Exercices au poids du corps (charge notée = lest seulement) : pas de repère de force fiable. */
-const BW_RE = /^d[ée]fi\b|\bdips?\b|traction|pull-?up|chin-?up|\bpompes?\b|push-?up|gainage|crunch|relev[ée] de jambe/i;
+const BW_RE = /^d[ée]fi\b|\bdips?\b(?!.*(machine|assis))|traction|pull-?up|chin-?up|\bpompes?\b|push-?up|gainage|crunch|relev[ée] de jambe/i;
 /** Variantes d'un même mouvement selon le matériel choisi (Fiche exercice → « Fait à »). */
-const EQUIP_MACHINE = { 'developpe militaire': 'developpe militaire machine', 'developpe epaule haltere': 'developpe militaire machine', 'developpe couche': 'developpe couche machine', 'developpe couche haltere': 'chest press',
-  'developpe incline barre': 'developpe incline machine', 'developpe incline haltere': 'developpe incline machine', 'squat': 'squat machine', 'front squat': 'squat machine', 'rowing barre': 'rowing machine', 'rowing haltere': 'rowing machine' };
-const EQUIP_DB = { 'developpe militaire': 'developpe epaule haltere', 'developpe militaire machine': 'developpe epaule haltere', 'developpe couche': 'developpe couche haltere', 'developpe couche machine': 'developpe couche haltere',
-  'developpe incline barre': 'developpe incline haltere', 'developpe incline machine': 'developpe incline haltere', 'rowing barre': 'rowing haltere', 'rowing machine': 'rowing haltere' };
-const EQUIP_BAR = { 'developpe militaire machine': 'developpe militaire', 'developpe epaule haltere': 'developpe militaire', 'developpe couche machine': 'developpe couche', 'developpe couche haltere': 'developpe couche',
-  'developpe incline machine': 'developpe incline barre', 'developpe incline haltere': 'developpe incline barre', 'squat machine': 'squat', 'rowing machine': 'rowing barre', 'rowing haltere': 'rowing barre' };
+const EQUIP = {
+  machine: { 'developpe militaire': 'developpe militaire machine', 'developpe epaule haltere': 'developpe militaire machine', 'developpe couche': 'developpe couche machine', 'developpe couche haltere': 'chest press',
+    'developpe incline barre': 'developpe incline machine', 'developpe incline haltere': 'developpe incline machine', 'squat': 'squat machine', 'front squat': 'squat machine', 'rowing barre': 'rowing machine', 'rowing haltere': 'rowing machine',
+    'elevation laterale': 'elevation laterale machine', 'elevation laterale poulie': 'elevation laterale machine', 'curl haltere': 'curl machine', 'curl barre': 'curl machine', 'curl pupitre': 'curl machine', 'curl poulie': 'curl machine',
+    'extension triceps poulie': 'extension triceps machine', 'barre au front': 'extension triceps machine', 'extension triceps nuque': 'extension triceps machine',
+    'ecarte poulie': 'pec deck', 'ecarte haltere': 'pec deck', 'oiseau': 'arriere epaule machine', 'arriere epaule poulie': 'arriere epaule machine' },
+  halteres: { 'developpe militaire': 'developpe epaule haltere', 'developpe militaire machine': 'developpe epaule haltere', 'developpe couche': 'developpe couche haltere', 'developpe couche machine': 'developpe couche haltere', 'chest press': 'developpe couche haltere',
+    'developpe incline barre': 'developpe incline haltere', 'developpe incline machine': 'developpe incline haltere', 'rowing barre': 'rowing haltere', 'rowing machine': 'rowing haltere',
+    'elevation laterale machine': 'elevation laterale', 'elevation laterale poulie': 'elevation laterale', 'curl machine': 'curl haltere', 'curl barre': 'curl haltere', 'curl poulie': 'curl haltere',
+    'pec deck': 'ecarte haltere', 'ecarte poulie': 'ecarte haltere', 'arriere epaule machine': 'oiseau', 'arriere epaule poulie': 'oiseau' },
+  barre: { 'developpe militaire machine': 'developpe militaire', 'developpe epaule haltere': 'developpe militaire', 'developpe couche machine': 'developpe couche', 'developpe couche haltere': 'developpe couche', 'chest press': 'developpe couche',
+    'developpe incline machine': 'developpe incline barre', 'developpe incline haltere': 'developpe incline barre', 'squat machine': 'squat', 'rowing machine': 'rowing barre', 'rowing haltere': 'rowing barre',
+    'curl machine': 'curl barre', 'curl haltere': 'curl barre', 'curl poulie': 'curl barre', 'extension triceps machine': 'barre au front', 'extension triceps poulie': 'barre au front' },
+  poulie: { 'elevation laterale': 'elevation laterale poulie', 'elevation laterale machine': 'elevation laterale poulie', 'curl haltere': 'curl poulie', 'curl barre': 'curl poulie', 'curl machine': 'curl poulie',
+    'ecarte haltere': 'ecarte poulie', 'pec deck': 'ecarte poulie', 'oiseau': 'arriere epaule poulie', 'arriere epaule machine': 'arriere epaule poulie', 'barre au front': 'extension triceps poulie', 'extension triceps machine': 'extension triceps poulie',
+    'rowing barre': 'tirage horizontal', 'rowing machine': 'tirage horizontal' },
+};
+const EQUIP_LABELS = [['barre', 'Barre'], ['halteres', 'Haltères'], ['poulie', 'Poulie'], ['machine', 'Machine / Smith']];
+/** Choix de matériel proposés pour un exercice (selon son repère de base). */
+function equipOptions(name) {
+  const S = standardFor(name, true);
+  if (!S) return [];
+  return EQUIP_LABELS.filter(([k]) => EQUIP[k][S.key] || Object.values(EQUIP[k]).includes(S.key) || meta(name).equip === k);   // variantes possibles + matériel d'origine
+}
 const UNI_RE = /unilat|1 bras|un bras|une main|1 main|une jambe|1 jambe|single|one arm/i;
 /** Repère de force d'un exercice : correspondance exacte, puis par nom, puis le plus proche du même muscle. */
-function standardFor(name) {
+function standardFor(name, raw) {
   if (BW_RE.test(name)) return null;
   const k = keyEx(name);
   let key = STANDARDS[k] ? k : STD_ORDER.find(x => STANDARDS[x].re.test(name)), approx = false;
@@ -109,10 +131,8 @@ function standardFor(name) {
     approx = true;
   }
   if (!key) return null;
-  const eq = (typeof meta === 'function' && meta(name).equip) || '';
-  if (eq === 'machine' && EQUIP_MACHINE[key]) key = EQUIP_MACHINE[key];
-  if (eq === 'halteres' && EQUIP_DB[key]) key = EQUIP_DB[key];
-  if (eq === 'barre' && EQUIP_BAR[key]) key = EQUIP_BAR[key];
+  const eq = !raw && typeof meta === 'function' && meta(name).equip;
+  if (eq && EQUIP[eq] && EQUIP[eq][key]) key = EQUIP[eq][key];
   const st = STANDARDS[key];
   const factor = UNI_RE.test(name) && !st.side ? 2 : 1;   // un bras / une jambe : on compare le double au repère à deux bras
   return { key, st, factor, approx, uni: factor === 2 };

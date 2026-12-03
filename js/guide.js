@@ -138,7 +138,7 @@ function guideSections() {
       <ul>
         <li><b>Unilatéral</b> (« 1 bras », « unilatéral », « une jambe »…) : le double de ta charge est comparé au repère à deux bras. Pour les haltères, c'est la charge d'un haltère.</li>
         <li><b>Exercice inconnu</b> : l'app prend le repère le plus proche du même muscle et l'indique (« ≈ repère : … »).</li>
-        <li><b>Machine, Smith, guidé</b> : les mouvements faits à la machine ont leurs propres repères, plus exigeants (la machine guide la charge). Si le nom ne le dit pas, choisis le matériel sur la fiche de l'exercice : <i>Fait à : Barre · Haltères · Machine / Smith</i>.</li>
+        <li><b>Machine, Smith, guidé, poulie</b> : les exercices faits à la machine ou à la poulie ont leurs propres repères (développé, squat, rowing, élévations latérales, curl, extension triceps, dips, écarté…). Si le nom ne le dit pas, choisis le matériel sur la fiche de l'exercice : <i>Fait à : Barre · Haltères · Poulie · Machine</i>.</li>
         <li><b>Non concernés</b> : dips, tractions et autres exercices au poids du corps (la charge notée n'est que le lest), et les exercices « Défi … ».</li>
         <li>Les standards hommes ou femmes suivent ton choix dans ⚙︎ → Profil. Il faut avoir noté ton poids.</li>
       </ul>
