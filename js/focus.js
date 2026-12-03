@@ -54,6 +54,7 @@ function viewFocus() {
   } else {
     const nt = nextTarget(ei);
     h += `<div class="card empty"><p style="font-size:20px">✅ ${esc(ex.name)} terminé</p>
+      <div class="row" style="margin:0 0 12px"><button class="btn" data-action="ex-drop" data-ei="${ei}" style="flex:1">↘ Dégressive</button><button class="btn" data-action="ex-rp" data-ei="${ei}" style="flex:1">⏸ Rest-pause</button></div>
       ${nt >= 0 ? `<button class="btn primary big" data-action="focus-goto" data-ei="${nt}">Suivant : ${esc(a.exercises[nt].name)} ›</button>`
         : `<button class="btn primary big" data-action="finish">Terminer la séance 🎉</button>`}</div>`;
   }
@@ -61,6 +62,7 @@ function viewFocus() {
   h += `<div class="fchips">${ex.sets.map((x, i) => `<span class="fchip${x.done ? ' done' : ''}${i === si ? ' cur' : ''}">${x.pr ? '🏆 ' : ''}${x.w ? fmt(x.w) + '×' : ''}${x.r ?? '?'}${x.rpe ? `<small>@${fmt(x.rpe)}</small>` : ''}</span>`).join('')}</div>
     <div class="row">
       <button class="btn small ghost" data-action="add-set" data-ei="${ei}">+ Série</button>
+      <button class="btn small ghost" data-action="ex-drop" data-ei="${ei}">↘ Dégr.</button>
       <button class="btn small ghost" data-action="rest-now" data-ei="${ei}">⏱ Repos</button>
       <button class="btn small ghost" data-action="focus-off" style="flex:1">Vue liste</button>
     </div>

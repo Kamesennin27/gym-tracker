@@ -416,7 +416,11 @@ function viewSeanceActive() {
     if (allDone && !ex.open && !rpePending && !ex.menu) {
       h += `<section class="card ex ex-compact" id="ex-${ei}" data-action="ex-open" data-ei="${ei}">
         <div class="ex-head"><h2>✅ ${esc(ex.name)}</h2><span class="muted">${ex.sets.some(s => s.pr) ? '🏆 ' : ''}${plural(ex.sets.length, 'série')} ›</span></div>
-        <div class="last">${setsStr(ex.sets)}</div></section>`;
+        <div class="last">${setsStr(ex.sets)}</div>
+        ${ui.lastFin === ei ? `<div class="ex-quick-acts"><span class="muted">Finir en beauté ?</span>
+          <button class="btn small" data-action="ex-drop" data-ei="${ei}">↘ Dégressive</button>
+          <button class="btn small" data-action="ex-rp" data-ei="${ei}">⏸ Rest-pause</button>
+          <button class="btn small ghost" data-action="add-set" data-ei="${ei}">+ Série</button></div>` : ''}</section>`;
       return;
     }
 
@@ -424,7 +428,7 @@ function viewSeanceActive() {
       <div class="ex-head">
         <div><h2 class="ex-name" data-action="ex-quick" data-name="${esc(ex.name)}">${allDone ? '✅ ' : ''}${esc(ex.name)} <span class="ex-chev">›</span></h2><div class="ex-sub">${muscleOf(ex.name)} · ${isCompound(ex.name) ? 'polyarticulaire' : 'isolation'}</div></div>
         <div class="ex-tools">${rr ? `<span class="pill">${ex.targetSets || ex.sets.length} × ${repsLabel(rr)}</span>` : ''}
-          <button class="icon-sm" data-action="ex-menu" data-ei="${ei}" aria-label="Options">⋯</button></div>
+          <button class="ex-opt${ex.menu ? ' on' : ''}" data-action="ex-menu" data-ei="${ei}" aria-label="Options">Options ⋯</button></div>
       </div>
       ${ex.menu ? `<div class="ex-menu">
           <button class="btn small ghost" data-action="ex-move" data-ei="${ei}" data-dir="-1" ${ei === 0 ? 'disabled' : ''}>↑</button>
@@ -433,8 +437,6 @@ function viewSeanceActive() {
           <button class="btn small ghost" data-action="ex-note" data-ei="${ei}">📝 Note</button>
           <button class="btn small ghost" data-action="ex-plates" data-ei="${ei}">🔘 Disques ${plates ? 'on' : 'off'}</button>
           ${next ? `<button class="btn small ghost" data-action="ex-ss" data-ei="${ei}">⇄ Superset ${ex.superset ? 'on' : 'off'}</button>` : ''}
-          <button class="btn small ghost" data-action="ex-drop" data-ei="${ei}">↘ Dégressive</button>
-          <button class="btn small ghost" data-action="ex-rp" data-ei="${ei}">⏸ Rest-pause</button>
           <button class="btn small ghost" data-action="ex-progress" data-ei="${ei}">📈 Progression</button>
           <button class="btn small ghost danger" data-action="ex-remove" data-ei="${ei}">Retirer</button>
         </div>` : ''}
@@ -461,8 +463,12 @@ function viewSeanceActive() {
         ${state.settings.askRPE && s.done && s.rpe == null && ex.lastDone === si ? rpeRow(ei, si) : ''}`).join('')}
       </div>
       ${plates && nextSet && nextSet.w ? `<div class="plates" id="plates-${ei}">${platesLine(nextSet.w)}</div>` : ''}
-      <div class="row">
+      <div class="row ex-acts">
         <button class="btn small" data-action="add-set" data-ei="${ei}">+ Série</button>
+        <button class="btn small" data-action="ex-drop" data-ei="${ei}">↘ Dégressive</button>
+        <button class="btn small" data-action="ex-rp" data-ei="${ei}">⏸ Rest-pause</button>
+      </div>
+      <div class="row ex-acts2">
         <button class="btn small ghost" data-action="del-set" data-ei="${ei}">− Série</button>
         ${!showWarm ? `<button class="btn small ghost" data-action="ex-warm" data-ei="${ei}">🔥 Échauff.</button>` : ''}
         <button class="btn small ghost" data-action="rest-now" data-ei="${ei}">⏱ ${fmtClock(ex.rest || rest0)}</button>
@@ -1357,13 +1363,17 @@ Object.assign(actions, {
     const ex = activeEx(d), ref = [...ex.sets].reverse().find(s => s.w) || ex.sets[ex.sets.length - 1];
     if (!ref) return;
     ex.sets.push({ w: Math.max(0, round((ref.w || 0) * 0.8, stepFor())), r: ref.r, done: false, t: 'drop' });
-    save(); render(); toast('↘ Dégressive ajoutée : −20 %, à enchaîner sans repos', 2800);
+    ex.open = true; if (ui.lastFin === +d.ei) ui.lastFin = null;
+    if (ref.done) stopTimer();   // on enchaîne tout de suite
+    save(); render(); scrollToEx(+d.ei); toast('↘ Dégressive : −20 %, enlève des disques et enchaîne sans repos', 2800);
   },
   'ex-rp'(d) {
     const ex = activeEx(d), ref = [...ex.sets].reverse().find(s => s.w || s.r) || ex.sets[ex.sets.length - 1];
     if (!ref) return;
     ex.sets.push({ w: ref.w, r: Math.max(2, Math.round((ref.r || 6) / 3)), done: false, t: 'rp' });
-    save(); render(); toast('⏸ Rest-pause ajouté : 15-20 s de pause puis max de reps', 2800);
+    ex.open = true; if (ui.lastFin === +d.ei) ui.lastFin = null;
+    if (ref.done) startTimer(20);
+    save(); render(); scrollToEx(+d.ei); toast('⏸ Rest-pause : 20 s de pause puis max de reps', 2800);
   },
   'ex-replace-with'(d) { replaceEx(+d.ei, d.name); },
   async 'ex-replace-custom'(d) {
@@ -1382,7 +1392,7 @@ Object.assign(actions, {
     s.done = !s.done;
     if (!s.done) { delete s.rpe; ex.lastDone = null; }
     recomputePR(ex);
-    if (s.done) { ex.lastDone = si; ui.justDone = `${ei}-${si}`; }
+    if (s.done) { ex.lastDone = si; ui.justDone = `${ei}-${si}`; if (ex.sets.every(x => x.done)) { ui.lastFin = ei; ex.open = false; } }
     save();
     if (!s.done) { render(); return; }
     const next = state.active.exercises[ei + 1], nxtSet = ex.sets[si + 1];

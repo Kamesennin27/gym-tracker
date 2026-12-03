@@ -1376,3 +1376,11 @@ body.wr-open { overflow: hidden; }
 .tour-k { font-size: 12px; color: var(--accent); font-weight: 800; letter-spacing: 1px; }
 .tour-btns { display: flex; justify-content: space-between; } .tour-btns .btn { margin: 0; }
 .fp-card .ex-head b { font-size: 17px; } .fp-card .btn { margin: 0; }
+
+/* Séance : actions d'exercice plus accessibles */
+.ex-opt { border: 1px solid var(--line); background: var(--card2); color: var(--text); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; font-weight: 700; }
+.ex-opt.on { border-color: var(--accent); color: var(--accent); }
+.ex-acts { margin-bottom: 0; } .ex-acts .btn { flex: 1; } .ex-acts2 { margin-top: 6px; } .ex-acts2 .btn { flex: 1; }
+.ex-quick-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ex-quick-acts .muted { width: 100%; font-size: 13px; } .ex-quick-acts .btn { margin: 0; flex: 1; }
+.ex-acts .btn, .ex-acts2 .btn, .ex-quick-acts .btn { white-space: nowrap; font-size: 14px; padding-left: 6px; padding-right: 6px; }
