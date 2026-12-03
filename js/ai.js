@@ -25,6 +25,27 @@ function coachContext() {
     const tr = weightTrend(), wg = weightGoalInfo();
     L.push(`Poids : ${fmt1(bw)} kg (moyenne 7 j)${tr ? `, tendance ${tr.perWeek > 0 ? '+' : ''}${fmt(Math.round(tr.perWeek * 100) / 100)} kg/semaine` : ''}${wg && wg.G ? `, objectif ${fmt1(wg.G.target)} kg (${wg.mode})` : ''}.`);
   }
+  L.push(`Sexe : ${state.profile.sex === 'F' ? 'femme' : 'homme'}${state.profile.height ? `, taille ${state.profile.height} cm` : ''}.`);
+  const dY = iso => fmtDate(iso, { day: 'numeric', month: 'short', ...(iso.slice(0, 4) !== todayISO().slice(0, 4) ? { year: 'numeric' } : {}) });
+  // historique du poids : moyennes par semaine sur 12 semaines
+  const W = [...state.weights].sort((x, y) => (x.date < y.date ? -1 : 1));
+  if (W.length) {
+    const wk = new Map();
+    W.filter(w => dayN(w.date) > t - 84).forEach(w => { const k = mondayOf(w.date); (wk.get(k) || wk.set(k, []).get(k)).push(w.kg); });
+    const weeks = [...wk.entries()].map(([k, xs]) => `${fmtDate(k, { day: 'numeric', month: 'short' })} ${fmt1(sum(xs) / xs.length)}`);
+    L.push(`Pesées : ${W.length} au total, première le ${dY(W[0].date)} (${fmt1(W[0].kg)} kg), dernière le ${dY(W[W.length - 1].date)} (${fmt1(W[W.length - 1].kg)} kg).${weeks.length ? ` Moyennes par semaine (12 dernières) : ${weeks.join(' ; ')}.` : ''}`);
+  }
+  // mensurations : dernière valeur, évolution sur 30 jours et depuis le début
+  if (typeof MEASURES !== 'undefined' && (state.measures || []).length) {
+    const rows = MEASURES.map(([k, l]) => {
+      const S = measureSeries(k);
+      if (!S.length) return null;
+      const last = S[S.length - 1], first = S[0], b30 = [...S].reverse().find(x => x.x <= t - 30);
+      const d = (a, b) => `${a - b >= 0 ? '+' : ''}${fmt1(a - b)}`;
+      return `${l} ${fmt1(last.y)} cm (${dY(last.date)}${b30 && b30 !== last ? `, ${d(last.y, b30.y)} sur 30 j` : ''}${S.length > 1 ? `, ${d(last.y, first.y)} depuis le ${dY(first.date)}` : ''})`;
+    }).filter(Boolean);
+    if (rows.length) L.push(`Mensurations : ${rows.join(' ; ')}.`);
+  }
   const full = fullCycle();
   if (full.length) L.push(`Cycle (${planMode() === 'auto' ? 'automatique' : 'ordre fixe'}) : ${full.map(id => id === REST ? 'repos' : (state.programs.find(p => p.id === id) || {}).name).join(' → ')}.`);
   state.programs.forEach(p => L.push(`Programme « ${p.name} » : ${p.exercises.map(x => `${x.name} ${x.sets || '?'}×${x.reps || '?'}`).join(', ')}.`));
