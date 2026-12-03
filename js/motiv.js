@@ -308,12 +308,18 @@ function ghostCard() {
 // La série compte les jours de séance d'affilée ; elle tombe si plus de STREAK_GAP jours séparent deux séances.
 const STREAK_GAP = 14;
 const STREAK_TIERS = [
-  { at: 3, img: 's1', name: 'Série verte', title: 'Lancé' },
-  { at: 10, img: 's2', name: 'Série bleue', title: 'Régulier' },
-  { at: 25, img: 's3', name: 'Série violette', title: 'Acharné' },
-  { at: 50, img: 's4', name: 'Série rouge', title: 'Inarrêtable' },
-  { at: 100, img: 's5', name: 'Série en or', title: 'Légende' },
+  { at: 3, img: 't1', name: 'Série de pierre', title: 'Lancé' },
+  { at: 7, img: 't2', name: 'Série de bronze', title: 'Motivé' },
+  { at: 12, img: 't3', name: 'Série d\'argent', title: 'Régulier' },
+  { at: 20, img: 't4', name: 'Série en or', title: 'Solide' },
+  { at: 30, img: 't5', name: 'Série améthyste', title: 'Acharné' },
+  { at: 45, img: 't6', name: 'Série de feu', title: 'En feu' },
+  { at: 65, img: 't7', name: 'Série céleste', title: 'Inarrêtable' },
+  { at: 100, img: 't8', name: 'Série divine', title: 'Légende' },
+  { at: 150, img: 't9', name: 'Série du dragon', title: 'Mythique' },
 ];
+// Thème Kawaii : 5 badges mignons répartis sur les 9 paliers
+const STREAK_KAWAII = ['k1', 'k1', 'k2', 'k2', 'k3', 'k3', 'k4', 'k4', 'k5'];
 function streakOfDays(days) {
   const ds = [...new Set(days)].sort((a, b) => a - b);
   if (!ds.length) return { n: 0, best: 0 };
@@ -326,7 +332,8 @@ function streakOfDays(days) {
 const myStreak = () => streakOfDays(state.sessions.map(s => dayN(isoOf(s.start))));
 const peerStreak = P => (P.me ? myStreak() : streakOfDays((P.s || []).map(x => x[0])));
 const streakTier = n => { let t = null; STREAK_TIERS.forEach((x, i) => { if (n >= x.at) t = { ...x, i }; }); return t; };
-const streakImg = (t, cls = '') => `<img class="streak-img ${cls}" src="img/streak/${t ? t.img : 's1'}.webp" alt="${t ? t.name : ''}" loading="lazy">`;
+const streakImgSrc = t => { const i = t ? STREAK_TIERS.findIndex(x => x.img === t.img) : 0; return state.settings.theme === 'kawaii' ? STREAK_KAWAII[Math.max(0, i)] : (t ? t.img : 't1'); };
+const streakImg = (t, cls = '') => `<img class="streak-img ${cls}" src="img/streak/${streakImgSrc(t)}.webp" alt="${t ? t.name : ''}" loading="lazy">`;
 /** Petit logo de série à côté d'un nom (rien sous le 1er palier). */
 function streakChip(P) {
   const S = peerStreak(P), t = streakTier(S.n);
