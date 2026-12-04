@@ -1283,7 +1283,7 @@ function viewReglages() {
     <span class="label">Profil</span>
     <div class="card"><div class="setting"><span>Je suis <small class="muted" style="display:block">pour les niveaux de force et les classements relatifs</small></span>
       <div class="sex-pick" style="margin:0"><button class="${(state.profile.sex || 'H') === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Homme</button><button class="${state.profile.sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Femme</button></div></div>
-      <div class="setting"><span>Taille <small class="muted" style="display:block">pour la composition corporelle (Corps → Mensurations)</small></span>${heightForm(true)}</div>
+      <div class="setting"><span>Taille <small class="muted" style="display:block">pour tes mensurations</small></span>${heightForm(true)}</div>
       ${state.profile.sex === 'F' ? `<div class="setting"><span>Suivi du cycle menstruel <small class="muted" style="display:block">phase du jour et conseils sur l'accueil, données gardées sur ton téléphone</small></span><input type="checkbox" data-action="mc-toggle" data-k="on" ${(state.mcycle || {}).on ? 'checked' : ''}></div>
       ${(state.mcycle || {}).on ? `<div class="setting"><span>Contraception hormonale <small class="muted" style="display:block">suit seulement les règles, sans phases</small></span><input type="checkbox" data-action="mc-toggle" data-k="hormonal" ${(state.mcycle || {}).hormonal ? 'checked' : ''}></div>
       <div class="setting"><span>Partager la phase avec le Coach IA <small class="muted" style="display:block">désactivé par défaut</small></span><input type="checkbox" data-action="mc-toggle" data-k="ai" ${(state.mcycle || {}).ai ? 'checked' : ''}></div>` : ''}` : ''}</div>

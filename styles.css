@@ -1325,8 +1325,8 @@ body.wr-open { overflow: hidden; }
 .rel-kg { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-align: right; }
 
 /* Composition corporelle */
-.h-form { display: flex; gap: 8px; align-items: center; min-width: 0; } .h-form .fld { max-width: 120px; min-width: 0; flex: 1 1 84px; } .h-form .fld input { min-width: 0; width: 100%; } .h-form .btn { margin: 0; flex: none; }
-.setting .h-form { flex: 0 1 auto; min-width: 0; }
+.h-form { display: flex; gap: 8px; align-items: center; } .h-form .fld { width: 96px; flex: none; } .h-form .fld input { min-width: 0; width: 100%; } .h-form .btn { margin: 0; flex: none; }
+.setting .h-form { flex: none; } .setting:has(.h-form) > span { flex: 1 1 auto; min-width: 0; }
 .comp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .comp-stats > div { background: var(--card2); border-radius: 12px; padding: 10px; display: grid; gap: 1px; }
 .comp-stats small { color: var(--muted); font-size: 12px; } .comp-stats b { font-size: 20px; } .comp-stats span { font-size: 12px; color: var(--muted); }
