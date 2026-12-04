@@ -1,23 +1,11 @@
 'use strict';
 
 /* =========================================================
-   Séance, compléments : gêne / douleur pendant une série, chrono de
+   Séance, compléments : chrono de
    maintien (gainage…), cardio, réorganisation par glisser-déposer.
    ========================================================= */
 
 const CARDIO_LIB = ['Tapis de course', 'Vélo', 'Rameur', 'Elliptique', 'Marche inclinée', 'Corde à sauter', 'Escalier (stairmaster)'];
-
-/* ---------- Gêne ou douleur pendant une série ---------- */
-function setMenuHTML(ex, ei, si) {
-  const s = ex.sets[si];
-  return `<div class="set-menu" role="group" aria-label="Série ${si + 1} : gêne ou douleur">
-    <div class="row set-menu-pain">
-      <button class="btn small pain1" data-action="set-pain" data-ei="${ei}" data-si="${si}" data-l="1">⚠ Gêne</button>
-      <button class="btn small pain2" data-action="set-pain" data-ei="${ei}" data-si="${si}" data-l="2">⛔ Douleur</button>
-      ${s.pain ? `<button class="btn small ghost" data-action="set-pain-clear" data-ei="${ei}" data-si="${si}">Effacer</button>` : ''}
-      <button class="btn small ghost" data-action="set-menu" data-ei="${ei}" data-si="${si}">Fermer</button>
-    </div></div>`;
-}
 
 /* ---------- Chrono de maintien ---------- */
 // ui.chrono = { ei, si, t0 } : t0 = début réel (3 s de décompte avant)
@@ -105,31 +93,6 @@ function openReorder(title, names) {
 
 Object.assign(actions, {
   'coach-more'(d, el) { el.classList.toggle('open'); },
-  'set-menu'(d) { const id = `${d.ei}-${d.si}`; ui.setMenu = ui.setMenu === id ? null : id; render(); },
-  'set-pain-clear'(d) { const s = activeEx(d).sets[+d.si]; delete s.pain; ui.setMenu = null; save(); render(); },
-  async 'set-pain'(d) {
-    const ex = activeEx(d), si = +d.si, s = ex.sets[si], lvl = +d.l, m = muscleOf(ex.name);
-    const zone = exKind(ex.name) === 'cardio' ? null : m;
-    s.pain = lvl; ui.setMenu = null; hapticPattern('warn');
-    const before = JSON.stringify(ex.sets), prevPain = zone && state.pains ? state.pains[zone] : undefined;
-    const rest = ex.sets.filter(x => !x.done && x !== s);
-    if (lvl === 1) {
-      const st = stepFor(ex.name);
-      rest.forEach(x => { if (x.w) x.w = Math.max(0, floorTo(x.w * 0.8, stepFor(ex.name, x.w * 0.8) || st)); });
-      ex.presc = { ...(ex.presc || {}), kind: 'pain', w: rest[0] ? rest[0].w : ex.presc && ex.presc.w, why: 'Gêne signalée : séries restantes −20 %. Amplitude confortable, tempo contrôlé, et arrête si ça monte.' };
-    } else {
-      ex.sets = ex.sets.filter(x => x.done);   // on arrête : les séries non faites sont retirées
-      ex.open = false;
-    }
-    if (zone) { state.pains = state.pains || {}; const cur = state.pains[zone]; state.pains[zone] = { lvl: Math.max(lvl, cur ? cur.lvl : 0), since: cur ? cur.since : Date.now() }; }
-    recomputePR(ex); save(); render();
-    toastUndo(lvl === 1 ? `⚠ Gêne notée : séries restantes allégées${zone ? `, prochaines séances adaptées (${zone.toLowerCase()})` : ''}`
-      : `⛔ Exercice arrêté${zone ? `. Les prochaines séances épargneront : ${zone.toLowerCase()}` : ''}. Si ça persiste, consulte un pro de santé.`, () => {
-      ex.sets = JSON.parse(before); delete ex.sets[si].pain; if (lvl === 2) ex.open = true;
-      if (zone) { if (prevPain) state.pains[zone] = prevPain; else delete state.pains[zone]; }
-      recomputePR(ex);
-    });
-  },
   'chrono-go'(d) { unlockAudio(); stopTimer(); ui.chrono = { ei: +d.ei, si: +d.si, t0: Date.now() + 3000 }; render(); },
   'chrono-cancel'() { ui.chrono = null; render(); },
   'chrono-stop'() {

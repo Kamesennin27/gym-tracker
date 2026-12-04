@@ -45,7 +45,6 @@ function guideSections() {
         <li><b>Reprise après une pause</b> : après 10 jours sans un exercice, la charge baisse de 10 à 20 % selon la durée de la pause, puis remonte vite.</li>
         <li><b>Haltères</b> : les charges vont de 1 en 1 kg sous 10 kg, puis de 2 en 2 kg. Barres et machines suivent ton incrément (Réglages).</li>
         <li><b>Abandonner</b> une séance : bouton ✕ à côté de « Terminer ». Le bouton 🎯 à côté ouvre le mode focus.</li>
-        <li><b>Gêne ou douleur pendant une série</b> : touche le numéro de la série. <b>⚠ Gêne</b> : séries restantes −20 %. <b>⛔ Douleur</b> : l'exercice s'arrête. Les prochaines séances s'adaptent ; « C'est passé » dans Séance → Récupération quand c'est fini.</li>
         <li><b>Exercices en durée</b> (gainage, planche, chaise…) : la série se compte en secondes, avec un lest optionnel. Touche <b>▶ Chrono</b> : 3 s de décompte, un bip à l'objectif, puis ■ Stop enregistre le temps tenu.</li>
         <li><b>Cardio</b> (tapis, vélo, rameur…) : minutes, distance et calories. Ajoute-le via « + Ajouter un exercice » → Cardio. Les minutes de la semaine s'affichent sur l'accueil.</li>
         <li><b>Changer l'ordre</b> : ⋯ → ↕ Réorganiser, puis fais glisser la poignée ≡ (ou utilise les flèches). Même bouton dans l'éditeur de programme.</li>

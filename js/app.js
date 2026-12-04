@@ -525,7 +525,7 @@ function viewSeanceActive() {
     const showWarm = kind === 'reps' && (ex.warm != null ? ex.warm : autoWarm);
     const warm = showWarm ? warmupPlan(ex, ei, a.exercises) : [];
     const rpePending = state.settings.askRPE && ex.lastDone != null && ex.sets[ex.lastDone] && ex.sets[ex.lastDone].done && ex.sets[ex.lastDone].rpe == null;
-    if (allDone && !ex.open && !rpePending && !ex.menu && ui.setMenu == null) {
+    if (allDone && !ex.open && !rpePending && !ex.menu) {
       h += `<section class="card ex ex-compact" id="ex-${ei}" data-action="ex-open" data-ei="${ei}" role="button" tabindex="0" aria-label="${esc(ex.name)} terminé, ouvrir">
         <div class="ex-head"><h2>✅ ${esc(ex.name)}</h2><span class="muted">${ex.sets.some(s => s.pr) ? '🏆 ' : ''}${plural(ex.sets.length, 'série')} ›</span></div>
         <div class="last">${setsStr(ex.sets)}</div>
@@ -590,9 +590,9 @@ function viewSeanceActive() {
   return h;
 }
 
-/** Une ligne de série selon le type d'exercice, avec sa note et son menu. */
+/** Une ligne de série selon le type d'exercice. */
 function setRowHTML(ex, ei, s, si, kind, isNext) {
-  const id = `${ei}-${si}`, open = ui.setMenu === id;
+  const id = `${ei}-${si}`;
   const inp = (f, mode, ph, unit, lbl) => `<label class="fld"><input data-field="${f}" data-ei="${ei}" data-si="${si}" inputmode="${mode}" enterkeyhint="next" value="${inVal(s[f])}" placeholder="${ph}" aria-label="${lbl}, série ${si + 1}"><span>${unit}</span></label>`;
   const fields = kind === 'cardio' ? inp('r', 'numeric', '0', 'min', 'Minutes') + inp('km', 'decimal', '–', 'km', 'Distance') + inp('kcal', 'numeric', '–', 'kcal', 'Calories')
     : kind === 'time' ? inp('w', 'decimal', '–', 'kg', 'Lest') + inp('r', 'numeric', '0', 's', 'Durée en secondes')
@@ -600,12 +600,10 @@ function setRowHTML(ex, ei, s, si, kind, isNext) {
   const lbl = s.pr ? '🏆' : s.t === 'drop' ? '↘' : s.t === 'rp' ? 'RP' : si + 1;
   return `
     <div class="set ${kind}${s.done ? ' done' : ''}${isNext ? ' next' : ''}" id="set-${id}">
-      <button class="sn${s.pain ? ' has-note' : ''}" data-action="set-menu" data-ei="${ei}" data-si="${si}" aria-label="Série ${si + 1} : signaler une gêne ou une douleur" aria-expanded="${open}">${lbl}${s.rpe ? `<small>@${fmt(s.rpe)}</small>` : ''}</button>
+      <span class="sn" aria-label="Série ${si + 1}">${lbl}${s.rpe ? `<small>@${fmt(s.rpe)}</small>` : ''}</span>
       ${fields}
       <button class="check" data-action="toggle-set" data-ei="${ei}" data-si="${si}" aria-label="${s.done ? 'Annuler la' : 'Valider la'} série ${si + 1}" aria-pressed="${!!s.done}">✓</button>
     </div>
-    ${s.pain ? `<div class="set-note"><span class="sn-pain">${s.pain === 2 ? '⛔ Douleur' : '⚠ Gêne'}</span></div>` : ''}
-    ${open ? setMenuHTML(ex, ei, si) : ''}
     ${isNext && kind === 'time' ? chronoRow(ex, ei, si) : isNext && kind === 'reps' ? stepperRow(ei, si) : ''}
     ${state.settings.askRPE && kind === 'reps' && s.done && s.rpe == null && ex.lastDone === si ? rpeRow(ei, si) : ''}`;
 }
@@ -1625,7 +1623,7 @@ Object.assign(actions, {
   async finish() {
     const a = state.active;
     const exs = a.exercises
-      .map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(({ w, r, rpe, pr, t, u, km, kcal, pain }) => ({ w, r, ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}), ...(pain ? { pain } : {}) })) }))
+      .map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(({ w, r, rpe, pr, t, u, km, kcal }) => ({ w, r, ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}) })) }))
       .filter(e => e.sets.length);
     if (!exs.length) {
       if (await askConfirm('Aucune série validée. Abandonner la séance ?')) { state.active = null; stopTimer(); releaseWakeLock(); save(); render(); }
