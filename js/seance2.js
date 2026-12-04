@@ -1,23 +1,20 @@
 'use strict';
 
 /* =========================================================
-   Séance, compléments : note et douleur par série, chrono de
+   Séance, compléments : gêne / douleur pendant une série, chrono de
    maintien (gainage…), cardio, réorganisation par glisser-déposer.
    ========================================================= */
 
 const CARDIO_LIB = ['Tapis de course', 'Vélo', 'Rameur', 'Elliptique', 'Marche inclinée', 'Corde à sauter', 'Escalier (stairmaster)'];
-const SET_NOTES = ['Tempo lent', 'Prise large', 'Prise serrée', 'Aidé', 'Partielle', 'Pause en bas', 'Facile', 'Mauvaise forme'];
 
-/* ---------- Note et douleur sur une série ---------- */
+/* ---------- Gêne ou douleur pendant une série ---------- */
 function setMenuHTML(ex, ei, si) {
   const s = ex.sets[si];
-  return `<div class="set-menu" role="group" aria-label="Note de la série ${si + 1}">
-    <div class="chips">${SET_NOTES.map(n => `<button class="chip${s.note === n ? ' on' : ''}" data-action="set-note" data-ei="${ei}" data-si="${si}" data-n="${esc(n)}" aria-pressed="${s.note === n}">${esc(n)}</button>`).join('')}
-      <button class="chip" data-action="set-note-custom" data-ei="${ei}" data-si="${si}">✎ Autre…</button></div>
+  return `<div class="set-menu" role="group" aria-label="Série ${si + 1} : gêne ou douleur">
     <div class="row set-menu-pain">
       <button class="btn small pain1" data-action="set-pain" data-ei="${ei}" data-si="${si}" data-l="1">⚠ Gêne</button>
       <button class="btn small pain2" data-action="set-pain" data-ei="${ei}" data-si="${si}" data-l="2">⛔ Douleur</button>
-      ${s.note || s.pain ? `<button class="btn small ghost" data-action="set-note-clear" data-ei="${ei}" data-si="${si}">Effacer</button>` : ''}
+      ${s.pain ? `<button class="btn small ghost" data-action="set-pain-clear" data-ei="${ei}" data-si="${si}">Effacer</button>` : ''}
       <button class="btn small ghost" data-action="set-menu" data-ei="${ei}" data-si="${si}">Fermer</button>
     </div></div>`;
 }
@@ -109,19 +106,7 @@ function openReorder(title, names) {
 Object.assign(actions, {
   'coach-more'(d, el) { el.classList.toggle('open'); },
   'set-menu'(d) { const id = `${d.ei}-${d.si}`; ui.setMenu = ui.setMenu === id ? null : id; render(); },
-  'set-note'(d) {
-    const s = activeEx(d).sets[+d.si];
-    s.note = s.note === d.n ? undefined : d.n; if (!s.note) delete s.note;
-    ui.setMenu = null; save(); render();
-  },
-  async 'set-note-custom'(d) {
-    const s = activeEx(d).sets[+d.si];
-    const v = await askPrompt(`Note de la série ${+d.si + 1}`, s.note || '', { placeholder: 'ex. coude qui tire, bonne connexion…' });
-    if (v == null) return;
-    if (v.trim()) s.note = v.trim().slice(0, 60); else delete s.note;
-    ui.setMenu = null; save(); render();
-  },
-  'set-note-clear'(d) { const s = activeEx(d).sets[+d.si]; delete s.note; delete s.pain; ui.setMenu = null; save(); render(); },
+  'set-pain-clear'(d) { const s = activeEx(d).sets[+d.si]; delete s.pain; ui.setMenu = null; save(); render(); },
   async 'set-pain'(d) {
     const ex = activeEx(d), si = +d.si, s = ex.sets[si], lvl = +d.l, m = muscleOf(ex.name);
     const zone = exKind(ex.name) === 'cardio' ? null : m;

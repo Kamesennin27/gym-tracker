@@ -536,7 +536,6 @@ function viewSeanceActive() {
       return;
     }
     const sub = kind === 'cardio' ? 'Cardio' : `${muscleOf(ex.name)} · ${kind === 'time' ? 'en durée' : isCompound(ex.name) ? 'polyarticulaire' : 'isolation'}`;
-    const lastNotes = ex.last ? [...new Set(ex.last.sets.map(x => x.note).filter(Boolean))] : [];
     const head = kind === 'cardio' ? '<span>min</span><span>km</span><span>kcal</span>' : kind === 'time' ? '<span>lest</span><span>durée</span>' : '';
 
     h += `<section class="card ex${inSS ? ' ss' : ''}${allDone ? ' ex-done' : ''}" id="ex-${ei}">
@@ -559,7 +558,7 @@ function viewSeanceActive() {
       ${note ? `<div class="note" data-action="ex-note" data-ei="${ei}" role="button" tabindex="0">📝 ${esc(note)}</div>` : ''}
       ${!allDone ? coachBox(ex.presc, ei) : ''}
       <div class="last">${ex.last ? `Dernière fois (${fmtDate(ex.last.date, { day: 'numeric', month: 'short' })}) : <b>${setsStr(ex.last.sets)}</b>` : 'Première fois sur cet exercice'}
-        ${best ? ` · record 1RM ≈ <b>${fmt(round(best, 0.5))}</b>` : ''}${lastNotes.length ? ` · 📝 ${esc(lastNotes.join(', '))}` : ''}</div>
+        ${best ? ` · record 1RM ≈ <b>${fmt(round(best, 0.5))}</b>` : ''}</div>
       ${showWarm ? `<div class="warm">
           <div class="warm-head"><span>🔥 Échauffement${equipKind(ex.name) === 'halteres' ? ' <small class="muted">par haltère</small>' : ''}</span><button class="link" data-action="ex-warm" data-ei="${ei}">masquer</button></div>
           ${warm.length ? `<div class="warm-chips">${warm.map((w, wi) => `<button class="warm-row${ex.wd && ex.wd.includes(wi) ? ' done' : ''}" data-action="warm-done" data-ei="${ei}" data-wi="${wi}" aria-pressed="${!!(ex.wd && ex.wd.includes(wi))}">
@@ -601,11 +600,11 @@ function setRowHTML(ex, ei, s, si, kind, isNext) {
   const lbl = s.pr ? '🏆' : s.t === 'drop' ? '↘' : s.t === 'rp' ? 'RP' : si + 1;
   return `
     <div class="set ${kind}${s.done ? ' done' : ''}${isNext ? ' next' : ''}" id="set-${id}">
-      <button class="sn${s.note || s.pain ? ' has-note' : ''}" data-action="set-menu" data-ei="${ei}" data-si="${si}" aria-label="Série ${si + 1} : ajouter une note ou signaler une douleur" aria-expanded="${open}">${lbl}${s.rpe ? `<small>@${fmt(s.rpe)}</small>` : ''}</button>
+      <button class="sn${s.pain ? ' has-note' : ''}" data-action="set-menu" data-ei="${ei}" data-si="${si}" aria-label="Série ${si + 1} : signaler une gêne ou une douleur" aria-expanded="${open}">${lbl}${s.rpe ? `<small>@${fmt(s.rpe)}</small>` : ''}</button>
       ${fields}
       <button class="check" data-action="toggle-set" data-ei="${ei}" data-si="${si}" aria-label="${s.done ? 'Annuler la' : 'Valider la'} série ${si + 1}" aria-pressed="${!!s.done}">✓</button>
     </div>
-    ${s.note || s.pain ? `<div class="set-note">${s.pain ? `<span class="sn-pain">${s.pain === 2 ? '⛔ Douleur' : '⚠ Gêne'}</span> ` : ''}${s.note ? '📝 ' + esc(s.note) : ''}</div>` : ''}
+    ${s.pain ? `<div class="set-note"><span class="sn-pain">${s.pain === 2 ? '⛔ Douleur' : '⚠ Gêne'}</span></div>` : ''}
     ${open ? setMenuHTML(ex, ei, si) : ''}
     ${isNext && kind === 'time' ? chronoRow(ex, ei, si) : isNext && kind === 'reps' ? stepperRow(ei, si) : ''}
     ${state.settings.askRPE && kind === 'reps' && s.done && s.rpe == null && ex.lastDone === si ? rpeRow(ei, si) : ''}`;
@@ -1626,7 +1625,7 @@ Object.assign(actions, {
   async finish() {
     const a = state.active;
     const exs = a.exercises
-      .map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(({ w, r, rpe, pr, t, u, km, kcal, note, pain }) => ({ w, r, ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}), ...(note ? { note } : {}), ...(pain ? { pain } : {}) })) }))
+      .map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(({ w, r, rpe, pr, t, u, km, kcal, pain }) => ({ w, r, ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}), ...(pain ? { pain } : {}) })) }))
       .filter(e => e.sets.length);
     if (!exs.length) {
       if (await askConfirm('Aucune série validée. Abandonner la séance ?')) { state.active = null; stopTimer(); releaseWakeLock(); save(); render(); }
