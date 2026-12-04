@@ -113,7 +113,18 @@ function persistTimer() { if (state.active) { state.active.timerEnd = timerEnd; 
 function startTimer(sec) { unlockAudio(); timerTotal = sec; timerEnd = Date.now() + sec * 1000; timerFired = false; persistTimer(); updateTimerUI(); }
 function stopTimer() { timerEnd = 0; timerFired = true; persistTimer(); updateTimerUI(); }
 
+/** Pastille « Séance en cours » sur les autres onglets : un appui ramène à la séance. */
+function updateLivePill() {
+  const el = document.getElementById('live-pill'); if (!el) return;
+  const show = !!state.active && ui.tab !== 'seance';
+  el.classList.toggle('hidden', !show); document.body.classList.toggle('has-pill', show);
+  if (!show) return;
+  const rem = timerEnd ? Math.ceil((timerEnd - Date.now()) / 1000) : 0;
+  const txt = `<span class="lp-dot"></span>Séance en cours · ${rem > 0 ? 'repos ' + fmtClock(rem) : fmtDur(Date.now() - state.active.start)} <b>›</b>`;
+  if (el.innerHTML !== txt) el.innerHTML = txt;
+}
 function updateTimerUI() {
+  updateLivePill();
   const el = $('#timer'), now = Date.now();
   if (!timerEnd || now - timerEnd > 5000) {
     el.classList.add('hidden'); el.classList.remove('over'); document.body.classList.remove('has-timer');
@@ -159,6 +170,7 @@ let _rotT = null;
 window.addEventListener('orientationchange', () => { clearTimeout(_rotT); _rotT = setTimeout(() => { window.scrollTo(0, window.scrollY); document.documentElement.scrollLeft = 0; render(); }, 350); });
 window.addEventListener('resize', () => { clearTimeout(_rotT); _rotT = setTimeout(() => { if (document.documentElement.scrollLeft) document.documentElement.scrollLeft = 0; }, 250); });
 function render() {
+  document.documentElement.classList.toggle('deco-ok', ui.tab === 'seance' && !state.active && !ui.summary && !ui.checkin && !ui.editing);
   document.documentElement.classList.toggle('onboarding', ui.tab === 'seance' && !state.programs.length && !state.sessions.length && !state.active);
   $('#title').textContent = state.active && ui.tab === 'seance' ? 'Séance en cours' : TITLES[ui.tab];
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.tab));
@@ -182,6 +194,26 @@ function render() {
   if (ui.countUp) { countUp(); ui.countUp = false; }
   if (typeof maybeTour === 'function') maybeTour();
   if (ui.tab === 'poids' && ui.bodyMode === 'photos') fillPhotos();
+}
+
+/** Contrôles avant de valider une série : valeurs absurdes, charge oubliée. */
+async function checkSetValues(ex, s, ei, si) {
+  if ((s.w != null && s.w < 0) || s.r < 0) { toast('Valeur négative impossible'); return false; }
+  const focusW = () => setTimeout(() => { const el = document.querySelector(`input[data-field="w"][data-ei="${ei}"][data-si="${si}"]`); if (el) { el.focus(); el.select(); } }, 250);
+  const H = exHistory(ex.name), topW = H.reduce((m, h) => Math.max(m, h.top), 0);
+  if (s.w && !ex.bigOk && ((topW >= 10 && s.w > topW * 1.5) || s.w > 400)) {
+    if (!await askConfirm(`${fmt(s.w)} kg sur « ${ex.name} » ? ${topW ? `Ton record est à ${fmt(topW)} kg.` : 'Ça fait beaucoup.'} Vérifie qu'il n'y a pas de faute de frappe.`, { okText: 'Oui, c\'est bien ça', cancelText: 'Corriger' })) { focusW(); return false; }
+    ex.bigOk = true;
+  }
+  if (s.r > 100 && !ex.repsOk) {
+    if (!await askConfirm(`${s.r} répétitions ? Vérifie qu'il n'y a pas de faute de frappe.`, { okText: 'Oui, c\'est bien ça', cancelText: 'Corriger' })) return false;
+    ex.repsOk = true;
+  }
+  if (!s.w && !ex.bwOk && !BW_RE.test(ex.name) && !meta(ex.name).bw && !H.some(h => h.top > 0)) {
+    if (!await askConfirm(`Pas de charge sur « ${ex.name} ». C'est au poids du corps ?`, { okText: 'Oui, poids du corps', cancelText: 'Je mets la charge' })) { focusW(); return false; }
+    ex.bwOk = true; setMeta(ex.name, { bw: true });
+  }
+  return true;
 }
 
 function nextInfo() {
@@ -351,7 +383,7 @@ function viewSeanceIdle() {
       </div>`;
     h += recoveryCard();
     h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
-    const others = state.programs.filter((_, i) => i !== nextIdx);
+    const others = state.programs.filter((p, i) => i !== nextIdx && p.exercises.length);
     if (others.length) h += '<span class="label">Autres séances</span>' + others.map(p => {
       const last = lastSessionOf(p.id);
       return `<button class="prog-row" data-action="start" data-id="${p.id}">
@@ -365,9 +397,12 @@ function viewSeanceIdle() {
   return h;
 }
 
-/** Nom de séance abrégé pour les petites cases : « Haut A », « Push », « Jamb. ». */
+/** Nom de séance abrégé pour les petites cases : « Haut A », « Pec/Tri », « Jamb. ». */
 function shortName(n) {
-  const w = String(n || '').trim().split(/\s+/), suf = w.length > 1 && w[w.length - 1].length <= 2 ? w.pop() : '';
+  const w = String(n || '').trim().split(/\s*[\/+&]\s*|\s+-\s+|\s+/).filter(Boolean);
+  const suf = w.length > 1 && w[w.length - 1].length <= 2 ? w.pop() : '';
+  for (let i = w.length - 1; i > 0 && w.length > 1; i--) if (/^(du|de|des|d|le|la|les|et|à|au|aux|en)$/i.test(w[i])) w.splice(i, 1);
+  if (w.length >= 2) return w.slice(0, 2).map(x => x.slice(0, 3)).join('/') + (suf ? ' ' + suf : '');
   const head = w[0] || '';
   return (head.length > 5 ? head.slice(0, 4) + '.' : head) + (suf ? ' ' + suf : '');
 }
@@ -1377,11 +1412,17 @@ Object.assign(actions, {
     if (j < 0 || j >= p.exercises.length) return;
     [p.exercises[i], p.exercises[j]] = [p.exercises[j], p.exercises[i]]; save(); render();
   },
-  'done-edit'() {
+  async 'done-edit'() {
     const p = editedProgram();
     if (p) {
-      p.name = p.name.trim() || 'Sans nom';
-      p.exercises = p.exercises.filter(x => x.name.trim()).map(x => ({ ...x, name: x.name.trim() }));
+      const exs = p.exercises.filter(x => x.name.trim());
+      if (!exs.length) {
+        if (!await askConfirm('Programme vide. Supprimer ce programme ?\n\nAjoute au moins un exercice pour le garder.', { okText: 'Supprimer', cancelText: 'Ajouter un exercice' })) return;
+        state.programs = state.programs.filter(x => x.id !== p.id); save();
+        ui.editing = null; render(); window.scrollTo(0, 0); return;
+      }
+      p.name = p.name.trim() || 'Séance ' + String.fromCharCode(65 + Math.max(0, state.programs.indexOf(p)) % 26);
+      p.exercises = exs.map(x => ({ ...x, name: x.name.trim() }));
       if (p.exercises.length) p.exercises[p.exercises.length - 1].superset = false;
       save();
     }
@@ -1436,11 +1477,16 @@ Object.assign(actions, {
   'addex-pick'(d) { addActiveExercise(d.name); },
   async 'addex-custom'() { const name = (await askPrompt("Nom de l'exercice") || '').trim(); if (name) addActiveExercise(name); },
   'addex-cancel'() { ui.addEx = false; render(); },
-  'toggle-set'(d) {
+  async 'toggle-set'(d) {
     const ei = +d.ei, si = +d.si, ex = activeEx(d), s = ex.sets[si];
     unlockAudio();
     if (!s.done && s.r == null) { toast('Indique le nombre de répétitions'); return; }
+    if (!s.done) {
+      if (!(await checkSetValues(ex, s, ei, si))) return;
+      if (!state.active || s !== ex.sets[si] || s.done) return;   // double appui pendant la question
+    }
     s.done = !s.done;
+    if (s.done && state.active) state.active.lastAt = Date.now();
     if (!s.done) { delete s.rpe; ex.lastDone = null; }
     recomputePR(ex);
     if (s.done) { ex.lastDone = si; ui.justDone = `${ei}-${si}`; if (ex.sets.every(x => x.done)) { ui.lastFin = ei; ex.open = false; } }
@@ -1530,7 +1576,12 @@ Object.assign(actions, {
     }
     const pending = sum(a.exercises.map(e => e.sets.filter(s => !s.done).length));
     if (!await askConfirm(pending ? `Terminer la séance ? (${plural(pending, 'série')} non validée${pending > 1 ? 's' : ''} ignorée${pending > 1 ? 's' : ''})` : 'Terminer la séance ?')) return;
-    state.sessions.push({ id: a.id, programId: a.programId, name: a.name, start: a.start, end: Date.now(), exercises: exs, ...(a.readiness ? { ready: a.readiness } : {}) });
+    let end = Date.now();
+    if (a.lastAt && end - a.start > 3 * 3600e3 && end - a.lastAt > 45 * 60e3) {
+      const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h');
+      if (await askConfirm(`Séance oubliée ? Ta dernière série date de ${hm(a.lastAt)}.\n\nEnregistrer la fin à ${hm(a.lastAt + 3 * 60e3)} plutôt que maintenant (${fmtDur(end - a.start)}) ?`, { okText: 'Oui, finir à ' + hm(a.lastAt + 3 * 60e3), cancelText: 'Garder maintenant' })) end = a.lastAt + 3 * 60e3;
+    }
+    state.sessions.push({ id: a.id, programId: a.programId, name: a.name, start: a.start, end, exercises: exs, ...(a.readiness ? { ready: a.readiness } : {}) });
     state.active = null; stopTimer(); hideToast(); releaseWakeLock(); save();
     ui.summaryBadges = checkBadges();
     setTimeout(checkStreakTier, 1400);
@@ -1734,6 +1785,7 @@ document.addEventListener('input', e => {
   const t = e.target, d = t.dataset;
   if (d.field && state.active) {
     const ei = +d.ei, si = +d.si, ex = state.active.exercises[ei], s = ex.sets[si], f = d.field, old = s[f];
+    if (/-/.test(t.value)) { t.value = t.value.replace(/-/g, ''); toast('Valeur négative impossible'); }
     s[f] = f === 'r' ? int(t.value) : num(t.value);
     // recopie sur les séries suivantes pas encore faites, si elles étaient vides ou identiques
     if (!s.done && s[f] != null) ex.sets.forEach((x, i) => {

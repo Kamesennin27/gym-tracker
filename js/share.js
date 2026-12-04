@@ -40,11 +40,9 @@ async function encodePrograms(list) {
 }
 async function decodePrograms(text) {
   const m = String(text || '').match(/GP([01])\.([A-Za-z0-9_-]{10,})/);
-  if (!m) throw new Error('Aucun programme trouvé dans ce texte');
-  let bytes = unb64u(m[2]);
-  if (m[1] === '1') bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
-  const o = JSON.parse(new TextDecoder().decode(bytes));
-  if (!o || o.t !== 'prog' || !Array.isArray(o.p)) throw new Error('Code invalide');
+  if (!m) throw new Error(/GT[01]\./.test(text) ? 'Ce sont des progrès d\'un ami : colle-les dans l\'onglet Amis' : 'Aucun programme trouvé dans ce texte (il commence par GP1.)');
+  const o = await unpackCode(m[1], m[2]);
+  if (!o || o.t !== 'prog' || !Array.isArray(o.p) || !o.p.length) throw new Error('Ce message n\'est pas un programme Gym Tracker');
   return o;
 }
 

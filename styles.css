@@ -1325,8 +1325,8 @@ body.wr-open { overflow: hidden; }
 .rel-kg { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-align: right; }
 
 /* Composition corporelle */
-.h-form { display: flex; gap: 8px; align-items: center; } .h-form .fld { max-width: 120px; } .h-form .btn { margin: 0; }
-.setting .h-form { flex: none; }
+.h-form { display: flex; gap: 8px; align-items: center; min-width: 0; } .h-form .fld { max-width: 120px; min-width: 0; flex: 1 1 84px; } .h-form .fld input { min-width: 0; width: 100%; } .h-form .btn { margin: 0; flex: none; }
+.setting .h-form { flex: 0 1 auto; min-width: 0; }
 .comp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .comp-stats > div { background: var(--card2); border-radius: 12px; padding: 10px; display: grid; gap: 1px; }
 .comp-stats small { color: var(--muted); font-size: 12px; } .comp-stats b { font-size: 20px; } .comp-stats span { font-size: 12px; color: var(--muted); }
@@ -1534,3 +1534,27 @@ html.onboarding body { padding-bottom: calc(var(--safe-b) + 24px); }
 .sc-d { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-weight: 800; font-size: 14px; color: var(--muted); }
 .sc-d.p { color: var(--accent); } .sc-d.m { color: #fca5a5; }
 .coach-word { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: rgba(var(--accent-rgb), .08); font-size: 14px; line-height: 1.45; }
+
+/* ---------- Pastille « Séance en cours » (autres onglets) ---------- */
+.live-pill {
+  position: fixed; z-index: 25; left: 50%; transform: translateX(-50%);
+  bottom: calc(var(--tabbar-h) + var(--safe-b) + 10px);
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(var(--accent-rgb), .45);
+  background: var(--card); color: var(--text); font-weight: 700; font-size: 14px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .35); font-variant-numeric: tabular-nums;
+}
+.live-pill b { color: var(--accent); font-size: 17px; line-height: 1; }
+.live-pill.hidden { display: none; }
+.lp-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: lpPulse 1.4s ease-in-out infinite; }
+@keyframes lpPulse { 50% { opacity: .3; } }
+body.has-timer .live-pill { bottom: calc(var(--tabbar-h) + var(--timer-h) + var(--safe-b) + 10px); }
+body.has-pill { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 76px); }
+body.has-pill.has-timer { padding-bottom: calc(var(--tabbar-h) + var(--timer-h) + var(--safe-b) + 76px); }
+
+/* Noël : rouge des boutons principaux assez foncé pour un texte blanc lisible (contraste ≥ 4,5) */
+:root[data-theme="noel"] .btn.primary { background-color: #b8102b; color: #fff; }
+/* Mascottes de thème : seulement sur l'accueil, jamais par-dessus un formulaire ou une séance */
+:root[data-theme="noel"]:not(.deco-ok) body::after, :root[data-theme="kawaii"]:not(.deco-ok) body::after { display: none; }
+:root[data-theme="kawaii"].deco-ok body:not(.has-timer):not(.has-pill), :root[data-theme="noel"].deco-ok body:not(.has-timer):not(.has-pill) { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 64px); }
+@media (max-width: 360px) { :root[data-theme="kawaii"] body::after { width: 40px; height: 32px; } }

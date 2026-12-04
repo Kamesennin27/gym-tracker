@@ -63,15 +63,22 @@ async function encodeProfile(P) {
 }
 async function decodeProfile(text) {
   const m = String(text || '').match(/GT([01])\.([A-Za-z0-9_-]{10,})/);
-  if (!m) throw new Error('Aucun code trouvé');
-  let bytes = unb64u(m[2]);
-  if (m[1] === '1') {
-    if (!('DecompressionStream' in window)) throw new Error('iOS trop ancien pour lire ce code');
-    bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw'));
-  }
-  const P = JSON.parse(new TextDecoder().decode(bytes));
-  if (!P || P.v !== 1 || !P.id || typeof P.ex !== 'object' || !Array.isArray(P.s)) throw new Error('Code invalide');
+  if (!m) throw new Error(/GP[01]\./.test(text) ? 'C\'est un programme : importe-le depuis Programmes → « Importer un programme »' : 'Ce message n\'est pas un code Gym Tracker (il commence par GT1.)');
+  const P = await unpackCode(m[1], m[2]);
+  if (!P || P.v !== 1 || !P.id || typeof P.ex !== 'object' || !Array.isArray(P.s)) throw new Error('Ce message n\'est pas un code de progrès Gym Tracker');
   return P;
+}
+/** Décode la partie après « GT1. » / « GP1. ». Un message tronqué donne une erreur lisible. */
+async function unpackCode(kind, data) {
+  let bytes;
+  try { bytes = unb64u(data); } catch (e) { throw new Error('Message abîmé : recopie-le en entier, sans rien modifier'); }
+  if (kind === '1') {
+    if (!('DecompressionStream' in window)) throw new Error('Ton iPhone est trop ancien pour lire ce code (mets iOS à jour)');
+    try { bytes = await pipeBytes(bytes, new DecompressionStream('deflate-raw')); }
+    catch (e) { throw new Error('Message incomplet : recopie-le en entier, jusqu\'au dernier caractère'); }
+  }
+  try { return JSON.parse(new TextDecoder().decode(bytes)); }
+  catch (e) { throw new Error('Message incomplet : recopie-le en entier, jusqu\'au dernier caractère'); }
 }
 
 /* ---------- Statistiques d'un profil (moi ou un ami) ---------- */

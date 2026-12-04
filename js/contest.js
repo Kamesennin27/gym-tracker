@@ -216,7 +216,7 @@ function nextLine(P) {
   const t = today(), n = P.nx.find(([d, name]) => d >= t && name && !(P.s || []).some(x => x[0] === d));
   return n ? `<div class="next-line">${ic('calendar')} Prochaine : <b>${esc(n[1])}</b> · ${dayWord(n[0])}</div>` : '';
 }
-const abbr = n => String(n).split(/[\s/+]+/).filter(Boolean).map(w => w.slice(0, 3)).slice(0, 2).join(' ');
+const abbr = n => shortName(n);   // même abréviation que ton propre planning
 function planGridCard() {
   if (!state.friends.length) return '';
   const ps = people(), t = today(), days = Array.from({ length: 7 }, (_, i) => t + i);

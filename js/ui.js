@@ -59,7 +59,7 @@ const askConfirm = (text, opts = {}) => {
   // « Question ? Détail. » → titre = la question, le reste en texte
   if (!rest.length) { const m = title.match(/^([^?]+\?)\s+(.+)$/s); if (m) { title = m[1]; rest = [m[2]]; } }
   const v = DANGER_VERBS.find(([w]) => title.toLowerCase().includes(w));
-  return ask({ title, text: rest.join('\n\n'), okText: opts.okText || (v ? v[1] : 'Confirmer'), danger: opts.danger ?? !!v, icon: opts.icon || '' });
+  return ask({ title, text: rest.join('\n\n'), okText: opts.okText || (v ? v[1] : 'Confirmer'), cancelText: opts.cancelText || 'Annuler', danger: opts.danger ?? !!v, icon: opts.icon || '' });
 };
 const askPrompt = (title, value = '', opts = {}) => { const m = String(title).match(/^(.+?)\s*\((.+)\)\s*:?\s*$/); return ask({ title: m ? m[1] : title, text: m ? m[2] : '', input: { value, placeholder: opts.placeholder || '', inputmode: opts.inputmode }, okText: opts.okText || 'Valider' }); };
 const askAlert = (text, opts = {}) => {
