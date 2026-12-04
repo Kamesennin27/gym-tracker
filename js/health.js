@@ -145,7 +145,7 @@ function balanceNudge() {
   if (!p || state.balDismiss === wk) return '';
   return `<div class="card bal-nudge"><span class="bal-n-ic">${ic('scale')}</span><div style="flex:1;min-width:0"><b>${esc(p.txt)}</b>
     <div class="muted" style="font-size:13px">${esc(p.fixTxt)}</div></div>
-    <div class="bal-n-btns"><button class="btn small" data-action="bal-see">Voir</button><button class="btn small ghost" data-action="bal-hide">✕</button></div></div>`;
+    <div class="bal-n-btns"><button class="btn small" data-action="bal-see">Voir</button><button class="btn small ghost" data-action="bal-hide" aria-label="Masquer ce conseil">✕</button></div></div>`;
 }
 const balanceContext = () => {
   const I = imbalances();

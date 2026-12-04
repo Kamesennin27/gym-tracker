@@ -74,7 +74,7 @@ function heatmap(weeks = 26) {
   let rects = '', labels = '', lastM = '';
   for (let w = 0; w < weeks; w++) {
     const m = isoFromDayN(start + w * 7).slice(5, 7);
-    if (m !== lastM) { labels += `<text x="${w * (cell + gap)}" y="9">${fmtDay(start + w * 7, { month: 'short' }).replace('.', '')}</text>`; lastM = m; }
+    if (m !== lastM) { labels += `<text x="${w * (cell + gap)}" y="11">${fmtDay(start + w * 7, { month: 'short' }).replace('.', '')}</text>`; lastM = m; }
     for (let d = 0; d < 7; d++) {
       const day = start + w * 7 + d;
       if (day > td) continue;
@@ -83,7 +83,7 @@ function heatmap(weeks = 26) {
     }
   }
   const n = state.sessions.filter(s => dayN(isoOf(s.start)) >= start).length;
-  return `<svg class="heatmap" viewBox="0 0 ${weeks * (cell + gap)} ${14 + 7 * (cell + gap)}">${labels}${rects}</svg>
+  return `<svg class="heatmap" viewBox="0 0 ${weeks * (cell + gap)} ${14 + 7 * (cell + gap)}" role="img" aria-label="Calendrier d'activité : ${plural(n, 'séance')} sur 6 mois">${labels}${rects}</svg>
     <div class="muted" style="font-size:13px;margin-top:6px">${plural(n, 'séance')} sur 6 mois · plus c'est vert, plus le volume est gros</div>`;
 }
 

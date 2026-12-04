@@ -287,10 +287,12 @@ function liveStats() {
   const vol = sum(a.exercises.map(e => exVolume({ name: e.name, sets: e.sets.filter(s => s.done) })));
   const left = sum(a.exercises.map(e => e.sets.filter(s => !s.done).length * ((e.rest || state.settings.defaultRest) + 45)));
   const end = new Date(Date.now() + left * 1000);
+  const cardio = sum(a.exercises.filter(e => exKind(e.name) === 'cardio').map(e => sum(e.sets.filter(s => s.done).map(s => s.r || 0))));
+  const prs = sum(a.exercises.map(e => e.sets.filter(s => s.pr).length));
   return `<div class="live-stats">
-    <div><b>${fmtK(vol)}</b><span>soulevés</span></div>
-    <div><b>${left ? end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h') : '✓'}</b><span>${left ? `encore ${Math.max(1, Math.round((end - Date.now()) / 6e4))} min` : 'terminé'}</span></div>
-    <div><b>${sum(a.exercises.map(e => e.sets.filter(s => s.pr).length))}</b><span>records</span></div>
+    <span><b>${fmtK(vol)}</b> soulevés</span>${cardio ? `<span><b>${cardio}</b> min cardio</span>` : ''}
+    <span>${left ? `fin <b>${end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h')}</b>` : '<b>✓</b> terminé'}</span>
+    <span><b>${prs}</b> 🏆</span>
   </div>`;
 }
 

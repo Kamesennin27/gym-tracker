@@ -31,7 +31,7 @@ function viewMesures() {
   const M = sortedMeasures();
   const lastVal = k => { const s = measureSeries(k); return s.length ? s[s.length - 1].y : null; };
   let h = compCard() + `<span class="label">Nouvelle mesure</span><div class="card">
-      <input type="date" id="m-date" class="txt" value="${todayISO()}" max="${todayISO()}" style="margin-bottom:10px">
+      <input type="date" id="m-date" class="txt" aria-label="Date des mesures" value="${todayISO()}" max="${todayISO()}" style="margin-bottom:10px">
       <div class="grid-m">${MEASURES.map(([k, l]) => `<label>${l}<span class="fld"><input data-mfield="${k}" inputmode="decimal" placeholder="${lastVal(k) != null ? inVal(lastVal(k)) : '–'}"><span>cm</span></span></label>`).join('')}</div>
       <button class="btn primary big" data-action="add-measure" style="margin:12px 0 0">Enregistrer</button>
       <p class="muted" style="font-size:13px;margin:8px 0 0">Mesure à froid, le matin, toujours au même endroit (bras contracté, taille au nombril…). Une fois toutes les 2 à 4 semaines suffit.</p>

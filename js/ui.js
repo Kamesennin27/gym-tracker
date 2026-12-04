@@ -67,6 +67,34 @@ const askAlert = (text, opts = {}) => {
   return ask({ title, text: rest.join('\n\n'), alertOnly: true, okText: opts.okText || 'Compris', icon: opts.icon || '' });
 };
 
+/* ---------- Accessibilité (VoiceOver, clavier) ---------- */
+const SYMBOL_NAMES = { '‹': 'Précédent', '›': 'Suivant', '✕': 'Fermer', '×': 'Fermer', '+': 'Plus', '−': 'Moins', '-': 'Moins', '↑': 'Monter', '↓': 'Descendre', '⋯': 'Options', '?': 'Aide', '✓': 'Valider' };
+/** Après chaque rendu : rôle « bouton » pour les zones cliquables qui n'en sont pas,
+ *  nom lisible pour les boutons-symboles et les champs des réglages. */
+function a11yPass(root) {
+  if (!root) return;
+  root.querySelectorAll('[data-action]:not(button):not(a):not(input):not(select):not(label):not(summary):not(textarea):not([role])').forEach(e => {
+    e.setAttribute('role', 'button');
+    if (!e.hasAttribute('tabindex')) e.tabIndex = 0;
+    if (e instanceof SVGElement && !e.getAttribute('aria-label')) { const m = e.dataset.m || e.closest('[data-m]')?.dataset.m; if (m) e.setAttribute('aria-label', m); }
+  });
+  root.querySelectorAll('button:not([aria-label])').forEach(b => {
+    const t = b.textContent.trim();
+    if (SYMBOL_NAMES[t]) b.setAttribute('aria-label', SYMBOL_NAMES[t]);
+  });
+  root.querySelectorAll('.setting input:not([aria-label]), .setting select:not([aria-label])').forEach(i => {
+    const lbl = i.closest('.setting').querySelector('span');
+    if (lbl) i.setAttribute('aria-label', lbl.childNodes[0] ? lbl.childNodes[0].textContent.trim() : lbl.textContent.trim());
+  });
+  root.querySelectorAll('svg.chart:not([role])').forEach(s => s.setAttribute('role', 'img'));
+}
+// Entrée / Espace activent les zones cliquables qui ne sont pas de vrais boutons
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.getAttribute && e.target.getAttribute('role') === 'button' && !/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+    e.preventDefault(); e.target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  }
+});
+
 /* ---------- Retour haptique (iOS 18+ via un interrupteur caché, vibreur ailleurs) ---------- */
 let hapticEl = null;
 function haptic() {
@@ -80,6 +108,20 @@ function haptic() {
     }
     hapticEl.click();
   } catch (e) { /* pas de retour haptique */ }
+}
+
+/** Retours haptiques différents selon le moment : série validée, record, fin du repos, alerte.
+ *  Vibreur (Android) : motifs ; iPhone : suite de petits « tics ». */
+const HAPTICS = {
+  set: { v: 18, t: [0] },
+  pr: { v: [30, 60, 30, 60, 90], t: [0, 110, 220, 420] },
+  rest: { v: [250, 100, 250], t: [0, 160, 320] },
+  warn: { v: [40, 70, 40], t: [0, 90] },
+};
+function hapticPattern(kind) {
+  const P = HAPTICS[kind] || HAPTICS.set;
+  try { if (navigator.vibrate) { navigator.vibrate(P.v); return; } } catch (e) { /* rien */ }
+  P.t.forEach(ms => (ms ? setTimeout(haptic, ms) : haptic()));
 }
 
 /* ---------- Mise à jour disponible ---------- */

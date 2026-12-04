@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.47.1';
+const APP_VERSION = '0.48.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -67,7 +67,7 @@ const repsLabel = rr => !rr ? '' : rr.min === rr.max ? `${rr.min}` : `${rr.min}�
 
 /** 1RM estimé (Epley). Si un RPE est noté, les reps en réserve sont comptées. */
 function e1rm(s) {
-  if (!s || !s.w || !s.r) return 0;
+  if (!s || !s.w || !s.r || s.u) return 0;
   const rir = s.rpe ? Math.max(0, 10 - s.rpe) : 0;
   const reps = s.r + rir;
   return reps <= 1 ? s.w : s.w * (1 + Math.min(reps, 15) / 30);
@@ -75,15 +75,27 @@ function e1rm(s) {
 /** Charge réalisable pour n reps avec un 1RM donné (Epley inversé). */
 const loadFor = (oneRM, reps) => oneRM / (1 + reps / 30);
 
-const setStr = s => (s.t === 'drop' ? '↘' : s.t === 'rp' ? 'RP ' : '') + (s.w ? `${fmt(s.w)}×${s.r ?? '?'}` : `${s.r ?? '?'} reps`) + (s.rpe ? `@${fmt(s.rpe)}` : '') + (s.pr ? ' 🏆' : '');
+/* Types d'exercice : répétitions (par défaut), durée (gainage… en secondes) ou cardio (minutes, km, kcal).
+   r porte les secondes / minutes ; s.u ('s' | 'min') l'indique sur chaque série enregistrée. */
+const CARDIO_RE = /(?<![a-zà-ÿ])(tapis|course [àa] pied|footing|jogging|running|v[ée]lo|v[ée]lo elliptique|bike|spinning|rameur|elliptique|corde [àa] sauter|stair ?master|escaliers?|marche|natation|cardio|hiit|airbike|assault bike)(?![a-zà-ÿ])/i;
+const TIME_RE = /(?<![a-zà-ÿ])(gainage|planche|plank|chaise|wall ?sit|isom[ée]trique|suspension|dead ?hang|hollow|l-?sit|superman tenu)(?![a-zà-ÿ])/i;
+function exKind(name) {
+  const k = typeof meta === 'function' ? meta(name).kind : null;
+  if (k) return k;
+  return CARDIO_RE.test(name) ? 'cardio' : TIME_RE.test(name) ? 'time' : 'reps';
+}
+const unitOf = name => ({ cardio: 'min', time: 's' }[exKind(name)] || '');
+const fmtSec = n => n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : `${n} s`;
+const setStr = s => s.u === 'min' ? `${s.r ?? '?'} min${s.km ? ` · ${fmt(s.km)} km` : ''}${s.kcal ? ` · ${s.kcal} kcal` : ''}`
+  : (s.t === 'drop' ? '↘' : s.t === 'rp' ? 'RP ' : '') + (s.u === 's' ? (s.w ? `+${fmt(s.w)} kg ` : '') + fmtSec(s.r ?? 0) : s.w ? `${fmt(s.w)}×${s.r ?? '?'}` : `${s.r ?? '?'} reps`) + (s.rpe ? `@${fmt(s.rpe)}` : '') + (s.pr ? ' 🏆' : '');
 const setsStr = sets => sets.map(setStr).join(' · ');
-const volumeOf = sets => sum(sets.map(s => (s.w || 0) * (s.r || 0)));
+const volumeOf = sets => sum(sets.map(s => (s.u ? 0 : (s.w || 0) * (s.r || 0))));
 /** Volume d'un exercice : tractions, dips et pompes comptent aussi le poids du corps (pompes ≈ 65 %). */
 const BW_VOL_RE = /traction|pull-?up|chin-?up|\bdips?\b(?!.*(machine|assis))|\bpompes?\b|push-?up/i;
 function exVolume(e) {
   if (!BW_VOL_RE.test(e.name) || typeof bodyweightNow !== 'function') return volumeOf(e.sets);
   const bw = bodyweightNow() || 0, f = /pompe|push/i.test(e.name) ? 0.65 : 1;
-  return sum(e.sets.map(s => (bw * f + (s.w || 0)) * (s.r || 0)));
+  return sum(e.sets.map(s => (s.u ? 0 : (bw * f + (s.w || 0)) * (s.r || 0))));
 }
 const sessionVolume = s => sum(s.exercises.map(exVolume));
 const sessionSets = s => sum(s.exercises.map(e => e.sets.length));

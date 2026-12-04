@@ -47,8 +47,13 @@ function viewFocus() {
     const P = ex.presc;
     if (P && si === 0) h += `<div class="focus-coach">${coachBox(P)}</div>`;
     if (s.t) h += `<div class="focus-type">${s.t === 'drop' ? '↘ Série dégressive : enchaîne sans repos' : '⏸ Rest-pause : 15-20 s de pause, puis max de reps'}</div>`;
-    h += bigCtl(ei, si, 'w', s.w, 'kg', `${fmt(stepFor(ex.name, s.w))} kg`);
-    h += bigCtl(ei, si, 'r', s.r, 'reps', '1');
+    const kind = exKind(ex.name);
+    if (kind === 'cardio') h += bigCtl(ei, si, 'r', s.r, 'min', '1');
+    else if (kind === 'time') { h += bigCtl(ei, si, 'r', s.r, 'secondes', '5 s'); h += chronoRow(ex, ei, si); }
+    else {
+      h += bigCtl(ei, si, 'w', s.w, 'kg', `${fmt(stepFor(ex.name, s.w))} kg`);
+      h += bigCtl(ei, si, 'r', s.r, 'reps', '1');
+    }
     if (plates && s.w) h += `<div class="focus-plates">${plateSVG(s.w, true)}<div class="muted">Par côté : <b>${platesStr(s.w)}</b></div></div>`;
     h += `<button class="btn primary focus-go" data-action="toggle-set" data-ei="${ei}" data-si="${si}">✓ Série ${si + 1} faite</button>`;
   } else {
@@ -59,7 +64,7 @@ function viewFocus() {
         : `<button class="btn primary big" data-action="finish">Terminer la séance 🎉</button>`}</div>`;
   }
 
-  h += `<div class="fchips">${ex.sets.map((x, i) => `<span class="fchip${x.done ? ' done' : ''}${i === si ? ' cur' : ''}">${x.pr ? '🏆 ' : ''}${x.w ? fmt(x.w) + '×' : ''}${x.r ?? '?'}${x.rpe ? `<small>@${fmt(x.rpe)}</small>` : ''}</span>`).join('')}</div>
+  h += `<div class="fchips">${ex.sets.map((x, i) => `<span class="fchip${x.done ? ' done' : ''}${i === si ? ' cur' : ''}">${x.pr ? '🏆 ' : ''}${x.u ? setStr({ ...x, pr: false }) : (x.w ? fmt(x.w) + '×' : '') + (x.r ?? '?')}${x.rpe ? `<small>@${fmt(x.rpe)}</small>` : ''}</span>`).join('')}</div>
     <div class="row">
       <button class="btn small ghost" data-action="add-set" data-ei="${ei}">+ Série</button>
       <button class="btn small ghost" data-action="ex-drop" data-ei="${ei}">↘ Dégr.</button>

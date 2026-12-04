@@ -1558,3 +1558,104 @@ body.has-pill.has-timer { padding-bottom: calc(var(--tabbar-h) + var(--timer-h) 
 :root[data-theme="noel"]:not(.deco-ok) body::after, :root[data-theme="kawaii"]:not(.deco-ok) body::after { display: none; }
 :root[data-theme="kawaii"].deco-ok body:not(.has-timer):not(.has-pill), :root[data-theme="noel"].deco-ok body:not(.has-timer):not(.has-pill) { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 64px); }
 @media (max-width: 360px) { :root[data-theme="kawaii"] body::after { width: 40px; height: 32px; } }
+
+/* ---------- Séance compacte (v0.48) ---------- */
+.session-head { margin: 0 0 10px; align-items: flex-start; }
+.sh-info { min-width: 0; }
+.session-name { font-size: 20px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sh-meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.sh-btns .sh-quit { width: 44px; height: 44px; }
+.sh-focus { font-size: 18px; color: var(--text); }
+.session-head .btn { padding: 11px 16px; }
+.live-stats { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -2px 0 12px; font-size: 13px; color: var(--muted); }
+.live-stats span { display: inline; background: none; border: 0; padding: 0; font-size: 13px; }
+.live-stats b { font-size: 15px; color: var(--text); }
+.ex .last { font-size: 13px; }
+.coach-why { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* échauffement en pastilles */
+.warm { padding: 8px 10px; }
+.warm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.warm-chips .warm-row { width: auto; display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px 6px 6px; min-height: 40px; border-radius: 10px; background: rgba(251, 146, 60, .12); }
+.warm-chips .warm-row .muted { font-size: 12px; }
+.warm-chips .wchk { width: 22px; height: 22px; }
+/* numéro de série = bouton note / douleur */
+.set .sn { border: 0; background: none; color: var(--muted); font: inherit; font-weight: 700; min-height: 44px; min-width: 28px; padding: 0; border-radius: 8px; position: relative; }
+.set .sn.has-note::after { content: ''; position: absolute; top: 6px; right: -2px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+.set-note { font-size: 13px; color: var(--muted); margin: -2px 0 2px 40px; }
+.sn-pain { color: #fb923c; font-weight: 700; }
+.set-menu { background: var(--card2); border-radius: 12px; padding: 10px; margin: 2px 0 6px; }
+.set-menu .chips { margin-bottom: 8px; }
+.set-menu-pain { margin: 0; flex-wrap: wrap; }
+.set-menu-pain .btn { flex: 1 1 auto; margin: 0; }
+.set-menu .pain1 { background: rgba(251, 146, 60, .16); color: #fdba74; }
+.set-menu .pain2 { background: rgba(239, 68, 68, .16); color: #fca5a5; }
+/* cardio : 3 champs ; durée : lest + secondes */
+.set.cardio { grid-template-columns: 28px 1fr 1fr 1fr 52px; gap: 6px; }
+.set.cardio .fld { padding: 0 6px; }
+.set-cols { display: grid; gap: 8px; font-size: 12px; color: var(--muted); text-align: center; margin: 0 0 4px; padding: 0 6px 0 10px; }
+.set-cols.cardio { grid-template-columns: 28px 1fr 1fr 1fr 52px; gap: 6px; }
+.set-cols.time { grid-template-columns: 28px 1fr 1fr 60px; }
+/* chrono de maintien */
+.chrono { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; margin: -2px 0 4px; }
+.chrono .btn { margin: 0; min-height: 48px; }
+.chrono.run { grid-template-columns: auto 1fr auto auto; background: var(--card2); border-radius: 12px; padding: 6px 6px 6px 14px; }
+.chrono.run b { font-size: 30px; font-variant-numeric: tabular-nums; min-width: 64px; }
+.chrono.run span { font-size: 13px; }
+.chrono.run.hit { background: rgba(var(--accent-rgb), .2); }
+.chrono.run.hit b { color: var(--accent); }
+/* réorganiser */
+.label-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.label-row .label { margin-right: auto; }
+.label-row .btn { width: auto; margin: 10px 0 0; }
+.reorder .ro-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 6px; max-height: 55vh; overflow: auto; }
+.ro-item { display: grid; grid-template-columns: 44px 1fr 44px 44px; align-items: center; gap: 4px; background: var(--card2); border-radius: 12px; min-height: 52px; padding-right: 4px; transition: box-shadow .15s; }
+.ro-item.dragging { position: relative; z-index: 2; box-shadow: 0 8px 24px rgba(0, 0, 0, .45); background: var(--card); transition: none; }
+.ro-h { display: flex; align-items: center; justify-content: center; height: 52px; font-size: 22px; color: var(--muted); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.ro-n { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ro-btn { height: 44px; border: 0; border-radius: 10px; background: none; color: var(--muted); font-size: 18px; font-weight: 700; }
+.ro-btn:active { background: var(--card); }
+.ex-head > div:first-child { flex: 1; min-width: 0; }
+.ex-head h2.ex-name { font-size: 18px; line-height: 1.25; }
+.ex-chev { white-space: nowrap; }
+.coach-why { -webkit-line-clamp: 2; font-size: 13px; }
+.warm-chips { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.warm-chips .warm-row { width: 100%; padding: 5px 8px 5px 6px; min-height: 44px; }
+.wr-t { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.wr-t b { font-size: 14px; white-space: nowrap; }
+.wr-t .muted { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.warm-head { margin-bottom: 6px; }
+.coach-why.open { -webkit-line-clamp: unset; display: block; }
+.warm-chips .warm-row { justify-content: flex-start; text-align: left; }
+.wr-t { align-items: flex-start; }
+
+/* ---------- Accessibilité : zones tactiles ≥ 44 px, textes ≥ 11 px (v0.48) ---------- */
+.chip { min-height: 34px; padding: 6px 13px; display: inline-flex; align-items: center; }
+/* les petits contrôles gardent leur look, mais la zone de touche s'agrandit */
+.help, .chip, .link, .sex-pick button, .seg button { position: relative; }
+.help::after, .link::after, .demo-pill::after, .sex-pick button::after, .chip.tap-ext::after { content: ''; position: absolute; inset: -11px -6px; }
+.help { width: 26px; height: 26px; }
+.link { min-height: 32px; }
+.recov-more { min-height: 44px; padding: 6px 0; }
+.seg button { min-height: 44px; }
+.sex-pick button { min-height: 36px; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.x-btn { width: 44px; height: 44px; }
+.ex-name { min-height: 32px; display: flex; align-items: center; flex-wrap: wrap; }
+.set .sn { min-width: 32px; }
+.icon-sm { min-width: 44px; min-height: 44px; }
+[role="button"]:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* textes */
+.ws-t, .bar-l, .mval-o { font-size: 11px; }
+.day small { font-size: 11px; }
+.pg-c, .pg-c.done small { font-size: 11px; }
+.chart text { font-size: 12.5px; }
+.heatmap text { font-size: 13.5px; }
+.day.has small, .day.done small, .day small { font-size: 11px; letter-spacing: -.2px; }
+.goal-ring .gr-s { font-size: 12.5px; }
+.period button { min-height: 40px; }
+.list-row .x-btn { min-width: 44px; }
+.topbar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand { min-width: 0; }
+.set.done .check .ic, .set.done .check svg { color: inherit; }
+.set-menu .chip { background: var(--card); min-height: 40px; }
+.set-menu .chip.on { background: var(--accent); color: var(--accent-ink); }

@@ -484,14 +484,16 @@ const KIND_TAG = {
 function warmupPlan(ex, ei, exercises) {
   const work = Math.max(0, ...ex.sets.map(s => s.w || 0));
   if (!work) return [];
-  const bar = state.settings.bar, withBar = usesPlates(ex.name), step = stepFor();
-  const m = muscleOf(ex.name);
+  const bar = state.settings.bar, withBar = usesPlates(ex.name), step = stepFor(ex.name, work);
+  const m = muscleOf(ex.name), eq = equipKind(ex.name);
   const warmed = exercises.slice(0, ei).some(e => muscleOf(e.name) === m && e.sets.some(s => s.done));
-  const steps = (warmed || !isCompound(ex.name)) ? [[0.6, 6]] : goal().warm;
+  // haltères, machines et poulies : deux paliers légers suffisent (pas de barre à vide)
+  const light = eq === 'halteres' || eq === 'machine' || eq === 'poulie';
+  const steps = warmed ? [[0.6, 6]] : light ? [[0.5, 10], [0.75, 5]] : !isCompound(ex.name) ? [[0.6, 6]] : goal().warm;
   const out = [];
   steps.forEach(([p, r]) => {
     if (p === 0 && !withBar) return;
-    let w = p === 0 ? bar : round(work * p, step);
+    let w = p === 0 ? bar : round(work * p, stepFor(ex.name, work * p));
     if (withBar && w < bar) w = bar;
     if (w <= 0 || w >= work) return;
     if (out.length && w <= out[out.length - 1].w) return;

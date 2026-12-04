@@ -44,7 +44,13 @@ function guideSections() {
         <li><b>Première fois sur un exercice</b> : le coach propose une charge de départ estimée d'après un mouvement proche que tu fais déjà (ou ton poids de corps). Ajuste après la 1re série si besoin.</li>
         <li><b>Reprise après une pause</b> : après 10 jours sans un exercice, la charge baisse de 10 à 20 % selon la durée de la pause, puis remonte vite.</li>
         <li><b>Haltères</b> : les charges vont de 1 en 1 kg sous 10 kg, puis de 2 en 2 kg. Barres et machines suivent ton incrément (Réglages).</li>
-        <li><b>Abandonner</b> une séance : bouton ✕ à côté de « Terminer ».</li>
+        <li><b>Abandonner</b> une séance : bouton ✕ à côté de « Terminer ». Le bouton 🎯 à côté ouvre le mode focus.</li>
+        <li><b>Note ou douleur sur une série</b> : touche le numéro de la série. Choisis une note (tempo lent, prise large, aidé…) ou signale une <b>⚠ gêne</b> (séries restantes −20 %) ou une <b>⛔ douleur</b> (l'exercice s'arrête). Les prochaines séances s'adaptent ; « C'est passé » dans Séance → Récupération quand c'est fini. Tes notes réapparaissent la fois suivante.</li>
+        <li><b>Exercices en durée</b> (gainage, planche, chaise…) : la série se compte en secondes, avec un lest optionnel. Touche <b>▶ Chrono</b> : 3 s de décompte, un bip à l'objectif, puis ■ Stop enregistre le temps tenu.</li>
+        <li><b>Cardio</b> (tapis, vélo, rameur…) : minutes, distance et calories. Ajoute-le via « + Ajouter un exercice » → Cardio. Les minutes de la semaine s'affichent sur l'accueil.</li>
+        <li><b>Changer l'ordre</b> : ⋯ → ↕ Réorganiser, puis fais glisser la poignée ≡ (ou utilise les flèches). Même bouton dans l'éditeur de programme.</li>
+        <li><b>Échauffement</b> : proposé sur le premier exercice de chaque muscle, barre, haltères (charge par haltère) ou machine.</li>
+        <li><b>Retour haptique</b> : une vibration courte à chaque série, une salve pour un record, une double pour la fin du repos.</li>
         <li><b>Historique express</b> : touche le nom d'un exercice pour voir ta courbe et tes 5 dernières séances.</li>
         <li><b>Boutons − / +</b> sous la série à faire : ±${fmt(state.settings.increment || 2.5)} kg ou ±1 rep sans ouvrir le clavier. Les séries suivantes identiques suivent automatiquement.</li>
         <li><b>🎯 Mode focus</b> : une seule série à l'écran, chiffres géants et gros boutons. Parfait téléphone posé sur le banc. L'app passe toute seule à la série et à l'exercice suivants.</li>
