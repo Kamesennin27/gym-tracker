@@ -40,7 +40,7 @@ const goal = () => GOALS[goalKey()];
 const rirTxt = rir => rir <= 0 ? 'aucune rep' : `${fmt(rir)} rep${rir > 1 ? 's' : ''}`;
 
 /* ---------- Types d'exercices ---------- */
-const ISO_RE = /lombaire|hyper ?extension|curl|extension|[ée]l[ée]vation|[ée]cart[ée]|oiseau|face ?pull|mollet|calf|crunch|abdo|kickback|pull[- ]?over|shrug|gainage|adduct|abduct|butterfly|pec ?deck|lat[ée]ral|relev[ée]/i;
+const ISO_RE = /lombaire|hyper ?extension|curl|extension|[ée]l[ée]vation|[ée]cart[ée]|oiseau|face ?pull|mollet|calf|crunch|abdo|kickback|pull[- ]?over|shrug|gainage|adduct|abduct|butterfly|pec ?deck|(?<!uni)lat[ée]ral|relev[ée]/i;
 const COMP_RE = /couch[ée]|squat|soulev|militaire|deadlift|rowing|traction|dips|presse|fente|hip ?thrust|d[ée]velopp[ée]|tirage|pompe|overhead|bench|press|row|pull[- ]?up|chin|good ?morning/i;
 function isCompound(name) {
   const m = meta(name);
@@ -56,8 +56,8 @@ const MUSCLE_RULES = [
   ['Fessiers', /hip ?thrust|fessier|glute|abduct|kickback fessier/i],
   ['Ischios', /leg ?curl|roumain|rdl|good ?morning|ischio|nordic/i],
   ['Quadriceps', /squat|presse|leg ?ext|fente|hack|goblet|quadri|pendul/i],
-  ['Épaules', /militaire|overhead|[ée]l[ée]vation|oiseau|face ?pull|arnold|[ée]paule|shoulder|lat[ée]ral/i],
-  ['Triceps', /triceps|barre front|skull|kickback|extension/i],
+  ['Épaules', /militaire|overhead|[ée]l[ée]vation|oiseau|face ?pull|arnold|[ée]paule|shoulder|(?<!uni)lat[ée]ral/i],
+  ['Triceps', /triceps|barre front|skull|kickback|extension|(courte|longue) portion/i],
   ['Biceps', /curl|biceps|marteau|hammer/i],
   ['Pectoraux', /couch[ée]|bench|pec|[ée]cart[ée]|dips|pompe|inclin[ée]|d[ée]clin[ée]|chest|butterfly/i],
   ['Dos', /traction|rowing|tirage|soulev|deadlift|pull[- ]?over|pull[- ]?up|chin|row|dos|shrug/i],

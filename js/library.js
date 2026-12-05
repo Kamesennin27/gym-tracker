@@ -53,7 +53,7 @@ const STANDARDS = {
   'pendulum': STD('Pendulum squat', 'Quadriceps', false, [0.35, 0.55, 0.8, 1.1, 1.45], /pendul/i),
   'rowing machine': STD('Rowing machine', 'Dos', false, [0.5, 0.8, 1.15, 1.55, 2.0], /rowing.*(machine|guid|convergent|hammer)|(machine|convergent).*row|\brow machine/i),
   // d'après ~15 000 résultats de pratiquants (Strength Level) : moyenne homme ≈ 58 kg, niveau intermédiaire ≈ 0,75× le poids de corps
-  'elevation laterale machine': STD('Élévations latérales machine', 'Épaules', true, [0.3, 0.5, 0.75, 1.1, 1.45], /[ée]l[ée]vations?.*(machine|guid)|lateral raise machine|(machine|guid[ée]e?).*lat[ée]ral/i),
+  'elevation laterale machine': STD('Élévations latérales machine', 'Épaules', true, [0.3, 0.5, 0.75, 1.1, 1.45], /[ée]l[ée]vations?.*(machine|guid)|lateral raise machine|(machine|guid[ée]e?).*(?<!uni)lat[ée]ral/i),
   'curl machine': STD('Curl machine', 'Biceps', true, [0.2, 0.35, 0.55, 0.8, 1.05], /curl.*(machine|guid)|(machine|guid[ée]e?).*curl|biceps.*machine/i),
   'extension triceps machine': STD('Extension triceps machine', 'Triceps', true, [0.25, 0.45, 0.7, 1.0, 1.35], /(triceps|extension).*(machine|guid)|(machine|guid[ée]e?).*triceps/i),
   'dips machine': STD('Dips machine', 'Triceps', false, [0.5, 0.8, 1.15, 1.6, 2.1], /dips?.*(machine|assis)|(machine|assis).*dips?/i),
@@ -69,7 +69,7 @@ const STANDARDS = {
   'shrug': STD('Shrugs', 'Dos', true, [0.6, 1.0, 1.4, 1.9, 2.4], /shrug|haussement/i),
   // Épaules
   'developpe epaule haltere': STD('Développé épaules haltères', 'Épaules', false, [0.14, 0.24, 0.37, 0.52, 0.7], /(d[ée]velopp[ée]|press).*(halt|arnold)|arnold/i, { side: true }),
-  'elevation laterale': STD('Élévations latérales', 'Épaules', true, [0.05, 0.1, 0.17, 0.26, 0.38], /[ée]l[ée]vations? lat[ée]ral(?:es?)?(?!.*poulie)|lateral raise/i, { side: true }),
+  'elevation laterale': STD('Élévations latérales', 'Épaules', true, [0.05, 0.1, 0.17, 0.26, 0.38], /[ée]l[ée]vations? (?<!uni)lat[ée]ral(?:es?)?(?!.*poulie)|lateral raise/i, { side: true }),
   'elevation laterale poulie': STD('Élévations latérales poulie', 'Épaules', true, [0.03, 0.06, 0.11, 0.17, 0.25], /[ée]l[ée]vations?.*poulie|(?<!uni)lat[ée]ral(?:es?)?.*poulie|poulie.*(?<!uni)lat[ée]ral/i, { side: true }),
   'oiseau': STD('Oiseau (haltères)', 'Épaules', true, [0.05, 0.09, 0.16, 0.25, 0.36], /oiseau|rear delt fly|reverse fly(?!.*machine)/i, { side: true }),
   'arriere epaule poulie': STD('Arrière d\'épaule poulie', 'Épaules', true, [0.03, 0.06, 0.11, 0.17, 0.25], /arri[èe]re.*(poulie|c[âa]ble)|(poulie|c[âa]ble).*arri[èe]re/i, { side: true }),
@@ -82,9 +82,9 @@ const STANDARDS = {
   'curl incline': STD('Curl incliné', 'Biceps', true, [0.07, 0.13, 0.22, 0.33, 0.46], /curl.*inclin/i, { side: true }),
   'curl pupitre': STD('Curl pupitre', 'Biceps', true, [0.15, 0.28, 0.45, 0.65, 0.88], /pupitre|preacher|larry scott/i),
   'curl poulie': STD('Curl poulie', 'Biceps', true, [0.15, 0.28, 0.45, 0.68, 0.92], /curl.*poulie|cable curl/i),
-  'extension triceps poulie': STD('Extension triceps poulie', 'Triceps', true, [0.2, 0.35, 0.55, 0.8, 1.1], /triceps.*poulie|poulie.*triceps|push-?down|corde/i),
+  'extension triceps poulie': STD('Extension triceps poulie', 'Triceps', true, [0.2, 0.35, 0.55, 0.8, 1.1], /triceps.*poulie|poulie.*triceps|push-?down|corde|courte portion/i),
   'barre au front': STD('Barre au front', 'Triceps', true, [0.15, 0.28, 0.45, 0.68, 0.95], /barre (au |front)|skull|barre front/i),
-  'extension triceps nuque': STD('Extension triceps nuque', 'Triceps', true, [0.1, 0.2, 0.33, 0.5, 0.7], /nuque|overhead.*(triceps|extension)|triceps.*(nuque|au-dessus)/i),
+  'extension triceps nuque': STD('Extension triceps nuque', 'Triceps', true, [0.1, 0.2, 0.33, 0.5, 0.7], /nuque|overhead.*(triceps|extension)|triceps.*(nuque|au-dessus)|longue portion/i),
   'kickback triceps': STD('Kickback triceps', 'Triceps', true, [0.04, 0.08, 0.14, 0.22, 0.32], /kickback(?!.*fess)/i, { side: true }),
   'developpe couche prise serree': STD('Développé couché prise serrée', 'Triceps', false, [0.45, 0.65, 0.9, 1.3, 1.7], /prise serr[ée]e|close grip/i),
   // Jambes
