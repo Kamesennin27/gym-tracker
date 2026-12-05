@@ -1744,3 +1744,7 @@ summary { min-height: 44px; display: flex; align-items: center; cursor: pointer;
 .react.on b { color: var(--accent); }
 .react:active { transform: scale(.92); }
 .react-big { font-size: 22px; min-width: 40px; text-align: center; }
+
+/* Champs date sur iPhone : Safari leur donne une largeur minimale propre qui déborde de la carte */
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 48px; }
+input[type=date]::-webkit-date-and-time-value { text-align: center; margin: 0; }
