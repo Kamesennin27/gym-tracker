@@ -450,6 +450,21 @@ function prescribe(name, rr, nSets) {
   const avgR = sum(work.map(s => s.r || 0)) / work.length;
   const tm = currentE1RM(name, H);
 
+  // Rattrapage : séries très faciles (RPE ≤ 7) ou bien plus de reps que prévu → charge recalculée sur le 1RM estimé
+  const allDone = work.every(s => (s.r || 0) >= rr.min);
+  const rpes = work.filter(s => s.rpe).map(s => s.rpe);
+  const veryEasy = rpes.length === work.length && rpes.length && Math.max(...rpes) <= Math.min(7, g.rpe - 1);
+  const repsOver = avgR >= rr.max + 3;
+  if (allDone && (veryEasy || repsOver)) {
+    const cap = isCompound(name) ? 1.15 : 1.2, st = stepFor(name, last.top);
+    const target = loadFor(tm, rr.min + rir);
+    const w = floorTo(Math.min(target, last.top * cap), stepFor(name, Math.min(target, last.top * cap)));
+    if (w >= last.top + 2 * st) {
+      const pct = Math.round((w / last.top - 1) * 100);
+      return { kind: 'catch', w, reps: rr.min,
+        why: `${veryEasy ? `Tes séries étaient trop faciles (RPE ${fmt(Math.max(...rpes))})` : `Tu as fait ${Math.round(avgR)} reps au lieu de ${rr.max}`} : on remonte vers ton vrai niveau, +${pct} % (1RM estimé ≈ ${fmt(round(tm, 0.5))} kg).${w < target - st ? ' Encore un cran la prochaine fois si ça reste facile.' : ''}` };
+    }
+  }
   if (avgR > rr.max + 2 || avgR < rr.min - 2) {
     const w = Math.max(step, floorTo(loadFor(tm, rr.min + rir), step));
     return { kind: 'calc', w, reps: rr.min,
@@ -477,7 +492,7 @@ function prescribe(name, rr, nSets) {
     why: `Même charge, vise ${tgt} reps par série (+1 sur ta série la plus faible). À ${rr.max} partout, on monte.` };
 }
 const KIND_TAG = {
-  up: ['up', '↑ Progression'], keep: ['keep', '= Consolider'], deload: ['deload', '↓ Deload'],
+  up: ['up', '↑ Progression'], catch: ['up', '⏫ Rattrapage'], keep: ['keep', '= Consolider'], deload: ['deload', '↓ Deload'],
   calc: ['calc', '⚙︎ Calculé'], pain: ['deload', '⚠ Gêne'], painstop: ['pain', '⛔ Douleur'], new: ['new', '★ Nouveau'], bw: ['keep', 'Poids du corps'],
 };
 
@@ -510,7 +525,10 @@ function autoregulate(ex, s) {
   if (c && c.deload) return null;
   const diff = s.rpe - targetRPE();
   if (Math.abs(diff) < 1 || !s.w) return null;
-  const nw = round(s.w * (1 - 0.03 * diff), stepFor(ex.name, s.w));
+  // trop facile : grands sauts pour trouver vite la bonne charge (+20 % à RPE ≤ 5, +10 % à RPE 6)
+  const f = s.rpe <= 5 ? 1.2 : s.rpe <= 6 && diff <= -1.5 ? 1.1 : 1 - 0.03 * diff;
+  let nw = round(s.w * f, stepFor(ex.name, s.w * f));
+  if (f > 1.05 && nw <= s.w) nw = s.w + stepFor(ex.name, s.w);
   if (nw === s.w || nw <= 0) return null;
   let changed = false;
   ex.sets.forEach(x => { if (!x.done && x.w === s.w) { x.w = nw; changed = true; } });

@@ -493,8 +493,8 @@ function coachBox(P, ei) {
 function rpeRow(ei, si) {
   return `<div class="rpe-row" id="rpe-${ei}">
     <div class="rpe-q">Difficulté de la série ? <span class="muted">(RPE)</span> ${helpLink('rpe')}</div>
-    <div class="rpe-chips">${[6, 7, 8, 9, 10].map(v => `<button data-action="set-rpe" data-ei="${ei}" data-si="${si}" data-v="${v}" class="${v === Math.round(targetRPE()) ? 'target' : ''}">${v}</button>`).join('')}</div>
-    <div class="rpe-help">6 facile · 7 = 3 reps en réserve · 8 = 2 · 9 = 1 · 10 échec</div>
+    <div class="rpe-chips">${[5, 6, 7, 8, 9, 10].map(v => `<button data-action="set-rpe" data-ei="${ei}" data-si="${si}" data-v="${v}" class="${v === Math.round(targetRPE()) ? 'target' : ''}" aria-label="RPE ${v === 5 ? '5 ou moins, très facile' : v}">${v === 5 ? '≤5' : v}</button>`).join('')}</div>
+    <div class="rpe-help">≤5 très facile · 6 facile · 7 = 3 reps en réserve · 8 = 2 · 9 = 1 · 10 échec</div>
   </div>`;
 }
 
@@ -1570,7 +1570,7 @@ Object.assign(actions, {
     const target = nextTarget(ei);
     if (ui.focus && target >= 0) ui.focusEi = target;
     save(); render();
-    if (nw) toast(`RPE ${d.v} → séries suivantes à ${fmt(nw)} kg ${nw > s.w ? '⬆️' : '⬇️'}`, 3200);
+    if (nw) toast(+d.v <= 6 && nw > s.w ? `Trop facile → séries suivantes à ${fmt(nw)} kg (+${Math.round((nw / s.w - 1) * 100)} %) ⏫` : `RPE ${d.v} → séries suivantes à ${fmt(nw)} kg ${nw > s.w ? '⬆️' : '⬇️'}`, 3200);
     else if (s.pr && !wasPR) { prFlash('NOUVEAU RECORD', `${ex.name} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); }
     if (ui.focus) window.scrollTo(0, 0); else scrollToEx(target);
   },

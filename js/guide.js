@@ -131,9 +131,11 @@ function guideSections() {
         <tr><td><b>9</b></td><td>Encore 1 rep en réserve</td></tr>
         <tr><td><b>8</b></td><td>Encore 2 reps</td></tr>
         <tr><td><b>7</b></td><td>Encore 3 reps</td></tr>
-        <tr><td><b>6</b></td><td>Facile, 4 reps ou plus</td></tr>
+        <tr><td><b>6</b></td><td>Facile, environ 4 reps en réserve</td></tr>
+        <tr><td><b>≤5</b></td><td>Très facile, 5 reps ou plus en réserve</td></tr>
       </table></div>
       <p><b>Ce que ça change :</b> si ton RPE est à 1 point ou plus de la cible, les séries suivantes sont réajustées (≈ 3 % par point). Exemple : RPE 10 à 67,5 kg → la suite passe à 62,5 kg. Le RPE sert aussi à mieux estimer ton 1RM.</p>
+      <p><b>⏫ Rattrapage :</b> si c'est trop facile, l'app saute vite vers ta vraie charge. Pendant la séance : <b>+10 %</b> après un RPE 6, <b>+20 %</b> après « ≤5 », jusqu'à ce que tu notes 7 ou plus. À la séance suivante, la charge est recalculée sur ton 1RM estimé (au maximum +15 % sur les gros mouvements, +20 % en isolation). Même chose sans RPE si tu fais 3 reps ou plus au-dessus de ta fourchette.</p>
       <p class="tip">💡 Sois honnête : sous-estimer le RPE fait monter les charges trop vite. Tu peux désactiver la question dans ⚙︎ si tu ne veux pas l'utiliser.</p>`],
 
     ['records', '🏆 1RM estimé et records', `
