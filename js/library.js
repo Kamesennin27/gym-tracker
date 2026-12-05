@@ -22,12 +22,19 @@ Object.entries(LIBRARY).forEach(([m, names]) => names.forEach(n => LIB_MUSCLE.se
 /* ---------- Niveaux de force (1RM ÷ poids de corps) ----------
    Seuils indicatifs inspirés des standards de force usuels.
    Index : Débutant, Novice, Intermédiaire, Avancé, Élite. */
-const LEVEL_NAMES = ['Initié', 'Débutant', 'Novice', 'Intermédiaire', 'Avancé', 'Élite'];
-const LEVEL_COLORS = ['#64748b', '#94a3b8', '#60a5fa', '#4ade80', '#facc15', '#f472b6'];
+const LEVEL_NAMES = ['Initié', 'Débutant', 'Novice', 'Intermédiaire', 'Avancé', 'Élite', 'Légende', 'Mythique'];
+const LEVEL_COLORS = ['#64748b', '#94a3b8', '#60a5fa', '#4ade80', '#facc15', '#f472b6', '#a78bfa', 'linear-gradient(135deg, #f97316, #ef4444 55%, #a855f7)'];
 /* Niveaux de force : 1RM estimé ÷ poids de corps (seuils Débutant → Élite).
    Grands mouvements : repères classiques. Isolation, machines, poulies : repères approximatifs
    inspirés des bases de données de pratiquants. side: true = charge par haltère / par côté. */
-const STD = (name, m, iso, H, re, opts = {}) => ({ name, m, iso, H, re, F: opts.F || H.map(x => Math.round(x * (['Quadriceps', 'Ischios', 'Fessiers', 'Mollets'].includes(m) ? 0.72 : 0.6) * 100) / 100), ...opts });
+/* Au-delà d'Élite : Légende et Mythique (niveau compétition / records). Les machines et poulies
+   permettent des charges plus lourdes (leviers, guidage) : leurs paliers du haut sont plus espacés. */
+const MACH_STD_RE = /machine|smith|guid|pendul|chest press|pec deck|presse|hack|leg ext|leg curl|poulie|tirage|pull-?over|face pull|shrug/i;
+const topTiers = (T, mach) => { const e = T[T.length - 1], k = mach ? [1.3, 1.6] : [1.2, 1.4]; return [...T, ...k.map(f => Math.round(e * f * 100) / 100)]; };
+const STD = (name, m, iso, H, re, opts = {}) => {
+  const F = opts.F || H.map(x => Math.round(x * (['Quadriceps', 'Ischios', 'Fessiers', 'Mollets'].includes(m) ? 0.72 : 0.6) * 100) / 100), mach = MACH_STD_RE.test(name);
+  return { name, m, iso, re, ...opts, H: topTiers(H, mach), F: topTiers(F, mach) };
+};
 const STANDARDS = {
   'squat': STD('Squat', 'Quadriceps', false, [0.75, 1.0, 1.5, 2.0, 2.5], /^squat|back squat|squat barre/i, { F: [0.5, 0.75, 1.0, 1.5, 1.9] }),
   'developpe couche': STD('Développé couché', 'Pectoraux', false, [0.5, 0.75, 1.0, 1.5, 2.0], /^d[ée]velopp[ée] couch[ée](?!.*halt)|bench press/i, { F: [0.25, 0.5, 0.75, 1.0, 1.4] }),
@@ -47,7 +54,7 @@ const STANDARDS = {
   'curl machine': STD('Curl machine', 'Biceps', true, [0.2, 0.35, 0.55, 0.8, 1.05], /curl.*(machine|guid)|(machine|guid[ée]e?).*curl|biceps.*machine/i),
   'extension triceps machine': STD('Extension triceps machine', 'Triceps', true, [0.25, 0.45, 0.7, 1.0, 1.35], /(triceps|extension).*(machine|guid)|(machine|guid[ée]e?).*triceps/i),
   'dips machine': STD('Dips machine', 'Triceps', false, [0.5, 0.8, 1.15, 1.6, 2.1], /dips?.*(machine|assis)|(machine|assis).*dips?/i),
-  'chest press': STD('Chest press machine', 'Pectoraux', false, [0.4, 0.65, 0.95, 1.3, 1.7], /chest press|presse? (à |a )?pec|d[ée]velopp[ée].*machine/i),
+  'chest press': STD('Chest press machine', 'Pectoraux', false, [0.4, 0.65, 0.95, 1.3, 1.7], /chest press|presse? (à |a )?pec|d[ée]velopp[ée].*machine|^convergente?$/i),
   'ecarte poulie': STD('Écarté poulie', 'Pectoraux', true, [0.1, 0.2, 0.35, 0.55, 0.8], /[ée]cart[ée].*poulie|cable fly|vis-?[àa]-?vis/i),
   'pec deck': STD('Pec deck', 'Pectoraux', true, [0.3, 0.5, 0.8, 1.1, 1.5], /pec ?deck|butterfly|[ée]cart[ée].*machine/i),
   'ecarte haltere': STD('Écarté haltères', 'Pectoraux', true, [0.06, 0.12, 0.2, 0.3, 0.42], /[ée]cart[ée]/i, { side: true }),
@@ -129,6 +136,11 @@ function standardFor(name, raw) {
     const m = muscleOf(name), iso = !isCompound(name);
     key = Object.keys(STANDARDS).find(x => STANDARDS[x].m === m && STANDARDS[x].iso === iso) || Object.keys(STANDARDS).find(x => STANDARDS[x].m === m);
     approx = true;
+    // nom inconnu sans « barre » ni « haltères » (ex. « Convergente », « Incliné LOW ») : très souvent une machine
+    if (key && !/barre|halt|ez\b|kettle/i.test(name)) {
+      if (m === 'Pectoraux' && !iso && /inclin/i.test(name)) key = 'developpe incline machine';
+      else if (EQUIP.machine[key]) key = EQUIP.machine[key];
+    }
   }
   if (!key) return null;
   const eq = !raw && typeof meta === 'function' && meta(name).equip;

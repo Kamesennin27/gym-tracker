@@ -846,9 +846,9 @@ function levelsCard() {
     const L = strengthLevel(S.key, e1 * S.factor, bw, sex), f = S.factor;
     const note = S.approx ? `≈ repère : ${S.st.name}` : S.uni ? 'unilatéral : charge ×2 comparée au repère' : S.st.side ? (/poulie|c[âa]ble/i.test(name + S.st.name) ? 'charge par côté' : 'charge par haltère') : '';
     return `<button class="lvl" data-action="open-ex" data-name="${esc(name)}">
-      <div class="lvl-top"><b>${esc(name)}</b><span class="lvl-badge" style="background:${LEVEL_COLORS[L.idx]}">${L.name}</span></div>
-      <div class="lvl-bar">${[0, 1, 2, 3, 4].map(i => `<span class="${i < L.idx ? 'full' : ''}">${i === L.idx ? `<i style="width:${(L.pct * 100).toFixed(0)}%"></i>` : ''}</span>`).join('')}</div>
-      <div class="muted" style="font-size:13px">${fmt(round(e1, 0.5))} kg · ${fmt(Math.round(L.ratio * 100) / 100)}× ton poids${L.next ? ` · <b style="color:var(--text)">${L.nextName}</b> à ${fmt(round(L.next / f, S.st.side || f > 1 ? 1 : 2.5))} kg (encore ${fmt(Math.max(0, round(L.toNext / f, 0.5)))} kg)` : ' · niveau max 👑'}</div>
+      <div class="lvl-top"><b>${esc(name)}</b><span class="lvl-badge${L.idx >= 7 ? ' myth' : ''}" style="background:${LEVEL_COLORS[L.idx]}">${L.idx >= 6 ? '👑 ' : ''}${L.name}</span></div>
+      <div class="lvl-bar">${L.th.map((_, i) => `<span class="${i < L.idx ? 'full' : ''}${i >= 5 ? ' top' : ''}">${i === L.idx ? `<i style="width:${(L.pct * 100).toFixed(0)}%"></i>` : ''}</span>`).join('')}</div>
+      <div class="muted" style="font-size:13px">${fmt(round(e1, 0.5))} kg · ${fmt(Math.round(L.ratio * 100) / 100)}× ton poids${L.next ? ` · <b style="color:var(--text)">${L.nextName}</b> à ${fmt(round(L.next / f, S.st.side || f > 1 ? 1 : 2.5))} kg (encore ${fmt(Math.max(0, round(L.toNext / f, 0.5)))} kg)` : ' · niveau max : Mythique 🔥'}</div>
       ${note ? `<div class="lvl-note">${esc(note)}</div>` : ''}
     </button>`;
   };
@@ -1139,7 +1139,7 @@ function viewExDetail(name) {
     });
     h += `<div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}<p class="muted" style="font-size:12px;margin:6px 0 0">Touche la courbe pour lire les valeurs.</p></div>`;
     const SK = standardFor(name), lvlK = SK ? strengthLevel(SK.key, tm * SK.factor, bodyweightNow(), state.profile.sex || 'H') : null;
-    if (lvlK) h += `<div class="card lvl-inline"><span class="lvl-badge" style="background:${LEVEL_COLORS[lvlK.idx]}">${lvlK.name}</span> <span class="muted">${fmt(Math.round(lvlK.ratio * 100) / 100)}× ton poids${lvlK.next ? ` · ${lvlK.nextName} à ${fmt(round(lvlK.next / SK.factor, SK.factor > 1 || SK.st.side ? 1 : 2.5))} kg` : ''}${SK.approx ? ` · ≈ repère ${esc(SK.st.name)}` : ''}</span>
+    if (lvlK) h += `<div class="card lvl-inline"><span class="lvl-badge${lvlK.idx >= 7 ? ' myth' : ''}" style="background:${LEVEL_COLORS[lvlK.idx]}">${lvlK.name}</span> <span class="muted">${fmt(Math.round(lvlK.ratio * 100) / 100)}× ton poids${lvlK.next ? ` · ${lvlK.nextName} à ${fmt(round(lvlK.next / SK.factor, SK.factor > 1 || SK.st.side ? 1 : 2.5))} kg` : ''}${SK.approx ? ` · ≈ repère ${esc(SK.st.name)}` : ''}</span>
       ${equipOptions(name).length ? `<div class="equip"><span class="muted">Fait à :</span>${equipOptions(name).map(([k, l]) => `<button class="chip${(meta(name).equip || '') === k ? ' on' : ''}" data-action="ex-equip" data-name="${esc(name)}" data-e="${k}">${l}</button>`).join('')}</div>
       <div class="muted" style="font-size:12px;margin-top:4px">Repère utilisé : ${esc(SK.st.name)}</div>` : ''}</div>`;
 

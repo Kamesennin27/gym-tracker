@@ -146,7 +146,7 @@ function guideSections() {
       <p class="tip">💡 L'estimation est fiable jusqu'à ~10-12 reps. Au-delà, elle sert surtout à suivre la tendance.</p>`],
 
     ['levels', '🏅 Niveaux de force et badges', `
-      <p><b>Niveaux</b> (Progrès → Vue) : ton 1RM estimé est comparé à ton poids de corps, sur plus de 40 exercices : les grands mouvements (squat, couché, soulevé, militaire, rowing) avec des repères classiques, et l'isolation, les poulies et les machines avec des repères plus approximatifs. Ça te situe : Initié → Débutant → Novice → Intermédiaire → Avancé → Élite.</p>
+      <p><b>Niveaux</b> (Progrès → Vue) : ton 1RM estimé est comparé à ton poids de corps, sur plus de 40 exercices : les grands mouvements (squat, couché, soulevé, militaire, rowing) avec des repères classiques, et l'isolation, les poulies et les machines avec des repères plus approximatifs. Ça te situe : Initié → Débutant → Novice → Intermédiaire → Avancé → Élite → <b>Légende</b> → <b>Mythique</b> (niveau records). Les machines ont des paliers du haut plus durs, car leurs leviers permettent de charger plus lourd. Un nom inconnu sans « barre » ni « haltères » (ex. « Convergente ») est comparé à la machine équivalente ; règle le matériel exact dans la fiche de l'exercice (« Fait à »).</p>
       <ul>
         <li><b>Unilatéral</b> (« 1 bras », « unilatéral », « une jambe »…) : le double de ta charge est comparé au repère à deux bras. Pour les haltères, c'est la charge d'un haltère.</li>
         <li><b>Exercice inconnu</b> : l'app prend le repère le plus proche du même muscle et l'indique (« ≈ repère : … »).</li>

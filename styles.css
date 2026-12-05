@@ -1645,3 +1645,9 @@ summary { min-height: 44px; display: flex; align-items: center; cursor: pointer;
 .topbar h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brand { min-width: 0; }
 .set.done .check .ic, .set.done .check svg { color: inherit; }
+/* Niveaux de force : 8 paliers, Légende et Mythique au-delà d'Élite */
+.lvl-bar { grid-template-columns: repeat(5, 1fr) .8fr .8fr; }
+.lvl-bar span.top { background: rgba(167, 139, 250, .12); }
+.lvl-bar span.top.full { background: linear-gradient(90deg, #a78bfa, #f472b6); }
+.lvl-bar span.top i { background: linear-gradient(90deg, rgba(167, 139, 250, .7), rgba(244, 114, 182, .7)); }
+.lvl-badge.myth { color: #fff; box-shadow: 0 0 12px rgba(239, 68, 68, .5); }

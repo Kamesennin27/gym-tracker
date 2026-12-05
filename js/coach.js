@@ -61,6 +61,7 @@ const MUSCLE_RULES = [
   ['Biceps', /curl|biceps|marteau|hammer/i],
   ['Pectoraux', /couch[ée]|bench|pec|[ée]cart[ée]|dips|pompe|inclin[ée]|d[ée]clin[ée]|chest|butterfly/i],
   ['Dos', /traction|rowing|tirage|soulev|deadlift|pull[- ]?over|pull[- ]?up|chin|row|dos|shrug/i],
+  ['Pectoraux', /convergent/i],
 ];
 function muscleOf(name) {
   const m = meta(name);
@@ -630,7 +631,7 @@ function strengthLevel(key, e1, bw, sex) {
   const th = st[sex === 'F' ? 'F' : 'H'], ratio = e1 / bw;
   const idx = th.filter(t => ratio >= t).length;
   const next = idx < th.length ? th[idx] * bw : null, prev = idx > 0 ? th[idx - 1] * bw : 0;
-  return { idx, name: LEVEL_NAMES[idx], ratio, next, nextName: LEVEL_NAMES[idx + 1], toNext: next ? next - e1 : 0, pct: next ? Math.max(0, Math.min(1, (e1 - prev) / (next - prev))) : 1 };
+  return { idx, th, name: LEVEL_NAMES[idx], ratio, next, nextName: LEVEL_NAMES[idx + 1], toNext: next ? next - e1 : 0, pct: next ? Math.max(0, Math.min(1, (e1 - prev) / (next - prev))) : 1 };
 }
 
 /* ---------- Badges ---------- */
