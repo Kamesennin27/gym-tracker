@@ -171,6 +171,7 @@ function guideSections() {
         <li><b>Séances</b> : calendrier du mois et détail de chaque séance (20 à la fois, « Voir plus » pour les anciennes). <b>Exercices</b> : la liste avec une fiche par exercice.</li>
         <li><b>Prochains caps</b> : au rythme de tes 4 derniers mois, la date estimée du prochain palier (« 100 kg vers le 22 février ») et du niveau suivant. C'est un cap, pas une promesse : les gains ralentissent avec le temps.</li>
         <li><b>Équilibre musculaire</b> (4 semaines) : pousser / tirer, quadriceps / ischios, pecs / dos, biceps / triceps, avec un conseil si ça dérive, et les muscles oubliés. Un gros écart déclenche une alerte sur l'accueil.</li>
+        <li><b>🎯 Objectifs datés</b> : « 100 kg au couché avant juin ». Crée-les dans Progrès → Vue ou depuis la fiche d'un exercice. L'app calcule le <b>rythme à tenir</b> (kg de 1RM estimé par semaine), le compare à ton rythme réel (en avance, dans les temps, en retard), propose la <b>charge à viser cette semaine</b> et prévient si l'objectif est trop ambitieux (plus de ~1,5 % par semaine). Atteint = flash et confettis.</li>
         <li><b>Bilan de l'année</b> : une story animée (séances, tonnage, profil, exercice favori, records, duel avec tes amis). Carte sur l'accueil en décembre et janvier, bouton en bas de Progrès → Vue toute l'année.</li>
       </ul>
       <p class="tip">💡 Le muscle et le type (poly / isolation) sont devinés à partir du nom. Corrige-les dans <i>Programmes → Modifier</i> si besoin.</p>`],
@@ -179,6 +180,8 @@ function guideSections() {
       <p><b>🔄 Synchro</b> : Amis → <b>Activer la synchro</b>, puis envoie ton <b>code ami</b>. Ton pote l'entre dans « Ajouter un ami par son code ». Ensuite tout se met à jour seul (bouton <b>Actualiser</b> pour forcer). Seul un résumé est partagé : jamais tes photos ni tes mensurations.</p>
       <p><b>🏆 Défi de la semaine</b> : un programme fixe, le même pour tout le monde, qui tourne chaque lundi : pompes, tractions, couché à 70 % du poids de corps (45 % pour les femmes), dips, squat à 80 % (60 %), burpees. <b>Une série au maximum, le plus de reps gagne.</b> « Faire le défi » ajoute à ta séance un exercice dédié (« Défi pompes »…) avec ta charge déjà calculée. La carte annonce aussi le défi de la semaine suivante.</p>
       <p><b>Concours</b> : « Lancer un concours » sur l'exercice de ton choix, pendant 1 semaine à 1 mois : plus lourde charge, plus fort pour son poids, max de reps en une série, plus grosse progression ou plus gros volume. Tes amis le voient automatiquement ; seules les séances faites après le lancement comptent.</p>
+      <p><b>🤝 Défi d'équipe</b> : chaque semaine, toi et tes amis additionnez votre volume (charge × reps de toutes vos séances). La cible est votre moyenne des 4 dernières semaines + 10 %. La barre montre la part de chacun ; les semaines réussies d'affilée s'enchaînent en série.</p>
+      <p><b>👊 Réactions</b> : dans « Activité », touche 👊 🔥 💪 ou 👏 sous la séance d'un ami (retouche pour retirer). Tu vois les réactions reçues sur tes séances dans « Réactions à tes séances », et un petit message s'affiche quand un ami réagit. Nécessite la synchro.</p>
       <p><b>Historique des défis</b> : tes records sur chaque défi, le vainqueur de chaque semaine et les concours terminés. Le palmarès compte les victoires sur 3 mois.</p>
       <ul>
         <li><b>Planning de la semaine</b> : les 7 prochains jours de chacun (séances faites, prévues, repos). Les jours où vous vous entraînez tous sont mis en avant pour y aller ensemble.</li>
@@ -240,7 +243,8 @@ function guideSections() {
       <ul>
         <li><b>Partager un programme</b> : bouton « Envoyer » sur un programme pour l'envoyer par message ; ton pote le colle dans Programmes → « Importer un programme reçu ». Tes amis synchronisés voient aussi tes programmes sur ta fiche (désactivable dans ⚙︎).</li>
         <li><b>Retour en arrière</b> : après un changement de volume ou d'objectif qui recalcule tes programmes, un bandeau dans Programmes permet de revenir aux anciens réglages.</li>
-        <li><b>Thèmes</b> (⚙︎ → Couleur de l'app) : vert, rouge sang, bleu glace, or, violet et Noël (neige désactivable). Pour l'icône et l'écran de démarrage assortis, réinstalle l'app depuis le lien du thème affiché, après avoir sauvegardé.</li>
+        <li><b>Apparence</b> (⚙︎) : <b>Sombre</b>, <b>Clair</b> (plus lisible dans une salle très éclairée) ou <b>Auto</b> (suit l'iPhone). Se combine avec chaque couleur.</li>
+        <li><b>Thèmes</b> (⚙︎ → Couleur de l'app) : vert, rouge sang, bleu glace, or, violet, Noël (neige désactivable) et Kawaii. Chaque thème a son <b>effet de record</b> : flocons et cloches en Noël, cœurs et petits « pop » en Kawaii, pièces en Or, flammes en Rouge… (son désactivable, bouton « Essayer »). Pour l'icône et l'écran de démarrage assortis, réinstalle l'app depuis le lien du thème affiché, après avoir sauvegardé.</li>
         <li><b>Mode démo</b> (⚙︎) : un an de fausses données pour tout explorer. Tes vraies données ne sont pas touchées et tu les retrouves en quittant la démo.</li>
       </ul>
 `],

@@ -88,6 +88,7 @@ async function pullFriends(silent = true) {
       state.friends[i] = { ...row.data, syncCode: row.id, syncedAt: Date.now() };
       if (row.data.at !== before) changed = true;
     });
+    if (await pullReactions()) changed = true;
     state.sync.pulledAt = Date.now(); state.sync.error = null; save();
     if (!silent && changed) toast('Amis mis à jour 🔄');
     return changed;
@@ -176,11 +177,11 @@ function syncCard() {
 
 function socialFeedHtml() {
   if (!state.friends.length) return '';
-  let h = '';
+  let h = typeof myReactsHtml === 'function' ? myReactsHtml() : '';
   const feed = activityFeed();
   if (feed.length) h += `<span class="label">Activité</span><div class="card feed">${feed.map(it => `
       <div class="feed-row">${avatar(it.f)}<div><b>${esc(it.f.name)}</b> a fait <b>${esc(it.name)}</b>
-        <div class="muted" style="font-size:13px">${plural(it.sets, 'série')} · ${fmtK(it.vol)}${it.prs ? ` · <span style="color:var(--warn)">${plural(it.prs, 'record')} 🏆</span>` : ''} · ${daysAgoN(it.day)}</div></div></div>`).join('')}</div>`;
+        <div class="muted" style="font-size:13px">${plural(it.sets, 'série')} · ${fmtK(it.vol)}${it.prs ? ` · <span style="color:var(--warn)">${plural(it.prs, 'record')} 🏆</span>` : ''} · ${daysAgoN(it.day)}</div>${reactBar(reactCode(it.f), it.day, it.name)}</div></div>`).join('')}</div>`;
   return h;
 }
 

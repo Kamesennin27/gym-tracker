@@ -128,6 +128,7 @@ function unlockAudio() {
 }
 function beep() {
   if (!actx) return;
+  if (typeof themedBeep === 'function' && themedBeep()) return;
   const t = actx.currentTime;
   [0, 0.3, 0.6].forEach((d, i) => {
     const o = actx.createOscillator(), g = actx.createGain();
@@ -911,7 +912,7 @@ function viewOverview() {
     }).join('')}</div>`;
   }
 
-  h += predictCard() + balanceCard();
+  h += goalsCard() + predictCard() + balanceCard();
   const wgi = weightGoalInfo();
   if (wgi && wgi.cur != null) h += `<button class="card wg-mini" data-action="tab" data-tab="poids">
       <span>🎯 ${MODE_LABEL[wgi.mode]} · <b>${fmt1(wgi.cur)} → ${fmt1(wgi.G.target)} kg</b></span>
@@ -1115,6 +1116,7 @@ function viewExDetail(name) {
     <span class="label">Prochaine séance</span>${coachBox(next)}`;
 
   if (hasW) {
+    h += goalsCard(name) || `<button class="btn small goal-add" data-action="goal-new" data-name="${esc(name)}">🎯 Me fixer un objectif daté sur cet exercice</button>`;
     h += `<div class="stats stats3">
       <div class="stat"><div class="muted">1RM actuel</div><div class="big-num">${fmt(round(tm, 0.5))}</div><div class="muted" style="font-size:13px">3 dernières séances</div></div>
       <div class="stat"><div class="muted">Record 1RM</div><div class="big-num">${fmt(round(best.best, 0.5))}</div><div class="muted" style="font-size:13px">${fmt(bestSet.w)}×${bestSet.r} · ${fmtDate(best.date, { day: 'numeric', month: 'short' })}</div></div>
@@ -1325,9 +1327,14 @@ const themeLink = () => `${location.origin}${location.pathname.replace(/[a-z]+\.
 function viewReglages() {
   const st = state.settings;
   return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button><button class="btn ghost" data-action="tour-replay">Revoir la visite guidée</button>
+    <span class="label">Apparence</span>
+    <div class="seg seg3 mode-seg">${[['sombre', '🌙 Sombre'], ['clair', '☀️ Clair'], ['auto', 'Auto']].map(([k, l]) => `<button class="${(st.mode || 'sombre') === k ? 'on' : ''}" data-action="set-mode" data-m="${k}">${l}</button>`).join('')}</div>
+    <p class="muted" style="font-size:13px;margin:6px 0 0">Le thème clair se lit mieux dans les salles très éclairées. « Auto » suit le réglage de l'iPhone.</p>
     <span class="label">Couleur de l'app</span>
     <div class="themes">${THEMES.map(([k, l, c, bg]) => `<button class="theme-sw${(st.theme || 'vert') === k ? ' on' : ''}" data-action="set-theme" data-t="${k}" style="--c:${c}${bg ? `;--bg-sw:${bg}` : ''}"><i></i>${l}</button>`).join('')}</div>
     ${st.theme === 'noel' || st.theme === 'kawaii' ? `<div class="card" style="margin:8px 0 0"><div class="setting"><span>${st.theme === 'noel' ? 'Neige qui tombe' : 'Cœurs qui flottent'}</span><input type="checkbox" data-action="toggle-snow" ${st.snow !== false ? 'checked' : ''}></div></div>` : ''}
+    <div class="card" style="margin:8px 0 0"><div class="setting"><span>Sons de record du thème <small class="muted" style="display:block">${{ noel: 'cloches et grelots', kawaii: 'petits « pop » et étincelles', rouge: 'accord puissant', glace: 'carillon de cristal', or: 'pièces d\'or', violet: 'arpège magique' }[st.theme] || 'fanfare courte'}, avec ${{ noel: 'des flocons', kawaii: 'des cœurs', or: 'des pièces', glace: 'des cristaux', rouge: 'des flammes', violet: 'des étoiles' }[st.theme] || 'des confettis'}</small></span><input type="checkbox" data-action="toggle-fxsound" ${st.fxSound !== false ? 'checked' : ''}></div>
+      <button class="btn small" data-action="fx-preview" style="margin:6px 0 0;width:100%">▶ Essayer l'effet record</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">L'icône d'écran d'accueil ne change que si tu réinstalles l'app. <b style="color:var(--warn)">Attention : sur iPhone, supprimer l'app de l'écran d'accueil efface ses données.</b> Sauvegarde d'abord (cloud et fichier ci-dessous), puis restaure après. Les photos de progression ne sont pas incluses dans les sauvegardes.</p>
     ${true ? `<div class="card theme-link"><b>Lien pour l'icône ${esc((THEMES.find(x => x[0] === st.theme) || THEMES[0])[1].toLowerCase())}</b>
       <p class="muted" style="font-size:13px;margin:4px 0 8px">Après avoir supprimé l'app : ouvre ce lien dans Safari, puis Partager → « Sur l'écran d'accueil ». L'icône sera de la bonne couleur.</p>
@@ -1639,6 +1646,7 @@ Object.assign(actions, {
     state.sessions.push({ id: a.id, programId: a.programId, name: a.name, start: a.start, end, exercises: exs, ...(a.readiness ? { ready: a.readiness } : {}) });
     state.active = null; stopTimer(); hideToast(); releaseWakeLock(); save();
     ui.summaryBadges = checkBadges();
+    checkGoals();
     setTimeout(checkStreakTier, 1400);
     pushProfile(); cloudBackup(true);
     ui.tab = 'seance'; ui.summary = a.id; ui.focusEi = null; ui.nextEi = null; ui.countUp = true; render(); window.scrollTo(0, 0);
@@ -1710,6 +1718,9 @@ Object.assign(actions, {
   /* Progrès */
   async 'theme-link-copy'() { try { await navigator.clipboard.writeText(themeLink()); toast('Lien copié : colle-le dans tes Notes'); } catch (e) { await askPrompt('Ton lien :', themeLink()); } },
   'toggle-snow'() { state.settings.snow = state.settings.snow === false; save(); applyTheme(); render(); },
+  'toggle-fxsound'() { state.settings.fxSound = state.settings.fxSound === false; save(); render(); },
+  'fx-preview'() { unlockAudio(); prFlash('NOUVEAU RECORD', 'Développé couché · 100 kg × 3'); confetti(); hapticPattern('pr'); },
+  'set-mode'(d) { state.settings.mode = d.m; save(); applyTheme(); haptic(); render(); },
   'set-theme'(d) { state.settings.theme = d.t; save(); applyTheme(); haptic(); render(); },
   'sess-more'() { ui.sessShown = (ui.sessShown || 20) + 30; render(); },
   'ex-equip'(d) { setMeta(d.name, { equip: (meta(d.name).equip === d.e ? '' : d.e) }); render(); },

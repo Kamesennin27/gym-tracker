@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.50.0';
+const APP_VERSION = '0.51.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -207,6 +207,11 @@ function snow(kind) {
 function applyTheme() {
   const t = THEMES.find(x => x[0] === state.settings.theme) || THEMES[0];
   document.documentElement.dataset.theme = t[0];
+  // apparence claire / sombre (indépendante de la couleur)
+  const m = state.settings.mode || 'sombre';
+  const light = m === 'clair' || (m === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.dataset.mode = light ? 'light' : 'dark';
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = light ? '#f4f6f5' : '#050607';
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
   snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : null);
   const link = document.querySelector('link[rel=apple-touch-icon]');
@@ -219,6 +224,7 @@ function applyTheme() {
   if (logo) logo.src = t[0] === 'noel' || t[0] === 'kawaii' ? `icons/icon-192-${t[0]}.png` : 'icons/icon-192.png';   // bonnets / nœuds
 }
 applyTheme();
+try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (state.settings.mode === 'auto') applyTheme(); }); } catch (e) { /* ancien Safari */ }
 
 /* ---------- Métadonnées d'exercice ---------- */
 function meta(name) { return state.exMeta[norm(name)] || {}; }
