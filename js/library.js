@@ -48,7 +48,9 @@ const STANDARDS = {
   'developpe militaire machine': STD('Développé épaules machine', 'Épaules', false, [0.35, 0.6, 0.9, 1.3, 1.75], /(militaire|[ée]paules?|shoulder press).*(machine|smith|guid|convergent|hammer)|(machine|smith|guid[ée]e?|convergent).*(militaire|[ée]paule)/i),
   'developpe couche machine': STD('Développé couché Smith / guidé', 'Pectoraux', false, [0.5, 0.8, 1.1, 1.5, 1.9], /couch[ée].*(smith|guid|convergent|hammer)|(smith|guid[ée]e?).*couch/i),
   'developpe incline machine': STD('Développé incliné machine', 'Pectoraux', false, [0.35, 0.6, 0.9, 1.25, 1.65], /inclin[ée].*(machine|smith|guid|convergent|hammer)|(machine|smith|guid[ée]e?).*inclin/i),
-  'squat machine': STD('Squat Smith / pendulum', 'Quadriceps', false, [0.75, 1.15, 1.6, 2.15, 2.75], /squat.*(smith|guid|machine|pendul|belt)|(smith|guid[ée]e?).*squat|pendulum|belt squat|v-?squat/i),
+  'squat machine': STD('Squat Smith / belt squat', 'Quadriceps', false, [0.75, 1.15, 1.6, 2.15, 2.75], /squat.*(smith|guid|machine|belt)|(smith|guid[ée]e?).*squat|belt squat|v-?squat/i),
+  // Pendulum : seuls les disques comptent, et le levier rend le haut du mouvement très dur → charges bien plus faibles qu'au squat
+  'pendulum': STD('Pendulum squat', 'Quadriceps', false, [0.35, 0.55, 0.8, 1.1, 1.45], /pendul/i),
   'rowing machine': STD('Rowing machine', 'Dos', false, [0.5, 0.8, 1.15, 1.55, 2.0], /rowing.*(machine|guid|convergent|hammer)|(machine|convergent).*row|\brow machine/i),
   'elevation laterale machine': STD('Élévations latérales machine', 'Épaules', true, [0.15, 0.25, 0.4, 0.6, 0.85], /[ée]l[ée]vations?.*(machine|guid)|lateral raise machine|(machine|guid[ée]e?).*lat[ée]ral/i),
   'curl machine': STD('Curl machine', 'Biceps', true, [0.2, 0.35, 0.55, 0.8, 1.05], /curl.*(machine|guid)|(machine|guid[ée]e?).*curl|biceps.*machine/i),
@@ -96,7 +98,7 @@ const STANDARDS = {
   'mollet debout': STD('Mollets', 'Mollets', true, [0.75, 1.25, 1.9, 2.6, 3.4], /mollet|calf/i),
 };
 /** Ordre de recherche : les noms précis avant les familles générales. */
-const STD_FIRST = ['elevation laterale machine', 'curl machine', 'extension triceps machine', 'dips machine', 'developpe militaire machine', 'developpe couche machine', 'developpe incline machine', 'squat machine', 'rowing machine', 'arriere epaule machine', 'arriere epaule poulie', 'developpe couche prise serree', 'curl incline', 'elevation laterale poulie', 'extension triceps nuque', 'souleve de terre roumain', 'front squat'];
+const STD_FIRST = ['pendulum', 'elevation laterale machine', 'curl machine', 'extension triceps machine', 'dips machine', 'developpe militaire machine', 'developpe couche machine', 'developpe incline machine', 'squat machine', 'rowing machine', 'arriere epaule machine', 'arriere epaule poulie', 'developpe couche prise serree', 'curl incline', 'elevation laterale poulie', 'extension triceps nuque', 'souleve de terre roumain', 'front squat'];
 const STD_LAST = ['curl haltere', 'ecarte haltere'];
 const STD_ORDER = [...STD_FIRST, ...Object.keys(STANDARDS).filter(k => !STD_FIRST.includes(k) && !STD_LAST.includes(k)), ...STD_LAST];
 /** Exercices au poids du corps (charge notée = lest seulement) : pas de repère de force fiable. */

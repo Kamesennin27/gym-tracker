@@ -55,7 +55,7 @@ const MUSCLE_RULES = [
   ['Dos', /lombaire|hyper ?extension|extension (du |de |des )?(dos|lombaires?)|back extension|superman/i],
   ['Fessiers', /hip ?thrust|fessier|glute|abduct|kickback fessier/i],
   ['Ischios', /leg ?curl|roumain|rdl|good ?morning|ischio|nordic/i],
-  ['Quadriceps', /squat|presse|leg ?ext|fente|hack|goblet|quadri/i],
+  ['Quadriceps', /squat|presse|leg ?ext|fente|hack|goblet|quadri|pendul/i],
   ['Épaules', /militaire|overhead|[ée]l[ée]vation|oiseau|face ?pull|arnold|[ée]paule|shoulder|lat[ée]ral/i],
   ['Triceps', /triceps|barre front|skull|kickback|extension/i],
   ['Biceps', /curl|biceps|marteau|hammer/i],
@@ -679,7 +679,7 @@ const MOVE_FAMILIES = [
   ['charniere', /souleve|deadlift|rdl|good morning|hip thrust|pont fessier|extension lombaire|hyperextension/],
   ['pousse-v', /militaire|developpe epaule|shoulder press|arnold|press epaule/],
   ['pousse-h', /developpe couche|developpe incline|developpe decline|incline|chest press|pompe|dips|developpe machine|presse pectoraux/],
-  ['squat', /squat|presse|fente|hack|pendulum|leg press|split|step up/],
+  ['squat', /squat|presse|fente|hack|pendul|leg press|split|step up/],
   ['ecarte', /ecarte|pec deck|butterfly|cross ?over/], ['lateral', /elevation laterale|laterale/], ['arriere', /oiseau|arriere epaule|face pull|reverse fly/],
   ['curl', /curl/], ['triceps', /triceps|barre au front|kickback|skull/], ['mollet', /mollet|calf/], ['abdos', /crunch|gainage|releve|abdo|planche|roue/],
 ];
