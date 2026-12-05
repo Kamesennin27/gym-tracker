@@ -364,7 +364,7 @@ function equipKind(name) {
   const e = meta(name).equip;
   if (e) return e;
   const k = keyEx(name);
-  if (/machine|poulie|smith|guide|presse|cable/.test(k)) return /poulie|cable/.test(k) ? 'poulie' : 'machine';
+  if (/machine|poulie|smith|guide|presse|cable/.test(k) || MACHINE_BRAND_RE.test(name)) return /poulie|cable/.test(k) ? 'poulie' : 'machine';
   if (/barre|ez/.test(k)) return 'barre';
   if (/haltere|kettlebell|goblet|fente|marteau|oiseau|shrug|pull over|^curl bicep$|^curl$|^elevation laterale$|^ecarte$|^rowing un bras$/.test(k)) return 'halteres';
   return null;

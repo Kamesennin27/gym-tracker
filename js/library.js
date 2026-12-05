@@ -52,7 +52,8 @@ const STANDARDS = {
   // Pendulum : seuls les disques comptent, et le levier rend le haut du mouvement très dur → charges bien plus faibles qu'au squat
   'pendulum': STD('Pendulum squat', 'Quadriceps', false, [0.35, 0.55, 0.8, 1.1, 1.45], /pendul/i),
   'rowing machine': STD('Rowing machine', 'Dos', false, [0.5, 0.8, 1.15, 1.55, 2.0], /rowing.*(machine|guid|convergent|hammer)|(machine|convergent).*row|\brow machine/i),
-  'elevation laterale machine': STD('Élévations latérales machine', 'Épaules', true, [0.15, 0.25, 0.4, 0.6, 0.85], /[ée]l[ée]vations?.*(machine|guid)|lateral raise machine|(machine|guid[ée]e?).*lat[ée]ral/i),
+  // d'après ~15 000 résultats de pratiquants (Strength Level) : moyenne homme ≈ 58 kg, niveau intermédiaire ≈ 0,75× le poids de corps
+  'elevation laterale machine': STD('Élévations latérales machine', 'Épaules', true, [0.3, 0.5, 0.75, 1.1, 1.45], /[ée]l[ée]vations?.*(machine|guid)|lateral raise machine|(machine|guid[ée]e?).*lat[ée]ral/i),
   'curl machine': STD('Curl machine', 'Biceps', true, [0.2, 0.35, 0.55, 0.8, 1.05], /curl.*(machine|guid)|(machine|guid[ée]e?).*curl|biceps.*machine/i),
   'extension triceps machine': STD('Extension triceps machine', 'Triceps', true, [0.25, 0.45, 0.7, 1.0, 1.35], /(triceps|extension).*(machine|guid)|(machine|guid[ée]e?).*triceps/i),
   'dips machine': STD('Dips machine', 'Triceps', false, [0.5, 0.8, 1.15, 1.6, 2.1], /dips?.*(machine|assis)|(machine|assis).*dips?/i),
@@ -68,8 +69,8 @@ const STANDARDS = {
   'shrug': STD('Shrugs', 'Dos', true, [0.6, 1.0, 1.4, 1.9, 2.4], /shrug|haussement/i),
   // Épaules
   'developpe epaule haltere': STD('Développé épaules haltères', 'Épaules', false, [0.14, 0.24, 0.37, 0.52, 0.7], /(d[ée]velopp[ée]|press).*(halt|arnold)|arnold/i, { side: true }),
-  'elevation laterale': STD('Élévations latérales', 'Épaules', true, [0.05, 0.1, 0.17, 0.26, 0.38], /[ée]l[ée]vations? lat[ée]rales?(?!.*poulie)|lateral raise/i, { side: true }),
-  'elevation laterale poulie': STD('Élévations latérales poulie', 'Épaules', true, [0.03, 0.06, 0.11, 0.17, 0.25], /[ée]l[ée]vations?.*poulie|(?<!uni)lat[ée]rales?.*poulie|poulie.*(?<!uni)lat[ée]ral/i, { side: true }),
+  'elevation laterale': STD('Élévations latérales', 'Épaules', true, [0.05, 0.1, 0.17, 0.26, 0.38], /[ée]l[ée]vations? lat[ée]ral(?:es?)?(?!.*poulie)|lateral raise/i, { side: true }),
+  'elevation laterale poulie': STD('Élévations latérales poulie', 'Épaules', true, [0.03, 0.06, 0.11, 0.17, 0.25], /[ée]l[ée]vations?.*poulie|(?<!uni)lat[ée]ral(?:es?)?.*poulie|poulie.*(?<!uni)lat[ée]ral/i, { side: true }),
   'oiseau': STD('Oiseau (haltères)', 'Épaules', true, [0.05, 0.09, 0.16, 0.25, 0.36], /oiseau|rear delt fly|reverse fly(?!.*machine)/i, { side: true }),
   'arriere epaule poulie': STD('Arrière d\'épaule poulie', 'Épaules', true, [0.03, 0.06, 0.11, 0.17, 0.25], /arri[èe]re.*(poulie|c[âa]ble)|(poulie|c[âa]ble).*arri[èe]re/i, { side: true }),
   'arriere epaule machine': STD('Arrière d\'épaule machine', 'Épaules', true, [0.2, 0.35, 0.55, 0.8, 1.1], /reverse ?pec|pec deck invers|arri[èe]re.*machine|machine.*arri[èe]re/i),
@@ -129,6 +130,8 @@ function equipOptions(name) {
   return EQUIP_LABELS.filter(([k]) => EQUIP[k][S.key] || Object.values(EQUIP[k]).includes(S.key) || meta(name).equip === k);   // variantes possibles + matériel d'origine
 }
 const UNI_RE = /unilat|1 bras|un bras|une main|1 main|une jambe|1 jambe|single|one arm/i;
+/** Marques de machines : « Élévation latérale Technogym » = la machine, pas les haltères. */
+const MACHINE_BRAND_RE = /technogym|hammer ?strength|cybex|life ?fitness|matrix|panatta|nautilus|gym ?80|prime|atlantis|precor|star ?trac|pure ?strength|selection|eleiko machine|hoist|bodytone|newtech/i;
 /** Repère de force d'un exercice : correspondance exacte, puis par nom, puis le plus proche du même muscle. */
 function standardFor(name, raw) {
   if (BW_RE.test(name)) return null;
@@ -145,6 +148,7 @@ function standardFor(name, raw) {
     }
   }
   if (!key) return null;
+  if (MACHINE_BRAND_RE.test(name) && EQUIP.machine[key]) key = EQUIP.machine[key];
   const eq = !raw && typeof meta === 'function' && meta(name).equip;
   if (eq && EQUIP[eq] && EQUIP[eq][key]) key = EQUIP[eq][key];
   const st = STANDARDS[key];
