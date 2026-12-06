@@ -1278,7 +1278,7 @@ function viewPoids() {
   const last = W[W.length - 1];
   let h = `<div class="card">
       <div class="weigh">
-        <input type="date" id="w-date" value="${todayISO()}" max="${todayISO()}" aria-label="Date">
+        <label class="date-box"><input type="date" id="w-date" value="${todayISO()}" max="${todayISO()}" aria-label="Date"></label>
         <label class="fld"><input id="w-kg" inputmode="decimal" enterkeyhint="done" placeholder="${last ? inVal(last.kg) : '75,0'}" aria-label="Poids"><span>kg</span></label>
       </div>
       <button class="btn primary big" data-action="add-weight" style="margin:0">Enregistrer la pesée</button>

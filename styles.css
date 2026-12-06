@@ -1746,5 +1746,8 @@ summary { min-height: 44px; display: flex; align-items: center; cursor: pointer;
 .react-big { font-size: 22px; min-width: 40px; text-align: center; }
 
 /* Champs date sur iPhone : Safari leur donne une largeur minimale propre qui déborde de la carte */
-input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; box-sizing: border-box; min-height: 48px; }
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; box-sizing: border-box; }
+/* pesée : la date est centrée dans une case (Safari colle sinon le texte en haut du champ) */
+.weigh .date-box { display: flex; align-items: center; background: var(--card2); border-radius: 10px; min-height: 56px; padding: 0 8px; }
+.weigh .date-box input[type=date] { width: 100%; min-height: 0; height: auto; padding: 8px 0; background: transparent; border: 0; font-size: 17px; line-height: 1.3; color: var(--text); text-align: center; }
 input[type=date]::-webkit-date-and-time-value { text-align: center; margin: 0; }
