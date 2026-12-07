@@ -1784,3 +1784,4 @@ input[type=date]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 :root[data-theme="kawaii"] .goal-cta > p { padding-right: 56px; }
 :root[data-theme="kawaii"] .team .ex-head { padding-right: 56px; }
 :root[data-theme="kawaii"] body.has-timer { padding-bottom: calc(var(--tabbar-h) + var(--timer-h) + var(--safe-b) + 64px); }
+.sc-row small { font-size: 11px; opacity: .75; margin-left: 1px; } .sc-note { font-size: 12px; margin: 6px 2px 0; line-height: 1.45; }

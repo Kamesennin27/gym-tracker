@@ -340,10 +340,11 @@ function summaryCompare(s) {
   const word = up >= Math.max(1, cmp.length / 2) ? `Grosse séance : ${plural(up, 'exercice')} en progression. Mange bien et dors, c'est là que le muscle se construit.`
     : down > up ? `Séance plus dure que la dernière fois, ça arrive (sommeil, stress, fatigue). Si ça se répète, le coach allègera automatiquement.`
     : `Séance solide : tu tiens tes charges. Les reps vont monter, et la charge suivra.`;
-  const setTxt = x => x ? (x.w ? `${fmt(x.w)}×${x.r}` : `${x.r} reps`) : '–';
+  const setTxt = x => x ? (x.w ? `${fmt(x.w)}×${x.r}` : `${x.r} reps`) + (x.rpe ? `<small>@${x.rpe}</small>` : '') : '–';
   return `<div class="sum-cmp">${cmp.map(r => `<div class="sc-row"><span class="sc-n">${esc(r.e.name)}</span>
       <span class="muted">${setTxt(r.pt)} → <b style="color:var(--text)">${setTxt(r.t)}</b></span>
       <span class="sc-d ${r.d > 0.005 ? 'p' : r.d < -0.005 ? 'm' : ''}">${r.d > 0.005 ? '↑' : r.d < -0.005 ? '↓' : '='} ${fmtPct(r.d).replace(/^[+-]?0 ?%$/, '0 %')}</span></div>`).join('')}</div>
+    <p class="muted sc-note">% = force estimée de ta meilleure série, qui tient compte du RPE : même charge et mêmes reps mais plus dur (@10 au lieu de @8) = un peu moins de réserve, donc ↓.</p>
     <div class="coach-word">${ic('sparkles')} ${word}${nxp ? ` Prochaine : <b>${esc(nxp.name)}</b>.` : ''}</div>`;
 }
 
