@@ -306,7 +306,7 @@ function viewSummary(s) {
   const pvol = prev ? sessionVolume(prev) : 0;
   const byEx = new Map();
   s.exercises.forEach(e => e.sets.filter(x => x.pr).forEach(x => { if (!byEx.has(e.name) || e1rm(x) > e1rm(byEx.get(e.name))) byEx.set(e.name, x); }));
-  return `<div class="card summary art-card">${art('flex', 'soft')}
+  return `<div class="card summary art-card">${art('flex', 'soft')}${typeof mochiStk === 'function' ? mochiStk('cheer', 'sum') : ''}
       <div class="summary-title">Séance terminée 💪</div>
       <div class="muted">${esc(s.name)} · ${fmtDate(s.start)}</div>
       <div class="sum-grid">

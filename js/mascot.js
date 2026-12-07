@@ -85,6 +85,9 @@ const MOCHI_TIPS = { lift: 'Mochi est prête : on y va ?', shaker: 'Séance fait
 function mochiApply() {
   const root = document.documentElement;
   if (state.settings.theme !== 'kawaii') { root.style.removeProperty('--mochi'); return; }
+  if (!root.style.getPropertyValue('--mochi-lift')) ['lift', 'trophy', 'shaker', 'cheer', 'sleep'].forEach(k => root.style.setProperty(`--mochi-${k}`, mochiURL(k)));
   const m = mochiMood();
   if (root.dataset.mochi !== m) { root.dataset.mochi = m; root.style.setProperty('--mochi', mochiURL(m)); }
 }
+/** Petit autocollant Mochi à glisser dans une carte (thème Kawaii seulement). */
+const mochiStk = (pose, cls = '') => (state.settings.theme === 'kawaii' ? `<span class="mochi-stk ${cls}" style="background-image:var(--mochi-${pose})" aria-hidden="true"></span>` : '');
