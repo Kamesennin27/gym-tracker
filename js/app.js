@@ -392,7 +392,7 @@ function viewSeanceIdle() {
         <div class="goal-foot"><span class="chip" data-action="tab" data-tab="progres">${g.icon} ${g.label}</span>${ws.streak ? `<span class="streak">🔥 ${ws.streak} sem.</span>` : ''}${cycleInfo() ? `<span class="chip">🔄 S${cycleInfo().idx + 1}/${cycleInfo().weeks}</span>` : ''}${ws.cardio ? `<span class="chip">❤️ ${ws.cardio} min cardio</span>` : ''}</div>
       </div>
     </div>`;
-  h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
+  h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + (typeof adventCard === 'function' ? adventCard() : '') + wrappedCard();
 
   if (!state.programs.length) {
     h += `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
