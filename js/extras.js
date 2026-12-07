@@ -93,7 +93,24 @@ function backupNudge() {
     <div style="display:flex;flex-direction:column;gap:6px"><button class="btn small primary" data-action="tab" data-tab="reglages">Activer</button><button class="btn small ghost" data-action="nudge-later">Plus tard</button></div></div>`;
 }
 
+/** Rappel mensurations : après 4 semaines sans mesure (ou jamais, une fois l'habitude de la salle prise). */
+function measureNudge() {
+  if (state.sessions.length < 4) return '';
+  const M = state.measures || [], snooze = (state.seen || {}).measureNudge || 0;
+  if (Date.now() - snooze < 10 * 864e5) return '';
+  const last = M.length ? M.map(x => x.date).sort().pop() : null, ago = last ? today() - dayN(last) : null;
+  if (last && ago < 28) return '';
+  const wk = ago != null ? Math.floor(ago / 7) : 0;
+  return `<div class="card nudge"><span style="font-size:26px">📏</span>
+    <div style="flex:1"><b>${last ? `Mensurations à refaire` : 'Prends tes premières mensurations'}</b><div class="muted" style="font-size:13px">${last
+      ? `Les dernières datent de ${wk >= 8 ? `${Math.round(ago / 30)} mois` : `${wk} semaines`}. Refais-les pour voir l'évolution de tes bras, de ta taille…`
+      : 'Bras, taille, cuisses… Dans un mois, tu verras ce qui a changé, même si la balance ne bouge pas.'}</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="btn small primary" data-action="measure-go">Mesurer</button><button class="btn small ghost" data-action="measure-later">Plus tard</button></div></div>`;
+}
+
 Object.assign(actions, {
+  'measure-go'() { ui.tab = 'poids'; ui.bodyMode = 'mesures'; render(); window.scrollTo(0, 0); },
+  'measure-later'() { state.seen = { ...(state.seen || {}), measureNudge: Date.now() }; save(); render(); toast('Je te le rappelle dans 10 jours 📏'); },
   'recap-close'(d) { state.seen = { ...(state.seen || {}), [d.k]: Date.now() }; save(); render(); },
   'nudge-later'() { state.seen = { ...(state.seen || {}), backupNudge: Date.now() }; save(); render(); },
   'ex-quick'(d) { exQuick(d.name); },

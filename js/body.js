@@ -30,7 +30,9 @@ function measureSeries(key) {
 function viewMesures() {
   const M = sortedMeasures();
   const lastVal = k => { const s = measureSeries(k); return s.length ? s[s.length - 1].y : null; };
+  const lastD = M.length ? M[M.length - 1].date : null, ago = lastD ? today() - dayN(lastD) : null;
   let h = compCard() + `<span class="label">Nouvelle mesure</span><div class="card">
+      ${lastD ? `<p class="muted" style="font-size:14px;margin:0 0 10px">Dernière mesure : <b style="color:${ago >= 28 ? 'var(--warn)' : 'var(--text)'}">${ago === 0 ? "aujourd'hui" : ago === 1 ? 'hier' : `il y a ${ago} jours`}</b>${ago >= 28 ? ' · c\'est le bon moment pour refaire le point' : ''}</p>` : ''}
       <input type="date" id="m-date" class="txt" aria-label="Date des mesures" value="${todayISO()}" max="${todayISO()}" style="margin-bottom:10px">
       <div class="grid-m">${MEASURES.map(([k, l]) => `<label>${l}<span class="fld"><input data-mfield="${k}" inputmode="decimal" placeholder="${lastVal(k) != null ? inVal(lastVal(k)) : '–'}"><span>cm</span></span></label>`).join('')}</div>
       <button class="btn primary big" data-action="add-measure" style="margin:12px 0 0">Enregistrer</button>

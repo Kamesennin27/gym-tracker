@@ -402,7 +402,7 @@ function viewSeanceIdle() {
     const lastS = state.sessions[state.sessions.length - 1];
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
     let nextIdx = lastIdx >= 0 ? (lastIdx + 1) % state.programs.length : 0;
-    h += balanceNudge() + recapCard() + backupNudge();
+    h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
     h += weekStrip();
     const pr = planCycle().length ? projection(14) : null, td0 = todayISO();
     const nextIso = pr ? [...pr.keys()].find(k => pr.get(k) !== 'rest') : null;
