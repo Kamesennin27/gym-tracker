@@ -118,10 +118,16 @@ function cycleForGoal(ids, g) {
   return c;
 }
 const fullCycle = () => ((state.plan && state.plan.cycle) || []).filter(id => id === REST || state.programs.some(p => p.id === id));
-/** Séances du cycle seulement (sans les repos). */
-const planCycle = () => fullCycle().filter(id => id !== REST);
-/** 'ordre' : on suit le cycle à la lettre (repos compris). 'auto' : choix selon la récupération. */
-const planMode = () => (state.plan && state.plan.mode === 'auto' ? 'auto' : 'ordre');
+/** 'ordre' : on suit le cycle à la lettre (repos compris). 'auto' : choix selon la récupération.
+ *  'jours' : chaque séance a son jour de la semaine (lundi Push, mercredi Pull…). */
+const planMode = () => (state.plan && ['auto', 'jours'].includes(state.plan.mode) ? state.plan.mode : 'ordre');
+/** Jours fixes : { 0..6 (0 = dimanche) : id de programme }. */
+const weekPlan = () => (state.plan && state.plan.week) || {};
+const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
+const DAY_NAMES = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const validPid = id => id && state.programs.some(p => p.id === id);
+/** Séances du cycle seulement (sans les repos). En jours fixes : les séances de la semaine, du lundi au dimanche. */
+const planCycle = () => (planMode() === 'jours' ? WEEK_ORDER.map(d => weekPlan()[d]).filter(validPid) : fullCycle().filter(id => id !== REST));
 /** Nombre de fois par semaine où revient un programme : cycle > réglage du programme > répartition de l'objectif. */
 function perWeekOf(p) {
   const c = planCycle();
@@ -236,7 +242,27 @@ function remainingSlots() {
  * Repos / séances forcés via le calendrier. Renvoie Map iso → id de programme | 'rest' (+ .why : iso → muscles qui récupèrent).
  */
 function projection(days = 60) {
-  return planMode() === 'auto' ? projectionAuto(days) : projectionOrdre(days);
+  const m = planMode();
+  return m === 'auto' ? projectionAuto(days) : m === 'jours' ? projectionJours(days) : projectionOrdre(days);
+}
+
+/** Mode « Jours fixes » : la séance du jour de la semaine. Une séance ratée ne se décale pas. */
+function projectionJours(days = 60) {
+  const W = weekPlan(), out = new Map();
+  out.why = new Map(); out.slot = new Map();
+  const pl = state.plan || {}, restD = pl.restDates || [], workD = pl.workDates || [], t0 = today();
+  const doneToday = state.sessions.some(s => isoOf(s.start) === todayISO());
+  for (let k = doneToday ? 1 : 0; k < days; k++) {
+    const d = t0 + k, iso = isoFromDayN(d), dow = new Date(iso + 'T12:00:00').getDay(), id = W[dow];
+    if (restD.includes(iso)) { out.set(iso, 'rest'); out.why.set(iso, 'repos ajouté par toi'); continue; }
+    if (validPid(id)) { out.set(iso, id); out.slot.set(iso, dow); continue; }
+    if (workD.includes(iso)) {     // séance ajoutée un jour libre : celle du prochain jour prévu
+      for (let j = 1; j <= 7; j++) { const n = W[(dow + j) % 7]; if (validPid(n)) { out.set(iso, n); break; } }
+      if (out.has(iso)) continue;
+    }
+    out.set(iso, 'rest'); out.why.set(iso, `Pas de séance prévue le ${DAY_NAMES[dow].toLowerCase()}`);
+  }
+  return out;
 }
 
 /**
@@ -326,6 +352,10 @@ const isRestDay = iso => projection(Math.max(1, dayN(iso) - today() + 1)).get(is
 function cycleNext() {
   const c = planCycle();
   if (!c.length) return null;
+  if (planMode() === 'jours') {
+    const pr = projection(15), ks = [...pr.keys()].filter(k => pr.get(k) !== 'rest');
+    return ks.length ? { i: 0, pid: pr.get(ks[0]), after: ks.slice(1, 3).map(k => pr.get(k)) } : null;
+  }
   const A = cycleAnchor();
   let pos = A ? A.i - 1 : -1;
   [...state.sessions].sort((a, b) => a.start - b.start).filter(s => !A || s.start > A.at).forEach(s => {

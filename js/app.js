@@ -654,8 +654,20 @@ function nextDayLabel() {
   return 'quand tu veux';
 }
 
+function weekDaysCard() {
+  const W = weekPlan(), td = new Date().getDay();
+  const opts = id => `<option value="${REST}" ${!validPid(id) ? 'selected' : ''}>— Repos —</option>` + state.programs.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
+  const n = WEEK_ORDER.filter(d => validPid(W[d])).length;
+  return `<p class="muted" style="font-size:13px;margin:0 0 8px">Chaque séance a <b style="color:var(--text)">son jour de la semaine</b>, toujours le même. Séance ratée ? Elle ne se décale pas : tu reprends au prochain jour prévu (ou ajoute-la un jour libre dans le calendrier).</p>
+    ${WEEK_ORDER.map(d => `<div class="cyc-row wk-row${d === td ? ' next' : ''}${validPid(W[d]) ? '' : ' rest'}">
+      <span class="wk-d">${DAY_NAMES[d].slice(0, 3)}.</span>
+      <select data-wday="${d}" aria-label="${DAY_NAMES[d]}">${opts(W[d])}</select></div>`).join('')}
+    <p class="muted" style="font-size:13px;margin:10px 0 0">${plural(n, 'séance')} par semaine${state.settings.weeklyGoal && n !== state.settings.weeklyGoal ? ` (ton objectif : ${state.settings.weeklyGoal})` : ''}.</p>
+    ${n ? `<button class="btn small ghost" data-action="cal-export" style="margin:10px 0 0;width:100%">${ic('calendar')} Rappels : ajouter mes séances au Calendrier</button>` : ''}`;
+}
+
 function cycleCard() {
-  const full = fullCycle(), auto = planMode() === 'auto';
+  const full = fullCycle(), auto = planMode() === 'auto', jours = planMode() === 'jours';
   const pr = projection(3), firstIso = [...pr.keys()][0];
   // étape surlignée : celle du jour (séance ou repos) dans le cycle complet
   let cur = firstIso != null ? pr.slot.get(firstIso) : null;
@@ -664,11 +676,12 @@ function cycleCard() {
   const nSess = full.filter(id => id !== REST).length, nRest = full.length - nSess;
   return `<span class="label">🔁 Mon cycle ${helpLink('planning')}</span>
     <div class="card plan">
-      <div class="seg" style="margin-bottom:10px">
-        <button class="${!auto ? 'on' : ''}" data-action="plan-mode" data-m="ordre">📋 Mon ordre</button>
-        <button class="${auto ? 'on' : ''}" data-action="plan-mode" data-m="auto">🧠 Automatique</button>
+      <div class="seg seg3" style="margin-bottom:10px">
+        <button class="${!auto && !jours ? 'on' : ''}" data-action="plan-mode" data-m="ordre">📋 Mon ordre</button>
+        <button class="${jours ? 'on' : ''}" data-action="plan-mode" data-m="jours">📅 Jours fixes</button>
+        <button class="${auto ? 'on' : ''}" data-action="plan-mode" data-m="auto">🧠 Auto</button>
       </div>
-      <p class="muted" style="font-size:13px;margin:0 0 8px">${auto
+      ${jours ? weekDaysCard() + '</div>' : ''}${jours ? '' : `<p class="muted" style="font-size:13px;margin:0 0 8px">${auto
         ? `L'app choisit chaque jour la séance selon ton ordre <b style="color:var(--text)">et la récupération de tes muscles</b> ; elle place les repos elle-même. Les repos du cycle sont ignorés dans ce mode.`
         : `L'app suit ton cycle <b style="color:var(--text)">à la lettre</b>, un jour = une étape. Place tes jours de repos 😴 où tu veux. Séance ratée ? Elle glisse au lendemain et tout se décale.`}</p>
       ${full.map((id, i) => `<div class="cyc-row${cur === i ? ' next' : ''}${id === REST ? ' rest' : ''}">
@@ -690,7 +703,7 @@ function cycleCard() {
       ${!auto && nSess && state.settings.weeklyGoal && Math.abs(nSess * 7 / full.length - state.settings.weeklyGoal) >= 0.75
         ? `<div class="cyc-fix"><span>Ton objectif est de <b>${plural(state.settings.weeklyGoal, 'séance')} par semaine</b>, ce cycle en fait ~${fmt(Math.round(nSess * 70 / full.length) / 10)}.</span>
           <button class="btn small primary" data-action="cyc-fit">Placer les repos pour ${state.settings.weeklyGoal} / semaine</button></div>` : ''}
-    </div>`;
+    </div>`}`;
 }
 
 function volumePicker() {
@@ -1035,7 +1048,7 @@ function dayPanel(iso, byDay, proj = projection(120)) {
       ? `<p style="margin:8px 0 0">😴 <b>Repos</b> <span class="muted">· ${esc(proj.why.get(iso) || '')}</span></p>
          <button class="btn small" data-action="day-toggle" data-iso="${iso}" style="width:100%;margin-top:10px">💪 Faire une séance ce jour-là quand même</button>`
       : `<p style="margin:8px 0 0">Prévu : <b style="color:var(--accent)">${p ? esc(p.name) : '–'}</b></p>
-         <p class="muted" style="font-size:13px;margin:4px 0 0">${planMode() === 'auto' ? 'Choisie selon ton cycle et la récupération de tes muscles.' : 'Étape suivante de ton cycle.'} Si tu ne la fais pas ce jour-là, elle glisse au lendemain.</p>
+         <p class="muted" style="font-size:13px;margin:4px 0 0">${planMode() === 'auto' ? 'Choisie selon ton cycle et la récupération de tes muscles. Si tu ne la fais pas ce jour-là, elle glisse au lendemain.' : planMode() === 'jours' ? 'Ta séance prévue ce jour de la semaine.' : 'Étape suivante de ton cycle. Si tu ne la fais pas ce jour-là, elle glisse au lendemain.'}</p>
          ${iso === td && p && !state.active ? `<button class="btn primary glow" data-action="start" data-id="${p.id}" style="margin:10px 0 0">Commencer ${esc(p.name)} 💪</button>` : ''}
          <button class="btn small ghost" data-action="day-toggle" data-iso="${iso}" style="width:100%;margin-top:10px">😴 Mettre ce jour en repos</button>`;
   } else if (!ss.length) h += `<p class="muted" style="margin:8px 0 0">Pas de séance ce jour-là.</p>`;
@@ -1764,7 +1777,19 @@ Object.assign(actions, {
     const id = fullCycle()[+d.i], p = state.programs.find(x => x.id === id);
     toast(id === REST ? 'Cycle recalé : aujourd\'hui repos 😴' : `Cycle recalé : aujourd'hui ${p ? p.name : ''} ✅`, 3000);
   },
-  'plan-mode'(d) { state.plan = state.plan || {}; state.plan.mode = d.m; perWeekOf.cache = null; save(); render(); },
+  'plan-mode'(d) {
+    state.plan = state.plan || {}; state.plan.mode = d.m; perWeekOf.cache = null;
+    // 1er passage en jours fixes : on répartit les séances du cycle sur la semaine (repos bien espacés)
+    if (d.m === 'jours' && !Object.values(state.plan.week || {}).some(validPid)) {
+      const ids = []; (fullCycle().length ? fullCycle() : state.programs.map(p => p.id)).forEach(id => { if (id !== REST && !ids.includes(id)) ids.push(id); });
+      const g = Math.max(1, Math.min(7, state.settings.weeklyGoal || ids.length || 3)), pat = WEEK_PATTERNS[g], w = {};
+      let k = 0; pat.forEach((x, i) => { if (x && ids.length) w[WEEK_ORDER[i]] = ids[k++ % ids.length]; });
+      state.plan.week = w;
+      toast('Séances réparties sur la semaine : ajuste les jours comme tu veux', 3000);
+    }
+    state.plan.restDates = []; state.plan.workDates = [];
+    save(); render();
+  },
   'cyc-add'() {
     state.plan = state.plan || {};
     const c = state.plan.cycle = fullCycle(), sc = c.filter(id => id !== REST);
@@ -1900,6 +1925,11 @@ document.addEventListener('change', e => {
   }
   if (d.pfield || d.xfield === 'name') { if (d.xfield === 'name') render(); }
   if (t.id === 'import-file' && t.files[0]) { importFile(t.files[0]); t.value = ''; }
+  if (d.wday != null) {
+    state.plan.week = { ...(state.plan.week || {}) };
+    if (t.value === REST) delete state.plan.week[d.wday]; else state.plan.week[d.wday] = t.value;
+    perWeekOf.cache = null; save(); render();
+  }
   if (d.cycleI != null) {
     state.plan.cycle[+d.cycleI] = t.value; save(); render();
   }

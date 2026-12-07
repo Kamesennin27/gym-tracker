@@ -47,7 +47,8 @@ function coachContext() {
     if (rows.length) L.push(`Mensurations : ${rows.join(' ; ')}.`);
   }
   const full = fullCycle();
-  if (full.length) L.push(`Cycle (${planMode() === 'auto' ? 'automatique' : 'ordre fixe'}) : ${full.map(id => id === REST ? 'repos' : (state.programs.find(p => p.id === id) || {}).name).join(' → ')}.`);
+  if (planMode() === 'jours') L.push(`Planning à jours fixes : ${WEEK_ORDER.map(d => `${DAY_NAMES[d]} ${validPid(weekPlan()[d]) ? state.programs.find(p => p.id === weekPlan()[d]).name : 'repos'}`).join(', ')}.`);
+  else if (full.length) L.push(`Cycle (${planMode() === 'auto' ? 'automatique' : 'ordre fixe'}) : ${full.map(id => id === REST ? 'repos' : (state.programs.find(p => p.id === id) || {}).name).join(' → ')}.`);
   state.programs.forEach(p => L.push(`Programme « ${p.name} » : ${p.exercises.map(x => `${x.name} ${x.sets || '?'}×${x.reps || '?'}`).join(', ')}.`));
   const n7 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 7).length, n28 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 28).length;
   L.push(`Séances : ${n7} sur 7 jours, ${n28} sur 28 jours, ${state.sessions.length} au total. Objectif hebdo : ${state.settings.weeklyGoal || '–'}.`);

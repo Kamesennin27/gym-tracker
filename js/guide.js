@@ -106,8 +106,9 @@ function guideSections() {
         <li><b>Recaler</b> : si l'app n'est pas à la bonne étape, touche <b>▶</b> sur l'étape du jour.</li>
         <li><b>Calendrier</b> (Progrès → Séances) : touche un jour pour ajouter un repos imprévu ou faire une séance un jour de repos.</li>
       </ul>
+      <p><b>📅 Jours fixes</b> (option) : pour ceux qui préfèrent des jours bien à eux. Choisis la séance de chaque jour de la semaine (lundi Push, mercredi Pull, vendredi Jambes…). Une séance ratée ne se décale pas : tu reprends au prochain jour prévu. Le calendrier permet quand même d'ajouter une séance un jour libre (ce sera celle du prochain jour prévu) ou un repos imprévu.</p>
       <p><b>🧠 Automatique</b> (option) : l'app choisit chaque jour selon ton ordre <i>et</i> la récupération de tes muscles, et place les repos elle-même.</p>
-      <p>Dans les deux modes, la <b>carte Récupération</b> de l'accueil t'informe de l'état de chaque muscle.</p>`],
+      <p>Dans tous les modes, la <b>carte Récupération</b> de l'accueil t'informe de l'état de chaque muscle.</p>`],
 
     ['forme', '🔋 Bilan de forme et cycles', `
       <p><b>Bilan de forme</b> : avant chaque séance, 3 touches (sommeil, énergie, courbatures).</p>
