@@ -184,5 +184,4 @@ const BADGES = [
   ['weigh30', '📉', 'Rigoureux', '30 pesées', s => s.weighs >= 30],
   ['measure', '📏', 'Mètre ruban', 'Noter ses mensurations', s => s.measures >= 1],
   ['wgoal', '🎯', 'Cap atteint', 'Atteindre son objectif de poids', s => s.wgoal],
-  ['avent', '🎄', 'Esprit de Noël', 'Relever les 24 défis du calendrier de l\'avent', () => false],
 ];
