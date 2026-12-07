@@ -202,6 +202,7 @@ window.addEventListener('orientationchange', () => { clearTimeout(_rotT); _rotT 
 window.addEventListener('resize', () => { clearTimeout(_rotT); _rotT = setTimeout(() => { if (document.documentElement.scrollLeft) document.documentElement.scrollLeft = 0; }, 250); });
 function render() {
   document.documentElement.classList.toggle('deco-ok', ui.tab === 'seance' && !state.active && !ui.summary && !ui.checkin && !ui.editing);
+  if (typeof mochiApply === 'function') mochiApply();
   document.documentElement.classList.toggle('onboarding', ui.tab === 'seance' && !state.programs.length && !state.sessions.length && !state.active);
   $('#title').textContent = state.active && ui.tab === 'seance' ? 'En séance' : TITLES[ui.tab];
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.tab));

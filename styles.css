@@ -1752,3 +1752,14 @@ input[type=date] { -webkit-appearance: none; appearance: none; display: block; m
 .weigh .date-box input[type=date] { width: 100%; min-height: 0; height: auto; padding: 8px 0; background: transparent; border: 0; font-size: 17px; line-height: 1.3; color: var(--text); text-align: center; }
 input[type=date]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 
+
+/* Mochi, mascotte Kawaii : remplace le petit haltère au-dessus des onglets */
+:root[data-theme="kawaii"] body::after { width: 68px; height: 68px; right: 8px; bottom: calc(var(--tabbar-h) + var(--safe-b) - 2px);
+  background: var(--mochi) center / contain no-repeat; filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 6px rgba(0, 0, 0, .45)); }
+:root[data-theme="kawaii"][data-mochi="sleep"] body::after { animation: kBreathe 3.6s ease-in-out infinite; }
+@keyframes kBreathe { 50% { transform: scale(1.03, .97); } }
+:root[data-theme="kawaii"].deco-ok body:not(.has-timer):not(.has-pill) { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 80px); }
+@media (max-width: 360px) { :root[data-theme="kawaii"] body::after { width: 56px; height: 56px; } }
+.pr-mochi { display: flex; align-items: flex-end; justify-content: center; padding-top: 10px; background: radial-gradient(circle at 50% 60%, rgba(255, 111, 174, .55), rgba(167, 139, 250, .25) 55%, transparent 75%); }
+.pr-mochi .mochi { filter: drop-shadow(0 0 2px #fff) drop-shadow(0 4px 10px rgba(0, 0, 0, .4)); animation: pr-pop .7s cubic-bezier(.2, 1.6, .4, 1); }
+.pr-img.pr-mochi { filter: none; -webkit-mask-image: none; mask-image: none; }

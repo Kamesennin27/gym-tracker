@@ -47,7 +47,7 @@ function mochiSVG(pose = 'lift', size = 120) {
     extra = `<text x="92" y="30" font-family="ui-rounded, system-ui, sans-serif" font-weight="900" font-size="15" fill="#a78bfa">z</text><text x="102" y="18" font-family="ui-rounded, system-ui, sans-serif" font-weight="900" font-size="11" fill="#a78bfa">z</text>`;
   }
 
-  return `<svg class="mochi" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="Mochi, la mascotte">
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="mochi" viewBox="0 0 120 120" width="${size}" height="${size}" role="img" aria-label="Mochi, la mascotte">
     ${back}
     <path d="M82 98 Q108 96 104 74 Q102 64 109 60" fill="none" stroke="${C.ink}" stroke-width="10" stroke-linecap="round"/>
     <path d="M82 98 Q108 96 104 74 Q102 64 109 60" fill="none" stroke="${C.fur}" stroke-width="5.4" stroke-linecap="round"/>
@@ -68,4 +68,23 @@ function mochiSVG(pose = 'lift', size = 120) {
     <ellipse cx="36" cy="65" rx="5.4" ry="3.2" fill="${C.blush}" opacity=".55"/><ellipse cx="84" cy="65" rx="5.4" ry="3.2" fill="${C.blush}" opacity=".55"/>
     ${front}${extra}
   </svg>`;
+}
+
+/* ---------- Intégration au thème Kawaii ---------- */
+const MOCHI_URL = {};
+const mochiURL = pose => MOCHI_URL[pose] || (MOCHI_URL[pose] = `url("data:image/svg+xml,${encodeURIComponent(mochiSVG(pose, 120).replace(/\s*\n\s*/g, ' '))}")`);
+/** Humeur de Mochi sur l'accueil : selon ta dernière séance. */
+function mochiMood() {
+  const last = state.sessions[state.sessions.length - 1];
+  if (!last) return 'lift';
+  const ago = today() - dayN(isoOf(last.start));
+  if (ago === 0) return last.exercises.some(e => e.sets.some(x => x.pr)) ? 'cheer' : 'shaker';
+  return ago <= 2 ? 'lift' : 'sleep';
+}
+const MOCHI_TIPS = { lift: 'Mochi est prête : on y va ?', shaker: 'Séance faite : Mochi récupère avec son shaker 🥤', cheer: 'Record aujourd\'hui : Mochi fait la fête 🎉', sleep: 'Mochi s\'est endormie… une petite séance pour la réveiller ?' };
+function mochiApply() {
+  const root = document.documentElement;
+  if (state.settings.theme !== 'kawaii') { root.style.removeProperty('--mochi'); return; }
+  const m = mochiMood();
+  if (root.dataset.mochi !== m) { root.dataset.mochi = m; root.style.setProperty('--mochi', mochiURL(m)); }
 }

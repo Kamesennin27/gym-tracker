@@ -191,7 +191,10 @@ function prFlash(title, detail) {
   prSound();
   const el = document.createElement('div');
   el.className = `pr-flash fx-${th}`;
-  el.innerHTML = `<div class="pr-box"><div class="pr-img" style="background-image:url(img/flex.jpg)"></div>
+  const img = th === 'kawaii' && typeof mochiSVG === 'function'
+    ? `<div class="pr-img pr-mochi">${mochiSVG(/OBJECTIF|COMPLET/.test(title) ? 'cheer' : 'trophy', 168)}</div>`
+    : '<div class="pr-img" style="background-image:url(img/flex.jpg)"></div>';
+  el.innerHTML = `<div class="pr-box">${img}
     <div class="pr-t">${th === 'vert' || !FX_EMOJI[th] ? ic('trophy') : FX_EMOJI[th]} ${esc(title)}</div><div class="pr-d">${iconHTML(detail)}</div></div>`;
   el.addEventListener('click', () => el.remove());
   document.body.appendChild(el);
