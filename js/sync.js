@@ -178,10 +178,18 @@ function syncCard() {
 function socialFeedHtml() {
   if (!state.friends.length) return '';
   let h = typeof myReactsHtml === 'function' ? myReactsHtml() : '';
-  const feed = activityFeed();
-  if (feed.length) h += `<span class="label">Activité</span><div class="card feed">${feed.map(it => `
-      <div class="feed-row">${avatar(it.f)}<div><b>${esc(it.f.name)}</b> a fait <b>${esc(it.name)}</b>
-        <div class="muted" style="font-size:13px">${plural(it.sets, 'série')} · ${fmtK(it.vol)}${it.prs ? ` · <span style="color:var(--warn)">${plural(it.prs, 'record')} 🏆</span>` : ''} · ${daysAgoN(it.day)}</div>${reactBar(reactCode(it.f), it.day, it.name)}</div></div>`).join('')}</div>`;
+  const feed = activityFeed(20), shown = ui.feedAll ? feed : feed.slice(0, 5);
+  if (!feed.length) return h;
+  let lastDay = null;
+  h += `<span class="label">Activité</span><div class="card feed tl">${shown.map(it => {
+    const head = it.day !== lastDay ? `<div class="tl-day">${daysAgoN(it.day)}</div>` : '';
+    lastDay = it.day;
+    return `${head}<div class="tl-row${it.prs ? ' pr' : ''}">${avatar(it.f)}<div class="tl-body">
+      <div><b>${esc(it.f.name)}</b> <span class="muted">a fait</span> <b>${esc(it.name)}</b></div>
+      <div class="tl-chips"><span>${plural(it.sets, 'série')}</span><span>${fmtK(it.vol)}</span>${it.prs ? `<span class="tl-pr">🏆 ${plural(it.prs, 'record')}</span>` : ''}</div>
+      ${reactBar(reactCode(it.f), it.day, it.name)}</div></div>`;
+  }).join('')}
+    ${feed.length > 5 ? `<button class="btn small ghost more-btn" data-action="feed-more">${ui.feedAll ? 'Voir moins' : `Voir plus (${feed.length - 5})`}</button>` : ''}</div>`;
   return h;
 }
 

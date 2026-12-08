@@ -140,8 +140,53 @@ function viewAmis() {
     if (f) return viewCompare(f);
     ui.friend = null;
   }
-  const me = buildProfile(), st = pStats(me);
-  let h = `${banner('duo-bras-croises', 'Entraînez-vous ensemble', 'Records, défis et classements entre potes')}<div class="card profile">
+  const has = state.friends.length > 0;
+  let h = squadHero() + amisSetup(!has || ui.amisSetup || ui.emojiPick);
+  if (has) {
+    h += friendsRail();
+    h += teamCard() + planGridCard() + contestsSection() + socialFeedHtml();
+    h += viewRankings();
+  } else {
+    h += `<div class="card art-card friends-empty">${art('duo-banc')}<p>Ajoute un ami pour comparer vos records, vos courbes et vos classements 🏆</p></div>`;
+  }
+  return h;
+}
+
+/** Vrai si la personne s'est entraînée ces 2 derniers jours. */
+const pActive = P => (P.s || []).some(x => x[0] >= today() - 1);
+/** En-tête : la team en un coup d'œil (avatars, semaine en cours). */
+function squadHero() {
+  const ps = people(), has = ps.length > 1, w0 = dayN(mondayOf(todayISO()));
+  const wk = ps.map(P => (P.s || []).filter(x => x[0] >= w0));
+  const n = sum(wk.map(a => a.length)), vol = sum(wk.map(a => sum(a.map(x => x[1] || 0))));
+  const prs = sum(wk.map(a => sum(a.map(x => x[3] || 0))));
+  const today0 = ps.filter(P => (P.s || []).some(x => x[0] === today())).length;
+  const shown = ps.slice(0, 5), more = ps.length - shown.length;
+  return `<div class="squad">
+    <div class="squad-bg" style="background-image:url(img/duo-bras-croises.jpg)"></div>
+    <div class="squad-in">
+      <div class="squad-avs">${shown.map((P, i) => `<span class="sq-av${pActive(P) ? ' live' : ''}" style="z-index:${9 - i}">${avatar(P)}</span>`).join('')}${more > 0 ? `<span class="sq-av sq-more">+${more}</span>` : ''}</div>
+      <div class="squad-t">${has ? `Ta team <span>· ${ps.length}</span>` : 'Entraînez-vous ensemble'}</div>
+      <div class="squad-sub">${has ? (n ? `Cette semaine : <b>${plural(n, 'séance')}</b> · <b>${fmtK(vol)}</b>${prs ? ` · <b>${plural(prs, 'record')}</b> 🏆` : ''}` : 'Personne ne s\'est encore entraîné cette semaine. Lance le mouvement 💪')
+        : 'Records, défis et classements entre potes'}</div>
+      ${today0 ? `<div class="squad-live"><i></i>${today0 === 1 ? '1 personne s\'est entraînée' : `${today0} personnes se sont entraînées`} aujourd'hui</div>` : ''}
+      <div class="squad-btns">
+        <button class="btn small primary" data-action="amis-setup" data-open="1">＋ Ajouter un ami</button>
+        <button class="btn small" data-action="amis-setup">${avatar(ps[0], 'xs')} Mon profil</button>
+        ${has && syncOn() ? `<button class="btn small" data-action="sync-now" aria-label="Actualiser">${ic('sync')}</button>` : ''}
+      </div>
+    </div>
+  </div>`;
+}
+/** Profil, synchro et ajout d'amis, regroupés et repliables. */
+function amisSetup(open) {
+  const st = pStats(buildProfile());
+  return `<div class="card amis-setup${open ? ' open' : ''}" id="amis-setup">
+    <button class="as-head" data-action="amis-setup" aria-expanded="${open}">
+      ${avatar({ av: state.profile.avatar, emoji: state.profile.emoji })}
+      <span><b>${esc(state.profile.name || 'Mon profil')}</b><small>Profil, code ami et ajout d'amis</small></span>
+      <i class="as-chev">›</i></button>
+    ${open ? `<div class="as-body">
       <div class="prof-row">
         <button class="avatar big${state.profile.avatar ? ' img' : ''}" data-action="pick-emoji" aria-label="Changer d'avatar">${avatarImg(state.profile.avatar) || esc(state.profile.emoji)}</button>
         <div style="flex:1;min-width:0">
@@ -152,37 +197,48 @@ function viewAmis() {
       ${ui.emojiPick ? `<div class="av-grid">${AVATARS.map(id => `<button class="${state.profile.avatar === id ? 'on' : ''}" data-action="set-avatar" data-a="${id}">${avatarImg(id)}</button>`).join('')}</div>
         <div class="muted" style="font-size:12px;margin:10px 0 4px">ou un emoji</div>
         <div class="emoji-grid">${EMOJIS.map(e => `<button class="${!state.profile.avatar && state.profile.emoji === e ? 'on' : ''}" data-action="set-emoji" data-e="${e}">${e}</button>`).join('')}</div>` : ''}
-      <button class="btn ${syncOn() ? '' : 'primary big'}" data-action="share-profile" style="margin:12px 0 8px">📤 Envoyer mes progrès</button>
-      <button class="btn" data-action="invite" style="margin:0">📲 Inviter un ami à installer l'app</button>
-    </div>
-
-    ${syncCard()}
-    <details class="card manual-add"${syncOn() ? '' : ' open'}><summary>📨 Ajouter un ami avec un message ${helpLink('amis')}</summary>
-    <div style="margin-top:10px">
-      <p class="muted" style="margin-top:0">Ton ami touche « Envoyer mes progrès » et t'envoie le message. Copie-le en entier et colle-le ici. Refais-le quand tu veux pour mettre ses données à jour.</p>
-      <textarea id="friend-code" class="txt" rows="3" placeholder="Colle ici le message de ton ami (GT1.…)"></textarea>
+      ${syncCard()}
+      <details class="manual-add"${syncOn() ? '' : ' open'}><summary>📨 Ajouter un ami avec un message ${helpLink('amis')}</summary>
+      <div style="margin-top:10px">
+        <p class="muted" style="margin-top:0">Ton ami touche « Envoyer mes progrès » et t'envoie le message. Copie-le en entier et colle-le ici. Refais-le quand tu veux pour mettre ses données à jour.</p>
+        <textarea id="friend-code" class="txt" rows="3" placeholder="Colle ici le message de ton ami (GT1.…)"></textarea>
+        <div class="row">
+          <button class="btn small" data-action="paste-code">📋 Coller</button>
+          <button class="btn small primary" data-action="add-friend" style="flex:1">Ajouter</button>
+        </div>
+      </div></details>
       <div class="row">
-        <button class="btn small" data-action="paste-code">📋 Coller</button>
-        <button class="btn small primary" data-action="add-friend" style="flex:1">Ajouter</button>
+        <button class="btn small" data-action="share-profile" style="flex:1">📤 Envoyer mes progrès</button>
+        <button class="btn small" data-action="invite" style="flex:1">📲 Inviter</button>
       </div>
-    </div></details>`;
-
-  if (state.friends.length) {
-    h += `<div class="friends-head"><span class="label">Mes amis</span>${syncOn() ? `<button class="btn small ghost" data-action="sync-now">${ic('sync')} Actualiser</button>` : ''}</div>` + state.friends.map(f => {
-      const fs = pStats(f);
-      return `<button class="card friend" data-action="open-friend" data-id="${esc(f.id)}">
-        ${avatar(f)}
-        <div style="flex:1;text-align:left;min-width:0"><b>${esc(f.name)}</b>${streakChip(f)}${f.syncCode ? ' <span class="pill" style="font-size:11px">🔄 auto</span>' : ''}${verOlder(f.ver, '0.31.0') ? ' <span class="pill old-app" style="font-size:11px">app pas à jour</span>' : ''}
-          <div class="muted" style="font-size:14px">${(GOALS[f.goal] || GOALS.mixte).icon} ${(GOALS[f.goal] || GOALS.mixte).label} · ${plural(fs.n, 'séance')} / 30 j · màj ${daysAgo(f.at)}</div>${nextLine(f)}</div>
-        <span class="muted">›</span>
-      </button>`;
-    }).join('');
-    h += teamCard() + planGridCard() + contestsSection() + socialFeedHtml();
-    h += viewRankings();
-  } else {
-    h += `<div class="card art-card friends-empty">${art('duo-banc')}<p>Ajoute un ami pour comparer vos records, vos courbes et vos classements 🏆</p></div>`;
-  }
-  return h;
+    </div>` : ''}
+  </div>`;
+}
+/** Petite courbe du volume par semaine. */
+function sparkline(P, weeks = 8) {
+  const v = weeklyVolumeSeries(P, weeks).map(x => x.y), mx = Math.max(...v, 0.001), W = 100, H = 26;
+  const pts = v.map((y, i) => [(i * W / (v.length - 1)).toFixed(1), (H - 2 - (y / mx) * (H - 4)).toFixed(1)]);
+  const line = pts.map(p => p.join(',')).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+    <polygon points="0,${H} ${line} ${W},${H}" /><polyline points="${line}" /></svg>`;
+}
+/** Carrousel des amis : une carte joueur chacun. */
+function friendsRail() {
+  const cards = state.friends.map(f => {
+    const fs = pStats(f), g = GOALS[f.goal] || GOALS.mixte, last = (f.s || []).reduce((m, x) => Math.max(m, x[0]), 0);
+    const nx = nextLine(f).replace(/<[^>]+>/g, '').replace(/^\s*Prochaine : /, '').trim();
+    return `<button class="fr-card${pActive(f) ? ' live' : ''}" data-action="open-friend" data-id="${esc(f.id)}">
+      <div class="fr-top">${avatar(f, 'big')}${streakChip(f)}</div>
+      <b class="fr-name">${esc(f.name)}</b>
+      <span class="fr-goal">${g.icon} ${g.label}</span>
+      <div class="fr-stats"><span><b>${fs.n}</b>séances</span><span><b>${fs.prs}</b>records</span><span><b>${fmtK(fs.vol).replace(/\s?t$/, '')}</b>${/t$/.test(fmtK(fs.vol)) ? 'tonnes' : 'kg'}</span></div>
+      ${sparkline(f)}
+      <span class="fr-foot">${last ? `Dernière séance ${daysAgoN(last)}` : 'Pas encore de séance'}${nx ? `<br>📅 ${esc(nx)}` : ''}</span>
+      ${f.syncCode ? '<span class="fr-sync" title="Synchro auto">🔄</span>' : ''}${verOlder(f.ver, '0.31.0') ? '<span class="fr-old">app pas à jour</span>' : ''}
+    </button>`;
+  }).join('');
+  return `<div class="friends-head"><span class="label">Mes amis · ${state.friends.length}</span><span class="muted" style="font-size:12px">30 derniers jours</span></div>
+    <div class="fr-rail">${cards}<button class="fr-card fr-add" data-action="amis-setup" data-open="1"><span>＋</span><b>Ajouter</b><small>un ami</small></button></div>`;
 }
 
 function viewRankings() {
@@ -195,7 +251,7 @@ function viewRankings() {
   const relOf = (P, k) => relScore(P, pName(P, k), pNow(P, k));
   const val = (P, k) => (relMode ? (relOf(P, k) || {}).score : pNow(P, k));
   const fmtV = v => (v == null ? '–' : `${fmt(round(v, 0.5))} kg`);
-  const medals = ['🥇', '🥈', '🥉'];
+  const badge = i => `<span class="rk rk${i + 1}">${i + 1}</span>`;
 
   let h = `<span class="label">Classements</span>
     <div class="seg"><button class="${!relMode ? 'on' : ''}" data-action="rank-mode" data-rel="0">Absolu (kg)</button>
@@ -209,20 +265,28 @@ function viewRankings() {
   }).filter(x => x.v);
   if (totals.length >= 2) {
     totals.sort((a, b) => b.v - a.v);
-    h += `<div class="card rank"><div class="rank-title">🏆 Total Squat + Couché + Soulevé</div>
-      ${totals.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${medals[i] || i + 1}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}</span><b>${relMode ? relHtml(x.R) : fmtV(x.v)}</b></div>`).join('')}</div>`;
+    const top = totals.slice(0, 3), order = top.length === 2 ? [1, 0] : [1, 0, 2];
+    h += `<div class="card podium-card"><div class="rank-title">🏆 Total Squat + Couché + Soulevé</div>
+      <div class="podium">${order.map(i => { const x = top[i]; return `<div class="pod p${i + 1}${x.P.me ? ' me' : ''}">
+        ${i === 0 ? '<span class="pod-crown">👑</span>' : ''}${avatar(x.P, 'big')}<b class="pod-name">${esc(x.P.me ? 'Toi' : x.P.name)}</b>
+        <span class="pod-val">${relMode ? relHtml(x.R) : fmtV(x.v)}</span><div class="pod-step">${i + 1}</div></div>`; }).join('')}</div>
+      ${totals.slice(3).map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}">${badge(i + 3)}${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}</span><span></span><b>${relMode ? relHtml(x.R) : fmtV(x.v)}</b></div>`).join('')}</div>`;
   }
   if (!keys.length) return h + `<div class="card muted">Pas encore d'exercice en commun.</div>`;
+  const cards = [];
   keys.forEach(k => {
     const rows = ps.map(P => ({ P, v: val(P, k), p: pProg(P, k) })).filter(x => x.v);
     if (rows.length < 2) return;
     rows.sort((a, b) => b.v - a.v);
-    h += `<div class="card rank" data-action="rank-ex" data-k="${esc(k)}">
-      <div class="rank-title">${esc(pName(ps.find(P => P.ex[k]), k))} <span class="muted" style="font-weight:400">· 1RM estimé</span></div>
-      ${rows.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${medals[i] || i + 1}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}</span>
-        ${x.p != null ? `<span class="${x.p >= 0 ? 'down' : 'up'}" style="font-size:12px">${fmtPct(x.p)}</span>` : ''}<b>${relMode ? relHtml(relOf(x.P, k)) : fmtV(x.v)}</b></div>`).join('')}
-    </div>`;
+    const mx = rows[0].v;
+    cards.push(`<div class="card rank" data-action="rank-ex" data-k="${esc(k)}">
+      <div class="rank-title">${esc(pName(ps.find(P => P.ex[k]), k))} <span class="muted" style="font-weight:400;font-size:13px">· 1RM estimé ›</span></div>
+      ${rows.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}">${badge(i)}${avatar(x.P)}<span class="rank-name">${esc(x.P.me ? 'Toi' : x.P.name)}<i class="rank-bar" style="width:${(100 * x.v / mx).toFixed(0)}%"></i></span>
+        ${x.p != null ? `<span class="${x.p >= 0 ? 'down' : 'up'}" style="font-size:12px">${fmtPct(x.p)}</span>` : '<span></span>'}<b>${relMode ? relHtml(relOf(x.P, k)) : fmtV(x.v)}</b></div>`).join('')}
+    </div>`);
   });
+  h += cards.slice(0, ui.rankAll ? cards.length : 3).join('');
+  if (cards.length > 3) h += `<button class="btn small ghost more-btn" data-action="rank-all">${ui.rankAll ? 'Voir moins' : `Voir les ${cards.length} exercices`}</button>`;
   return h;
 }
 
@@ -333,6 +397,13 @@ Object.assign(actions, {
   'rank-mode'(d) { ui.rankRel = d.rel === '1'; render(); },
   'rank-ex'(d) { openExercise(pName(people().find(P => P.ex[d.k]), d.k)); },
   'pick-emoji'() { ui.emojiPick = !ui.emojiPick; render(); },
+  'amis-setup'(d) {
+    ui.amisSetup = d.open ? true : !ui.amisSetup; if (!ui.amisSetup) ui.emojiPick = false;
+    render();
+    if (ui.amisSetup) { const el = document.getElementById('amis-setup'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); const i = d.open && document.getElementById('sync-code'); if (i) setTimeout(() => i.focus(), 350); }
+  },
+  'rank-all'() { ui.rankAll = !ui.rankAll; render(); },
+  'feed-more'() { ui.feedAll = !ui.feedAll; render(); },
   'set-emoji'(d) { state.profile.emoji = d.e; state.profile.avatar = null; ui.emojiPick = false; save(); render(); if (typeof pushProfile === 'function') pushProfile(); },
   'set-avatar'(d) { state.profile.avatar = d.a; ui.emojiPick = false; save(); haptic(); render(); if (typeof pushProfile === 'function') pushProfile(); },
   async 'set-goal'(d) {

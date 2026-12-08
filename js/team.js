@@ -41,7 +41,7 @@ function teamCard() {
       <div class="ex-head"><b class="team-t">${won ? '🎉 ' : '🤝 '}${fmtK(W.total)} <span class="muted">/ ${fmtK(goal)}</span></b>
         <span class="muted" style="font-size:13px">${won ? 'réussi !' : daysLeft <= 1 ? 'dernier jour' : `${daysLeft} jours restants`}</span></div>
       <div class="team-bar" role="img" aria-label="Volume de l'équipe : ${fmtK(W.total)} sur ${fmtK(goal)}">${seg.filter(m => m.vol).map(m => `<span style="width:${(100 * m.vol / scale).toFixed(1)}%;background:${m.c}"></span>`).join('')}<i style="left:${(100 * goal / scale).toFixed(1)}%"></i></div>
-      <div class="team-who">${seg.map(m => `<span><i style="background:${m.c}"></i>${esc(m.P.me ? 'Toi' : m.P.name)} <b>${fmtK(m.vol)}</b></span>`).join('')}</div>
+      <div class="team-who">${[...seg].sort((a, b) => b.vol - a.vol).map(m => `<span class="tw" style="--c:${m.c}">${avatar(m.P, 'xs')}<span>${esc(m.P.me ? 'Toi' : m.P.name)}<b>${fmtK(m.vol)}</b></span></span>`).join('')}</div>
       <p class="muted" style="font-size:13px;margin:8px 0 0">${won ? `Objectif atteint ensemble${best && best.vol ? `, ${best.P.me ? 'tu as' : esc(best.P.name) + ' a'} porté le plus lourd` : ''} 💪`
         : `Encore <b>${fmtK(left)}</b> à soulever à plusieurs avant dimanche soir.`} ${streak ? `· 🔥 ${plural(streak, 'semaine')} réussie${streak > 1 ? 's' : ''} d'affilée` : ''}</p>
       <p class="muted" style="font-size:12px;margin:4px 0 0">Cible : votre moyenne des 4 dernières semaines + 10 %. Volume = charge × reps de toutes les séances.</p>
