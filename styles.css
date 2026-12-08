@@ -1950,3 +1950,6 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .pw-row.na, .pw-row.none { opacity: .6; }
 :root[data-theme="kawaii"] .plan-week { position: relative; }
 :root[data-theme="kawaii"] .pw-day, :root[data-theme="kawaii"] .pw-row { border-radius: 18px; }
+.rank-intro { font-size: 13px; margin: -4px 2px 10px; line-height: 1.45; }
+.rank-intro b { color: var(--text); font-weight: 600; }
+.rank-miss { font-size: 12px; color: var(--muted); margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); }

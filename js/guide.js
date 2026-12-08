@@ -186,7 +186,7 @@ function guideSections() {
       <p><b>Historique des défis</b> : tes records sur chaque défi, le vainqueur de chaque semaine et les concours terminés. Le palmarès compte les victoires sur 3 mois.</p>
       <ul>
         <li><b>Planning de la semaine</b> : les 7 prochains jours de chacun (séances faites, prévues, repos). Les jours où vous vous entraînez tous sont mis en avant pour y aller ensemble.</li>
-        <li><b>Classements</b> : <i>Absolu</i> (kg) ou <i>Relatif</i> : niveau de force selon le poids de corps et le sexe, avec la charge réelle affichée.</li>
+        <li><b>Classements</b> : pour chaque exercice que vous faites à plusieurs, qui soulève le plus lourd (max estimé sur 1 répétition, calculé depuis vos meilleures séries ; le % = progression sur 3 mois). <i>Absolu</i> (kg) ou <i>Relatif</i> : niveau de force selon le poids de corps et le sexe, avec la charge réelle affichée.</li>
         <li><b>Fiche d'un ami</b> (touche son nom) : comparaison exercice par exercice, et <b>ses programmes</b> que tu peux copier en une touche.</li>
         <li><b>Profil</b> : pseudo, avatar illustré (touche ton avatar), homme ou femme. Ta série de séances s'affiche à côté de ton nom chez tes amis.</li>
         <li><b>Sans synchro</b> : « Envoyer mes progrès » génère un message à coller dans « Ajouter un ami avec un message ».</li>

@@ -253,7 +253,8 @@ function viewRankings() {
   const fmtV = v => (v == null ? '–' : `${fmt(round(v, 0.5))} kg`);
   const badge = i => `<span class="rk rk${i + 1}">${i + 1}</span>`;
 
-  let h = `<span class="label">Classements</span>
+  let h = `<span class="label">Classements ${helpLink('amis')}</span>
+    <p class="muted rank-intro">Pour chaque exercice que vous faites à plusieurs : qui soulève le plus lourd. On compare le <b>max estimé sur 1 répétition</b>, calculé à partir de vos meilleures séries récentes (ex. 60 kg × 10 ≈ 80 kg sur 1 rép). Le % vert, c'est la progression sur 3 mois.</p>
     <div class="seg"><button class="${!relMode ? 'on' : ''}" data-action="rank-mode" data-rel="0">Absolu (kg)</button>
       <button class="${relMode ? 'on' : ''}" data-action="rank-mode" data-rel="1">Relatif au poids</button></div>
     ${relMode ? '<p class="muted" style="margin-top:-4px">Classé selon le niveau de force de chacun (poids de corps et sexe pris en compte), avec la charge réelle à côté. Chacun doit avoir noté son poids.</p>' : ''}`;
@@ -272,6 +273,7 @@ function viewRankings() {
         <span class="pod-val">${relMode ? relHtml(x.R) : fmtV(x.v)}</span><div class="pod-step">${i + 1}</div></div>`; }).join('')}</div>
       ${totals.slice(3).map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}">${badge(i + 3)}${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}</span><span></span><b>${relMode ? relHtml(x.R) : fmtV(x.v)}</b></div>`).join('')}</div>`;
   }
+  else h += `<p class="muted rank-intro">🏆 Le podium Squat + Couché + Soulevé apparaîtra quand au moins deux d'entre vous auront fait ces trois exercices.</p>`;
   if (!keys.length) return h + `<div class="card muted">Pas encore d'exercice en commun.</div>`;
   const cards = [];
   keys.forEach(k => {
@@ -280,9 +282,10 @@ function viewRankings() {
     rows.sort((a, b) => b.v - a.v);
     const mx = rows[0].v;
     cards.push(`<div class="card rank" data-action="rank-ex" data-k="${esc(k)}">
-      <div class="rank-title">${esc(pName(ps.find(P => P.ex[k]), k))} <span class="muted" style="font-weight:400;font-size:13px">· 1RM estimé ›</span></div>
+      <div class="rank-title">${esc(pName(ps.find(P => P.ex[k]), k))} <span class="muted" style="font-weight:400;font-size:13px">· max sur 1 rép. ›</span></div>
       ${rows.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}">${badge(i)}${avatar(x.P)}<span class="rank-name">${esc(x.P.me ? 'Toi' : x.P.name)}<i class="rank-bar" style="width:${(100 * x.v / mx).toFixed(0)}%"></i></span>
         ${x.p != null ? `<span class="${x.p >= 0 ? 'down' : 'up'}" style="font-size:12px">${fmtPct(x.p)}</span>` : '<span></span>'}<b>${relMode ? relHtml(relOf(x.P, k)) : fmtV(x.v)}</b></div>`).join('')}
+      ${rows.length < ps.length ? `<div class="rank-miss">Pas encore fait : ${ps.filter(P => !rows.some(x => x.P === P)).map(P => esc(P.me ? 'toi' : P.name)).join(', ')}</div>` : ''}
     </div>`);
   });
   h += cards.slice(0, ui.rankAll ? cards.length : 3).join('');
