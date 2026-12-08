@@ -221,21 +221,45 @@ function planGridCard() {
   if (!state.friends.length) return '';
   const ps = people(), t = today(), days = Array.from({ length: 7 }, (_, i) => t + i);
   const plans = ps.map(planOf), shared = ps.map(P => P.me || !!P.nx);
-  const allTrain = days.map(d => plans.every((pl, i) => shared[i] && pl.get(d) && !pl.get(d).rest));
-  const cell = (pl, d, i) => {
-    const c = pl.get(d);
-    if (!shared[i] && !(c && c.done)) return '<span class="pg-c na">?</span>';
-    if (!c) return '<span class="pg-c">·</span>';
-    if (c.done) return `<span class="pg-c done" title="${esc(c.done)}">${ic('tick')}<small>${esc(abbr(c.done))}</small></span>`;
-    if (c.rest) return `<span class="pg-c rest">${ic('moon')}</span>`;
-    return `<span class="pg-c plan" title="${esc(c.plan)}">${esc(abbr(c.plan))}</span>`;
-  };
+  const st = (i, d) => { const c = plans[i].get(d); return c ? c : shared[i] ? { none: true } : { na: true }; };
+  const trains = (i, d) => { const c = st(i, d); return !!(c.done || c.plan); };
+  const sel = Math.min(6, Math.max(0, ui.pgDay | 0)), D = days[sel];
+  const WD = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+  const strip = days.map((d, j) => {
+    const who = ps.filter((P, i) => trains(i, d)), all = who.length === ps.length && ps.length > 1;
+    const dt = new Date(d * 864e5);
+    return `<button class="pw-day${j === sel ? ' on' : ''}${all ? ' all' : ''}${j === 0 ? ' today' : ''}" data-action="pg-day" data-j="${j}" aria-pressed="${j === sel}">
+      <small>${j === 0 ? 'Auj.' : WD[dt.getUTCDay()]}</small><b>${dt.getUTCDate()}</b>
+      <span class="pw-avs">${who.slice(0, 3).map(P => avatar(P, 'xs')).join('')}${who.length > 3 ? `<i>+${who.length - 3}</i>` : who.length ? '' : '<em>·</em>'}</span>
+    </button>`;
+  }).join('');
+  // séances du jour choisi : qui fait quoi, et qui fait la même chose
+  const names = ps.map((P, i) => { const c = st(i, D); return c.done || c.plan || null; });
+  const norm = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const rows = ps.map((P, i) => {
+    const c = st(i, D), n = names[i];
+    const twins = n ? ps.filter((Q, k) => k !== i && names[k] && norm(names[k]) === norm(n)) : [];
+    const [cls, icon, txt] = c.done ? ['done', ic('tick'), `<b>${esc(c.done)}</b><small>faite ✅</small>`]
+      : c.plan ? ['plan', ic('calendar'), `<b>${esc(c.plan)}</b><small>${sel === 0 ? 'prévue aujourd\'hui' : 'prévue'}</small>`]
+      : c.rest ? ['rest', ic('moon'), '<b>Repos</b><small>récupération</small>']
+      : c.na ? ['na', '?', `<b>Pas partagé</b><small>planning inconnu</small>`]
+      : ['none', '·', '<b>Rien de prévu</b><small>jour libre</small>'];
+    return `<div class="pw-row ${cls}${P.me ? ' me' : ''}">${avatar(P)}<span class="pw-who">${esc(P.me ? 'Toi' : P.name)}</span>
+      <span class="pw-st">${txt}</span>${twins.length ? `<span class="pw-twin" title="Même séance que ${esc(twins.map(Q => Q.me ? 'toi' : Q.name).join(', '))}">🤝</span>` : ''}<span class="pw-ic">${icon}</span></div>`;
+  }).join('');
+  const together = ps.filter((P, i) => trains(i, D)).length;
+  const sameGroups = {}; names.forEach((n, i) => { if (n) (sameGroups[norm(n)] = sameGroups[norm(n)] || []).push(i); });
+  const same = Object.values(sameGroups).find(g => g.length > 1);
+  const tip = same ? `🤝 ${same.map(i => ps[i].me ? 'Toi' : esc(ps[i].name)).join(' et ')} : même séance <b>${esc(names[same[0]])}</b>, entraînez-vous ensemble !`
+    : together > 1 ? `💪 ${together} d'entre vous s'entraînent ce jour-là : l'occasion d'y aller ensemble.`
+    : together === 1 ? 'Une seule personne s\'entraîne ce jour-là.' : 'Journée calme pour toute la team.';
   return `<span class="label">Planning de la semaine</span>
-  <div class="card plan-grid"><div class="pg-scroll"><div class="pg" style="grid-template-columns:32px repeat(7,minmax(0,1fr))">
-    <span></span>${days.map((d, j) => `<span class="pg-h${allTrain[j] ? ' all' : ''}">${['D', 'L', 'M', 'M', 'J', 'V', 'S'][new Date(d * 864e5).getUTCDay()]}<b>${new Date(d * 864e5).getUTCDate()}</b>${allTrain[j] ? ic('users') : ''}</span>`).join('')}
-    ${ps.map((P, i) => `<span class="pg-n" title="${esc(P.me ? 'Moi' : P.name)}">${avatar(P)}</span>${days.map(d => cell(plans[i], d, i)).join('')}`).join('')}
-  </div></div>
-  <div class="muted" style="font-size:12px;margin-top:8px">${allTrain.some(Boolean) ? `${ic('users')} Vous vous entraînez tous ${allTrain.filter(Boolean).length > 1 ? 'ces jours-là' : 'ce jour-là'} : l'occasion d'y aller ensemble. ` : ''}${shared.some(s => !s) ? '« ? » : planning pas encore partagé (l\'ami doit mettre l\'app à jour et avoir un cycle).' : ''}</div></div>`;
+  <div class="card plan-week">
+    <div class="pw-strip">${strip}</div>
+    <div class="pw-tip">${tip}</div>
+    <div class="pw-list">${rows}</div>
+    ${shared.some(s => !s) ? '<div class="muted" style="font-size:12px;margin-top:8px">« Pas partagé » : l\'ami doit mettre l\'app à jour et avoir un cycle.</div>' : ''}
+  </div>`;
 }
 
 /* ---------- Historique des défis ---------- */

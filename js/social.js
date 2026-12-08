@@ -402,6 +402,7 @@ Object.assign(actions, {
     render();
     if (ui.amisSetup) { const el = document.getElementById('amis-setup'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); const i = d.open && document.getElementById('sync-code'); if (i) setTimeout(() => i.focus(), 350); }
   },
+  'pg-day'(d) { ui.pgDay = +d.j; haptic(); render(); },
   'rank-all'() { ui.rankAll = !ui.rankAll; render(); },
   'feed-more'() { ui.feedAll = !ui.feedAll; render(); },
   'set-emoji'(d) { state.profile.emoji = d.e; state.profile.avatar = null; ui.emojiPick = false; save(); render(); if (typeof pushProfile === 'function') pushProfile(); },
