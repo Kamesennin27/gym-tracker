@@ -1790,3 +1790,12 @@ input[type=date]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .wk-d { font-weight: 800; color: var(--muted); }
 .wk-row.next .wk-d { color: var(--accent); }
 .wk-row.rest select { color: var(--muted); }
+/* Date / heure : case fixe, valeur centrée (Safari iOS impose sinon sa propre largeur et hauteur) */
+input[type=time] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; box-sizing: border-box; }
+input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
+.date-box { display: flex; align-items: center; min-width: 0; height: 52px; margin-top: 4px; padding: 0 8px; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.date-box input { width: 100%; min-width: 0; min-height: 0; height: auto; padding: 6px 0; margin: 0; background: transparent; border: 0; outline: none; font-size: 17px; line-height: 1.3; color: var(--text); -webkit-text-fill-color: var(--text); text-align: center; }
+.se-row > *, .se-set > * { min-width: 0; }
+.se-row .fld { height: 52px; }
+.se-set { grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr) 36px; }
+.se-set .fld { padding-left: 6px; padding-right: 6px; }

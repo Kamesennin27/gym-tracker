@@ -29,8 +29,8 @@ function viewSessEdit() {
     <div class="card se-head">
       <label class="se-l">Nom<input class="txt" data-se="name" value="${esc(S.name)}" maxlength="40"></label>
       <div class="se-row">
-        <label class="se-l">Date<input class="txt" type="date" data-se="date" value="${isoOf(S.start)}" max="${todayISO()}"></label>
-        <label class="se-l">Heure<input class="txt" type="time" data-se="time" value="${time}"></label>
+        <label class="se-l">Date<span class="date-box"><input type="date" data-se="date" value="${isoOf(S.start)}" max="${todayISO()}"></span></label>
+        <label class="se-l">Heure<span class="date-box"><input type="time" data-se="time" value="${time}"></span></label>
         <label class="se-l">Durée<span class="fld"><input data-se="dur" inputmode="numeric" value="${Math.max(1, Math.round((S.end - S.start) / 6e4))}"><span>min</span></span></label>
       </div>
     </div>
