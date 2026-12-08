@@ -172,6 +172,7 @@ async function addPhoto(file) {
 Object.assign(actions, {
   'body-mode'(d) { ui.bodyMode = d.m; render(); window.scrollTo(0, 0); },
   'add-measure'() {
+    const before = sortedMeasures();
     const v = {};
     document.querySelectorAll('[data-mfield]').forEach(i => { const x = num(i.value); if (x != null && x > 0 && x < 300) v[i.dataset.mfield] = x; });
     if (!Object.keys(v).length) { toast('Remplis au moins une mesure'); return; }
@@ -179,7 +180,9 @@ Object.assign(actions, {
     state.measures = state.measures || [];
     const ex = state.measures.find(m => m.date === date);
     if (ex) Object.assign(ex.v, v); else state.measures.push({ date, v });
-    save(); checkBadges(); render(); toast('Mensurations enregistrées 📏');
+    save(); checkBadges(); render();
+    const d = measureDiff(v, before.filter(m => m.date < date));
+    toast(d.length ? `📏 Enregistré · ${d.slice(0, 3).map(x => `${x.l} ${x.txt}`).join(' · ')}` : 'Mensurations enregistrées 📏', 4000);
   },
   'del-measure'(d) {
     removeWithUndo(() => state.measures, v => { state.measures = v; }, m => m.date === d.date, `Mesures du ${fmtDate(d.date)} supprimées`);
@@ -297,3 +300,52 @@ Object.assign(actions, {
     state.profile.height = Math.round(v); save(); render(); toast('Taille enregistrée');
   },
 });
+
+/** Écart de chaque mesure avec la précédente valeur connue (avant la date saisie). */
+function measureDiff(v, prev) {
+  return MEASURES.map(([k, l]) => {
+    if (v[k] == null) return null;
+    const p = [...prev].reverse().find(m => m.v[k] != null);
+    if (!p) return null;
+    const d = Math.round((v[k] - p.v[k]) * 10) / 10;
+    return { k, l, d, from: p.v[k], to: v[k], days: dayN(todayISO()) - dayN(p.date), txt: d === 0 ? '=' : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d))} cm` };
+  }).filter(Boolean);
+}
+
+/** Saisie rapide des mensurations depuis l'accueil, puis bilan de l'évolution. */
+function openMeasureSheet() {
+  const before = sortedMeasures(), last = k => { const s = measureSeries(k); return s.length ? s[s.length - 1].y : null; };
+  const bg = document.createElement('div');
+  bg.className = 'sheet-bg';
+  bg.innerHTML = `<div class="sheet ms-sheet" role="dialog" aria-modal="true" aria-label="Mensurations">
+    <div class="sheet-grab"></div><h3 class="sheet-title">📏 Mensurations du jour</h3>
+    <p class="sheet-text" style="margin-bottom:10px">À froid, toujours au même endroit. Remplis seulement ce que tu mesures : en gris, ta dernière valeur.</p>
+    <div class="grid-m">${MEASURES.map(([k, l]) => `<label>${l}<span class="fld"><input data-qm="${k}" inputmode="decimal" placeholder="${last(k) != null ? inVal(last(k)) : '–'}"><span>cm</span></span></label>`).join('')}</div>
+    <div class="sheet-btns" style="margin-top:14px"><button class="btn ghost" data-r="cancel">Plus tard</button><button class="btn primary" data-r="ok">Enregistrer</button></div></div>`;
+  const close = () => { bg.classList.add('out'); setTimeout(() => bg.remove(), 220); };
+  bg.addEventListener('click', e => {
+    if (e.target === bg) return close();
+    const r = e.target.closest('[data-r]'); if (!r) return;
+    haptic();
+    if (r.dataset.r === 'cancel') { actions['measure-later'](); return close(); }
+    if (r.dataset.r === 'view') { close(); ui.tab = 'poids'; ui.bodyMode = 'mesures'; render(); window.scrollTo(0, 0); return; }
+    if (r.dataset.r === 'close') return close();
+    const v = {};
+    bg.querySelectorAll('[data-qm]').forEach(i => { const x = num(i.value); if (x != null && x > 0 && x < 300) v[i.dataset.qm] = x; });
+    if (!Object.keys(v).length) { toast('Remplis au moins une mesure'); return; }
+    const date = todayISO();
+    state.measures = state.measures || [];
+    const ex = state.measures.find(m => m.date === date);
+    if (ex) Object.assign(ex.v, v); else state.measures.push({ date, v });
+    save(); checkBadges(); render();
+    const D = measureDiff(v, before.filter(m => m.date < date)), days = D.length ? D[0].days : 0;
+    bg.querySelector('.sheet').innerHTML = `<div class="sheet-grab"></div><h3 class="sheet-title">${D.length ? '📈 Ton évolution' : '✅ Enregistré'}</h3>
+      ${D.length ? `<p class="sheet-text" style="margin-bottom:10px">Par rapport à ta dernière mesure${days ? ` (il y a ${plural(days, 'jour')})` : ''} :</p>
+        <div class="ms-diff">${D.map(x => `<div><span>${x.l}</span><span class="muted">${fmt(x.from)} → <b style="color:var(--text)">${fmt(x.to)}</b></span><b class="${x.d === 0 ? '' : (x.k === 'taille' || x.k === 'hanches') === (x.d < 0) ? 'ms-good' : 'ms-mid'}">${x.txt}</b></div>`).join('')}</div>
+        <p class="muted" style="font-size:12px;margin:8px 0 0">À ±0,5 cm près, c'est souvent la marge de mesure : regarde la tendance sur plusieurs mois.</p>`
+      : `<p class="sheet-text">Premières mensurations notées : dans 4 semaines, je te proposerai de les refaire pour voir ce qui a changé.</p>`}
+      <div class="sheet-btns" style="margin-top:14px"><button class="btn ghost" data-r="close">Fermer</button><button class="btn primary" data-r="view">Voir les courbes</button></div>`;
+    hapticPattern('set');
+  });
+  document.body.appendChild(bg);
+}

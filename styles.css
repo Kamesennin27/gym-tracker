@@ -1799,3 +1799,8 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .se-row .fld { height: 52px; }
 .se-set { grid-template-columns: 24px minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr) 36px; }
 .se-set .fld { padding-left: 6px; padding-right: 6px; }
+.ms-sheet { max-height: 92vh; overflow-y: auto; }
+.ms-diff > div { display: grid; grid-template-columns: 1fr auto 70px; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.ms-diff > div:last-child { border-bottom: 0; }
+.ms-diff b:last-child { text-align: right; }
+.ms-good { color: #22c55e; } .ms-mid { color: var(--accent); }
