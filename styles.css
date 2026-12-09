@@ -2538,3 +2538,6 @@ html.deco-ok .xscene { margin-bottom: calc(-1 * (var(--tabbar-h) + var(--safe-b)
 .sleigh .rglow { animation: slGlow 1s ease-in-out infinite; }
 @keyframes slGlow { 50% { opacity: .7; } }
 @keyframes slSpark { 0%, 100% { opacity: .15; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
+.xscene { height: calc(230px + var(--tabbar-h)); } .xscene svg { height: 230px; }
+.vs-bigstar { transform-box: fill-box; transform-origin: center; animation: bigStar 3s ease-in-out infinite; filter: drop-shadow(0 0 6px #ffd23f); }
+@keyframes bigStar { 50% { transform: scale(1.12); filter: drop-shadow(0 0 12px #ffe27a); } }

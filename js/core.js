@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.67.0';
+const APP_VERSION = '0.68.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -318,31 +318,65 @@ function xmasScene() {
   const lamp = (x) => `<g transform="translate(${x} 128)"><circle class="xs-halo" cx="0" cy="2" r="14" fill="url(#vsHalo)"/><rect x="-1.2" y="4" width="2.4" height="36" fill="#2b2b33"/><path d="M-4 4h8l-1.5-7h-5z" fill="#2b2b33"/><rect x="-2.6" y="-2" width="5.2" height="5" fill="#ffd77a"/><path d="M-5-3h10" stroke="#f4f8ff" stroke-width="2.2" stroke-linecap="round"/></g>`;
   const fence = Array.from({ length: 9 }, (_, i) => `<rect x="${300 + i * 10}" y="150" width="3" height="14" fill="#8a5a33"/><rect x="${299.5 + i * 10}" y="148.5" width="4" height="2.4" rx="1.2" fill="#fff"/>`).join('') + '<path d="M298 154h92M298 160h92" stroke="#8a5a33" stroke-width="1.8"/>';
   const glints = Array.from({ length: 14 }, (_, i) => `<circle class="tw" cx="${(i * 29 + 11) % 390}" cy="${168 + (i * 7) % 12}" r=".9" fill="#fff" style="animation-delay:-${(i * .3).toFixed(1)}s"/>`).join('');
-  return `<div class="xscene" aria-hidden="true"><svg viewBox="0 0 390 180" preserveAspectRatio="xMidYMax slice">
+  const bigTree = () => {
+    const tiers = [[102, 152, 66], [76, 128, 58], [50, 102, 48], [24, 74, 36], [0, 44, 23]];
+    const tier = ([t, b, w], i) => `<path d="M0 ${t}L${w} ${b}Q${w * .5} ${b + 7} 0 ${b - 2}Q-${w * .5} ${b + 7} -${w} ${b}Z" fill="url(#vsBig${i % 2})"/>
+      <path d="M${w * .55} ${b - 1}Q${w * .8} ${b + 2} ${w} ${b}M-${w} ${b}Q-${w * .8} ${b + 2} -${w * .55} ${b - 1}" stroke="#f4f8ff" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
+    const swag = (d, c, w, dash) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+    const balls = [[-10, 34, 4, '#e63946'], [12, 30, 3.5, '#ffd23f'], [-22, 58, 4.4, '#3b6fe0'], [6, 60, 4.6, '#e63946'], [26, 56, 4, '#c0c6d0'], [-34, 88, 5, '#ffd23f'],
+      [-8, 90, 5, '#8b4fd8'], [20, 86, 5, '#e63946'], [40, 92, 4.4, '#1fb5c9'], [-46, 118, 5.4, '#e63946'], [-20, 116, 5, '#ffd23f'], [6, 120, 5.4, '#3b6fe0'],
+      [32, 114, 5, '#c0c6d0'], [52, 124, 4.6, '#ffd23f'], [-54, 144, 5, '#8b4fd8'], [-28, 142, 5.6, '#1f8f4a'], [0, 146, 5.6, '#e63946'], [28, 140, 5.2, '#ffd23f'], [54, 146, 5, '#3b6fe0']]
+      .map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y - r}" r="1.2" fill="#d9b25a"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .32}" fill="#fff" opacity=".65"/>`).join('');
+    const lights = [[-4, 20], [8, 44], [-16, 46], [-28, 72], [14, 74], [32, 70], [-40, 100], [-14, 102], [28, 100], [46, 106], [-58, 130], [-36, 128], [16, 132], [40, 128], [60, 134]]
+      .map(([x, y], i) => `<circle class="tw" cx="${x}" cy="${y}" r="1.9" fill="${L(i)}" style="animation-delay:-${(i * .27).toFixed(2)}s"/>`).join('');
+    const cane = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 12V2a3 3 0 0 0-6 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M0 12V2a3 3 0 0 0-6 0" fill="none" stroke="#e63946" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1.6 1.6"/></g>`;
+    const gift = (x, y, w, h, c, rc, bow = 1) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="${w}" height="${h}" rx="1.6" fill="${c}"/><rect x="0" y="0" width="${w}" height="${h}" rx="1.6" fill="url(#vsGiftShade)"/>
+      <rect x="${w / 2 - 1.5}" y="0" width="3" height="${h}" fill="${rc}"/><rect x="0" y="${h * .38}" width="${w}" height="2.6" fill="${rc}" opacity="${bow ? 0 : 1}"/>
+      <rect x="-1" y="-2.6" width="${w + 2}" height="4" rx="1" fill="${c}"/><rect x="${w / 2 - 1.5}" y="-2.6" width="3" height="4" fill="${rc}"/>
+      ${bow ? `<path d="M${w / 2} -2c-5-7-11-3-5 0M${w / 2} -2c5-7 11-3 5 0" stroke="${rc}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="${w / 2}" cy="-2.4" r="1.6" fill="${rc}"/>` : ''}</g>`;
+    return `<g transform="translate(195 38)">
+      <circle cx="0" cy="-6" r="26" fill="url(#vsStarGlow)" class="xs-halo"/>
+      <rect x="-6" y="148" width="12" height="16" fill="#5b2d18"/>
+      ${tiers.map(tier).join('')}
+      ${swag('M-28 52Q0 66 36 48', '#ffd23f', 2.2, '0.1 3.2')}${swag('M-28 52Q0 66 36 48', '#ffd23f', 1, '')}
+      ${swag('M-46 82Q2 98 48 78', '#e8eef6', 1.8, '')}${swag('M-56 110Q0 128 58 106', '#ffd23f', 2.2, '0.1 3.2')}${swag('M-56 110Q0 128 58 106', '#ffd23f', 1, '')}
+      ${swag('M-62 136Q4 152 64 132', '#e8eef6', 1.8, '')}${swag('M-18 26Q2 34 20 22', '#e8eef6', 1.4, '')}
+      ${balls}${lights}${cane(-40, 96, -10)}${cane(46, 118, 14)}${cane(-14, 64, 6)}
+      <g class="vs-bigstar"><path d="M0.0 -21.0L3.3 -12.5L12.4 -12.0L5.3 -6.3L7.6 2.5L0.0 -2.4L-7.6 2.5L-5.3 -6.3L-12.4 -12.0L-3.3 -12.5Z" fill="#ffd23f" stroke="#e0a800" stroke-width="1" stroke-linejoin="round"/><path d="M0-18l2 5" stroke="#fff" stroke-width="1.4" opacity=".8" stroke-linecap="round"/></g>
+      <ellipse cx="0" cy="164" rx="60" ry="8" fill="#b8102b"/><ellipse cx="0" cy="164" rx="60" ry="8" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 2.4"/>
+      ${gift(-62, 146, 22, 18, '#e63946', '#ffd23f')}${gift(-38, 152, 18, 13, '#1f8f4a', '#fff')}${gift(-20, 156, 14, 10, '#ffd23f', '#e63946', 0)}
+      ${gift(14, 150, 20, 15, '#3b6fe0', '#ffd23f')}${gift(36, 146, 24, 19, '#8b4fd8', '#fff')}${gift(-4, 158, 16, 9, '#fff', '#e63946', 0)}${gift(56, 156, 14, 10, '#e63946', '#fff')}
+    </g>`;
+  };
+  return `<div class="xscene" aria-hidden="true"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice">
     <defs><linearGradient id="vsTree" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a55"/><stop offset="1" stop-color="#14522c"/></linearGradient>
+      <linearGradient id="vsBig0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fa35a"/><stop offset="1" stop-color="#0f4a27"/></linearGradient>
+      <linearGradient id="vsBig1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#37ad62"/><stop offset="1" stop-color="#135a30"/></linearGradient>
+      <linearGradient id="vsGiftShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+      <radialGradient id="vsStarGlow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
       <linearGradient id="vsMnt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4d6"/><stop offset="1" stop-color="#5d7398"/></linearGradient>
       <linearGradient id="vsSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe7f7"/></linearGradient>
       <radialGradient id="vsHalo"><stop offset="0" stop-color="#ffd77a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient></defs>
+    <g transform="translate(0 50)">
     <path d="M0 110L40 70L70 92L110 52L150 88L190 62L240 96L280 58L330 90L360 72L390 88V140H0Z" fill="url(#vsMnt)" opacity=".75"/>
     <path d="M100 58L110 52L121 62L114 60ZM270 64L280 58L291 68L283 65ZM183 67L190 62L199 70L192 68ZM33 76L40 70L49 79L42 77Z" fill="#fff" opacity=".9"/>
     <path d="M0 128Q80 104 170 122T390 116V180H0Z" fill="#c9d8ee"/>
-    <g transform="translate(36 84)"><rect x="0" y="22" width="26" height="36" fill="#e9e2d6"/><path d="M-3 24L13 8L29 24Z" fill="#6c2a1a"/><path d="M-4 24L13 7L30 24" stroke="#fff" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+    <g transform="translate(8 84)"><rect x="0" y="22" width="26" height="36" fill="#e9e2d6"/><path d="M-3 24L13 8L29 24Z" fill="#6c2a1a"/><path d="M-4 24L13 7L30 24" stroke="#fff" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
       <rect x="7" y="-14" width="12" height="24" fill="#e9e2d6"/><path d="M5-14L13-30L21-14Z" fill="#6c2a1a"/><path d="M13-36v8M10-33h6" stroke="#ffd23f" stroke-width="1.6"/>
       <circle cx="13" cy="-4" r="3.6" class="xs-win"/><path d="M9 58V42a4 4 0 0 1 8 0v16" fill="#3d1d0f"/><rect x="3" y="30" width="5" height="9" rx="2.5" class="xs-win"/><rect x="18" y="30" width="5" height="9" rx="2.5" class="xs-win"/></g>
-    ${tree(18, 46, 0)}${tree(102, 38, 0)}${tree(372, 50, 0)}
-    ${house(126, 104, '#c0392b', 66)}${house(252, 112, '#2e5d8f', 56)}
-    ${tree(210, 82, 1)}
-    <g transform="translate(222 140)"><rect x="0" y="6" width="14" height="12" rx="1.5" fill="#e63946"/><rect x="6" y="6" width="2.4" height="12" fill="#ffd23f"/><path d="M7 6c-3-4-7-2-4 0M7 6c3-4 7-2 4 0" stroke="#ffd23f" stroke-width="1.4" fill="none"/>
-      <rect x="12" y="10" width="11" height="8" rx="1.5" fill="#1f8f4a"/><rect x="16.5" y="10" width="2" height="8" fill="#fff"/><rect x="-10" y="11" width="11" height="7" rx="1.5" fill="#3b6fe0"/><rect x="-5.5" y="11" width="2" height="7" fill="#ffd23f"/></g>
-    ${lamp(112)}${lamp(332)}
-    <path d="M0 160Q100 140 200 156T390 152V180H0Z" fill="url(#vsSnow)"/>
-    ${fence}
-    <g transform="translate(64 128)"><ellipse cx="12" cy="44" rx="16" ry="3" fill="#000" opacity=".12"/><circle cx="12" cy="34" r="12" fill="#fdfdff"/><circle cx="12" cy="17" r="8.5" fill="#fdfdff"/><path d="M4 32a12 12 0 0 0 16 8" stroke="#c9d8ee" stroke-width="2" fill="none"/>
+    ${tree(372, 50, 0)}${tree(130, 34, 0)}
+    ${house(48, 104, '#c0392b', 64)}${house(270, 110, '#2e5d8f', 56)}
+    ${lamp(118)}
+    </g>
+    ${bigTree()}
+    <path d="M0 212Q100 194 200 208T390 204V230H0Z" fill="url(#vsSnow)"/>
+    <g transform="translate(0 50)">${fence.replace(/x="(\d+(?:\.\d+)?)"/g, (m, v) => `x="${+v + 24}"`)}</g>
+    <g transform="translate(78 176)"><ellipse cx="12" cy="44" rx="16" ry="3" fill="#000" opacity=".12"/><circle cx="12" cy="34" r="12" fill="#fdfdff"/><circle cx="12" cy="17" r="8.5" fill="#fdfdff"/><path d="M4 32a12 12 0 0 0 16 8" stroke="#c9d8ee" stroke-width="2" fill="none"/>
       <circle cx="9" cy="15.5" r="1.2" fill="#222"/><circle cx="15" cy="15.5" r="1.2" fill="#222"/><path d="M12 18l7 1.6-7 1.1z" fill="#f28c28"/><path d="M8.5 21q3.5 2 7 0" stroke="#222" stroke-width=".9" fill="none" stroke-dasharray="1 1.4"/>
       <path d="M4 24q8 4.5 16 0v3.4q-8 4.6-16 0z" fill="#e63946"/><path d="M16.5 26.4l3.4 9.6h-3.8l-1.6-8.6z" fill="#e63946"/><path d="M4.6 25.6l15 .2" stroke="#fff" stroke-width=".8" stroke-dasharray="1.6 1.6"/>
       <rect x="4.5" y="7.6" width="15" height="2.8" rx="1" fill="#222"/><rect x="7" y="-2" width="10" height="10" rx="1" fill="#222"/><rect x="7" y="4.6" width="10" height="2" fill="#e63946"/><circle cx="12" cy="31" r="1.2" fill="#222"/><circle cx="12" cy="36" r="1.2" fill="#222"/>
       <path d="M1 30L-9 21M-6 24l-3 0M23 30l10-8M30 24l3-1" stroke="#6b3d1f" stroke-width="1.8" stroke-linecap="round"/></g>
-    ${glints}
+    <g transform="translate(0 50)">${glints}</g>
   </svg></div>`;
 }
 /* programmes de la guirlande : changent toutes les 7 s, comme une vraie guirlande électrique */
