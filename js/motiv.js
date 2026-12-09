@@ -78,7 +78,7 @@ function predictCard() {
 /* ---------- Bilan de l'année ---------- */
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-const wrappedYear = () => { const d = new Date(); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); };
+const wrappedYear = () => { const d = new Date(); return d.getMonth() <= 1 ? d.getFullYear() - 1 : d.getFullYear(); };
 
 function yearStats(y) {
   const ss = state.sessions.filter(s => new Date(s.start).getFullYear() === y);
@@ -148,7 +148,7 @@ function tonnageFun(kg) {
 
 function wrappedCard() {
   const d = new Date(), m = d.getMonth();
-  if (m !== 11 && m !== 0) return '';
+  if (!(m === 11 || m === 0 || (m === 1 && d.getDate() === 1))) return '';   // visible jusqu'au 1er février inclus
   const y = wrappedYear(), st = yearStats(y);
   if (!st || st.n < 3) return '';
   return `<button class="card wrapped-cta" data-action="wrapped-open" data-y="${y}">

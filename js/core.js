@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.83.0';
+const APP_VERSION = '0.84.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -177,7 +177,7 @@ let state = load();
 if (!state.profile.id) state.profile.id = uid();
 
 /* ---------- Thème de couleur ---------- */
-const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)'], ['kawaii', 'Kawaii', '#ff6fae', 'linear-gradient(135deg, #ffb3d4 50%, #ff4f9a 50%)']];
+const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)'], ['nouvelan', 'Nouvel An', '#f5c451', 'linear-gradient(135deg, #10183a 50%, #f5c451 50%)'], ['kawaii', 'Kawaii', '#ff6fae', 'linear-gradient(135deg, #ffb3d4 50%, #ff4f9a 50%)']];
 // page d'installation d'un thème (noel.html…) : thème choisi d'office sur une app neuve
 if (window.FORCE_THEME && (FRESH || !state.settings.theme)) { state.settings.theme = window.FORCE_THEME; save(); }
 /** Après une restauration : l'app installée depuis une page de thème garde ce thème. */
@@ -187,6 +187,25 @@ try {
   const qt = new URLSearchParams(location.search).get('theme');
   if (qt && THEMES.some(x => x[0] === qt)) { state.settings.theme = qt; save(); }
 } catch (e) { /* rien */ }
+/* ---------- Thèmes de saison ----------
+   Noël : du 15 novembre au 29 décembre. Nouvel An : du 30 décembre au 15 janvier.
+   Hors saison ils disparaissent du choix (le code reste). Qui était en Noël passe
+   en Nouvel An le 30 décembre à 0 h, puis retrouve Noël le 15 novembre suivant. */
+const mdNow = () => { const d = new Date(); return (d.getMonth() + 1) * 100 + d.getDate(); };
+const noelSeason = () => { const x = mdNow(); return x >= 1115 && x <= 1229; };
+const nyeSeason = () => { const x = mdNow(); return x >= 1230 || x <= 115; };
+const SEASON_THEMES = ['noel', 'nouvelan'];
+const themeInSeason = k => k === 'noel' ? noelSeason() : k === 'nouvelan' ? nyeSeason() : true;
+function seasonTheme() {
+  const s = state.settings, before = s.theme;
+  const back = () => s.themePrev && !SEASON_THEMES.includes(s.themePrev) ? s.themePrev : 'vert';
+  if (s.theme === 'noel' && !noelSeason()) { s.theme = nyeSeason() ? 'nouvelan' : back(); s.seasonFrom = 'noel'; s.themeAuto = s.theme; }
+  else if (s.theme === 'nouvelan' && !nyeSeason()) { s.theme = back(); if (s.seasonFrom) s.themeAuto = s.theme; }
+  else if (s.seasonFrom === 'noel' && noelSeason() && s.theme === s.themeAuto) { s.theme = 'noel'; delete s.seasonFrom; delete s.themeAuto; }
+  if (s.theme === before) return false;
+  save(); return true;
+}
+seasonTheme();
 /** Neige qui tombe (thème Noël) : légère, ne bloque aucun geste. */
 /** Particules d'ambiance : 'snow' (Noël), 'hearts' (Kawaii) ou rien. */
 function snow(kind) {
@@ -194,12 +213,12 @@ function snow(kind) {
   if (el && el.dataset.kind !== kind) { el.remove(); el = null; }
   if (!kind || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (el) el.remove(); return; }
   if (el || !document.body) return;
-  const H = kind === 'hearts';
+  const H = kind === 'hearts', G = kind === 'sparkle';
   el = document.createElement('div');
-  el.className = H ? 'snow hearts' : 'snow'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
+  el.className = H ? 'snow hearts' : G ? 'snow sparkle' : 'snow'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < (H ? 16 : 36); i++) {
     const f = document.createElement('i'), s = H ? 8 + Math.random() * 9 : 2 + Math.random() * 4;
-    if (!H && i % 4 === 0) { f.className = 'fk'; f.textContent = '❄❅❆'[i % 3]; f.style.fontSize = (10 + Math.random() * 10).toFixed(0) + 'px'; }
+    if (!H && i % 4 === 0) { f.className = 'fk'; f.textContent = (G ? '✦✧✶' : '❄❅❆')[i % 3]; f.style.fontSize = (10 + Math.random() * 10).toFixed(0) + 'px'; }
     f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${((H ? 14 : 9) + Math.random() * 12).toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s`;
     el.appendChild(f);
   }
@@ -618,18 +637,23 @@ function applyTheme() {
   document.documentElement.dataset.mode = light ? 'light' : 'dark';
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = light ? '#f4f6f5' : '#050607';
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
-  snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : null);
+  snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : t[0] === 'nouvelan' ? 'sparkle' : null);
+  const ak = t[0] === 'nouvelan' ? 'or' : t[0];   // icônes / écrans de démarrage : ceux du thème Or
   xmasDeco(t[0] === 'noel' || t[0] === 'kawaii' ? t[0] : '');
   const link = document.querySelector('link[rel=apple-touch-icon]');
-  if (link) link.href = t[0] === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${t[0]}.png`;
+  if (link) link.href = ak === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${ak}.png`;
   // écrans de démarrage assortis (pris en compte par l'iPhone à l'ajout sur l'écran d'accueil)
   document.querySelectorAll('link[rel=apple-touch-startup-image]').forEach(l => {
-    l.href = l.getAttribute('href').replace(/splash-(\d+x\d+)(-[a-z]+)?\.png/, `splash-$1${t[0] === 'vert' ? '' : '-' + t[0]}.png`);
+    l.href = l.getAttribute('href').replace(/splash-(\d+x\d+)(-[a-z]+)?\.png/, `splash-$1${ak === 'vert' ? '' : '-' + ak}.png`);
   });
   const logo = document.querySelector('.top-logo');
   if (logo) logo.src = t[0] === 'noel' || t[0] === 'kawaii' ? `icons/icon-192-${t[0]}.png` : 'icons/icon-192.png';   // bonnets / nœuds
 }
 applyTheme();
+// passage de saison pendant que l'app est ouverte (ex. 30 décembre à 0 h)
+function seasonTick() { if (seasonTheme()) { applyTheme(); if (typeof render === 'function') render(); } }
+setInterval(seasonTick, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) seasonTick(); });
 try { matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { if (state.settings.mode === 'auto') applyTheme(); }); } catch (e) { /* ancien Safari */ }
 
 /* ---------- Métadonnées d'exercice ---------- */
