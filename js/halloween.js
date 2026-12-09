@@ -109,11 +109,15 @@ function hwHero() { return hwWebs() + hwSpider() + hwHang(); }
 /* ---------- sang qui coule sous la barre du haut ---------- */
 function hwDrips() {
   const n = Math.max(9, Math.round(innerWidth / 34));
-  let h = '';
+  // bord supérieur irrégulier : petits renflements de sang le long de la barre
+  let edge = 'M0 0H100V3', x = 100;
+  while (x > 0) { const w = hwR(2.5, 7), y = hwR(3.4, 6.4); edge += `Q${(x - w / 2).toFixed(1)} ${y.toFixed(1)} ${Math.max(0, x - w).toFixed(1)} ${hwR(2.6, 3.6).toFixed(1)}`; x -= w; }
+  edge += 'Z';
+  let h = `<svg class="hwb" viewBox="0 0 100 8" preserveAspectRatio="none"><defs><linearGradient id="hwBl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e0005"/><stop offset=".55" stop-color="#7a0610"/><stop offset="1" stop-color="#a50d1a"/></linearGradient></defs><path d="${edge}" fill="url(#hwBl)"/><path d="M0 1.6H100" stroke="rgba(255,150,150,.18)" stroke-width=".5" vector-effect="non-scaling-stroke"/></svg>`;
   for (let i = 0; i < n; i++) {
     // chaque coulure s'allonge, sa goutte grossit, se détache et tombe, puis la coulure se reforme
-    const x = (i + .3 + Math.random() * .4) / n * 100, w = 3 + Math.random() * 3.6, len = 10 + Math.random() * (i % 3 ? 14 : 26);
-    h += `<i style="left:${x.toFixed(1)}%;--w:${w.toFixed(1)}px;--h:${len.toFixed(0)}px;--s:${hwR(4.5, 10).toFixed(1)}s;--d:-${hwR(0, 10).toFixed(1)}s"><b></b></i>`;
+    const x = (i + .3 + Math.random() * .4) / n * 100, w = 2.6 + Math.random() * 3.2, len = 10 + Math.random() * (i % 3 ? 14 : 26);
+    h += `<i style="left:${x.toFixed(1)}%;--w:${w.toFixed(1)}px;--h:${len.toFixed(0)}px;--s:${hwR(4.5, 10).toFixed(1)}s;--d:-${hwR(0, 10).toFixed(1)}s"><b><svg viewBox="0 0 10 16"><path d="M5 0C5.8 4.6 10 7.6 10 11a5 5 0 0 1-10 0C0 7.6 4.2 4.6 5 0z" fill="#9b0a16"/><path d="M5 2.4C5.4 6 9 8.4 9 11.2a4 4 0 0 1-4 4" fill="none" stroke="#5a0009" stroke-width="1.2"/><ellipse cx="3.4" cy="10.4" rx="1.1" ry="1.8" fill="#ffd0d0" opacity=".55"/></svg></b></i>`;
   }
   return `<div class="hw-drips" aria-hidden="true">${h}</div>`;
 }
@@ -283,9 +287,8 @@ function hwCard() {
   if (!hwIsOn()) return '';
   const d = new Date(), y = d.getMonth() > 9 ? d.getFullYear() + 1 : d.getFullYear();
   const days = Math.round((new Date(y, 9, 31) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
-  const drips = '<span class="hwc-drip"><i style="--h:14px;--s:5.2s;--d:0s"><b></b></i><i style="--h:24px;--s:7s;--d:-2.4s"><b></b></i><i style="--h:11px;--s:6.1s;--d:-4.1s"><b></b></i><i style="--h:19px;--s:4.6s;--d:-1.3s"><b></b></i></span>';
-  const head = days === 0 ? `<div class="hwc-k">C'est ce soir</div><div class="hwc-big">Joyeux Halloween${drips}</div>`
-    : `<div class="hwc-k">Halloween dans</div><div class="hwc-n"><b>${days}${drips}</b><span>${days > 1 ? 'nuits' : 'nuit'}</span></div>`;
+  const head = days === 0 ? `<div class="hwc-k">C'est ce soir</div><div class="hwc-big">Joyeux Halloween</div>`
+    : `<div class="hwc-k">Halloween dans</div><div class="hwc-n"><b>${days}</b><span>${days > 1 ? 'nuits' : 'nuit'}</span></div>`;
   return `<div class="card hw-card">${hwWebs()}<span class="hwc-bat">${hwBat(34, '#120818', true)}</span>${head}
     <p>${days === 0 ? 'Les citrouilles sont allumées. Ta séance de ce soir sera terrifiante.' : HW_LINES[d.getDate() % HW_LINES.length]}</p>
     <button class="btn small" data-action="hw-treat">Un bonbon ou un sort ?</button></div>`;

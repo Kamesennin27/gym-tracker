@@ -3262,3 +3262,26 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 :root.xl-still :is(.hw-drips i, .hw-drips i::after, .hwc-drip i, .hwc-drip i::after) { animation: none; height: var(--h); }
 :root.xl-still :is(.hw-drips b, .hwc-drip b) { display: none; }
 @media (prefers-reduced-motion: reduce) { .hw-drips i, .hw-drips i::after, .hwc-drip i, .hwc-drip i::after { animation: none !important; height: var(--h); } .hw-drips b, .hwc-drip b { display: none; } }
+/* v0.91 — sang plus réaliste */
+.hw-drips { background: none; box-shadow: none; height: 4px; bottom: -3px; }
+.hw-drips .hwb { position: absolute; left: 0; top: -2px; width: 100%; height: 8px; overflow: visible; filter: drop-shadow(0 1px 2px rgba(60, 0, 6, .6)); }
+.hw-drips i { top: 2px; border-radius: 0 0 45% 45% / 0 0 25% 25%;
+  background: linear-gradient(90deg, #3f0006 0%, #8a0814 28%, #b31424 46%, #9b0a16 62%, #5c0009 88%, #3a0005 100%);
+  box-shadow: inset .9px 0 0 rgba(255, 150, 150, .28); }
+/* raccord évasé entre la barre et la coulure (ménisque) */
+.hw-drips i::before { content: ''; position: absolute; left: 50%; top: -3px; width: calc(var(--w) * 2.6); height: 7px; transform: translateX(-50%);
+  background: radial-gradient(60% 100% at 50% 0, #8a0814 55%, transparent 58%); }
+.hw-drips i::after { width: calc(var(--w) * 1.25); height: calc(var(--w) * 1.55); bottom: calc(var(--w) * -.5); border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%;
+  background: radial-gradient(circle at 34% 30%, rgba(255, 205, 205, .6) 0 11%, transparent 15%), radial-gradient(circle at 46% 55%, #c21a29, #6a0510 78%); }
+.hw-drips i b { background: none; width: calc(var(--w) * 1.3); height: calc(var(--w) * 2.1); margin-left: calc(var(--w) * -.65); border-radius: 0; }
+.hw-drips i b svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 1px rgba(90, 0, 8, .6)); }
+/* traînée laissée par la goutte qui tombe */
+.hw-drips i b::before { content: ''; position: absolute; left: 50%; bottom: 60%; width: 1px; height: 18px; transform: translateX(-50%); background: linear-gradient(rgba(155, 10, 22, 0), rgba(155, 10, 22, .55)); }
+@keyframes hwFall {
+  0%, 69.9% { opacity: 0; transform: translateY(0) scale(1, .9); }
+  70% { opacity: 1; transform: translateY(0) scale(1, 1); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  80% { transform: translateY(14vh) scale(.92, 1.25); }
+  96% { opacity: .95; transform: translateY(78vh) scale(.85, 1.45); }
+  100% { opacity: 0; transform: translateY(82vh) scale(.85, 1.45); } }
+:root[data-mode="light"] .hw-drips .hwb { filter: none; }
+.hwc-n { margin-bottom: 14px; } .hwc-big { margin-bottom: 14px; }
