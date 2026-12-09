@@ -228,6 +228,7 @@ function render() {
   if (ui.countUp) { countUp(); ui.countUp = false; }
   if (typeof maybeTour === 'function') maybeTour();
   if (ui.tab === 'poids' && ui.bodyMode === 'photos') fillPhotos();
+  if (ui.tab === 'progres' && ui.progMode === 'exos' && !ui.exDetail && ui.exQ) exFilter();
 }
 
 /** Contrôles avant de valider une série : valeurs absurdes, charge oubliée. */
@@ -810,7 +811,7 @@ function viewProgres() {
       <button class="${ui.progMode === 'exos' ? 'on' : ''}" data-action="prog-mode" data-m="exos">Exercices</button>
       <button class="${ui.progMode === 'badges' ? 'on' : ''}" data-action="prog-mode" data-m="badges">Badges</button>
     </div>`;
-  if (ui.progMode === 'vue') return banner('double-biceps-casque', 'Tes progrès', 'Force, régularité, niveaux', 'sm', '22%') + seg + viewOverview();
+  if (ui.progMode === 'vue') return progHero() + seg + viewOverview();
   if (ui.progMode === 'badges') return seg + viewBadges();
   if (ui.progMode === 'exos') return seg + (ui.exDetail ? viewExDetail(ui.exDetail) : viewExList());
   if (ui.progMode === 'seances') return seg + viewSeances();
@@ -904,6 +905,42 @@ function progressSince(H, days) {
   return (now - base) / base;
 }
 
+/** En-tête de Progrès : le mois en un coup d'œil. */
+function progHero() {
+  const t = today(), ss = state.sessions.filter(x => dayN(isoOf(x.start)) > t - 30);
+  const vol = sum(ss.map(sessionVolume)), prs = sum(ss.map(sessionPRs)), st = myStreak();
+  const prev = state.sessions.filter(x => { const d = dayN(isoOf(x.start)); return d > t - 60 && d <= t - 30; });
+  const dv = prev.length ? sum(ss.map(sessionVolume)) / Math.max(1, sum(prev.map(sessionVolume))) - 1 : null;
+  // meilleure progression du mois parmi les exercices travaillés
+  let best = null;
+  const seen = new Set();
+  ss.forEach(x => x.exercises.forEach(e => {
+    const k = keyEx(e.name); if (seen.has(k) || !e.sets.some(z => z.w)) return; seen.add(k);
+    const p = progressSince(exHistory(e.name), 30); if (p != null && p > 0 && (!best || p > best.p)) best = { n: e.name, p };
+  }));
+  const tile = (v, l, cls = '') => `<div class="ph-t${cls}"><b>${v}</b><small>${l}</small></div>`;
+  return `<div class="bhero phero"><div class="bhero-bg" style="background-image:url(img/double-biceps-casque.jpg);background-position:right 22%"></div><div class="bhero-in">
+    <small class="bh-k">Tes 30 derniers jours</small>
+    <div class="ph-tiles">${tile(ss.length, plural(ss.length, 'séance').replace(/^\d+\s/, ''))}${tile(vol >= 100000 ? fmt(Math.round(vol / 1000)) : vol >= 1000 ? fmt1(vol / 1000) : fmt(Math.round(vol)), vol >= 1000 ? 'tonnes' : 'kg')}${tile(prs, prs > 1 ? 'records' : 'record', prs ? ' gold' : '')}${tile(st.n ? `${st.n}🔥` : 0, 'de suite', st.n ? ' fire' : '')}</div>
+    <div class="bh-row">${dv != null ? `<span class="bh-chip${dv >= 0 ? ' good' : ''}">${dv >= 0 ? '▲' : '▼'} ${fmtPct(dv)} de volume vs le mois d'avant</span>` : ''}
+      ${best ? `<span class="bh-chip good">🚀 ${esc(best.n)} ${fmtPct(best.p)}</span>` : ''}</div>
+  </div></div>`;
+}
+/** Mur des records : les derniers records en cartes qui défilent. */
+function prWall(t) {
+  const prs = [];
+  [...state.sessions].reverse().filter(s => dayN(isoOf(s.start)) > t - 30).forEach(s => s.exercises.forEach(e => e.sets.filter(x => x.pr).forEach(x => prs.push({ s, e, x }))));
+  if (!prs.length) return '';
+  // un seul record par exercice (le plus récent)
+  const one = []; const k = new Set();
+  prs.forEach(p => { const id = keyEx(p.e.name); if (!k.has(id)) { k.add(id); one.push(p); } });
+  return `<span class="label">Records des 30 derniers jours · ${prs.length} 🏆</span>
+    <div class="pr-rail">${one.slice(0, 12).map((p, i) => `<button class="pr-c${i === 0 ? ' new' : ''}" data-action="open-ex" data-name="${esc(p.e.name)}">
+      <span class="pr-ic">🏆</span><span class="pr-n">${esc(p.e.name)}</span>
+      <b class="pr-v">${fmt(p.x.w)}<i>kg</i> × ${p.x.r}</b>
+      <span class="pr-e">≈ ${fmt(round(e1rm(p.x), 0.5))} kg sur 1 rép.</span>
+      <span class="pr-d">${daysAgoN(dayN(isoOf(p.s.start)))}</span></button>`).join('')}</div>`;
+}
 function viewOverview() {
   let h = '';
   if (!state.sessions.length) return `<div class="card empty"><p>Fais ta première séance pour voir tes courbes ici 📈</p></div>` + goalCard();
@@ -917,16 +954,17 @@ function viewOverview() {
   }));
   const keyLifts = [...freq.values()].sort((a, b) => b.n - a.n || (isCompound(b.name) - isCompound(a.name))).slice(0, 6);
   if (keyLifts.length) {
-    h += `<span class="label">Tes mouvements clés · 1RM estimé</span><div class="card">${keyLifts.map(x => {
-      const H = exHistory(x.name), now = currentE1RM(x.name, H), p = progressSince(H, 30);
-      return `<button class="list-row ex-row" data-action="open-ex" data-name="${esc(x.name)}">
-        <div style="text-align:left;min-width:0;flex:1"><b>${esc(x.name)}</b>${plateauOf(x.name, H) ? ' <span class="tag deload">plateau</span>' : ''}
-          <div class="muted" style="font-size:13px">${p != null ? `<span class="${p >= 0 ? 'down' : 'up'}">${fmtPct(p)}</span> sur 30 j` : `${plural(H.length, 'séance')}`}</div></div>
-        ${spark(H.slice(-12).map(h => ({ x: h.day, y: h.best })))}
-        <div style="text-align:right;min-width:58px"><b style="font-size:19px">${fmt(round(now, 0.5))}</b><div class="muted" style="font-size:12px">kg</div></div>
+    h += `<span class="label">Tes mouvements clés <span class="lbl-note">· max estimé sur 1 rép.</span></span><div class="kl-grid">${keyLifts.map(x => {
+      const H = exHistory(x.name), now = currentE1RM(x.name, H), p = progressSince(H, 30), pl = plateauOf(x.name, H);
+      return `<button class="kl" data-action="open-ex" data-name="${esc(x.name)}">
+        <span class="kl-n">${esc(x.name)}</span>
+        <b class="kl-v">${fmt(round(now, 0.5))}<i>kg</i></b>
+        <span class="kl-tags">${p != null ? `<span class="kl-p ${p >= 0 ? 'pos' : 'neg'}">${p >= 0 ? '▲' : '▼'} ${fmtPct(p).replace(/^[+−-]/, '')}<small> 30 j</small></span>` : ''}${pl ? '<span class="kl-pl">plateau</span>' : ''}</span>
+        ${miniSpark(H.slice(-12).map(h => h.best))}
       </button>`;
     }).join('')}</div>`;
   }
+  h += prWall(t);
 
   h += goalsCard() + predictCard() + balanceCard();
   const wgi = weightGoalInfo();
@@ -946,8 +984,10 @@ function viewOverview() {
     const ss = state.sessions.filter(s => { const d = dayN(isoOf(s.start)); return d >= from && d < from + 7; });
     weeks.push({ label: fmtDay(from, { day: 'numeric', month: 'numeric' }), vol: sum(ss.map(sessionVolume)) / 1000, n: ss.length });
   }
-  h += `<span class="label">Volume par semaine (tonnes)</span><div class="card">${bars(weeks.map(w => ({ label: w.label, v: Math.round(w.vol * 10) / 10 })))}</div>`;
-  h += `<span class="label">Séances par semaine</span><div class="card">${bars(weeks.map(w => ({ label: w.label, v: w.n })), { color: COLORS[1] })}</div>`;
+  const wc = ui.wkChart === 'n' ? 'n' : 'vol';
+  h += `<span class="label">Semaine par semaine</span><div class="card wk-card">
+    <div class="seg mini-seg"><button class="${wc === 'vol' ? 'on' : ''}" data-action="wk-chart" data-c="vol">Volume (t)</button><button class="${wc === 'n' ? 'on' : ''}" data-action="wk-chart" data-c="n">Séances</button></div>
+    ${wc === 'vol' ? bars(weeks.map(w => ({ label: w.label, v: Math.round(w.vol * 10) / 10 }))) : bars(weeks.map(w => ({ label: w.label, v: w.n })), { color: COLORS[1] })}</div>`;
 
   // Séries par muscle
   const counts = weeklyMuscleSets();
@@ -973,17 +1013,9 @@ function viewOverview() {
   if (stuck.length) {
     h += `<span class="label">Stagnations détectées</span><div class="card art-card">${art('tete-baissee', 'faint')}
       <p class="muted" style="margin-top:0;font-size:14px">Pas de record depuis 3 séances. Le coach proposera un deload à −10 % si tu rates le bas de la fourchette. Vérifie aussi sommeil, protéines et calories.${stuck.length >= 4 ? ' <b style="color:var(--warn)">Beaucoup d\'exercices bloqués en même temps : une semaine de deload complète (−40 % de volume) est probablement le meilleur choix.</b>' : ''}</p>
-      <div class="chips">${stuck.map(x => `<button class="chip" data-action="open-ex" data-name="${esc(x.name)}">${esc(x.name)} ›</button>`).join('')}</div></div>`;
+      <div class="chips">${stuck.slice(0, ui.stuckAll ? 99 : 6).map(x => `<button class="chip" data-action="open-ex" data-name="${esc(x.name)}">${esc(x.name)} ›</button>`).join('')}${stuck.length > 6 ? `<button class="chip chip-more" data-action="stuck-all">${ui.stuckAll ? 'Moins' : `+${stuck.length - 6} autres`}</button>` : ''}</div></div>`;
   }
 
-  // Records récents
-  const prs = [];
-  [...state.sessions].reverse().filter(s => dayN(isoOf(s.start)) > t - 30).forEach(s => s.exercises.forEach(e => e.sets.filter(x => x.pr).forEach(x => prs.push({ s, e, x }))));
-  if (prs.length) {
-    h += `<span class="label">Records des 30 derniers jours 🏆</span><div class="card">${prs.slice(0, 10).map(p => `<div class="list-row" data-action="open-ex" data-name="${esc(p.e.name)}">
-      <div><b>${esc(p.e.name)}</b><div class="muted" style="font-size:14px">${fmtDate(p.s.start)}</div></div>
-      <div style="text-align:right"><b>${fmt(p.x.w)} × ${p.x.r}</b><div class="muted" style="font-size:12px">1RM ≈ ${fmt(round(e1rm(p.x), 0.5))}</div></div></div>`).join('')}</div>`;
-  }
   return h + `<span class="label">Ton objectif et tes cycles</span>` + goalCard();
 }
 
@@ -1092,15 +1124,27 @@ function viewExList() {
   }));
   const list = [...map.values()].sort((a, b) => b.last - a.last);
   if (!list.length) return `<div class="card empty"><p>Les exercices apparaîtront ici après ta première séance.</p></div>`;
-  return `<div class="card">${list.map(x => {
-    const H = exHistory(x.name), now = currentE1RM(x.name, H);
-    return `<button class="list-row ex-row" data-action="open-ex" data-name="${esc(x.name)}">
-      <div style="text-align:left;flex:1;min-width:0"><b>${esc(x.name)}</b><div class="muted" style="font-size:13px">${muscleOf(x.name)} · ${plural(x.n, 'séance')} · ${daysAgo(x.last)}</div></div>
+  const ms = [...new Set(list.map(x => muscleOf(x.name)))].sort((a, b) => MUSCLES.indexOf(a) - MUSCLES.indexOf(b));
+  const fm = ms.includes(ui.exMuscle) ? ui.exMuscle : null;
+  const rows = list.filter(x => !fm || muscleOf(x.name) === fm).map(x => {
+    const H = exHistory(x.name), now = currentE1RM(x.name, H), p = now ? progressSince(H, 30) : null;
+    return `<button class="list-row ex-row ex-row2" data-action="open-ex" data-name="${esc(x.name)}" data-q="${esc(x.name.toLowerCase())}">
+      <div class="exr-l"><b>${esc(x.name)}</b><div class="muted">${muscleOf(x.name)} · ${plural(x.n, 'séance')} · ${daysAgo(x.last)}</div></div>
       ${now ? spark(H.slice(-12).map(h => ({ x: h.day, y: h.best }))) : ''}
-      <div style="text-align:right;min-width:50px">${now ? `<b>${fmt(round(now, 0.5))}</b><div class="muted" style="font-size:12px">1RM est.</div>` : ''}</div>
+      <div class="exr-r">${now ? `<b>${fmt(round(now, 0.5))}<i> kg</i></b>${p != null ? `<span class="${p >= 0 ? 'down' : 'up'}">${fmtPct(p)}</span>` : '<span class="muted">1 rép.</span>'}` : ''}</div>
     </button>`;
-  }).join('')}</div>`;
+  }).join('');
+  return `<div class="exl-tools"><input id="ex-q" class="txt" type="search" placeholder="🔍 Chercher un exercice (${list.length})" value="${esc(ui.exQ || '')}" autocomplete="off">
+    <div class="ex-chips"><button class="chip${!fm ? ' on' : ''}" data-action="ex-muscle" data-m="">Tous</button>${ms.map(m => `<button class="chip${fm === m ? ' on' : ''}" data-action="ex-muscle" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
+    <div class="card ex-list">${rows}<p class="muted ex-none" hidden>Aucun exercice trouvé.</p></div>
+    <p class="muted" style="font-size:12px;text-align:center">Chiffre à droite : max estimé sur 1 rép. · % = progression sur 30 jours</p>`;
 }
+function exFilter() {
+  const q = (ui.exQ || '').toLowerCase().trim(); let n = 0;
+  document.querySelectorAll('.ex-list .ex-row2').forEach(r => { const ok = !q || r.dataset.q.includes(q); r.hidden = !ok; if (ok) n++; });
+  const no = document.querySelector('.ex-none'); if (no) no.hidden = n > 0;
+}
+document.addEventListener('input', e => { if (e.target.id === 'ex-q') { ui.exQ = e.target.value; exFilter(); } });
 
 function programRepsFor(name) {
   const k = keyEx(name);
@@ -1753,6 +1797,9 @@ Object.assign(actions, {
   'ex-equip'(d) { setMeta(d.name, { equip: (meta(d.name).equip === d.e ? '' : d.e) }); render(); },
   'lvl-all'() { ui.lvlAll = !ui.lvlAll; render(); },
   'prog-mode'(d) { ui.progMode = d.m; ui.exDetail = null; render(); },
+  'ex-muscle'(d) { ui.exMuscle = d.m || null; haptic(); render(); exFilter(); },
+  'wk-chart'(d) { ui.wkChart = d.c; haptic(); render(); },
+  'stuck-all'() { ui.stuckAll = !ui.stuckAll; render(); },
   'set-period'(d) { ui.period = d.p; render(); },
   'set-sex'(d) { state.profile.sex = d.s; save(); render(); if (typeof pushProfile === 'function') pushProfile(); },
   'cycle-start'(d) {

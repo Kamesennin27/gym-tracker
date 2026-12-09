@@ -162,7 +162,10 @@ function guideSections() {
 `],
     ['progres', '📈 L\'onglet Progrès', `
       <ul>
-        <li><b>Mouvements clés</b> : tes exercices les plus fréquents, avec 1RM actuel, évolution sur 30 jours et mini-courbe. Touche pour la fiche complète.</li>
+        <li><b>En haut</b> : tes 30 derniers jours (séances, tonnes, records, séances de suite), l'évolution du volume par rapport au mois d'avant et ta meilleure progression.</li>
+        <li><b>Mouvements clés</b> : tes exercices les plus fréquents en tuiles, avec ton max estimé sur 1 rép., l'évolution sur 30 jours et une mini-courbe. Touche une tuile pour la fiche complète.</li>
+        <li><b>Records</b> : tes records des 30 derniers jours en cartes dorées à faire défiler.</li>
+        <li><b>Exercices</b> : cherche un exercice par son nom ou filtre par muscle.</li>
         <li><b>Régularité</b> : calendrier des 6 derniers mois, une case par jour, plus c'est vert plus le volume est gros.</li>
         <li><b>Graphiques</b> : touche une courbe pour lire la valeur exacte, choisis la période (1M, 3M, 6M, 1A, Tout).</li>
         <li><b>Volume par semaine</b> (tonnes soulevées) et <b>séances par semaine</b> : la régularité est le premier moteur de progrès.</li>
