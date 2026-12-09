@@ -1129,7 +1129,7 @@ function calendar() {
     const lbl = ss ? ss.map(s => s.name.slice(0, 4)).join('+') : pj === 'rest' ? '😴' : pj ? pname(pj).slice(0, 4) : '';
     const xmas = M === 12 && d === 25;
     cells += `<button class="day ${k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}${xmas ? ' xmasd' : ''}" data-action="cal-day" data-iso="${iso}"${xmas ? ' aria-label="25 décembre, Noël"' : ''}>
-      ${xmas ? XMAS_DAY_ART : ''}${ss ? `<span class="day-ok">${ic('tick')}</span>` : ''}<b>${d}</b>${xmas ? '<small class="xd-lbl">Noël</small>' : lbl ? `<small>${esc(lbl)}</small>` : ''}</button>`;
+      ${xmas ? XMAS_DAY_ART : ''}${ss ? `<span class="day-ok">${ic('tick')}</span>` : ''}<b>${d}</b>${lbl ? `<small${xmas ? ' class="xd-lbl"' : ''}>${esc(lbl)}</small>` : xmas ? '<small class="xd-lbl">Noël</small>' : ''}</button>`;
   }
   const label = new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const count = state.sessions.filter(s => isoOf(s.start).startsWith(m)).length;
