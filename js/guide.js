@@ -34,6 +34,14 @@ function guideSections() {
       <p><b>Lequel choisir ?</b> Débutant ou « je veux du muscle et de la force » → <b>Mixte</b>. Tu vises des records sur les gros mouvements → <b>Force</b>. Tu veux surtout du volume musculaire → <b>Hypertrophie</b>.</p>
       <p>Change d'objectif dans <i>Progrès</i> ou <i>Réglages</i> : l'app propose d'adapter tous tes programmes d'un coup.</p>`],
 
+    ['accueil', '🏠 L\'accueil', `
+      <ul>
+        <li><b>La grande carte du haut</b> = ta séance du jour, à la couleur du programme : exercices, durée estimée, dernière fois, puis le gros bouton <b>Commencer</b>. Les jours de repos, le bouton devient « Lancer quand même ».</li>
+        <li><b>Les pastilles</b> au-dessus : séances faites cette semaine sur ton objectif (touche-la pour Progrès), série de semaines 🔥, objectif, semaine du cycle, cardio.</li>
+        <li><b>La bande des 7 jours</b> en bas de la carte : ✓ = séance faite, 🌙 = repos ; touche un jour pour le voir en détail.</li>
+        <li>En dessous : les alertes (équilibre, bilan de la semaine, sauvegarde, mesures), la <b>Récupération</b> (« Voir mes muscles » déplie les personnages), tes séries et défis.</li>
+        <li><b>Autres séances</b> : fais glisser les cartes de couleur pour lancer un autre programme ou une <b>Séance libre</b>.</li>
+      </ul>`],
     ['seance', '🏋️ Pendant la séance', `
       <ul>
         <li><b>Encadré vert 🎯</b> : la charge et les reps du jour, déjà pré-remplies dans les séries.</li>

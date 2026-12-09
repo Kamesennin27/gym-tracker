@@ -387,25 +387,18 @@ function viewSeanceIdle() {
   const sum_ = ui.summary && state.sessions.find(s => s.id === ui.summary);
   if (sum_) h += viewSummary(sum_);
 
-  const g = goal(), ws = weekStats();
-  h += `<div class="card goal2">
-      ${ringSVG(ws.goal ? ws.now / ws.goal : 0, 92, `${ws.now}/${ws.goal || '–'}`, 'séances')}
-      <div class="goal2-txt">
-        <div class="muted">Cette semaine</div>
-        <b>${ws.goal && ws.now >= ws.goal ? 'Objectif atteint 🎯' : ws.goal ? `Encore ${plural(ws.goal - ws.now, 'séance')}` : 'Pas d\'objectif'}</b>
-        <div class="goal-foot"><span class="chip" data-action="tab" data-tab="progres">${g.icon} ${g.label}</span>${ws.streak ? `<span class="streak">🔥 ${ws.streak} sem.</span>` : ''}${cycleInfo() ? `<span class="chip">🔄 S${cycleInfo().idx + 1}/${cycleInfo().weeks}</span>` : ''}${ws.cardio ? `<span class="chip">❤️ ${ws.cardio} min cardio</span>` : ''}</div>
-      </div>
-    </div>`;
-  h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
+  const g = goal(), ws = weekStats(), cyc = cycleInfo();
+  const weekChips = `<div class="hh-chips"><button class="hh-week" data-action="tab" data-tab="progres">${ringSVG(ws.goal ? ws.now / ws.goal : 0, 34, '', '')}<span><b>${ws.now}/${ws.goal || '–'}</b> cette semaine</span></button>
+    ${ws.streak ? `<span class="hh-chip fire">🔥 ${ws.streak} sem.</span>` : ''}
+    <span class="hh-chip">${g.icon} ${g.label}</span>${cyc ? `<span class="hh-chip">🔄 S${cyc.idx + 1}/${cyc.weeks}</span>` : ''}${ws.cardio ? `<span class="hh-chip">❤️ ${ws.cardio} min</span>` : ''}</div>`;
 
   if (!state.programs.length) {
-    h += `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
+    h += weekChips + `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
+    h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
   } else {
     const lastS = state.sessions[state.sessions.length - 1];
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
     let nextIdx = lastIdx >= 0 ? (lastIdx + 1) % state.programs.length : 0;
-    h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
-    h += weekStrip();
     const pr = planCycle().length ? projection(14) : null, td0 = todayISO();
     const nextIso = pr ? [...pr.keys()].find(k => pr.get(k) !== 'rest') : null;
     const cy = nextIso ? { pid: pr.get(nextIso), after: [...pr.keys()].filter(k => k > nextIso && pr.get(k) !== 'rest').slice(0, 2).map(k => pr.get(k)) } : null;
@@ -413,26 +406,34 @@ function viewSeanceIdle() {
     if (cy) nextIdx = state.programs.indexOf(np);
     const doneToday = state.sessions.some(s => isoOf(s.start) === td0);
     const restToday = pr && pr.get(td0) === 'rest';
-    h += `<div class="card hero art-card">${art(restToday && !doneToday ? 'repos' : programArt(np))}
-        <div class="hero-k">${doneToday ? 'Prochaine séance · ' + nextDayLabel() : restToday ? (planMode() === 'auto' ? 'Repos conseillé aujourd\'hui 😴' : 'Repos aujourd\'hui 😴') + ' · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
-        ${restToday && !doneToday ? `<div class="hero-why">${esc(pr.why.get(td0) || '')}. Tu peux quand même lancer la séance si tu te sens prêt.</div>` : ''}
-        <div class="hero-name">${esc(np.name)}</div>
-        <div class="hero-meta">${plural(np.exercises.length, 'exercice')} · ~${estMinutes(np)} min · ${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</div>
-        <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}</div>
-        ${painBanner(np)}
-        ${cy ? `<div class="hero-after">Ensuite : ${cy.after.map(id => esc(state.programs.find(p => p.id === id).name)).join(' → ')}</div>` : ''}
-        <button class="btn primary big glow" data-action="start" data-id="${np.id}" style="margin:14px 0 0">Commencer 💪</button>
+    const resting = restToday && !doneToday;
+    h += `<div class="home-hero${resting ? ' rest' : ''}${doneToday ? ' done' : ''}" style="--sc:${sessColor(np.name)}">
+        <div class="hh-bg">${art(resting ? 'repos' : programArt(np))}</div>
+        <div class="hh-in">
+          ${weekChips}
+          <div class="hh-k">${doneToday ? '✅ Séance du jour faite · prochaine ' + nextDayLabel() : resting ? (planMode() === 'auto' ? 'Repos conseillé aujourd\'hui 😴' : 'Repos aujourd\'hui 😴') + ' · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
+          <div class="hh-name">${esc(np.name)}</div>
+          ${resting ? `<div class="hero-why">${esc(pr.why.get(td0) || '')}. Tu peux quand même lancer la séance si tu te sens prêt.</div>` : ''}
+          <div class="hh-meta"><span>${ic('dumbbell')} ${plural(np.exercises.length, 'exercice')}</span><span>⏱ ~${estMinutes(np)} min</span><span>${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</span></div>
+          <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}${np.exercises.length > 6 ? `<span>+${np.exercises.length - 6}</span>` : ''}</div>
+          ${painBanner(np)}
+          <button class="btn ${resting || doneToday ? '' : 'primary glow'} big hh-go" data-action="start" data-id="${np.id}">${resting || doneToday ? 'Lancer quand même' : 'Commencer 💪'}</button>
+          ${cy ? `<div class="hero-after">Ensuite : ${cy.after.map(id => esc(state.programs.find(p => p.id === id).name)).join(' → ')}</div>` : ''}
+        </div>
+        ${weekStrip()}
       </div>`;
+    h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
     h += recoveryCard();
-    h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
+    h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
     const others = state.programs.filter((p, i) => i !== nextIdx && p.exercises.length);
-    if (others.length) h += '<span class="label">Autres séances</span>' + others.map(p => {
+    if (others.length) h += '<span class="label">Autres séances</span><div class="other-rail">' + others.map(p => {
       const last = lastSessionOf(p.id);
-      return `<button class="prog-row" data-action="start" data-id="${p.id}">
-        <div><b>${esc(p.name)}</b><div class="muted" style="font-size:13px">${plural(p.exercises.length, 'exercice')} · ${last ? daysAgo(last.start) : 'jamais faite'}</div></div><span class="muted">›</span></button>`;
-    }).join('');
+      return `<button class="or-c" data-action="start" data-id="${p.id}" style="--sc:${sessColor(p.name)}">
+        <b>${esc(p.name)}</b><small>${plural(p.exercises.length, 'exercice')} · ~${estMinutes(p)} min</small><small>${last ? daysAgo(last.start) : 'jamais faite'}</small><span class="or-go">▶</span></button>`;
+    }).join('') + `<button class="or-c or-free" data-action="start-free"><b>Séance libre</b><small>sans programme</small><span class="or-go">＋</span></button></div>`;
+    h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
   }
-  h += `<button class="btn ghost" data-action="start-free">Séance libre</button>`;
+  if (!state.programs.length) h += `<button class="btn ghost" data-action="start-free">Séance libre</button>`;
   if (state.sessions.length < 5) h += `<button class="btn ghost" data-action="help">📖 Mode d'emploi : bien utiliser l'app</button>`;
   const s = state.sessions[state.sessions.length - 1];
   if (s && !sum_) h += `<span class="label">Dernière séance</span>${sessionCard(s, true)}`;

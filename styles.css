@@ -2274,3 +2274,43 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .pe-open { border: 1px solid rgba(var(--accent-rgb), .5); }
 .pe-close { display: block; margin: -4px 0 8px auto; background: none; border: 0; color: var(--muted); font: inherit; font-size: 13px; }
 :root[data-theme="kawaii"] .pcard, :root[data-theme="kawaii"] .pgt, :root[data-theme="kawaii"] .pe-row { border-radius: 22px; }
+
+/* ---------- Accueil Séance v2 ---------- */
+.home-hero { position: relative; overflow: hidden; border-radius: 24px; margin-bottom: 14px; background: var(--card);
+  background-image: radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--sc) 38%, transparent), transparent 62%), linear-gradient(180deg, color-mix(in srgb, var(--sc) 14%, transparent), transparent 70%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--sc) 35%, transparent) inset, 0 14px 34px -18px color-mix(in srgb, var(--sc) 70%, transparent); }
+.hh-bg { position: absolute; right: -24px; top: 30px; width: 190px; opacity: .2; pointer-events: none; }
+.hh-bg svg, .hh-bg img { width: 100%; height: auto; }
+.hh-in { position: relative; padding: 16px 16px 12px; }
+.hh-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 14px; }
+.hh-week { display: flex; align-items: center; gap: 7px; border: 0; padding: 3px 11px 3px 3px; border-radius: 99px; background: rgba(var(--accent-rgb), .14); color: var(--text); font-size: 13px; }
+.hh-week .goal-ring .gr-t, .hh-week .goal-ring .gr-s { display: none; }
+.hh-chip { padding: 6px 10px; border-radius: 99px; background: color-mix(in srgb, var(--text) 8%, transparent); font-size: 12.5px; font-weight: 600; color: var(--text); white-space: nowrap; }
+.hh-chip.fire { background: rgba(251, 146, 60, .18); color: #fb923c; }
+.hh-k { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--sc); }
+.hh-name { font-size: 34px; line-height: 1.05; font-weight: 900; letter-spacing: -.02em; margin: 4px 0 8px; max-width: 85%; overflow-wrap: anywhere; }
+.hh-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.hh-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.hh-meta svg { width: 14px; height: 14px; }
+.home-hero .hero-ex span { background: color-mix(in srgb, var(--sc) 16%, transparent); }
+.hh-go { margin: 14px 0 0; width: 100%; }
+.home-hero.rest .hh-name, .home-hero.done .hh-name { font-size: 28px; }
+.home-hero .hero-after { margin-top: 10px; }
+.home-hero .week-strip { position: relative; margin: 0; padding: 10px 12px 12px; border-top: 1px solid color-mix(in srgb, var(--text) 8%, transparent); background: color-mix(in srgb, var(--bg) 35%, transparent); }
+.home-hero .ws { background: color-mix(in srgb, var(--text) 6%, transparent); }
+.home-hero .ws.done { background: var(--accent); }
+.other-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px 14px; padding: 2px 16px 6px; scrollbar-width: none; }
+.other-rail::-webkit-scrollbar { display: none; }
+.or-c { position: relative; flex: 0 0 150px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 14px 12px 12px; border: 0; border-radius: 18px; color: var(--text);
+  background: var(--card); background-image: linear-gradient(160deg, color-mix(in srgb, var(--sc) 26%, transparent), transparent 70%); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sc) 30%, transparent) inset; }
+.or-c::before { content: ''; width: 26px; height: 4px; border-radius: 4px; background: var(--sc); margin-bottom: 6px; }
+.or-c b { font-size: 15px; line-height: 1.15; padding-right: 26px; }
+.or-c small { font-size: 12px; color: var(--muted); }
+.or-go { position: absolute; top: 12px; right: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--sc); color: #fff; }
+.or-free { --sc: var(--muted); background-image: none; box-shadow: 0 0 0 1.5px var(--line) inset; }
+.or-free .or-go { background: var(--card2); color: var(--text); font-size: 15px; }
+:root[data-theme="kawaii"] .home-hero, :root[data-theme="kawaii"] .or-c { background-color: var(--card); }
+.home-hero .hero-ex span { color: var(--text); }
+:root[data-mode="light"] .home-hero .hero-ex span { background: color-mix(in srgb, var(--sc) 12%, #fff); }
+.home-hero.rest .hh-go, .home-hero.done .hh-go { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
+:root[data-mode="light"] .hh-chip.fire { color: #c2410c; background: rgba(251, 146, 60, .2); }

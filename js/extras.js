@@ -250,10 +250,10 @@ function recoveryCard() {
         <div class="muted" style="font-size:13px">${fresh ? 'Fais ta 1ʳᵉ séance : tes muscles se coloreront selon leur fatigue' : ready >= 1 ? 'Muscles reposés : fonce 💪' : ready >= 0.5 ? 'Presque prêt : échauffe-toi bien' : 'Encore fatigué : séance légère ou autre groupe'}</div>
       </div>
     </div>
-    <div class="recov-bodies">${anatomy('front', fresh ? Object.fromEntries(MUSCLES.map(m => [m, 1])) : lvl)}${anatomy('back', fresh ? Object.fromEntries(MUSCLES.map(m => [m, 1])) : lvl)}</div>
-    <div class="recov-scale"><span>Fatigué</span><i></i><span>Prêt</span></div>
+    ${ui.recovOpen || fresh ? `<div class="recov-bodies">${anatomy('front', fresh ? Object.fromEntries(MUSCLES.map(m => [m, 1])) : lvl)}${anatomy('back', fresh ? Object.fromEntries(MUSCLES.map(m => [m, 1])) : lvl)}</div>
+    <div class="recov-scale"><span>Fatigué</span><i></i><span>Prêt</span></div>` : ''}
     ${painPanel()}
-    ${fresh ? '' : `<button class="recov-more" data-action="recov-toggle">${ui.recovOpen ? 'Masquer le détail ▴' : `Détail par muscle ▾`}</button>
+    ${fresh ? '' : `<button class="recov-more" data-action="recov-toggle">${ui.recovOpen ? 'Masquer ▴' : `Voir mes muscles ▾`}</button>
     ${ui.recovOpen ? `<div class="recov-list">${rows.map(m => `
       <div class="recov-row" data-action="recov-info" data-m="${m}"><span>${m}</span>
         <div class="recov-bar"><div style="width:${Math.max(4, lvl[m] * 100).toFixed(0)}%;background:${recColor(lvl[m])}"></div></div>
