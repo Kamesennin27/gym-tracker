@@ -299,7 +299,7 @@ function hwDeco() {
   let top = bar && bar.querySelector('.hw-drips');
   if (!on) {
     if (top) top.remove(); hwSky(false); clearTimeout(hwWitchTimer); clearTimeout(hwScareTimer);
-    document.querySelectorAll('.hwwitch, .hw-swarm, .hw-black, .hw-curse, .hw-candy, .hw-hpw, .hw-prg, .hw-pop').forEach(e => e.remove()); return;
+    document.querySelectorAll('.hwwitch, .hw-swarm, .hw-black, .hw-curse, .hw-sp, .hw-candy, .hw-hpw, .hw-prg, .hw-pop').forEach(e => e.remove()); return;
   }
   if (bar && !top) bar.insertAdjacentHTML('beforeend', hwDrips());
   hwSky(true);
@@ -322,7 +322,13 @@ function hwCard() {
 
 /* ---------- un bonbon ou un sort ? ---------- */
 const HW_TREATS = ['Bonbon ! Ta prochaine série sera la plus légère de ta vie… dans ta tête.', 'Bonbon ! Repos bien mérité ce soir, tu as été sage.', 'Bonbon ! Une barre chocolatée… de 20 kg. Bon appétit.', 'Bonbon ! Ta récup est boostée par la magie des citrouilles.'];
-const HW_SPELLS = ['Sort ! 10 squats de sorcière avant ta prochaine séance.', 'Sort ! Ta prochaine série d\'échauffement sera hantée.', 'Sort ! Les chauves-souris ont caché tes disques de 20.', 'Sort ! Tu entendras « encore une rep » toute la nuit.'];
+const HW_SPELLS = {
+  curse: ['Sort ! 10 squats de sorcière avant ta prochaine séance.', 'Sort ! Ta prochaine série d\'échauffement sera hantée.', 'Sort ! Les chauves-souris ont caché tes disques de 20.', 'Sort ! Tu entendras « encore une rep » toute la nuit.'],
+  webs: ['Sort ! Une araignée a tissé sa toile sur ta barre. Bon courage pour la décrocher.', 'Sort ! Tes gants sont remplis de toiles d\'araignée.', 'Sort ! L\'araignée te surveillera pendant tes tractions.'],
+  slime: ['Sort ! Ta gourde est remplie de bave de crapaud. Hydrate-toi bien.', 'Sort ! Potion de courbatures : tu la sentiras demain.', 'Sort ! Ta barre est toute gluante. Pense à la magnésie.'],
+  ghosts: ['Sort ! Des fantômes compteront tes reps… et ils comptent très mal.', 'Sort ! Un fantôme te suivra jusqu\'à ta prochaine séance.', 'Sort ! Les fantômes ont réservé le banc toute la soirée.'],
+  pumpkin: ['Sort ! La citrouille maudite exige 20 fentes sautées.', 'Sort ! La citrouille a mangé tes protéines.', 'Sort ! Ta prochaine séance sera… citrouillement dure.'],
+};
 const HW_CANDY = c => `<svg viewBox="0 0 34 16" width="30"><path d="M9 8L1 2v12zM25 8l8-6v12z" fill="${c[1]}"/><circle cx="17" cy="8" r="7.6" fill="${c[0]}"/><path d="M11 4q6 4 12 0M10.5 9q6.5 4 13 0" stroke="#fff3e0" stroke-width="1.6" fill="none"/><circle cx="14" cy="5" r="1.6" fill="#fff" opacity=".45"/></svg>`;
 function hwTreat(fromWitch) {
   // le soir du 31 : le chat de la sorcière rejoint l'inventaire
@@ -338,22 +344,72 @@ function hwTreat(fromWitch) {
     document.body.appendChild(box); setTimeout(() => box.remove(), 3400);
     return;
   }
-  const spell = HW_SPELLS[Math.random() * HW_SPELLS.length | 0];
-  if (calm) { toast(spell, 3600); return; }
-  // malédiction : noir total, une lueur qui se referme, des yeux rouges… puis l'éclair et la nuée
-  const cu = document.createElement('div'); cu.className = 'hw-curse'; cu.setAttribute('aria-hidden', 'true');
-  cu.innerHTML = Array.from({ length: 7 }, (_, i) => `<span class="hw-eyes on" style="left:${hwR(8, 86).toFixed(0)}%;top:${hwR(10, 85).toFixed(0)}%;animation-delay:${(.3 + i * .14).toFixed(2)}s;scale:${hwR(.9, 1.8).toFixed(2)}"><i></i><i></i></span>`).join('');
-  document.body.appendChild(cu);
-  if (state.settings.fxSound !== false && typeof PR_SOUNDS !== 'undefined' && typeof unlockAudio === 'function') { try { unlockAudio(); PR_SOUNDS.halloween(); } catch (e) { /* audio indisponible */ } }
-  setTimeout(() => {
-    cu.classList.add('out'); hwLightning(); if (typeof hapticPattern === 'function') hapticPattern('pr');
-    const sw = document.createElement('div'); sw.className = 'hw-swarm'; sw.setAttribute('aria-hidden', 'true');
-    sw.innerHTML = Array.from({ length: 16 }, (_, i) => `<span class="hw-sw" style="--y:${hwR(5, 80).toFixed(0)}vh;--dy:${hwR(-30, 30).toFixed(0)}vh;animation-delay:${(i * .07).toFixed(2)}s;scale:${hwR(.6, 1.5).toFixed(2)}">${hwBat(56, '#1b0d26', true)}</span>`).join('');
-    document.body.appendChild(sw); setTimeout(() => sw.remove(), 3200);
-    toast((fromWitch ? 'Hé hé hé… ' : '') + spell, 3600);
-  }, 1900);
-  setTimeout(() => cu.remove(), 2600);
+  hwSpell(fromWitch, calm);
 }
+/* ---------- les sorts : 5 animations tirées au hasard (jamais deux fois de suite la même) ---------- */
+const hwSnd = f => { if (state.settings.fxSound === false || typeof tone !== 'function') return; try { if (typeof unlockAudio === 'function') unlockAudio(); if (actx) f(); } catch (e) { /* audio indisponible */ } };
+const hwQuake = () => { const v = document.getElementById('view'); if (!v) return; v.classList.remove('hw-quake'); void v.offsetWidth; v.classList.add('hw-quake'); setTimeout(() => v.classList.remove('hw-quake'), 700); };
+const hwLayer = (cls, html, life) => { const el = document.createElement('div'); el.className = 'hw-sp ' + cls; el.setAttribute('aria-hidden', 'true'); el.innerHTML = html; document.body.appendChild(el); setTimeout(() => el.remove(), life); return el; };
+function hwSpell(fromWitch, calm, force) {
+  const kinds = Object.keys(HW_SPELLS), pool = kinds.filter(k => k !== hwSpell.last);
+  const k = kinds.includes(force) ? force : pool[Math.random() * pool.length | 0]; hwSpell.last = k;
+  const L = HW_SPELLS[k], txt = (fromWitch ? 'Hé hé hé… ' : '') + L[Math.random() * L.length | 0];
+  if (calm) { toast(txt, 3600); return; }
+  const at = HW_SPELL_FX[k]();
+  setTimeout(() => toast(txt, 3800), at);
+}
+const HW_SPELL_FX = {
+  /* malédiction : les ténèbres se referment, des yeux s'ouvrent, « SORT » tremble… puis tout claque, éclair et nuée de chauves-souris qui foncent sur toi */
+  curse() {
+    const eyes = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.28 + hwR(-.3, .3), r = hwR(26, 44); return `<span class="hw-eyes on" style="left:${(50 + Math.cos(a) * r * .9).toFixed(0)}%;top:${(45 + Math.sin(a) * r).toFixed(0)}%;animation-delay:${(.5 + i * .12).toFixed(2)}s;scale:${hwR(.9, 1.9).toFixed(2)}"><i></i><i></i></span>`; }).join('');
+    const word = [...'SORT'].map((c, i) => `<b style="animation-delay:${(1.05 + i * .1).toFixed(2)}s,${(1.5 + i * .07).toFixed(2)}s">${c}</b>`).join('');
+    const el = hwLayer('hw-cv', `<i class="hole"></i>${eyes}<div class="word">${word}</div><i class="slam"></i>`, 4300);
+    hwSnd(() => { tone(55, 0, 2.2, { vol: .12, to: 38, glide: 2 }); [.6, .95, 1.5, 1.8].forEach(t => tone(70, t, .18, { vol: .22, to: 40, glide: .15 })); });
+    if (typeof hapticPattern === 'function') setTimeout(() => hapticPattern('set'), 600);
+    setTimeout(() => {
+      el.classList.add('out'); hwLightning(); hwQuake(); if (typeof hapticPattern === 'function') hapticPattern('pr');
+      hwSnd(() => { if (typeof PR_SOUNDS !== 'undefined') PR_SOUNDS.halloween(); });
+      hwLayer('hw-burst', Array.from({ length: 18 }, (_, i) => { const a = i / 18 * 6.28 + hwR(-.2, .2); return `<span style="--x:${(Math.cos(a) * 75).toFixed(0)}vmax;--y:${(Math.sin(a) * 75).toFixed(0)}vmax;animation-delay:${hwR(0, .25).toFixed(2)}s">${hwBat(64, '#2c1240', true)}</span>`; }).join(''), 2200);
+    }, 2300);
+    return 2600;
+  },
+  /* toiles : quatre toiles jaillissent des coins, une énorme araignée descend te fixer, puis remonte et tout se déchire */
+  webs() {
+    const w = ['tl', 'tr', 'bl', 'br'].map((c, i) => `<div class="wb ${c}" style="animation-delay:${(i * .16).toFixed(2)}s,3.1s">${hwWebSVG()}</div>`).join('');
+    const el = hwLayer('hw-wbs', `${w}<div class="sp"><i></i>${hwSpiderSVG(96)}</div>`, 4200);
+    hwSnd(() => [0, .16, .32, .48].forEach(t => tone(2400, t, .09, { type: 'triangle', vol: .05, to: 600, glide: .08 })));
+    setTimeout(() => hwSnd(() => tone(140, 0, .5, { type: 'sawtooth', vol: .06, lp: 500, to: 90 })), 1500);
+    if (typeof hapticPattern === 'function') setTimeout(() => hapticPattern('set'), 1500);
+    return 1700;
+  },
+  /* potion : de la bave verte coule du haut de l'écran, ça bouillonne, puis tout glisse vers le bas */
+  slime() {
+    const W = innerWidth, n = Math.max(9, Math.round(W / 34));
+    const drips = Array.from({ length: n }, (_, i) => `<i class="dp" style="left:${(i / n * 100 + hwR(-2, 2)).toFixed(1)}%;width:${hwR(14, 30).toFixed(0)}px;--h:${hwR(12, 62).toFixed(0)}vh;animation-delay:${hwR(.1, .7).toFixed(2)}s,${hwR(3.2, 3.5).toFixed(2)}s"></i>`).join('');
+    const bub = Array.from({ length: 16 }, () => `<i class="bb" style="left:${hwR(4, 94).toFixed(0)}%;width:${hwR(8, 22).toFixed(0)}px;animation-delay:${hwR(.6, 2.6).toFixed(2)}s;--d:${hwR(1.4, 2.4).toFixed(1)}s"></i>`).join('');
+    hwLayer('hw-sl', `<i class="tint"></i><i class="band"></i>${drips}${bub}`, 4800);
+    hwSnd(() => { for (let i = 0; i < 14; i++) { const f = hwR(180, 520); tone(f, .5 + i * .2 + hwR(0, .1), .09, { vol: .06, to: f * 1.9, glide: .07 }); } });
+    return 1900;
+  },
+  /* fantômes : une procession traverse l'écran… et le dernier fonce droit sur toi */
+  ghosts() {
+    const g = Array.from({ length: 6 }, (_, i) => { const ltr = i % 2 === 0; return `<span class="gh ${ltr ? 'l' : 'r'}" style="top:${hwR(8, 62).toFixed(0)}vh;animation-delay:${(i * .28).toFixed(2)}s;--s:${hwR(.6, 1.15).toFixed(2)}">${hwSpecter(80)}</span>`; }).join('');
+    hwLayer('hw-ghs', `<i class="dim"></i>${g}<span class="rush">${hwSpecter(110)}</span><b class="bouh">BOUH !</b>`, 4200);
+    hwSnd(() => { for (let k = 0; k < 3; k++) tone(330 - k * 40, k * .6, 1.1, { vol: .05, to: 220 - k * 30, glide: 1, attack: .3 }); tone(90, 2.05, .6, { type: 'sawtooth', vol: .12, lp: 700, to: 45 }); });
+    setTimeout(() => { hwQuake(); if (typeof hapticPattern === 'function') hapticPattern('pr'); }, 2150);
+    return 2600;
+  },
+  /* citrouille maudite : une citrouille géante surgit du bas, ses yeux flambent, elle ricane… puis replonge */
+  pumpkin() {
+    const em = Array.from({ length: 18 }, () => `<i class="em" style="left:${hwR(10, 90).toFixed(0)}%;animation-delay:${hwR(.6, 2.8).toFixed(2)}s;--dx:${hwR(-40, 40).toFixed(0)}px"></i>`).join('');
+    const ha = ['HA', 'HA', 'HA'].map((t, i) => `<b style="animation-delay:${(1.3 + i * .32).toFixed(2)}s;--x:${(i - 1) * 92}px">${t}</b>`).join('');
+    hwLayer('hw-pk', `<i class="dim"></i>${em}<div class="pk">${hwPumpkin(300)}</div><div class="ha">${ha}</div>`, 4500);
+    setTimeout(hwLaugh, 1200);
+    hwSnd(() => tone(70, .2, 1, { type: 'sawtooth', vol: .08, lp: 400, to: 140, glide: .9 }));
+    if (typeof hapticPattern === 'function') setTimeout(() => hapticPattern('pr'), 900);
+    return 2200;
+  },
+};
 /* ---------- main ensanglantée plaquée derrière une carte, comme contre une vitre ---------- */
 function hwHandSVG() {
   const seed = Math.random() * 99 | 0;
