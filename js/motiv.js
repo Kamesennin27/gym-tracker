@@ -445,6 +445,9 @@ function fwAudio(W) {
       if (ty === 'salute') { noise(t, .5, 'highpass', 1500, 400, .5, o); tone(t, 60, 25, 1.4, .9, o); }
     },
     mine(x) { if (!ok()) return; const t = A.currentTime, o = out(x); noise(t, .35, 'bandpass', 800, 3000, .3, o, 1.5); noise(t, 1.2, 'highpass', 5000, 2500, .06, o); },
+    pop(x) { if (!ok()) return; const t = A.currentTime, o = out(x); noise(t, .06, 'highpass', 1800, 900, .7, o); tone(t, 520, 140, .09, .5, o); noise(t + .05, 1.4, 'highpass', 4000, 2500, .08, o); },
+    tchin() { if (!ok()) return; const t = A.currentTime + .25; [[2637, 0], [3951, 0], [2700, .06], [4050, .06]].forEach(([f, d]) => tone(t + d, f, f * .998, 1.6, .07, master)); },
+    bell() { if (!ok()) return; const t = A.currentTime; [[523, .3], [1046, .16], [1569, .1], [2093, .06]].forEach(([f, v]) => tone(t, f, f, 2.8, v, master, 'sine')); },
     tick(hi) { if (!ok()) return; tone(A.currentTime, hi ? 1320 : 880, hi ? 1320 : 880, hi ? .5 : .18, .18, master, 'triangle'); },
     jet(dur) {   // passage des avions : grondement qui balaie de gauche à droite
       if (!ok()) return; const t = A.currentTime, p = A.createStereoPanner ? A.createStereoPanner() : null;
@@ -470,7 +473,7 @@ function fireworks(ms = 9000, pal = null, mode = '') {
   const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
   const mk = () => { const c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr; box.appendChild(c); const x = c.getContext('2d'); x.scale(dpr, dpr); x.lineCap = 'round'; return x; };
   const bg = mk(), g = mk(); document.body.appendChild(box);
-  const COL = pal || ['#ff5c8a', '#ffd23f', '#5cc8ff', '#7dff9a', '#c9a7ff', '#ff9f1c', '#ffffff'];
+  const COL = pal || (mode === 'ny' ? ['#ffd27a', '#ffc04d', '#fff1c2', '#ffffff', '#e6e9f5', '#c9a7ff', '#ffb3d9', '#9fd8ff', '#ffd27a'] : ['#ff5c8a', '#ffd23f', '#5cc8ff', '#7dff9a', '#c9a7ff', '#ff9f1c', '#ffffff']);
   const R = (a, b) => a + Math.random() * (b - a), pick = arr => arr[Math.random() * arr.length | 0];
   const GOLD = ['#ffd27a', '#ffc04d', '#fff1c2'], TRI = ['#2f6bff', '#ffffff', '#ff3045'];
   const BASIC = ['peony', 'chrys', 'willow', 'ring', 'ring2', 'heart', 'palm', 'cross', 'crackle', 'star'];
@@ -483,7 +486,8 @@ function fireworks(ms = 9000, pal = null, mode = '') {
   const at = (k, t, el) => !did[k] && el >= t && (did[k] = true);
   const snd = fwAudio(W);
   const year = (() => { const n = new Date(); return n.getMonth() === 11 ? n.getFullYear() + 1 : n.getFullYear(); })();
-  const T = mode === 'ny' ? { show: 3000, finale: ms - 8500 } : mode === 'juillet' ? { show: 3600, finale: ms - 8500 } : { show: 0, finale: ms - 4500 };
+  const MID = 5000;   // minuit
+  const T = mode === 'ny' ? { show: MID + 2600, finale: ms - 8500 } : mode === 'juillet' ? { show: 3600, finale: ms - 8500 } : { show: 0, finale: ms - 4500 };
 
   const spark = o => { if (sparks.length < MAX) sparks.push(Object.assign({ px: o.x, py: o.y, life: 1, fade: .012, drag: .985, grav: .045, size: 1.8, age: 0, ph: Math.random() * 8 | 0 }, o)); };
   const launch = (x, type) => {
@@ -577,6 +581,38 @@ function fireworks(ms = 9000, pal = null, mode = '') {
     for (let i = 0; i < 900 && towerTw.length < 260; i++) { const tx = X(R(-.27, .27)), ty = Y(R(0, 1)); if (bg.isPointInPath(p, tx * dpr, ty * dpr)) towerTw.push([tx, ty]); }
     if (snd) snd.jet(jetDur / 1000);
   }
+  // ---- Nouvel An : horloge, arc de Triomphe, bouteilles de champagne, confettis, bulles ----
+  const conf = [], bubbles = [], CK = { x: W / 2, y: H * .3, r: Math.min(W * .3, 120) };
+  const AW = Math.min(W * .56, 280), AH = AW * 1.02, arcX = W / 2;
+  let arcPath = null, oldYear = [];
+  const BOT = [{ x: W * .1, a: .5 }, { x: W * .9, a: -.5 }], BH = Math.min(110, H * .14);
+  if (mode === 'ny') {
+    const X = u => arcX + u * AW, Y = v => H - v * AH, p = new Path2D();
+    p.rect(X(-.5), Y(.86), AW, AH * .86); p.rect(X(-.53), Y(.9), AW * 1.06, AH * .04); p.rect(X(-.5), Y(1), AW, AH * .1);
+    const hole = (cx, w, h) => { p.moveTo(X(cx - w / 2), Y(0)); p.lineTo(X(cx - w / 2), Y(h - w / 2 * AW / AH)); p.arc(X(cx), Y(h - w / 2 * AW / AH), w / 2 * AW, Math.PI, 0); p.lineTo(X(cx + w / 2), Y(0)); p.closePath(); };
+    hole(0, .3, .6);
+    arcPath = p;
+    // l'année qui s'achève, écrite en petites étincelles pendant le compte à rebours
+    const sz = Math.min(64, W * .17), pts = textPts(String(year - 1), sz);
+    pts.forEach(([px, py]) => { const o = { x: W / 2 + R(-40, 40), y: -20, tx: W / 2 + px, ty: H * .085 + py, form: 1, hold: 1e9, c: '#e6e9f5', size: 1.3, fade: .011, grav: .03 }; spark(o); oldYear.push(sparks[sparks.length - 1]); });
+  }
+  const drawBottle = (b, el, popped) => {
+    bg.save(); bg.translate(b.x, H + 8); bg.rotate(b.a); const h = BH;
+    const gr = bg.createLinearGradient(-h * .16, 0, h * .16, 0); gr.addColorStop(0, '#0d3b22'); gr.addColorStop(.45, '#2f8a55'); gr.addColorStop(1, '#0b2a18');
+    bg.fillStyle = gr; bg.beginPath(); bg.moveTo(-h * .16, 0); bg.lineTo(-h * .16, -h * .55); bg.quadraticCurveTo(-h * .16, -h * .7, -h * .06, -h * .78); bg.lineTo(-h * .05, -h); bg.lineTo(h * .05, -h); bg.lineTo(h * .06, -h * .78); bg.quadraticCurveTo(h * .16, -h * .7, h * .16, -h * .55); bg.lineTo(h * .16, 0); bg.fill();
+    bg.fillStyle = '#f2c14e'; bg.fillRect(-h * .065, -h * 1.0, h * .13, h * .2);   // collerette dorée
+    bg.fillStyle = '#fff6e0'; bg.fillRect(-h * .13, -h * .45, h * .26, h * .2); bg.fillStyle = '#c99a2e'; bg.fillRect(-h * .13, -h * .38, h * .26, h * .04);   // étiquette
+    if (!popped) { bg.fillStyle = '#d8b27a'; bg.fillRect(-h * .045, -h * 1.08, h * .09, h * .08); }
+    bg.fillStyle = 'rgba(255,255,255,.25)'; bg.fillRect(-h * .11, -h * .6, h * .03, h * .5);
+    bg.restore();
+  };
+  const neck = b => [b.x + Math.sin(b.a) * BH, H + 8 - Math.cos(b.a) * BH];
+  const morphYear = () => {   // minuit : l'ancienne année s'envole et devient la nouvelle
+    const sz = Math.min(130, (W * .88) / (String(year).length * .62)), pts = textPts(String(year), sz);
+    pts.forEach(([px, py], i) => { let p = oldYear[i]; if (!p || !sparks.includes(p)) { const src = oldYear[i % Math.max(1, oldYear.length)]; spark({ x: src ? src.x : W / 2, y: src ? src.y : H * .1, form: 1, fade: .011, grav: .03 }); p = sparks[sparks.length - 1]; }
+      Object.assign(p, { tx: W / 2 + px, ty: CK.y + py, form: 1, hold: 150, c: pick([GOLD[0], GOLD[1], '#ffffff', GOLD[2]]), size: 2.1 }); });
+    oldYear.slice(pts.length).forEach(p => { p.form = 0; p.vx = R(-2, 2); p.vy = R(-2, 1); });
+  };
   const drawJet = (x, y, ang) => {
     bg.save(); bg.translate(x, y); bg.rotate(ang); bg.fillStyle = '#c9d3e3'; bg.strokeStyle = '#5a6578'; bg.lineWidth = .8;
     bg.beginPath(); bg.moveTo(15, 0); bg.quadraticCurveTo(9, -3, 0, -2.6); bg.lineTo(-12, -2); bg.lineTo(-15, -8); bg.lineTo(-11.5, -8); bg.lineTo(-7, -2); bg.lineTo(-12, 2.4); bg.lineTo(0, 2.8); bg.quadraticCurveTo(9, 3, 15, 0); bg.fill(); bg.stroke();
@@ -609,10 +645,22 @@ function fireworks(ms = 9000, pal = null, mode = '') {
   const step = el => {
     frameN++;
     if (mode === 'ny') {
-      [0, 1000, 2000].forEach((tt, i) => { if (at('cd' + i, tt, el) && snd) snd.tick(false); });
-      if (at('year', 3000, el)) { textBurst(String(year), W / 2, H * .3, f => pick([GOLD[0], GOLD[1], '#ffffff', GOLD[2]])); [.15, .85].forEach(fx => burst({ x: W * fx, y: H * .2, ty: 'kamuro', c: '#ffd27a', c2: '#ffffff' }, .8)); }
-      if (at('smile', 10500, el)) launch(W * .5, 'smiley');
-      if (at('cand', 7000, el)) { candle(W * .12, COL, 6, .5); candle(W * .88, COL, 6, -.5); }
+      [0, 1000, 2000, 3000, 4000].forEach((tt, i) => { if (at('cd' + i, tt, el) && snd) snd.tick(false); });
+      if (at('mid', MID, el)) {
+        morphYear(); flash(W / 2, CK.y, '#ffffff', 1, 340); if (snd) { snd.bell(); snd.boom(W / 2, 'salute', 1.2); }
+        [.15, .85].forEach(fx => burst({ x: W * fx, y: H * .2, ty: 'kamuro', c: '#ffd27a', c2: '#ffffff' }, .8));
+        BOT.forEach((b, k) => setTimeout(() => { const [nx, ny] = neck(b); b.popped = true; if (snd) snd.pop(nx);
+          spark({ x: nx, y: ny, vx: Math.sin(b.a) * 9, vy: -11, c: '#d8b27a', size: 3, grav: .2, drag: .995, fade: .004 });   // le bouchon
+          for (let i = 0; i < 140; i++) { const a = b.a - Math.PI / 2 + R(-.28, .28), sp = R(3, 10); spark({ x: nx, y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: pick(['#fff6d8', '#ffe7a8', '#ffffff', '#ffd27a']), size: R(.8, 1.8), grav: .16, drag: .985, fade: R(.008, .014) }); }
+        }, 250 + k * 180));
+        setTimeout(() => snd && snd.tchin(), 900);
+        for (let i = 0; i < 170; i++) conf.push({ x: R(0, W), y: R(-H * .5, -10), vx: R(-.6, .6), vy: R(1, 2.2), r: R(0, 6.3), vr: R(-.15, .15), w: R(4, 8), h: R(6, 11), c: pick(['#ffd27a', '#ffc04d', '#ffffff', '#e6e9f5', '#c9a7ff', '#ffb3d9', '#9fd8ff']) });
+      }
+      if (at('smile', 13500, el)) launch(W * .5, 'smiley');
+      if (at('cand', 9000, el)) { candle(arcX - AW * .38, GOLD, 6, -.5); candle(arcX + AW * .38, GOLD, 6, .5); }
+      if (frameN % 3 === 0) { const b = pick(BOT), [nx] = neck(b); bubbles.push({ x: b.popped ? nx + R(-6, 6) : R(0, W), y: b.popped ? H - BH * .9 : H + 4, r: R(1, 3), vy: R(.4, 1.1), ph: R(0, 6) }); }
+      for (let i = conf.length - 1; i >= 0; i--) { const c = conf[i]; c.x += c.vx + Math.sin(frameN * .05 + c.r) * .4; c.y += c.vy * .8; c.r += c.vr; if (c.y > H + 20) conf.splice(i, 1); }
+      for (let i = bubbles.length - 1; i >= 0; i--) { const b = bubbles[i]; b.y -= b.vy; b.x += Math.sin(b.y * .05 + b.ph) * .3; if (b.y < H * .45) bubbles.splice(i, 1); }
     }
     if (mode === 'juillet') {
       if (at('txt', 11000, el)) textBurst('14 JUILLET', W / 2, H * .24, f => f < -.33 ? '#2f6bff' : f < .33 ? '#ffffff' : '#ff3045');
@@ -620,7 +668,7 @@ function fireworks(ms = 9000, pal = null, mode = '') {
       if (at('cand', 9500, el)) { candle(towerX - TW * .22, TRI, 6, -.6); candle(towerX + TW * .22, TRI, 6, .6); }
     }
     // tirs courants
-    if (el >= T.show && el < T.finale && el - last > R(380, 820) && !(mode === 'juillet' && ((el > 10800 && el < 13600) || (el > 14300 && el < 18300))) && !(mode === 'ny' && el < 5600)) { launch(); if (Math.random() < .3) launch(); last = el; }
+    if (el >= T.show && el < T.finale && el - last > R(380, 820) && !(mode === 'juillet' && ((el > 10800 && el < 13600) || (el > 14300 && el < 18300))) && !(mode === 'ny' && el < MID + 2600)) { launch(); if (Math.random() < .3) launch(); last = el; }
     // final
     if (at('fin1', T.finale, el)) {
       if (mode === 'ny') { for (let i = 0; i < 6; i++) setTimeout(() => mine(W * (.1 + i * .16), pick(COL)), i * 140);
@@ -700,14 +748,41 @@ function fireworks(ms = 9000, pal = null, mode = '') {
       const ang = el / 900; bg.globalAlpha = .08 * a; bg.fillStyle = '#fff6d0'; bg.beginPath(); bg.moveTo(towerX, H - TW * 1.02); bg.arc(towerX, H - TW * 1.02, W * 1.2, ang, ang + .06); bg.fill();
       bg.beginPath(); bg.moveTo(towerX, H - TW * 1.02); bg.arc(towerX, H - TW * 1.02, W * 1.2, ang + Math.PI, ang + Math.PI + .06); bg.fill(); bg.globalAlpha = 1;
     }
-    if (mode === 'ny' && el < 3000) {
-      const n = 3 - Math.floor(el / 1000), f = (el % 1000) / 1000, s = 1.6 - f * .6;
-      bg.save(); bg.globalAlpha = f < .8 ? 1 : (1 - f) * 5; bg.translate(W / 2, H * .36); bg.scale(s, s);
-      bg.font = `900 ${Math.min(150, W * .4)}px -apple-system, system-ui, sans-serif`; bg.textAlign = 'center'; bg.textBaseline = 'middle';
-      bg.shadowColor = '#ffd27a'; bg.shadowBlur = 30; bg.fillStyle = '#fff6d8'; bg.fillText(n, 0, 0); bg.restore();
+    if (mode === 'ny') {
+      // bulles de champagne
+      bg.strokeStyle = 'rgba(255,240,200,.45)'; bg.lineWidth = .8; for (const b of bubbles) { bg.beginPath(); bg.arc(b.x, b.y, b.r, 0, 7); bg.stroke(); }
+      // arc de Triomphe illuminé, avec projection colorée après minuit
+      bg.globalAlpha = Math.min(1, el / 900);
+      const gr = bg.createLinearGradient(0, H - AH, 0, H); gr.addColorStop(0, '#f3c778'); gr.addColorStop(.6, '#c98a35'); gr.addColorStop(1, '#7a4510');
+      bg.shadowColor = 'rgba(255,200,110,.55)'; bg.shadowBlur = 18; bg.fillStyle = gr; bg.fill(arcPath, 'evenodd'); bg.shadowBlur = 0;
+      bg.save(); bg.clip(arcPath, 'evenodd');
+      if (el > MID) { const k = Math.min(1, (el - MID) / 800), off = (el - MID) * .12 % (AW * 2), pg = bg.createLinearGradient(arcX - AW + off - AW, 0, arcX + off, 0);
+        ['#ffb020', '#8a4dff', '#2f8bff', '#ff4fa0', '#ffb020'].forEach((c, i) => pg.addColorStop(i / 4, c)); bg.globalCompositeOperation = 'multiply'; bg.globalAlpha = .85 * k; bg.fillStyle = pg; bg.fillRect(arcX - AW, H - AH, AW * 2, AH); bg.globalAlpha = 1; bg.globalCompositeOperation = 'source-over'; }
+      bg.strokeStyle = 'rgba(90,50,10,.45)'; bg.lineWidth = 1; bg.beginPath();
+      [.12, .66, .74, .82, .95].forEach(v => { bg.moveTo(arcX - AW / 2, H - v * AH); bg.lineTo(arcX + AW / 2, H - v * AH); });
+      [-.42, -.3, .3, .42].forEach(u => { bg.moveTo(arcX + u * AW, H - .14 * AH); bg.lineTo(arcX + u * AW, H - .68 * AH); }); bg.stroke();
+      bg.fillStyle = 'rgba(110,60,15,.35)'; [-.36, .36].forEach(u => { bg.fillRect(arcX + (u - .045) * AW, H - .6 * AH, .09 * AW, .3 * AH); });   // bas-reliefs
+      bg.restore(); bg.globalAlpha = 1;
+      BOT.forEach(b => drawBottle(b, el, b.popped));
+      // confettis
+      for (const c of conf) { bg.save(); bg.translate(c.x, c.y); bg.rotate(c.r); bg.scale(1, Math.cos(c.r * 2.3)); bg.fillStyle = c.c; bg.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); bg.restore(); }
     }
-    if (mode === 'ny' && el > 3900 && el < 10000) {
-      const a = Math.min(1, (el - 3900) / 600, (10000 - el) / 700);
+    if (mode === 'ny' && el < MID + 700) {   // horloge de minuit et compte à rebours
+      const out = el > MID ? (el - MID) / 700 : 0, s = 1 + out * .5;
+      bg.save(); bg.globalAlpha = 1 - out; bg.translate(CK.x, CK.y); bg.scale(s, s);
+      bg.fillStyle = 'rgba(12,14,34,.72)'; bg.beginPath(); bg.arc(0, 0, CK.r, 0, 7); bg.fill();
+      bg.shadowColor = '#ffd27a'; bg.shadowBlur = 18; bg.strokeStyle = '#ffd27a'; bg.lineWidth = 4; bg.stroke(); bg.shadowBlur = 0;
+      bg.strokeStyle = '#ffe7a8'; for (let i = 0; i < 60; i++) { const a = i / 60 * 6.283, l = i % 5 ? .05 : .12; bg.lineWidth = i % 5 ? 1 : 2.6; bg.beginPath(); bg.moveTo(Math.sin(a) * CK.r * .9, -Math.cos(a) * CK.r * .9); bg.lineTo(Math.sin(a) * CK.r * (.9 - l), -Math.cos(a) * CK.r * (.9 - l)); bg.stroke(); }
+      const k = Math.min(1, el / MID), hand = (a, l, w, c) => { bg.strokeStyle = c; bg.lineWidth = w; bg.beginPath(); bg.moveTo(0, 0); bg.lineTo(Math.sin(a) * CK.r * l, -Math.cos(a) * CK.r * l); bg.stroke(); };
+      hand(-(1 - k) * .0436, .5, 5, '#ffd27a'); hand(-(1 - k) * .52, .74, 3.2, '#ffd27a'); hand(-(1 - k) * 31.4, .82, 1.4, '#ff6b6b');
+      bg.fillStyle = '#ffd27a'; bg.beginPath(); bg.arc(0, 0, 5, 0, 7); bg.fill();
+      if (el < MID) { const n = 5 - Math.floor(el / 1000), f = (el % 1000) / 1000;
+        bg.globalAlpha = (1 - out) * (f < .75 ? 1 : (1 - f) * 4); bg.font = `900 ${CK.r * .9}px -apple-system, system-ui, sans-serif`; bg.textAlign = 'center'; bg.textBaseline = 'middle';
+        bg.shadowColor = '#ffd27a'; bg.shadowBlur = 24; bg.fillStyle = '#fff6d8'; bg.save(); bg.scale(1.25 - f * .25, 1.25 - f * .25); bg.fillText(n, 0, CK.r * .04); bg.restore(); }
+      bg.restore();
+    }
+    if (mode === 'ny' && el > MID + 900 && el < MID + 8000) {
+      const a = Math.min(1, (el - MID - 900) / 600, (MID + 8000 - el) / 700);
       bg.save(); bg.globalAlpha = a; bg.font = `italic 800 ${Math.min(34, W * .085)}px Georgia, 'Times New Roman', serif`; bg.textAlign = 'center';
       bg.shadowColor = '#ffb347'; bg.shadowBlur = 16; bg.fillStyle = '#ffe7a8'; bg.fillText('Bonne année !', W / 2, H * .3 + Math.min(130, W * .29) * .75); bg.restore();
     }
@@ -747,6 +822,6 @@ function nyShow() {   // une fois par jour : le soir du 31 et le 1er janvier
   if (k !== 'eve' && k !== 'ny' && k !== 'juillet') return;
   const key = 'gt-ny-' + todayISO();
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { /* stockage indisponible */ }
-  setTimeout(() => { k === 'juillet' ? fireworks(28000, ['#2f6bff', '#ffffff', '#ff3045'], 'juillet') : fireworks(23000, null, 'ny'); toast(k === 'juillet' ? '🎆 Bon 14 juillet ! Le feu d\'artifice est pour toi.' : k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
+  setTimeout(() => { k === 'juillet' ? fireworks(28000, ['#2f6bff', '#ffffff', '#ff3045'], 'juillet') : fireworks(27000, null, 'ny'); toast(k === 'juillet' ? '🎆 Bon 14 juillet ! Le feu d\'artifice est pour toi.' : k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
 }
 setTimeout(nyShow, 0);
