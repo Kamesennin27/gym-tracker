@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.66.0';
+const APP_VERSION = '0.67.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -223,30 +223,54 @@ function xmasLights(n, cls = '') {
 }
 const SLEIGH_SVG = (() => {
   const deer = (ox, lead) => `<g transform="translate(${ox} 0)">
-    <path d="M14 29 Q16 31 15 33" stroke="#e63946" stroke-width="2.2" fill="none"/>
-    <g class="lg1"><path d="M15 35 L10 44 M18 35 L15 45" stroke="#5e3a1d" stroke-width="2.4" stroke-linecap="round"/></g>
-    <g class="lg2"><path d="M28 35 L34 43 M31 34 L38 41" stroke="#5e3a1d" stroke-width="2.4" stroke-linecap="round"/></g>
-    <ellipse cx="23" cy="30" rx="13" ry="7" fill="#8a5a33"/><path d="M35 27 l4 -3 l-1 5z" fill="#f3e6d3"/>
-    <path d="M12 29 L6 18 L11 15 L17 26Z" fill="#8a5a33"/>
-    <path d="M9 12 L7 3 M7.5 6 L3 4 M8 9 L12 4 M10 6 L14 6" stroke="#e2bf86" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-    <ellipse cx="6" cy="16" rx="5.5" ry="4" fill="#8a5a33"/><ellipse cx="1.8" cy="17.6" rx="3" ry="2.4" fill="#a2713f"/>
-    <path d="M10 12.5 l5 -2 l-3 4z" fill="#6e4524"/><circle cx="6" cy="14.8" r=".9" fill="#1b0f06"/>
-    ${lead ? '<circle class="rnose" cx="-.6" cy="17.2" r="2.2" fill="#ff2a3d"/>' : '<circle cx="-.4" cy="17.2" r="1.6" fill="#2b1a0c"/>'}
-    <circle cx="15.5" cy="33.5" r="1.6" fill="#ffd23f"/></g>`;
-  const sparks = [[244, 30, 2.2], [258, 22, 1.6], [270, 34, 1.9], [284, 26, 1.3], [296, 33, 1.1], [252, 40, 1.4], [276, 42, 1]]
-    .map(([x, y, r], i) => `<circle class="sp" cx="${x}" cy="${y}" r="${r}" style="animation-delay:-${(i * .23).toFixed(2)}s"/>`).join('');
-  return `<svg viewBox="-6 0 310 60" aria-hidden="true">
-    <g fill="#ffe08a">${sparks}</g>
-    <path d="M14 28 Q80 34 170 37" stroke="#e8c45a" stroke-width="1.1" fill="none"/>
-    ${deer(0, true)}${deer(46)}${deer(92)}
-    <path d="M206 31 Q199 12 214 9 Q226 11 223 31Z" fill="#8b5a2b"/><path d="M209 13 Q214 16 219 12" stroke="#5e3a1d" stroke-width="1.6" fill="none"/>
-    <path d="M178 37 Q175 22 186 18 Q199 18 199 37Z" fill="#e63946"/><rect x="178" y="30" width="21" height="3" fill="#2b2b2b"/><rect x="186" y="29.5" width="4" height="4" fill="none" stroke="#ffd23f" stroke-width="1"/>
-    <g class="wave"><path d="M193 24 L202 15" stroke="#e63946" stroke-width="4.2" stroke-linecap="round"/><circle cx="203" cy="14" r="2.6" fill="#1f7a3f"/></g>
-    <circle cx="186" cy="14" r="5" fill="#f2c9a0"/><path d="M180.5 15 Q186 28 191.5 15 Q186 18 180.5 15Z" fill="#fff"/>
-    <path d="M181 11 Q185 1 194 5 L199 12 Q190 8.5 181 11Z" fill="#e63946"/><rect x="180" y="9.6" width="13.5" height="3.2" rx="1.6" fill="#fff"/><circle cx="199" cy="12.5" r="2.2" fill="#fff"/>
-    <path d="M155 47 Q150 31 163 31 L174 37 H222 Q231 37 230 24 L237 22 Q240 47 224 47 Z" fill="#c1121f"/>
-    <path d="M160 41 H226" stroke="#ffd23f" stroke-width="1.4"/>
-    <path d="M147 44 Q141 52 152 54 H224 Q236 54 238 46 M162 47 V54 M216 47 V54" stroke="#ffd23f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <g class="lg2"><path d="M40 32 L45 38 L50 41 M37 33 L41 40 L46 44" stroke="#5a3519" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M49 40l3 2M45 43l3 2" stroke="#2a1708" stroke-width="2.8" stroke-linecap="round"/></g>
+    <path d="M14 26C14 19 22 16 32 17C40 18 46 21 46 27C46 33 40 35 32 35C24 35 16 33 14 26Z" fill="url(#slDeer)"/>
+    <path d="M18 30C24 34 36 34 42 30C38 35.5 24 36.5 18 30Z" fill="#d2a476"/>
+    <path d="M45 23c3-2 5-1 5 1c-1 2-3 2-5 1z" fill="#f6ead8"/>
+    <path d="M17 24C13 18 10 13 9 9L15 7C16 12 19 17 22 21Z" fill="url(#slDeer)"/>
+    <path d="M16 21C13.5 25 14.5 29 18 30.5C17 27 18 24.5 20.5 22.5Z" fill="#efdcc0"/>
+    <path d="M11 3C10-3 7-6 4-8M10-1 6-2.5M9.5-4.5 11.5-9.5M13.5 3C14.5-3 17.5-6 20.5-8M15.5-1 19.5 0M16.5-4.5 15.5-9.5" stroke="#e8c690" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    <path d="M6 4.5C9 1.5 14 2.5 16 5.5C17 8 15.5 10 12.5 10L6.5 12.2C3.2 13.2 .8 11.5 1.6 9.2C2.4 7 4 5.6 6 4.5Z" fill="url(#slDeer)"/>
+    <path d="M13 4L18.5 1 16.5 6.5Z" fill="#7a4a26"/><path d="M14.3 4.2 17 2.6 16 5.4Z" fill="#e7a7a0"/>
+    <circle cx="9.3" cy="6.2" r="1" fill="#1b0f06"/><circle cx="9.6" cy="5.9" r=".35" fill="#fff"/>
+    ${lead ? '<circle class="rglow" cx="1.6" cy="10" r="5" fill="#ff2a3d" opacity=".35"/><circle class="rnose" cx="1.6" cy="10" r="2.4" fill="#ff2a3d"/>' : '<circle cx="1.8" cy="10" r="1.8" fill="#2b1a0c"/>'}
+    <g class="lg1"><path d="M18 32 L14 40 L16 46 M22 33 L19 41 L22 46" stroke="#6e4122" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M15 46h3M21 46h3" stroke="#2a1708" stroke-width="2.8" stroke-linecap="round"/></g>
+    <path d="M15 21.5C18 27 22 29 27.5 28" stroke="#c1121f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <circle cx="19" cy="26.5" r="1.9" fill="#ffd23f" stroke="#b8860b" stroke-width=".5"/><circle cx="23.5" cy="28.4" r="1.9" fill="#ffd23f" stroke="#b8860b" stroke-width=".5"/>
+    <path d="M31 17.2C30 24 30.6 30 31.6 35" stroke="#c1121f" stroke-width="3.2" fill="none"/><rect x="29.4" y="24" width="4" height="4" rx=".8" fill="none" stroke="#ffd23f" stroke-width="1"/></g>`;
+  const star = (x, y, r, i) => `<path class="sp" d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" style="animation-delay:-${(i * .21).toFixed(2)}s"/>`;
+  const dust = [[336, 56, 4], [350, 48, 2.6], [362, 62, 3.2], [378, 52, 2.2], [392, 60, 2.8], [406, 50, 1.8], [420, 62, 2], [344, 66, 1.8], [370, 44, 1.6], [398, 68, 1.5]]
+    .map(([x, y, r], i) => star(x, y, r, i)).join('');
+  return `<svg viewBox="-6 -14 440 92" aria-hidden="true">
+    <defs><linearGradient id="slDeer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a86d3c"/><stop offset="1" stop-color="#6b3f1f"/></linearGradient>
+      <linearGradient id="slRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0434f"/><stop offset="1" stop-color="#9d0b22"/></linearGradient>
+      <linearGradient id="slSack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a87442"/><stop offset="1" stop-color="#6b4220"/></linearGradient>
+      <linearGradient id="slTrail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe08a" stop-opacity=".7"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></linearGradient></defs>
+    <path d="M322 62Q370 52 430 66" stroke="url(#slTrail)" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <g fill="#fff3c4">${dust}</g>
+    <path d="M20 27Q100 36 212 34" stroke="#e8c45a" stroke-width="1.1" fill="none"/><path d="M74 27Q130 33 212 34M128 27Q170 31 212 34" stroke="#e8c45a" stroke-width=".9" fill="none"/>
+    ${deer(0, true)}${deer(54)}${deer(108)}
+    <g><path d="M264 46C255 28 258 12 276 10C293 10 299 28 291 46Z" fill="url(#slSack)"/>
+      <rect x="264" y="2" width="11" height="10" rx="1.5" fill="#1f8f4a" transform="rotate(-12 269 7)"/><path d="M268 2.5v10" stroke="#ffd23f" stroke-width="1.6" transform="rotate(-12 269 7)"/>
+      <rect x="277" y="-2" width="10" height="12" rx="1.5" fill="#3b6fe0" transform="rotate(10 282 4)"/><path d="M282-2v12" stroke="#fff" stroke-width="1.6" transform="rotate(10 282 4)"/>
+      <path d="M266 14Q277 19 289 13" stroke="#5b3416" stroke-width="2" fill="none"/></g>
+    <path d="M214 46C212 31 220 22 232 22C244 22 251 31 250 46Z" fill="url(#slRed)"/>
+    <path d="M232 23V45" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>
+    <rect x="214" y="36" width="36" height="4" fill="#1d1d1d"/><rect x="229" y="35.2" width="6" height="5.6" rx="1" fill="none" stroke="#ffd23f" stroke-width="1.3"/>
+    <path d="M221 30L208 37" stroke="url(#slRed)" stroke-width="6" stroke-linecap="round"/><circle cx="207" cy="37.5" r="3" fill="#1f7a3f"/>
+    <g class="wave"><path d="M244 29L255 17" stroke="#d62839" stroke-width="6" stroke-linecap="round"/><path d="M252.5 20l3.5 3" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="257" cy="14.5" r="3.3" fill="#1f7a3f"/></g>
+    <circle cx="232" cy="13" r="7" fill="#f5cfa8"/><circle cx="227.6" cy="15" r="1.9" fill="#f29a9a" opacity=".7"/><circle cx="236.4" cy="15" r="1.9" fill="#f29a9a" opacity=".7"/>
+    <path d="M229 11.6q1-1 2 0M233 11.6q1-1 2 0" stroke="#2b1a0c" stroke-width="1" fill="none" stroke-linecap="round"/>
+    <path d="M223.5 14C223 25 229 31 232 31C235 31 241 25 240.5 14C238 19 226 19 223.5 14Z" fill="#fff"/>
+    <path d="M226.5 17.2C228.5 15 231 15.8 232 17C233 15.8 235.5 15 237.5 17.2C235.5 19.6 233.2 18.6 232 18C230.8 18.6 228.5 19.6 226.5 17.2Z" fill="#f4f4f4" stroke="#ddd" stroke-width=".4"/>
+    <circle cx="232" cy="15.2" r="1.4" fill="#e9a07f"/>
+    <path d="M224 8C226-1.5 236-5 244 1C248 4 250.5 9 253 14L248.5 12.5C246.5 8.5 243.5 6.5 240.5 7.5Z" fill="url(#slRed)"/>
+    <rect x="222.5" y="5.6" width="20" height="5.4" rx="2.7" fill="#fff"/><circle cx="252.5" cy="15" r="3.2" fill="#fff"/>
+    <path d="M178 62C171 48 174 36 187 36L199 45H293C305 45 309 37 307 26L319 22C326 39 319 62 301 62Z" fill="url(#slRed)"/>
+    <path d="M199 45H293" stroke="#ffd23f" stroke-width="1.6"/><path d="M186 37C180 46 182 56 188 60" stroke="#ffd23f" stroke-width="1.6" fill="none"/>
+    <path d="M196 55C200 49 208 51 206 56C204 60 198 58 200 55M290 55C286 49 278 51 280 56C282 60 288 58 286 55" stroke="#ffd23f" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+    <path d="M226 53h40" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round"/>
+    <path d="M174 72Q166 72 166 65Q166 58 173 60M174 72H302Q319 72 323 59M192 62V72M290 62V72" stroke="#ffcf4a" stroke-width="3.2" fill="none" stroke-linecap="round"/>
   </svg>`;
 })();
 /* boules de Noël variées (SVG, 24×36, crochet en haut) */
@@ -276,21 +300,49 @@ const HERO_ORNS = [['stripe', '#e63946', '#fff', 7, 6, 20], ['flake', '#3b6fe0',
   ['stripe', '#1f8f4a', '#e63946', 83, 4, 20], ['glitter', '#e63946', '#fff', 93, 16, 18]];
 /* village enneigé en bas des pages */
 function xmasScene() {
-  const tree = (x, h, c) => `<g transform="translate(${x} ${150 - h})"><path d="M${h * .32} 0L${h * .62} ${h * .42}H${h * .5}L${h * .72} ${h * .78}H-${h * .08}L${h * .14} ${h * .42}H${h * .02}Z" transform="translate(-${h * .32} 0)" fill="${c}"/><path d="M-${h * .3} ${h * .7}Q0 ${h * .62} ${h * .3} ${h * .72}" stroke="#fff" stroke-width="2.4" fill="none" opacity=".85"/>
-    ${[[-.12, .5], [.1, .62], [-.04, .3], [.14, .4], [-.2, .68]].map(([dx, dy], i) => `<circle class="tw" cx="${(dx * h).toFixed(1)}" cy="${(dy * h).toFixed(1)}" r="1.6" fill="${XL_COLORS[(i + Math.round(x)) % 5]}" style="animation-delay:-${(i * .4 + x / 100).toFixed(1)}s"/>`).join('')}</g>`;
-  return `<div class="xscene" aria-hidden="true"><svg viewBox="0 0 390 160" preserveAspectRatio="xMidYMax slice">
-    <path d="M0 118Q70 92 150 112T300 104T390 110V160H0Z" class="xs-hill2"/>
-    ${tree(30, 62, '#1d6b3a')}${tree(352, 70, '#1d6b3a')}${tree(300, 48, '#2a7d47')}
-    <g transform="translate(150 86)"><path d="M0 26L26 6L52 26V60H0Z" fill="#7a3f22"/><path d="M-6 28L26 2L58 28" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
-      <rect x="8" y="34" width="12" height="11" rx="1.5" class="xs-win"/><rect x="32" y="34" width="12" height="11" rx="1.5" class="xs-win"/><rect x="21" y="44" width="10" height="16" rx="1.5" fill="#4a2414"/>
-      <rect x="38" y="-2" width="7" height="14" fill="#5b2d18"/><circle class="xs-smoke" cx="41" cy="-8" r="4"/><circle class="xs-smoke s2" cx="44" cy="-14" r="5"/></g>
-    <path d="M0 134Q90 112 190 130T390 126V160H0Z" class="xs-hill1"/>
-    <g transform="translate(86 104)"><circle cx="12" cy="36" r="13" fill="#f6f9ff"/><circle cx="12" cy="17" r="9" fill="#f6f9ff"/><circle cx="9" cy="15" r="1.2" fill="#222"/><circle cx="15" cy="15" r="1.2" fill="#222"/>
-      <path d="M12 18l6 1.5-6 1z" fill="#f28c28"/><path d="M4 24q8 4 16 0v3q-8 4-16 0z" fill="#e63946"/><path d="M17 26l3 9h-3.5l-1.5-8z" fill="#e63946"/>
-      <rect x="5" y="4" width="14" height="3" rx="1" fill="#222"/><rect x="7.5" y="-5" width="9" height="10" rx="1" fill="#222"/><circle cx="12" cy="32" r="1.1" fill="#222"/><circle cx="12" cy="37" r="1.1" fill="#222"/>
-      <path d="M1 30L-9 22M23 30l9-8" stroke="#6b3d1f" stroke-width="1.8" stroke-linecap="round"/></g>
-    <g transform="translate(228 122)"><rect x="0" y="10" width="22" height="18" rx="2" fill="#e63946"/><rect x="9.5" y="10" width="3" height="18" fill="#ffd23f"/><path d="M11 10c-4-6-9-3-5 0M11 10c4-6 9-3 5 0" stroke="#ffd23f" stroke-width="1.8" fill="none"/>
-      <rect x="20" y="16" width="16" height="12" rx="2" fill="#1f8f4a"/><rect x="26.5" y="16" width="3" height="12" fill="#fff"/><rect x="-12" y="18" width="14" height="10" rx="2" fill="#3b6fe0"/><rect x="-6" y="18" width="2.4" height="10" fill="#ffd23f"/></g>
+  const L = (i) => XL_COLORS[i % 5];
+  const tree = (x, h, k) => { const w = h * .62;
+    return `<g transform="translate(${x} ${172 - h})"><rect x="-2.5" y="${h - 8}" width="5" height="8" fill="#5b2d18"/>
+      <path d="M0 0L${w * .32} ${h * .3}H${w * .18}L${w * .42} ${h * .58}H${w * .26}L${w * .5} ${h - 6}H-${w * .5}L-${w * .26} ${h * .58}H-${w * .42}L-${w * .18} ${h * .3}H-${w * .32}Z" fill="url(#vsTree)"/>
+      <path d="M-${w * .3} ${h * .31}Q0 ${h * .25} ${w * .3} ${h * .31}M-${w * .41} ${h * .59}Q0 ${h * .52} ${w * .41} ${h * .59}M-${w * .49} ${h - 6}Q0 ${h - 13} ${w * .49} ${h - 6}" stroke="#f4f8ff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      ${k ? [[-.12, .4], [.1, .5], [-.22, .7], [.2, .75], [0, .62], [-.05, .88], [.3, .9], [-.32, .92], [.06, .25]].map(([dx, dy], i) => `<circle class="tw" cx="${(dx * h).toFixed(1)}" cy="${(dy * h).toFixed(1)}" r="1.7" fill="${L(i + x)}" style="animation-delay:-${(i * .37 + x / 90).toFixed(2)}s"/>`).join('') + `<path class="vs-star" d="M0 -7l1.8 3.8 4.2.5-3.1 2.9.8 4.1L0 1.3-3.7 3.3l.8-4.1-3.1-2.9 4.2-.5z" fill="#ffd23f"/>` : ''}</g>`; };
+  const win = (x, y, w = 10, h = 10) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.2" class="xs-win"/><path d="M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}" stroke="#6b3a1c" stroke-width="1.1"/>`;
+  const icicles = (x, y, w) => `<path d="M${x} ${y}${Array.from({ length: Math.floor(w / 6) }, (_, i) => `l2 ${4 + (i * 7) % 5}l2 -${4 + (i * 7) % 5}l2 0`).join('')}" fill="#dff2ff" opacity=".85"/>`;
+  const house = (x, y, wall, roofW) => `<g transform="translate(${x} ${y})">
+      <rect x="0" y="16" width="${roofW - 12}" height="32" fill="${wall}"/>
+      <path d="M-8 19L${(roofW - 12) / 2} -6L${roofW - 4} 19Z" fill="#7a2e1c"/><path d="M-9 19L${(roofW - 12) / 2} -7L${roofW - 3} 19" stroke="#f4f8ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+      <rect x="${roofW - 30}" y="-1" width="7" height="12" fill="#5b2d18"/><rect x="${roofW - 31}" y="-3" width="9" height="3" rx="1" fill="#f4f8ff"/>
+      ${icicles(-6, 21, roofW + 2)}${win(5, 25)}${win(roofW - 29, 25)}
+      <rect x="${(roofW - 12) / 2 - 5}" y="32" width="10" height="16" rx="5 5 0 0" fill="#3d1d0f"/><circle cx="${(roofW - 12) / 2}" cy="31" r="3.6" fill="none" stroke="#1f8f4a" stroke-width="2"/><circle cx="${(roofW - 12) / 2}" cy="34" r=".9" fill="#e63946"/>
+      <circle class="xs-smoke" cx="${roofW - 26.5}" cy="-8" r="4"/><circle class="xs-smoke s2" cx="${roofW - 23}" cy="-14" r="5"/></g>`;
+  const lamp = (x) => `<g transform="translate(${x} 128)"><circle class="xs-halo" cx="0" cy="2" r="14" fill="url(#vsHalo)"/><rect x="-1.2" y="4" width="2.4" height="36" fill="#2b2b33"/><path d="M-4 4h8l-1.5-7h-5z" fill="#2b2b33"/><rect x="-2.6" y="-2" width="5.2" height="5" fill="#ffd77a"/><path d="M-5-3h10" stroke="#f4f8ff" stroke-width="2.2" stroke-linecap="round"/></g>`;
+  const fence = Array.from({ length: 9 }, (_, i) => `<rect x="${300 + i * 10}" y="150" width="3" height="14" fill="#8a5a33"/><rect x="${299.5 + i * 10}" y="148.5" width="4" height="2.4" rx="1.2" fill="#fff"/>`).join('') + '<path d="M298 154h92M298 160h92" stroke="#8a5a33" stroke-width="1.8"/>';
+  const glints = Array.from({ length: 14 }, (_, i) => `<circle class="tw" cx="${(i * 29 + 11) % 390}" cy="${168 + (i * 7) % 12}" r=".9" fill="#fff" style="animation-delay:-${(i * .3).toFixed(1)}s"/>`).join('');
+  return `<div class="xscene" aria-hidden="true"><svg viewBox="0 0 390 180" preserveAspectRatio="xMidYMax slice">
+    <defs><linearGradient id="vsTree" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9a55"/><stop offset="1" stop-color="#14522c"/></linearGradient>
+      <linearGradient id="vsMnt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4d6"/><stop offset="1" stop-color="#5d7398"/></linearGradient>
+      <linearGradient id="vsSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe7f7"/></linearGradient>
+      <radialGradient id="vsHalo"><stop offset="0" stop-color="#ffd77a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd77a" stop-opacity="0"/></radialGradient></defs>
+    <path d="M0 110L40 70L70 92L110 52L150 88L190 62L240 96L280 58L330 90L360 72L390 88V140H0Z" fill="url(#vsMnt)" opacity=".75"/>
+    <path d="M100 58L110 52L121 62L114 60ZM270 64L280 58L291 68L283 65ZM183 67L190 62L199 70L192 68ZM33 76L40 70L49 79L42 77Z" fill="#fff" opacity=".9"/>
+    <path d="M0 128Q80 104 170 122T390 116V180H0Z" fill="#c9d8ee"/>
+    <g transform="translate(36 84)"><rect x="0" y="22" width="26" height="36" fill="#e9e2d6"/><path d="M-3 24L13 8L29 24Z" fill="#6c2a1a"/><path d="M-4 24L13 7L30 24" stroke="#fff" stroke-width="3.6" stroke-linejoin="round" fill="none"/>
+      <rect x="7" y="-14" width="12" height="24" fill="#e9e2d6"/><path d="M5-14L13-30L21-14Z" fill="#6c2a1a"/><path d="M13-36v8M10-33h6" stroke="#ffd23f" stroke-width="1.6"/>
+      <circle cx="13" cy="-4" r="3.6" class="xs-win"/><path d="M9 58V42a4 4 0 0 1 8 0v16" fill="#3d1d0f"/><rect x="3" y="30" width="5" height="9" rx="2.5" class="xs-win"/><rect x="18" y="30" width="5" height="9" rx="2.5" class="xs-win"/></g>
+    ${tree(18, 46, 0)}${tree(102, 38, 0)}${tree(372, 50, 0)}
+    ${house(126, 104, '#c0392b', 66)}${house(252, 112, '#2e5d8f', 56)}
+    ${tree(210, 82, 1)}
+    <g transform="translate(222 140)"><rect x="0" y="6" width="14" height="12" rx="1.5" fill="#e63946"/><rect x="6" y="6" width="2.4" height="12" fill="#ffd23f"/><path d="M7 6c-3-4-7-2-4 0M7 6c3-4 7-2 4 0" stroke="#ffd23f" stroke-width="1.4" fill="none"/>
+      <rect x="12" y="10" width="11" height="8" rx="1.5" fill="#1f8f4a"/><rect x="16.5" y="10" width="2" height="8" fill="#fff"/><rect x="-10" y="11" width="11" height="7" rx="1.5" fill="#3b6fe0"/><rect x="-5.5" y="11" width="2" height="7" fill="#ffd23f"/></g>
+    ${lamp(112)}${lamp(332)}
+    <path d="M0 160Q100 140 200 156T390 152V180H0Z" fill="url(#vsSnow)"/>
+    ${fence}
+    <g transform="translate(64 128)"><ellipse cx="12" cy="44" rx="16" ry="3" fill="#000" opacity=".12"/><circle cx="12" cy="34" r="12" fill="#fdfdff"/><circle cx="12" cy="17" r="8.5" fill="#fdfdff"/><path d="M4 32a12 12 0 0 0 16 8" stroke="#c9d8ee" stroke-width="2" fill="none"/>
+      <circle cx="9" cy="15.5" r="1.2" fill="#222"/><circle cx="15" cy="15.5" r="1.2" fill="#222"/><path d="M12 18l7 1.6-7 1.1z" fill="#f28c28"/><path d="M8.5 21q3.5 2 7 0" stroke="#222" stroke-width=".9" fill="none" stroke-dasharray="1 1.4"/>
+      <path d="M4 24q8 4.5 16 0v3.4q-8 4.6-16 0z" fill="#e63946"/><path d="M16.5 26.4l3.4 9.6h-3.8l-1.6-8.6z" fill="#e63946"/><path d="M4.6 25.6l15 .2" stroke="#fff" stroke-width=".8" stroke-dasharray="1.6 1.6"/>
+      <rect x="4.5" y="7.6" width="15" height="2.8" rx="1" fill="#222"/><rect x="7" y="-2" width="10" height="10" rx="1" fill="#222"/><rect x="7" y="4.6" width="10" height="2" fill="#e63946"/><circle cx="12" cy="31" r="1.2" fill="#222"/><circle cx="12" cy="36" r="1.2" fill="#222"/>
+      <path d="M1 30L-9 21M-6 24l-3 0M23 30l10-8M30 24l3-1" stroke="#6b3d1f" stroke-width="1.8" stroke-linecap="round"/></g>
+    ${glints}
   </svg></div>`;
 }
 /* programmes de la guirlande : changent toutes les 7 s, comme une vraie guirlande électrique */
