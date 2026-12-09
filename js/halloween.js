@@ -20,7 +20,7 @@ const hwStill = () => state.settings.snow === false || matchMedia('(prefers-redu
 const hwBusy = () => document.hidden || !!state.active;
 const hwR = (a, b) => a + Math.random() * (b - a);
 /** Le soir d'Halloween (31 octobre dès 17 h) : lune géante rouge sang. */
-const hwNight31 = () => { const d = new Date(); if (DEMO && ui.demo31) return true; return d.getMonth() === 9 && d.getDate() === 31 && d.getHours() >= 17; };
+const hwNight31 = () => { const d = new Date(); try { if (DEMO && ui.demo31) return true; } catch (e) { /* app pas encore chargée */ } return d.getMonth() === 9 && d.getDate() === 31 && d.getHours() >= 17; };
 
 /* ---------- chauve-souris (ailes articulées qui battent vraiment) ---------- */
 const HW_WING = 'M29 11C24 5.6 15.6 3.6 6 5.6 3.2 6.2 1.2 7.8 0 10.2c2.8-.2 4.4.9 5 3.4 1.8-1.5 4.3-1.6 6-.1 1.4-1.8 4-2 5.6.2 1.6-1.6 4.4-1.4 6 .8 2-1.4 4.4-1 6.4 2.2z';
