@@ -2642,3 +2642,4 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 :root[data-mode="light"] .day.xmasd[style*="--sp1"] .xd-lbl { color: #2b1a3b; text-shadow: 0 0 3px #fff; }
 .hh-chip.fete { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
 :root[data-mode="light"] .day.xmasd[style*="--sp1"] .xd-art { filter: drop-shadow(0 0 1px rgba(40,30,60,.55)); }
+.demo-fw { display: flex; gap: 8px; margin-bottom: 12px; } .demo-fw .btn { flex: 1; margin: 0; }

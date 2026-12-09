@@ -146,11 +146,18 @@ Object.assign(actions, {
     try { indexedDB.deleteDatabase('gymtracker-photos-demo'); } catch (e) { /* rien */ }
     location.reload();
   },
+  'demo-fw'(d) {   // démo uniquement : lancer le feu d'artifice à la demande
+    if (!DEMO || typeof fireworks !== 'function') return;
+    document.querySelector('.fw')?.remove();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { toast('Animations réduites activées sur ton iPhone : pas de feu d\'artifice.'); return; }
+    window.scrollTo(0, 0);
+    fireworks(7000, d.fw === 'juillet' ? ['#2350c8', '#ffffff', '#e63946'] : null);
+  },
 });
 
 function demoCard() {
   return DEMO
-    ? `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Tu es dans la démo : un an de fausses données. Rien n'est envoyé au serveur.</p><button class="btn primary" data-action="demo-off" style="margin:0">Quitter la démo et retrouver mes données</button></div>`
+    ? `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Tu es dans la démo : un an de fausses données. Rien n'est envoyé au serveur.</p><span class="muted" style="display:block;font-size:13px;margin:0 0 6px">Essayer le feu d'artifice (touche-le pour l'arrêter) :</span><div class="demo-fw"><button class="btn" data-action="demo-fw" data-fw="ny">🎆 Nouvel An</button><button class="btn" data-action="demo-fw" data-fw="juillet">🇫🇷 14 juillet</button></div><button class="btn primary" data-action="demo-off" style="margin:0">Quitter la démo et retrouver mes données</button></div>`
     : `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Explore toute l'app avec un an de fausses séances, records, pesées et deux amis. Tes vraies données restent intactes.</p><button class="btn" data-action="demo-on" style="margin:0">${ic('sparkles')} Ouvrir la démo</button></div>`;
 }
 
