@@ -34,9 +34,9 @@ function plateSVG(w, big) {
 const FX_GLYPHS = {
   noel: ['❄', '❅', '❆', '❄', '🎁', '⭐'], kawaii: ['💖', '💗', '🎀', '✨', '💕', '🌸'],
   or: ['🪙', '✨', '⭐', '🪙'], glace: ['❄', '💎', '✧', '❅'], rouge: ['🔥', '💥', '🔥'], violet: ['✨', '🔮', '⭐', '💫'],
-  nouvelan: ['🎆', '🥂', '✨', '🎇', '🍾', '⭐'],
+  nouvelan: ['🎆', '🥂', '✨', '🎇', '🍾', '⭐'], halloween: ['🎃', '🦇', '👻', '🕸', '🍬', '🎃'],
 };
-const FX_EMOJI = { vert: '🏆', rouge: '🔥', glace: '🧊', or: '👑', violet: '🔮', noel: '🎄', nouvelan: '🥂', kawaii: '💖' };
+const FX_EMOJI = { vert: '🏆', rouge: '🔥', glace: '🧊', or: '👑', violet: '🔮', noel: '🎄', nouvelan: '🥂', halloween: '🎃', kawaii: '💖' };
 const curTheme = () => state.settings.theme || 'vert';
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -105,7 +105,9 @@ const PR_SOUNDS = {
     for (let t = 0; t < 2.2; t += 0.16) jingle(t, t % 0.32 < 0.01 ? 0.1 : 0.06);
   },
   kawaii() { [N.C6, N.E6, N.G6].forEach((f, i) => pop(f / 2, i * 0.1)); tone(N.C7, 0.34, 0.5, { vol: 0.1 }); tone(2637, 0.42, 0.6, { vol: 0.08 }); tone(3136, 0.5, 0.7, { vol: 0.06 }); },
-};PR_SOUNDS.nouvelan = PR_SOUNDS.or;
+};
+PR_SOUNDS.nouvelan = PR_SOUNDS.or;
+PR_SOUNDS.halloween = () => { [784, 740, 698, 659, 622].forEach((f, i) => tone(f, i * 0.13, 0.4, { type: 'triangle', vol: 0.12 })); tone(98, 0.6, 1.1, { type: 'sawtooth', vol: 0.05 }); };
 
 function prSound() { if (!fxSoundOn() || !actx) return; try { (PR_SOUNDS[curTheme()] || PR_SOUNDS.vert)(); } catch (e) { /* audio indisponible */ } }
 /** Fin de repos / objectif du chrono : 3 signaux, au timbre du thème. Renvoie false pour le bip par défaut. */

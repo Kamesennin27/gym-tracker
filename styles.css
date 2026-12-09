@@ -2812,3 +2812,11 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .snow.sparkle i.fk { background: none; box-shadow: none; color: #ffe08a; text-shadow: 0 0 8px rgba(245, 196, 81, .95); }
 :root[data-mode="light"] .snow.sparkle i { background: #c99a2a; box-shadow: none; }
 :root[data-mode="light"] .snow.sparkle i.fk { background: none; color: #c99a2a; text-shadow: none; }
+
+/* v0.85 — thème Halloween (octobre) : orange citrouille sur violet nuit, chauves-souris */
+:root[data-theme="halloween"] { --accent: #ff7a1a; --accent-rgb: 255, 122, 26; --accent-2: #f2600c; --accent-3: #8a3306; --accent-4: #3b1657; --accent-5: #1a0a26; --accent-ink: #1f0a00; --img-hue: hue-rotate(-115deg) saturate(1.4); --bg: #0c0612; --card: rgba(26, 12, 36, .88); --card2: rgba(40, 20, 54, .92); }
+:root[data-mode="light"][data-theme="halloween"] { --accent: #c2510a; --accent-rgb: 194, 81, 10; --accent-2: #a8440a; --bg: #f7f1ea; --card: #fffaf5; --card2: #f3e7dc; }
+.snow.bats i { background: #ff7a1a; box-shadow: 0 0 8px rgba(255, 122, 26, .85); }
+.snow.bats i.fk { background: none; box-shadow: none; text-shadow: 0 0 6px rgba(255, 122, 26, .7); }
+:root[data-mode="light"] .snow.bats i { background: #e0701c; }
+:root[data-mode="light"] .snow.bats i.fk { background: none; }

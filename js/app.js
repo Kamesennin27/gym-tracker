@@ -1593,7 +1593,7 @@ function viewPoids() {
 }
 
 /* ---------- Réglages ---------- */
-const themeLink = () => `${location.origin}${location.pathname.replace(/[a-z]+\.html$/, '')}${state.settings.theme === 'nouvelan' ? 'or' : state.settings.theme || 'vert'}.html`;
+const themeLink = () => `${location.origin}${location.pathname.replace(/[a-z]+\.html$/, '')}${['nouvelan', 'halloween'].includes(state.settings.theme) ? 'or' : state.settings.theme || 'vert'}.html`;
 function viewReglages() {
   const st = state.settings;
   return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button><button class="btn ghost" data-action="tour-replay">Revoir la visite guidée</button>
@@ -1602,8 +1602,8 @@ function viewReglages() {
     <p class="muted" style="font-size:13px;margin:6px 0 0">Le thème clair se lit mieux dans les salles très éclairées. « Auto » suit le réglage de l'iPhone.</p>
     <span class="label">Couleur de l'app</span>
     <div class="themes">${THEMES.filter(x => themeInSeason(x[0]) || x[0] === (st.theme || 'vert')).map(([k, l, c, bg]) => `<button class="theme-sw${(st.theme || 'vert') === k ? ' on' : ''}" data-action="set-theme" data-t="${k}" style="--c:${c}${bg ? `;--bg-sw:${bg}` : ''}"><i></i>${l}</button>`).join('')}</div>
-    ${st.theme === 'noel' || st.theme === 'kawaii' || st.theme === 'nouvelan' ? `<div class="card" style="margin:8px 0 0"><div class="setting"><span>${st.theme === 'noel' ? 'Neige, guirlandes animées et traîneau' : st.theme === 'nouvelan' ? 'Paillettes dorées' : 'Cœurs, guirlandes animées et montgolfière'}</span><input type="checkbox" data-action="toggle-snow" ${st.snow !== false ? 'checked' : ''}></div></div>` : ''}
-    <div class="card" style="margin:8px 0 0"><div class="setting"><span>Sons de record du thème <small class="muted" style="display:block">${{ noel: 'cloches et grelots', kawaii: 'petits « pop » et étincelles', rouge: 'accord puissant', glace: 'carillon de cristal', or: 'pièces d\'or', nouvelan: 'pièces d\'or', violet: 'arpège magique' }[st.theme] || 'fanfare courte'}, avec ${{ noel: 'des flocons', kawaii: 'des cœurs', or: 'des pièces', nouvelan: 'des paillettes et feux d\'artifice', glace: 'des cristaux', rouge: 'des flammes', violet: 'des étoiles' }[st.theme] || 'des confettis'}</small></span><input type="checkbox" data-action="toggle-fxsound" ${st.fxSound !== false ? 'checked' : ''}></div>
+    ${st.theme === 'noel' || st.theme === 'kawaii' || st.theme === 'nouvelan' || st.theme === 'halloween' ? `<div class="card" style="margin:8px 0 0"><div class="setting"><span>${st.theme === 'noel' ? 'Neige, guirlandes animées et traîneau' : st.theme === 'nouvelan' ? 'Paillettes dorées' : st.theme === 'halloween' ? 'Chauves-souris et toiles d\'araignée' : 'Cœurs, guirlandes animées et montgolfière'}</span><input type="checkbox" data-action="toggle-snow" ${st.snow !== false ? 'checked' : ''}></div></div>` : ''}
+    <div class="card" style="margin:8px 0 0"><div class="setting"><span>Sons de record du thème <small class="muted" style="display:block">${{ noel: 'cloches et grelots', kawaii: 'petits « pop » et étincelles', rouge: 'accord puissant', glace: 'carillon de cristal', or: 'pièces d\'or', nouvelan: 'pièces d\'or', halloween: 'carillon hanté', violet: 'arpège magique' }[st.theme] || 'fanfare courte'}, avec ${{ noel: 'des flocons', kawaii: 'des cœurs', or: 'des pièces', nouvelan: 'des paillettes et feux d\'artifice', halloween: 'des citrouilles et chauves-souris', glace: 'des cristaux', rouge: 'des flammes', violet: 'des étoiles' }[st.theme] || 'des confettis'}</small></span><input type="checkbox" data-action="toggle-fxsound" ${st.fxSound !== false ? 'checked' : ''}></div>
       <button class="btn small" data-action="fx-preview" style="margin:6px 0 0;width:100%">▶ Essayer l'effet record</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">L'icône d'écran d'accueil ne change que si tu réinstalles l'app. <b style="color:var(--warn)">Attention : sur iPhone, supprimer l'app de l'écran d'accueil efface ses données.</b> Sauvegarde d'abord (cloud et fichier ci-dessous), puis restaure après. Les photos de progression ne sont pas incluses dans les sauvegardes.</p>
     ${true ? `<div class="card theme-link"><b>Lien pour l'icône ${esc((THEMES.find(x => x[0] === st.theme) || THEMES[0])[1].toLowerCase())}</b>
@@ -2019,7 +2019,6 @@ Object.assign(actions, {
   'set-theme'(d) {
     const s = state.settings;
     if (SEASON_THEMES.includes(d.t) && !SEASON_THEMES.includes(s.theme || 'vert')) s.themePrev = s.theme || 'vert';
-    delete s.seasonFrom; delete s.themeAuto;   // choix manuel : plus de bascule automatique
     state.settings.theme = d.t; save(); applyTheme(); haptic(); render(); },
   'sess-more'() { ui.sessShown = (ui.sessShown || 20) + 30; render(); },
   'ex-equip'(d) { setMeta(d.name, { equip: (meta(d.name).equip === d.e ? '' : d.e) }); render(); },

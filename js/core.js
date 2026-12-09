@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.84.0';
+const APP_VERSION = '0.85.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -177,7 +177,7 @@ let state = load();
 if (!state.profile.id) state.profile.id = uid();
 
 /* ---------- Thème de couleur ---------- */
-const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)'], ['nouvelan', 'Nouvel An', '#f5c451', 'linear-gradient(135deg, #10183a 50%, #f5c451 50%)'], ['kawaii', 'Kawaii', '#ff6fae', 'linear-gradient(135deg, #ffb3d4 50%, #ff4f9a 50%)']];
+const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)'], ['nouvelan', 'Nouvel An', '#f5c451', 'linear-gradient(135deg, #10183a 50%, #f5c451 50%)'], ['halloween', 'Halloween', '#ff7a1a', 'linear-gradient(135deg, #ff7a1a 50%, #2a0f3d 50%)'], ['kawaii', 'Kawaii', '#ff6fae', 'linear-gradient(135deg, #ffb3d4 50%, #ff4f9a 50%)']];
 // page d'installation d'un thème (noel.html…) : thème choisi d'office sur une app neuve
 if (window.FORCE_THEME && (FRESH || !state.settings.theme)) { state.settings.theme = window.FORCE_THEME; save(); }
 /** Après une restauration : l'app installée depuis une page de thème garde ce thème. */
@@ -188,21 +188,32 @@ try {
   if (qt && THEMES.some(x => x[0] === qt)) { state.settings.theme = qt; save(); }
 } catch (e) { /* rien */ }
 /* ---------- Thèmes de saison ----------
-   Noël : du 15 novembre au 29 décembre. Nouvel An : du 30 décembre au 15 janvier.
-   Hors saison ils disparaissent du choix (le code reste). Qui était en Noël passe
-   en Nouvel An le 30 décembre à 0 h, puis retrouve Noël le 15 novembre suivant. */
+   Halloween : octobre. Noël : 15 novembre → 29 décembre. Nouvel An : 30 décembre → 15 janvier.
+   Hors saison ils disparaissent du choix (le code reste) ; en démo ils sont toujours proposés.
+   Au début de chaque saison, l'app passe d'office sur le thème de saison (quel que soit le thème
+   actuel) ; à la fin, elle enchaîne sur la saison suivante ou rend la couleur d'avant. */
 const mdNow = () => { const d = new Date(); return (d.getMonth() + 1) * 100 + d.getDate(); };
-const noelSeason = () => { const x = mdNow(); return x >= 1115 && x <= 1229; };
-const nyeSeason = () => { const x = mdNow(); return x >= 1230 || x <= 115; };
-const SEASON_THEMES = ['noel', 'nouvelan'];
-const themeInSeason = k => k === 'noel' ? noelSeason() : k === 'nouvelan' ? nyeSeason() : true;
+const SEASONS = [['halloween', 1001, 1031], ['noel', 1115, 1229], ['nouvelan', 1230, 115]];
+const SEASON_THEMES = SEASONS.map(x => x[0]);
+const inRange = (a, b) => { const x = mdNow(); return a <= b ? x >= a && x <= b : x >= a || x <= b; };
+const seasonOn = k => { const S = SEASONS.find(x => x[0] === k); return !S || inRange(S[1], S[2]); };
+const themeInSeason = k => DEMO || seasonOn(k);
+/** Saison en cours : { k, id } (id = thème + année de début, pour ne basculer qu'une fois par saison). */
+function curSeason() {
+  const S = SEASONS.find(x => inRange(x[1], x[2])); if (!S) return null;
+  const d = new Date(), y = S[1] > S[2] && d.getMonth() < 6 ? d.getFullYear() - 1 : d.getFullYear();
+  return { k: S[0], id: S[0] + '-' + y };
+}
 function seasonTheme() {
-  const s = state.settings, before = s.theme;
-  const back = () => s.themePrev && !SEASON_THEMES.includes(s.themePrev) ? s.themePrev : 'vert';
-  if (s.theme === 'noel' && !noelSeason()) { s.theme = nyeSeason() ? 'nouvelan' : back(); s.seasonFrom = 'noel'; s.themeAuto = s.theme; }
-  else if (s.theme === 'nouvelan' && !nyeSeason()) { s.theme = back(); if (s.seasonFrom) s.themeAuto = s.theme; }
-  else if (s.seasonFrom === 'noel' && noelSeason() && s.theme === s.themeAuto) { s.theme = 'noel'; delete s.seasonFrom; delete s.themeAuto; }
-  if (s.theme === before) return false;
+  if (DEMO) return false;
+  const s = state.settings, before = s.theme || 'vert', cur = curSeason(), seen = s.seasonSeen;
+  if (cur && s.seasonSeen !== cur.id) {   // une nouvelle saison commence : on bascule
+    if (!SEASON_THEMES.includes(before)) s.themePrev = before;
+    s.theme = cur.k; s.seasonSeen = cur.id;
+  } else if (!seasonOn(before)) {   // thème de saison terminé
+    s.theme = cur ? cur.k : (s.themePrev && !SEASON_THEMES.includes(s.themePrev) ? s.themePrev : 'vert');
+  }
+  if ((s.theme || 'vert') === before) { if (s.seasonSeen !== seen) save(); return false; }
   save(); return true;
 }
 seasonTheme();
@@ -213,12 +224,12 @@ function snow(kind) {
   if (el && el.dataset.kind !== kind) { el.remove(); el = null; }
   if (!kind || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (el) el.remove(); return; }
   if (el || !document.body) return;
-  const H = kind === 'hearts', G = kind === 'sparkle';
+  const H = kind === 'hearts', G = kind === 'sparkle', B = kind === 'bats';
   el = document.createElement('div');
-  el.className = H ? 'snow hearts' : G ? 'snow sparkle' : 'snow'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
+  el.className = H ? 'snow hearts' : G ? 'snow sparkle' : B ? 'snow sparkle bats' : 'snow'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < (H ? 16 : 36); i++) {
     const f = document.createElement('i'), s = H ? 8 + Math.random() * 9 : 2 + Math.random() * 4;
-    if (!H && i % 4 === 0) { f.className = 'fk'; f.textContent = (G ? '✦✧✶' : '❄❅❆')[i % 3]; f.style.fontSize = (10 + Math.random() * 10).toFixed(0) + 'px'; }
+    if (!H && i % 4 === 0) { f.className = 'fk'; f.textContent = [...(B ? '🦇🕸🦇' : G ? '✦✧✶' : '❄❅❆')][i % 3]; f.style.fontSize = (10 + Math.random() * 10).toFixed(0) + 'px'; }
     f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${((H ? 14 : 9) + Math.random() * 12).toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s`;
     el.appendChild(f);
   }
@@ -637,8 +648,8 @@ function applyTheme() {
   document.documentElement.dataset.mode = light ? 'light' : 'dark';
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = light ? '#f4f6f5' : '#050607';
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
-  snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : t[0] === 'nouvelan' ? 'sparkle' : null);
-  const ak = t[0] === 'nouvelan' ? 'or' : t[0];   // icônes / écrans de démarrage : ceux du thème Or
+  snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : t[0] === 'nouvelan' ? 'sparkle' : t[0] === 'halloween' ? 'bats' : null);
+  const ak = t[0] === 'nouvelan' || t[0] === 'halloween' ? 'or' : t[0];   // icônes / écrans de démarrage : ceux du thème Or
   xmasDeco(t[0] === 'noel' || t[0] === 'kawaii' ? t[0] : '');
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = ak === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${ak}.png`;
