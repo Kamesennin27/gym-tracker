@@ -221,7 +221,7 @@ function render() {
     render.key = key; render.tab = ui.tab;
   }
   try {
-  $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]() + (!state.active && typeof xmasScene === 'function' ? (state.settings.theme === 'noel' ? xmasScene() : state.settings.theme === 'kawaii' ? kawaiiScene() : '') : '');
+  $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]() + (!state.active && typeof xmasScene === 'function' ? (state.settings.theme === 'noel' ? xmasScene() : state.settings.theme === 'kawaii' ? kawaiiScene() : state.settings.theme === 'nouvelan' && typeof nyScene === 'function' ? nyScene() : '') : '');
   } catch (err) { console.error(err); crashScreen(err); }
   updateTimerUI();
   $('#timer-next').innerHTML = iconHTML(nextInfo());
@@ -400,7 +400,7 @@ function viewSeanceIdle() {
 
   if (!state.programs.length) {
     h += weekChips + `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
-    h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
+    h += (typeof nyCard === 'function' ? nyCard() : '') + streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
   } else {
     const lastS = state.sessions[state.sessions.length - 1];
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
@@ -413,11 +413,11 @@ function viewSeanceIdle() {
     const doneToday = state.sessions.some(s => isoOf(s.start) === td0);
     const restToday = pr && pr.get(td0) === 'rest';
     const resting = restToday && !doneToday;
-    h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
+    h += (typeof nyCard === 'function' ? nyCard() : '') + streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
     h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
     h += `<div class="home-hero hero art-card${resting ? ' rest' : ''}${doneToday ? ' done' : ''}" style="--sc:${sessColor(np.name)}">
         ${art(resting ? 'repos' : programArt(np))}
-        ${state.settings.theme === 'noel' ? xmasLights(7, 'xl-card') + xmasHang(HERO_ORNS) : state.settings.theme === 'kawaii' ? xmasLights(7, 'xl-card', KW_COLORS) + kwHang(KW_HERO_ORNS) : ''}
+        ${state.settings.theme === 'noel' ? xmasLights(7, 'xl-card') + xmasHang(HERO_ORNS) : state.settings.theme === 'kawaii' ? xmasLights(7, 'xl-card', KW_COLORS) + kwHang(KW_HERO_ORNS) : state.settings.theme === 'nouvelan' && typeof nyHang === 'function' ? nyBunting(6, 'nyb-card') + nyHang() : ''}
         <div class="hh-in">
           ${weekChips}
           <div class="hh-k">${doneToday ? '✅ Séance du jour faite · prochaine ' + nextDayLabel() : resting ? (planMode() === 'auto' ? 'Repos conseillé aujourd\'hui 😴' : 'Repos aujourd\'hui 😴') + ' · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
@@ -1602,7 +1602,7 @@ function viewReglages() {
     <p class="muted" style="font-size:13px;margin:6px 0 0">Le thème clair se lit mieux dans les salles très éclairées. « Auto » suit le réglage de l'iPhone.</p>
     <span class="label">Couleur de l'app</span>
     <div class="themes">${THEMES.filter(x => themeInSeason(x[0]) || x[0] === (st.theme || 'vert')).map(([k, l, c, bg]) => `<button class="theme-sw${(st.theme || 'vert') === k ? ' on' : ''}" data-action="set-theme" data-t="${k}" style="--c:${c}${bg ? `;--bg-sw:${bg}` : ''}"><i></i>${l}</button>`).join('')}</div>
-    ${st.theme === 'noel' || st.theme === 'kawaii' || st.theme === 'nouvelan' || st.theme === 'halloween' ? `<div class="card" style="margin:8px 0 0"><div class="setting"><span>${st.theme === 'noel' ? 'Neige, guirlandes animées et traîneau' : st.theme === 'nouvelan' ? 'Paillettes dorées' : st.theme === 'halloween' ? 'Chauves-souris et toiles d\'araignée' : 'Cœurs, guirlandes animées et montgolfière'}</span><input type="checkbox" data-action="toggle-snow" ${st.snow !== false ? 'checked' : ''}></div></div>` : ''}
+    ${st.theme === 'noel' || st.theme === 'kawaii' || st.theme === 'nouvelan' || st.theme === 'halloween' ? `<div class="card" style="margin:8px 0 0"><div class="setting"><span>${st.theme === 'noel' ? 'Neige, guirlandes animées et traîneau' : st.theme === 'nouvelan' ? 'Paillettes, feux d\'artifice et ballons' : st.theme === 'halloween' ? 'Chauves-souris et toiles d\'araignée' : 'Cœurs, guirlandes animées et montgolfière'}</span><input type="checkbox" data-action="toggle-snow" ${st.snow !== false ? 'checked' : ''}></div></div>` : ''}
     <div class="card" style="margin:8px 0 0"><div class="setting"><span>Sons de record du thème <small class="muted" style="display:block">${{ noel: 'cloches et grelots', kawaii: 'petits « pop » et étincelles', rouge: 'accord puissant', glace: 'carillon de cristal', or: 'pièces d\'or', nouvelan: 'pièces d\'or', halloween: 'carillon hanté', violet: 'arpège magique' }[st.theme] || 'fanfare courte'}, avec ${{ noel: 'des flocons', kawaii: 'des cœurs', or: 'des pièces', nouvelan: 'des paillettes et feux d\'artifice', halloween: 'des citrouilles et chauves-souris', glace: 'des cristaux', rouge: 'des flammes', violet: 'des étoiles' }[st.theme] || 'des confettis'}</small></span><input type="checkbox" data-action="toggle-fxsound" ${st.fxSound !== false ? 'checked' : ''}></div>
       <button class="btn small" data-action="fx-preview" style="margin:6px 0 0;width:100%">▶ Essayer l'effet record</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">L'icône d'écran d'accueil ne change que si tu réinstalles l'app. <b style="color:var(--warn)">Attention : sur iPhone, supprimer l'app de l'écran d'accueil efface ses données.</b> Sauvegarde d'abord (cloud et fichier ci-dessous), puis restaure après. Les photos de progression ne sont pas incluses dans les sauvegardes.</p>

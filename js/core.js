@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.85.0';
+const APP_VERSION = '0.86.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -229,8 +229,10 @@ function snow(kind) {
   el.className = H ? 'snow hearts' : G ? 'snow sparkle' : B ? 'snow sparkle bats' : 'snow'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < (H ? 16 : 36); i++) {
     const f = document.createElement('i'), s = H ? 8 + Math.random() * 9 : 2 + Math.random() * 4;
+    if (G && !B && i % 4 === 2) f.className = 'cf';
     if (!H && i % 4 === 0) { f.className = 'fk'; f.textContent = [...(B ? '🦇🕸🦇' : G ? '✦✧✶' : '❄❅❆')][i % 3]; f.style.fontSize = (10 + Math.random() * 10).toFixed(0) + 'px'; }
     f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${((H ? 14 : 9) + Math.random() * 12).toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s`;
+    if (f.className === 'cf') f.style.setProperty('--cc', ['#f5c451', '#e6e9f5', '#ffb3d9', '#9fd8ff', '#ffe08a'][i % 5]);
     el.appendChild(f);
   }
   document.body.appendChild(el);
@@ -651,6 +653,7 @@ function applyTheme() {
   snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : t[0] === 'nouvelan' ? 'sparkle' : t[0] === 'halloween' ? 'bats' : null);
   const ak = t[0] === 'nouvelan' || t[0] === 'halloween' ? 'or' : t[0];   // icônes / écrans de démarrage : ceux du thème Or
   xmasDeco(t[0] === 'noel' || t[0] === 'kawaii' ? t[0] : '');
+  if (typeof nyDeco === 'function') nyDeco();
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = ak === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${ak}.png`;
   // écrans de démarrage assortis (pris en compte par l'iPhone à l'ajout sur l'écran d'accueil)

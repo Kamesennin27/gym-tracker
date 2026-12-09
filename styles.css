@@ -2820,3 +2820,174 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .snow.bats i.fk { background: none; box-shadow: none; text-shadow: 0 0 6px rgba(255, 122, 26, .7); }
 :root[data-mode="light"] .snow.bats i { background: #e0701c; }
 :root[data-mode="light"] .snow.bats i.fk { background: none; }
+
+/* ==========================================================================
+   v0.86 — Thème Nouvel An : décor complet
+   ========================================================================== */
+:root[data-theme="nouvelan"] body { background: transparent; }
+/* ciel de minuit */
+.nysky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(120% 60% at 50% 0%, #1a2350 0%, #0b1230 42%, #070b1c 75%), #070b1c; }
+.nysky::after { content: ''; position: absolute; inset: auto 0 0 0; height: 45%; background: radial-gradient(90% 100% at 50% 100%, rgba(245, 196, 81, .1), transparent 70%); }
+.nysky canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .75; }
+.nysky b { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff6dc; box-shadow: 0 0 4px #ffe9b0; animation: skyTw ease-in-out infinite alternate; }
+.nysky u { position: absolute; width: var(--z); height: var(--z); margin: calc(var(--z) / -2); border-radius: 50%; text-decoration: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--c) 30%, transparent), transparent 68%); filter: blur(6px); animation: nyBokeh 14s ease-in-out infinite alternate; }
+@keyframes nyBokeh { from { transform: translate(0, 0) scale(.9); opacity: .35; } to { transform: translate(14px, -22px) scale(1.1); opacity: .8; } }
+.nysky .shoot { background: linear-gradient(90deg, #fff1c2, transparent); }
+:root[data-mode="light"] .nysky { background: linear-gradient(#fbf3df, #f6f3ea 55%, #f3ead2); }
+:root[data-mode="light"] .nysky b, :root[data-mode="light"] .nysky .shoot { display: none; }
+:root[data-mode="light"] .nysky u { opacity: .25; }
+:root[data-mode="light"] .nysky canvas { opacity: .45; }
+:root.xl-still .nysky b, :root.xl-still .nysky u { animation: none; } :root.xl-still .nysky .shoot { display: none; }
+
+/* fanions dorés */
+.nyb { position: absolute; left: 0; right: 0; height: 18px; pointer-events: none; z-index: 4; }
+.nyb svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.nyb path { fill: none; stroke: #d9a63a; stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.nyb i { position: absolute; width: 11px; height: 14px; margin-left: -5.5px; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0;
+  animation: nyFlag 2.8s var(--d) ease-in-out infinite alternate; }
+.nyb i.f0 { background: linear-gradient(115deg, #fff0b8, #f5c451 40%, #b8862b 70%, #ffe08a); }
+.nyb i.f1 { background: linear-gradient(115deg, #ffffff, #c9d2ea 45%, #8c97b3 70%, #eef1fa); }
+.nyb i.f2 { background: linear-gradient(115deg, #fff8dc, #ffe08a 50%, #d9a63a); }
+.nyb i.f3 { background: #10183a; box-shadow: inset 0 0 0 1px #f5c451; background-image: radial-gradient(circle at 50% 30%, #f5c451 1.2px, transparent 1.6px); }
+.nyb i.f4 { background: linear-gradient(115deg, #f7d27a, #c08a24 55%, #f5c451); }
+.nyb i.f5 { background: linear-gradient(115deg, #eef1fa, #aab4cc 60%, #fff); }
+.nyb b { position: absolute; top: 0; width: 8px; height: 8px; margin: -3px 0 0 -4px; background: #ffe08a;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 3px #ffd27a); animation: nyTwk 1.8s var(--d) ease-in-out infinite; }
+@keyframes nyFlag { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+@keyframes nyTwk { 50% { transform: scale(.55) rotate(45deg); opacity: .6; } }
+.nyb-top { bottom: -13px; }
+.home-hero > .nyb-card { position: absolute; top: 4px; z-index: 5; }
+:root[data-theme="nouvelan"] .home-hero .nyb-card ~ .hh-in { padding-top: 78px; }
+:root.xl-still .nyb i, :root.xl-still .nyb b { animation: none; }
+
+/* suspensions */
+.orns.ny .orn::before { background: linear-gradient(#f5c451, #a87a1c); }
+.ny-disco svg { filter: drop-shadow(0 0 10px rgba(255, 240, 200, .45)) drop-shadow(0 3px 4px rgba(0, 0, 0, .4)); }
+.ny-disco .df { animation: nyFacet 1.6s ease-in-out infinite alternate; }
+@keyframes nyFacet { 0% { opacity: .55; } 70% { opacity: 1; } 100% { opacity: .8; fill: #fffbe8; } }
+.ny-disco::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 120px; height: 60px; margin-left: -60px; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 246, 220, .5) 0 1.5px, transparent 2px) 0 0 / 18px 14px; -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent);
+  animation: nyDots 3s linear infinite; opacity: .7; }
+@keyframes nyDots { to { background-position: 18px 0; } }
+.bub { animation: nyBub 1.8s ease-in infinite; } .bub.b2 { animation-delay: -.6s; } .bub.b3 { animation-delay: -1.2s; }
+@keyframes nyBub { from { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-10px); opacity: 0; } }
+:root.xl-still :is(.ny-disco .df, .ny-disco::after, .bub) { animation: none; }
+
+/* carte du jour : velours bleu nuit et or */
+:root[data-theme="nouvelan"] .home-hero { background-color: var(--card);
+  background-image: radial-gradient(90% 60% at 100% 0%, rgba(245, 196, 81, .28), transparent 65%), radial-gradient(80% 60% at 0% 100%, rgba(120, 140, 230, .22), transparent 65%), radial-gradient(60% 40% at 50% 0%, rgba(255, 240, 200, .12), transparent 70%); }
+:root[data-theme="nouvelan"][data-mode="dark"] .hh-name { text-shadow: 0 0 22px rgba(255, 210, 120, .35), 0 2px 0 rgba(0, 0, 0, .3); }
+
+/* cartes : liseré doré */
+:root[data-theme="nouvelan"] { --card: rgba(14, 20, 46, .84); --card2: rgba(28, 36, 70, .9); }
+:root[data-mode="light"][data-theme="nouvelan"] { --card: rgba(255, 253, 247, .9); --card2: rgba(243, 237, 220, .94); }
+:where(:root[data-theme="nouvelan"]) .card { box-shadow: inset 0 1px 0 rgba(255, 224, 138, .22), 0 0 0 1px rgba(245, 196, 81, .14), 0 10px 26px -16px rgba(0, 0, 0, .7); }
+:where(:root[data-mode="light"][data-theme="nouvelan"]) .card { box-shadow: 0 0 0 1px rgba(200, 150, 40, .2), 0 10px 26px -16px rgba(150, 110, 20, .35); }
+
+/* barres du haut et du bas */
+:root[data-theme="nouvelan"][data-mode="dark"] .topbar { background: linear-gradient(100deg, rgba(16, 24, 58, .92), rgba(8, 12, 30, .92) 50%, rgba(60, 44, 10, .9)); }
+:root[data-theme="nouvelan"][data-mode="dark"] .tabbar { background: linear-gradient(100deg, rgba(40, 30, 8, .95), rgba(8, 10, 24, .95) 50%, rgba(16, 24, 58, .95)); }
+:root[data-theme="nouvelan"][data-mode="light"] .topbar { background: linear-gradient(100deg, rgba(255, 248, 228, .94), rgba(255, 253, 247, .94) 50%, rgba(240, 236, 250, .94)); }
+:root[data-theme="nouvelan"] .tabbar::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #f5c451 20%, #fff1c2 50%, #f5c451 80%, transparent); opacity: .7; }
+:root[data-theme="nouvelan"] .top-logo { filter: drop-shadow(0 0 6px rgba(245, 196, 81, .5)); }
+
+/* titres, étiquettes */
+:root[data-theme="nouvelan"] #title { background: linear-gradient(100deg, #fff1c2, #f5c451 35%, #fff8e0 50%, #d9a63a 65%, #ffe08a); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+:root[data-theme="nouvelan"]:not(.xl-still) #title { animation: nyFoilMove 5s ease-in-out infinite alternate; }
+@keyframes nyFoilMove { from { background-position: 0 0; } to { background-position: 100% 0; } }
+:root[data-theme="nouvelan"][data-mode="light"] #title { background-image: linear-gradient(100deg, #8a6514, #c08a24 40%, #6b4c0f 60%, #b8862b); }
+:root[data-theme="nouvelan"] #title::after { content: ''; display: inline-block; width: 22px; height: 26px; margin-left: 8px; vertical-align: -3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 26'%3E%3Cpath d='M2 2h7l-1 9a2.5 2.5 0 0 1-5 0z' fill='%23f5c451' stroke='%23fff3c4' stroke-width='.8'/%3E%3Cpath d='M13 2h7l-1 9a2.5 2.5 0 0 1-5 0z' fill='%23f5c451' stroke='%23fff3c4' stroke-width='.8'/%3E%3Cpath d='M5.5 13.5v9M3 23h5M16.5 13.5v9M14 23h5' stroke='%23e6e9f5' stroke-width='1.2' stroke-linecap='round'/%3E%3Cpath d='M11 0l.7 1.8 1.8.7-1.8.7L11 5l-.7-1.8L8.5 2.5l1.8-.7z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 4px rgba(245, 196, 81, .6)); }
+:root[data-theme="nouvelan"]:not(.xl-still) #title::after { animation: nyClink 2.6s ease-in-out infinite; }
+@keyframes nyClink { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-8deg); } 86% { transform: rotate(6deg); } }
+:root[data-theme="nouvelan"][data-mode="dark"] .label { color: #f3d27a; text-shadow: 0 0 10px rgba(255, 190, 70, .3); }
+:root[data-theme="nouvelan"][data-mode="light"] .label { color: #8a6514; }
+:root[data-theme="nouvelan"] .label::before { width: 11px; height: 11px; border-radius: 0; box-shadow: none; vertical-align: -1px; background: #f5c451;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); filter: none; }
+:root[data-theme="nouvelan"] .label:nth-of-type(2n)::before { background: #e6e9f5; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
+:root[data-theme="nouvelan"][data-mode="light"] .label:nth-of-type(2n)::before { background: #8c97b3; }
+
+/* onglet actif : étoile dorée qui scintille */
+:root[data-theme="nouvelan"] .tabbar button.active::after { content: ''; position: absolute; top: -7px; left: 50%; width: 13px; height: 13px; transform: translateX(-50%); background: #ffe08a;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); filter: drop-shadow(0 0 5px rgba(255, 210, 63, .8)); animation: nyStarT 2.2s ease-in-out infinite; }
+@keyframes nyStarT { 50% { transform: translateX(-50%) rotate(45deg) scale(1.2); } }
+
+/* bouton principal : feuille d'or avec reflet qui passe */
+:root[data-theme="nouvelan"] .btn.primary { background: linear-gradient(135deg, #ffe08a, #f5c451 45%, #d9a63a); color: #1d1400; }
+:root[data-theme="nouvelan"] .btn.primary.big { position: relative; overflow: hidden; background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%), linear-gradient(135deg, #ffe08a, #f5c451 45%, #d9a63a); background-size: 250% 100%, 100% 100%; background-repeat: no-repeat; }
+:root[data-theme="nouvelan"]:not(.xl-still) .btn.primary.big { animation: nyShine 3.2s ease-in-out infinite; }
+@keyframes nyShine { 0% { background-position: 130% 0, 0 0; } 55%, 100% { background-position: -30% 0, 0 0; } }
+:root[data-theme="nouvelan"][data-mode="light"] .btn.primary { background: linear-gradient(135deg, #d9a63a, #a87a12 60%, #8a6514); color: #fff; }
+:root[data-theme="nouvelan"][data-mode="light"] .btn.primary.big { background-image: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .4) 50%, transparent 65%), linear-gradient(135deg, #d9a63a, #a87a12 60%, #8a6514); }
+
+/* semaine : jours faits en pièces d'or */
+:root[data-theme="nouvelan"] .ws.done { background: radial-gradient(circle at 35% 30%, #fff3c4, #f5c451 45%, #b8862b); box-shadow: inset 0 0 0 1.5px #ffe08a, 0 0 8px rgba(245, 196, 81, .5); }
+:root[data-theme="nouvelan"] .ws.done :is(.ws-n, .ws-t) { color: #2a1d00; }
+
+/* confettis en lanières */
+.snow.sparkle i.cf { border-radius: 1px; width: 3px !important; height: 9px !important; background: var(--cc, #f5c451); box-shadow: none; opacity: .75 !important;
+  animation-name: snowFall, snowSway, cfSpin; }
+@keyframes cfSpin { to { rotate: 1turn; } }
+
+/* ballons chiffres de l'année */
+.nyball { position: fixed; left: var(--x, 20vw); bottom: 0; z-index: 35; padding: 0; border: 0; background: none; visibility: hidden; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.nyball.fly { visibility: visible; animation: nyRise 20s linear forwards; }
+.nyball.far { z-index: 1; opacity: .55; scale: .7; }
+.nyball .nyb-in { animation: nySwayB 3.4s ease-in-out infinite alternate; transform-origin: 50% 100%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+.nyball svg { display: block; }
+.nyball.pop .nyb-in { animation: nyPop .45s ease-out forwards; }
+@keyframes nyRise { from { transform: translate(0, 110%); } to { transform: translate(18vw, calc(-100vh - 120%)); } }
+@keyframes nySwayB { from { transform: rotate(-4deg); } to { transform: rotate(4deg); } }
+@keyframes nyPop { 40% { transform: scale(1.15); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+
+/* ville illuminée */
+.xscene.nys { margin-top: 6px; }
+.ny-win { fill: #ffd27a; animation: nyWin 6s ease-in-out infinite alternate; }
+@keyframes nyWin { 0%, 60% { fill: #ffd27a; opacity: .95; } 80% { fill: #fff1c2; opacity: 1; } 100% { fill: #c9a24a; opacity: .55; } }
+.ny-blink { animation: nyBlink 1.4s steps(1) infinite; } @keyframes nyBlink { 50% { opacity: .15; } }
+.ny-face { filter: drop-shadow(0 0 6px rgba(255, 230, 160, .9)); }
+.ny-top { filter: drop-shadow(0 0 4px #ffd27a); animation: nyTwk 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ny-burst { opacity: 0; animation: nyBurst 5.6s ease-out infinite; }
+.ny-burst path { stroke: var(--c); stroke-width: 1.6; stroke-linecap: round; }
+.ny-burst circle { fill: var(--c); }
+.ny-burst .nbi { transform-box: fill-box; transform-origin: center; animation: inherit; animation-name: nyBurstS; }
+@keyframes nyBurst { 0%, 4% { opacity: 0; } 8% { opacity: 1; } 30% { opacity: .9; } 45%, 100% { opacity: 0; } }
+@keyframes nyBurstS { 0%, 4% { transform: scale(.1); } 30% { transform: scale(1) translateY(3px); } 45%, 100% { transform: scale(1.1) translateY(8px); } }
+.ny-ref { animation: nyRef 2.4s ease-in-out infinite alternate; opacity: .5; } @keyframes nyRef { to { opacity: .1; transform: scaleX(1.6); } }
+.ny-ref { transform-box: fill-box; transform-origin: center; }
+.ny-toast g { transform-box: view-box; }
+.ny-tchin { transform-box: fill-box; transform-origin: center; animation: nyTchin 2.6s ease-in-out infinite; filter: drop-shadow(0 0 4px #fff1c2); }
+@keyframes nyTchin { 0%, 70% { opacity: 0; transform: scale(.3); } 80% { opacity: 1; transform: scale(1.2) rotate(20deg); } 95%, 100% { opacity: 0; transform: scale(.6); } }
+:root.xl-still .xscene.nys * { animation: none !important; }
+:root.xl-still .ny-burst { opacity: .8; }
+:root.xl-still .ny-tchin { opacity: 0; }
+
+/* carte compte à rebours / bonne année */
+.ny-card { position: relative; overflow: hidden; text-align: center; padding: 16px 14px 14px;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(245, 196, 81, .22), transparent 60%), linear-gradient(160deg, #141d47, #0b1230 60%, #1d1608); border: 1px solid rgba(245, 196, 81, .35); }
+.ny-card::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .6;
+  background: radial-gradient(circle, #ffe08a 0 1px, transparent 1.5px) 0 0 / 23px 19px, radial-gradient(circle, #fff 0 .8px, transparent 1.3px) 11px 9px / 31px 27px; -webkit-mask: linear-gradient(#000, transparent 70%); mask: linear-gradient(#000, transparent 70%); }
+.nyc-k { position: relative; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #f3d27a; }
+.nyc-t { position: relative; display: flex; justify-content: center; gap: 8px; margin: 10px 0 6px; }
+.nyc-u { display: grid; gap: 4px; justify-items: center; }
+.nyc-u b { display: block; min-width: 54px; padding: 8px 4px; border-radius: 10px; font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; color: #2a1d00;
+  background: linear-gradient(#fff3c4, #f5c451 48%, #d9a63a 52%, #f5c451); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .15), 0 4px 14px -4px rgba(245, 196, 81, .55); }
+.nyc-u b.tick { animation: nyTick .35s ease-out; }
+@keyframes nyTick { from { transform: rotateX(70deg); filter: brightness(1.3); } to { transform: none; } }
+.nyc-u small { font-size: 11px; color: #c9d2ea; }
+.ny-card p { position: relative; margin: 6px 0 10px; color: #e6e9f5; font-size: 14px; }
+.ny-card .btn { position: relative; margin: 0 auto; width: auto; padding: 8px 16px; background: rgba(245, 196, 81, .14); border: 1px solid rgba(245, 196, 81, .5); color: #ffe08a; }
+.ny-card.final .nyc-u b { animation: nyFinal .5s ease-in-out infinite alternate; }
+@keyframes nyFinal { to { transform: scale(1.08); box-shadow: 0 0 22px rgba(255, 220, 120, .9); } }
+.ny-card.hello .nyc-y { position: relative; font-size: 62px; font-weight: 900; line-height: 1; margin: 6px 0 2px; letter-spacing: .02em;
+  background: linear-gradient(100deg, #fff1c2, #f5c451 35%, #fff8e0 50%, #d9a63a 65%, #ffe08a); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 10px rgba(245, 196, 81, .45)); animation: nyFoilMove 4s ease-in-out infinite alternate; }
+:root[data-mode="light"] .ny-card { background: radial-gradient(120% 90% at 50% 0%, rgba(245, 196, 81, .35), transparent 60%), linear-gradient(160deg, #1b2556, #10183a 60%, #2a200a); }
+:root.xl-still .ny-card :is(.nyc-y, b) { animation: none; }
+@media (prefers-reduced-motion: reduce) { .nyb i, .nyb b, .nysky u, .nysky b, .nyball, .ny-burst, .ny-card *, .xscene.nys * { animation: none !important; } }
+:root[data-theme="nouvelan"] :is(.hh-k, .hero-k) { color: #f3d27a; }
+:root[data-theme="nouvelan"][data-mode="light"] :is(.hh-k, .hero-k) { color: #8a6514; }
