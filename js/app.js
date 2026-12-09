@@ -870,24 +870,33 @@ function levelsCard() {
       ${note ? `<div class="lvl-note">${esc(note)}</div>` : ''}
     </button>`;
   };
-  const main = lifts.filter(x => !x.S.st.iso).slice(0, 6), rest = lifts.filter(x => !main.includes(x));
+  const lv = x => strengthLevel(x.S.key, x.e1 * x.S.factor, bw, sex).idx;
+  const main = lifts.filter(x => !x.S.st.iso).sort((a, b) => lv(b) - lv(a)).slice(0, 3), rest = lifts.filter(x => !main.includes(x));
   return head + `<div class="card">
     <div class="seg" style="margin-bottom:10px"><button class="${sex === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Standards hommes</button><button class="${sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Standards femmes</button></div>
     ${main.map(row).join('')}
     ${rest.length ? (ui.lvlAll ? rest.map(row).join('') + `<button class="link" data-action="lvl-all" style="margin-top:8px">Masquer ▴</button>`
-      : `<button class="btn small ghost" data-action="lvl-all" style="margin:8px 0 0;width:100%">Voir les ${plural(rest.length, 'autre')} exercices (isolation, machines…) ▾</button>`) : ''}
-    <p class="muted" style="font-size:12px;margin:8px 0 0">1RM estimé ÷ poids de corps. Squat, couché, soulevé, militaire, rowing : repères classiques. Isolation, poulies et machines : repères approximatifs (les machines varient d'une salle à l'autre).</p>
+      : `<button class="btn small ghost" data-action="lvl-all" style="margin:8px 0 0;width:100%">Voir les ${plural(rest.length, 'autre')} exercices ▾</button>`) : ''}
+    <p class="muted" style="font-size:12px;margin:8px 0 0">Tes 3 meilleurs niveaux en premier. Max estimé ÷ poids de corps. Squat, couché, soulevé, militaire, rowing : repères classiques. Isolation, poulies et machines : repères approximatifs (les machines varient d'une salle à l'autre).</p>
   </div>`;
 }
 
 function viewBadges() {
   checkBadges(true);
-  const B = state.badges || {}, n = BADGES.filter(b => B[b[0]]).length;
-  return `<div class="card badge-sum art-card">${art('cercle', 'soft')}<div class="big-num">${n}<span class="muted" style="font-size:20px"> / ${BADGES.length}</span></div><div class="muted">badges débloqués</div>
-      <div class="progress" style="margin:10px 0 0"><div style="width:${100 * n / BADGES.length}%"></div></div></div>
-    <div class="badges">${BADGES.map(([id, ic, name, desc]) => `<div class="badge${B[id] ? ' on' : ''}">
+  const B = state.badges || {}, n = BADGES.filter(b => B[b[0]]).length, now = Date.now();
+  const last = BADGES.filter(b => B[b[0]]).sort((a, b) => B[b[0]] - B[a[0]])[0];
+  const next = BADGES.find(b => !B[b[0]]);
+  const pct = n / BADGES.length, r = 44, c = 2 * Math.PI * r;
+  return `<div class="bdg-hero">
+      <svg class="bdg-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="${r}" /><circle cx="50" cy="50" r="${r}" class="on" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" /></svg>
+      <div class="bdg-c"><b>${n}</b><small>/ ${BADGES.length}</small></div>
+      <div class="bdg-txt"><small>Badges débloqués</small>
+        ${last ? `<span class="bdg-last">Dernier : <b>${last[1]} ${last[2]}</b> · ${fmtDate(B[last[0]], { day: 'numeric', month: 'short' })}</span>` : ''}
+        ${next ? `<span class="bdg-next">🎯 Prochain : <b>${next[2]}</b><br><small>${next[3]}</small></span>` : '<span class="bdg-next">🏆 Collection complète !</span>'}</div>
+    </div>
+    <div class="badges">${BADGES.map(([id, ic, name, desc]) => `<div class="badge${B[id] ? ' on' : ''}${B[id] && now - B[id] < 7 * 864e5 ? ' new' : ''}${next && next[0] === id ? ' next' : ''}">
       <span class="b-ic">${B[id] ? ic : '🔒'}</span><b>${name}</b><small>${desc}</small>
-      ${B[id] ? `<small class="b-date">${fmtDate(B[id], { day: 'numeric', month: 'short', year: '2-digit' })}</small>` : ''}</div>`).join('')}</div>`;
+      ${B[id] ? `<small class="b-date">${fmtDate(B[id], { day: 'numeric', month: 'short', year: '2-digit' })}</small>` : next && next[0] === id ? '<small class="b-date nx">à viser</small>' : ''}</div>`).join('')}</div>`;
 }
 
 const PERIODS = [['1m', '1M', 31], ['3m', '3M', 92], ['6m', '6M', 183], ['1a', '1A', 366], ['all', 'Tout', 1e6]];
@@ -973,7 +982,6 @@ function viewOverview() {
       <span class="wg-bar small"><span style="width:${(wgi.pct * 100).toFixed(0)}%"></span></span>
       <span class="muted" style="font-size:13px">${wgi.reached ? 'Objectif atteint 🎉' : `${fmt1(Math.abs(wgi.remaining))} kg restants${wgi.tr ? ` · ${wgi.tr.perWeek > 0 ? '+' : '−'}${fmt(Math.abs(Math.round(wgi.tr.perWeek * 100) / 100))} kg/sem` : ''}`}</span></button>`;
   h += levelsCard();
-  h += `<span class="label">Régularité</span><div class="card">${heatmap()}</div>`;
   const wy = new Date().getFullYear();
   if (state.sessions.some(s => new Date(s.start).getFullYear() === wy)) h += `<button class="btn wr-open-btn" data-action="wrapped-open" data-y="${wy}">${ic('sparkles')} Mon bilan ${wy}</button>`;
 
@@ -1022,7 +1030,7 @@ function viewOverview() {
 function sessionCard(s, compact) {
   const vol = sessionVolume(s), nPR = sessionPRs(s);
   const open = compact || ui.openSession === s.id;
-  return `<div class="card" id="s-${s.id}">
+  return `<div class="card sess-c${compact ? '' : ' tinted'}" id="s-${s.id}" style="--sc:${sessColor(s.name)}">
     <button class="hist-head" ${compact ? '' : `data-action="toggle-hist" data-id="${s.id}"`}>
       <div><b>${esc(s.name)}</b>${nPR ? ` <span class="pill">🏆 ${nPR}</span>` : ''}<div class="muted">${fmtDate(s.start)} · ${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')}${vol ? ` · ${fmtK(vol)}` : ''}</div>${typeof sessReactsHtml === 'function' ? sessReactsHtml(s) : ''}</div>
       ${compact ? '' : `<span class="muted">${open ? '▴' : '▾'}</span>`}
@@ -1102,16 +1110,30 @@ function weekStrip() {
   }).join('')}</div>`;
 }
 
+/** Couleur stable pour un nom de séance (Push, Jambes…). */
+const sessColor = n => { let x = 0; for (const c of String(n || '')) x = (x * 31 + c.charCodeAt(0)) >>> 0; return COLORS[x % COLORS.length]; };
 function viewSeances() {
   if (!state.sessions.length) return calendar() + `<div class="card empty"><p>Aucune séance enregistrée pour l'instant.</p></div>`;
-  const t = today();
+  const t = today(), in30 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 30);
   const n7 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 7).length;
-  const n30 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 30).length;
-  return `<div class="stats">
-      <div class="stat"><div class="muted">7 derniers jours</div><div class="big-num">${n7}</div><div class="muted" style="font-size:14px">${n7 > 1 ? 'séances' : 'séance'}</div></div>
-      <div class="stat"><div class="muted">30 derniers jours</div><div class="big-num">${n30}</div><div class="muted" style="font-size:14px">${n30 > 1 ? 'séances' : 'séance'}</div></div>
-    </div><div class="card">${heatmap()}</div>` + calendar() + [...state.sessions].reverse().slice(0, ui.sessShown || 20).map(s => sessionCard(s, false)).join('')
-    + (state.sessions.length > (ui.sessShown || 20) ? `<button class="btn ghost" data-action="sess-more">Voir les séances plus anciennes (${state.sessions.length - (ui.sessShown || 20)} de plus)</button>` : '');
+  const durs = in30.filter(s => s.end > s.start).map(s => s.end - s.start);
+  const avgD = durs.length ? sum(durs) / durs.length : 0, wg = state.settings.weeklyGoal || 0;
+  const tile = (v, l, sub = '') => `<div class="ss-t"><b>${v}</b><small>${l}</small>${sub ? `<span>${sub}</span>` : ''}</div>`;
+  let h = `<div class="ss-tiles">
+      ${tile(n7, '7 derniers jours', wg ? `objectif ${wg}/sem ${n7 >= wg ? '✅' : ''}` : '')}
+      ${tile(in30.length, '30 derniers jours', `${fmt1(in30.length / 30 * 7)} / semaine`)}
+      ${tile(avgD ? fmtDur(avgD) : '–', 'durée moyenne', '30 j')}
+      ${tile(sum(in30.map(sessionPRs)), 'records', '30 j')}
+    </div>
+    <span class="label">Régularité</span><div class="card">${heatmap()}</div>` + calendar();
+  // séances groupées par mois
+  let month = '';
+  [...state.sessions].reverse().slice(0, ui.sessShown || 20).forEach(s => {
+    const m = fmtDate(s.start, { month: 'long', year: 'numeric' });
+    if (m !== month) { month = m; h += `<span class="label ss-month">${m}</span>`; }
+    h += sessionCard(s, false);
+  });
+  return h + (state.sessions.length > (ui.sessShown || 20) ? `<button class="btn ghost" data-action="sess-more">Voir les séances plus anciennes (${state.sessions.length - (ui.sessShown || 20)} de plus)</button>` : '');
 }
 
 function viewExList() {
@@ -1170,64 +1192,71 @@ function viewExDetail(name) {
   const next = prescribe(name, rr, sets);
   const k = keyEx(name);
 
-  let h = back + `<h2 class="detail-title">${esc(name)}</h2>
-    <div class="ex-sub" style="margin:-6px 0 10px">${muscleOf(name)} · ${isCompound(name) ? 'polyarticulaire' : 'isolation'}${plateauOf(name, H) ? ' · <span class="tag deload">plateau</span>' : ''}</div>
+  const pl = plateauOf(name, H), pc = v => (v != null ? `<span class="exh-p ${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '▲' : '▼'} ${fmtPct(v).replace(/^[+−-]/, '')}</span>` : '<span class="muted">–</span>');
+  const SK = hasW ? standardFor(name) : null, lvlK = SK ? strengthLevel(SK.key, tm * SK.factor, bodyweightNow(), state.profile.sex || 'H') : null;
+  let h = back + `<div class="exh">
+      <div class="exh-top"><h2>${esc(name)}</h2>
+        <div class="exh-tags"><span>${muscleOf(name)}</span><span>${isCompound(name) ? 'polyarticulaire' : 'isolation'}</span>${pl ? '<span class="pl">plateau</span>' : ''}${lvlK ? `<span class="lv" style="background:${LEVEL_COLORS[lvlK.idx]}">${lvlK.name}</span>` : ''}</div></div>
+      ${hasW ? `<div class="exh-main"><div><small>Max estimé sur 1 rép.</small><b class="exh-big">${fmt(round(tm, 0.5))}<i>kg</i></b></div>${pc(p30)}</div>
+      <div class="exh-stats">
+        <div><small>Record</small><b>${fmt(round(best.best, 0.5))} kg</b><span>${fmt(bestSet.w)}×${bestSet.r} · ${fmtDate(best.date, { day: 'numeric', month: 'numeric' })}</span></div>
+        <div><small>Charge max</small><b>${fmt(topSet.w)} kg</b><span>× ${topSet.r} reps</span></div>
+        <div><small>90 jours</small><b>${p90 != null ? fmtPct(p90) : '–'}</b><span>${plural(H.length, 'séance')}</span></div>
+      </div>` : `<div class="exh-main"><div><small>Reps max</small><b class="exh-big">${Math.max(...H.map(x => x.maxReps))}<i>reps</i></b></div><span class="muted">${plural(H.length, 'séance')}</span></div>`}
+    </div>
     ${note ? `<div class="note">📝 ${esc(note)}</div>` : ''}
-    <span class="label">Prochaine séance</span>${coachBox(next)}`;
+    ${nextBig(next)}`;
 
   if (hasW) {
-    h += goalsCard(name) || `<button class="btn small goal-add" data-action="goal-new" data-name="${esc(name)}">🎯 Me fixer un objectif daté sur cet exercice</button>`;
-    h += `<div class="stats stats3">
-      <div class="stat"><div class="muted">1RM actuel</div><div class="big-num">${fmt(round(tm, 0.5))}</div><div class="muted" style="font-size:13px">3 dernières séances</div></div>
-      <div class="stat"><div class="muted">Record 1RM</div><div class="big-num">${fmt(round(best.best, 0.5))}</div><div class="muted" style="font-size:13px">${fmt(bestSet.w)}×${bestSet.r} · ${fmtDate(best.date, { day: 'numeric', month: 'short' })}</div></div>
-      <div class="stat"><div class="muted">Charge max</div><div class="big-num">${fmt(topSet.w)}</div><div class="muted" style="font-size:13px">× ${topSet.r} reps</div></div>
-    </div>
-    <div class="card progline">
-      <span>30 j : ${p30 != null ? `<b class="${p30 >= 0 ? 'down' : 'up'}">${fmtPct(p30)}</b>` : '–'}</span>
-      <span>90 j : ${p90 != null ? `<b class="${p90 >= 0 ? 'down' : 'up'}">${fmtPct(p90)}</b>` : '–'}</span>
-      <span>${plural(H.length, 'séance')}</span>
-    </div>`;
     const F = liftForecast(name, H);
-    if (F) h += `<div class="card fc-inline"><span class="muted" style="font-size:13px">Au rythme actuel (${F.tr.perWeek >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(F.tr.perWeek * 10) / 10))} kg/sem)</span><div>${forecastLine(F)}</div></div>`;
-
     const from = today() - periodDays(), HP = H.filter(x => x.day > from);
     const series = [
-      { label: 'Moi · 1RM estimé', pts: HP.map(x => ({ x: x.day, y: x.best })), color: COLORS[0] },
+      { label: 'Moi · max estimé', pts: HP.map(x => ({ x: x.day, y: x.best })), color: COLORS[0] },
       { label: 'charge max', kind: 'dots', pts: HP.map(x => ({ x: x.day, y: x.top })), color: '#9aa3b2' },
     ];
     state.friends.forEach((f, i) => {
       const fh = pHist(f, k).filter(x => x[0] > from);
       if (fh.length) series.push({ label: `${f.emoji} ${f.name}`, pts: fh.map(x => ({ x: x[0], y: x[1] })), color: COLORS[(i + 1) % COLORS.length] });
     });
-    h += `<div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}<p class="muted" style="font-size:12px;margin:6px 0 0">Touche la courbe pour lire les valeurs.</p></div>`;
-    const SK = standardFor(name), lvlK = SK ? strengthLevel(SK.key, tm * SK.factor, bodyweightNow(), state.profile.sex || 'H') : null;
+    h += `<span class="label">Courbe</span><div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}
+      ${F ? `<div class="exh-fc"><span class="muted">Au rythme actuel (${F.tr.perWeek >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(F.tr.perWeek * 10) / 10))} kg/sem)</span><div>${forecastLine(F)}</div></div>` : ''}
+      <p class="muted" style="font-size:12px;margin:6px 0 0">Touche la courbe pour lire les valeurs.</p></div>`;
+    h += goalsCard(name) || `<button class="btn small goal-add" data-action="goal-new" data-name="${esc(name)}">🎯 Me fixer un objectif daté sur cet exercice</button>`;
     if (lvlK) h += `<div class="card lvl-inline"><span class="lvl-badge${lvlK.idx >= 7 ? ' myth' : ''}" style="background:${LEVEL_COLORS[lvlK.idx]}">${lvlK.name}</span> <span class="muted">${fmt(Math.round(lvlK.ratio * 100) / 100)}× ton poids${lvlK.next ? ` · ${lvlK.nextName} à ${fmt(round(lvlK.next / SK.factor, SK.factor > 1 || SK.st.side ? 1 : 2.5))} kg` : ''}${SK.approx ? ` · ≈ repère ${esc(SK.st.name)}` : ''}</span>
       ${equipOptions(name).length ? `<div class="equip"><span class="muted">Fait à :</span>${equipOptions(name).map(([k, l]) => `<button class="chip${(meta(name).equip || '') === k ? ' on' : ''}" data-action="ex-equip" data-name="${esc(name)}" data-e="${k}">${l}</button>`).join('')}</div>
       <div class="muted" style="font-size:12px;margin-top:4px">Repère utilisé : ${esc(SK.st.name)}</div>` : ''}</div>`;
 
-    // Tableau des charges
+    // Tableau des charges (replié)
     const repsList = [1, 3, 5, 6, 8, 10, 12, 15];
     const bestAt = n => { let b = 0; H.forEach(x => x.sets.forEach(s => { if ((s.r || 0) >= n) b = Math.max(b, s.w || 0); })); return b; };
-    h += `<span class="label">Tes charges pour chaque nombre de reps</span>
-      <div class="card rm-table">
+    h += `<details class="card rm-table fold"${ui.rmOpen ? ' open' : ''}><summary data-action="rm-toggle"><b>📋 Tes charges pour chaque nombre de reps</b></summary>
         <div class="rm-row rm-h"><span>Reps</span><span>Record réel</span><span>Max théorique</span><span>@ RPE ${fmt(g.rpe)}</span></div>
         ${repsList.map(n => {
           const inRange = rr && n >= rr.min && n <= rr.max;
           return `<div class="rm-row${inRange ? ' hl' : ''}"><span><b>${n}</b></span><span>${bestAt(n) ? fmt(bestAt(n)) : '–'}</span>
             <span>${fmt(floorTo(loadFor(tm, n), step))}</span><span><b>${fmt(floorTo(loadFor(tm, n + rir), step))}</b></span></div>`;
         }).join('')}
-        <p class="muted" style="font-size:13px;margin:8px 0 0">Calculé sur ton 1RM actuel (${fmt(round(tm, 0.5))} kg). En surbrillance : ta fourchette de travail. Colonne de droite : la charge à prendre pour finir à RPE ${fmt(g.rpe)}.</p>
-      </div>`;
+        <p class="muted" style="font-size:13px;margin:8px 0 0">Calculé sur ton max actuel (${fmt(round(tm, 0.5))} kg). En surbrillance : ta fourchette de travail. Colonne de droite : la charge à prendre pour finir à RPE ${fmt(g.rpe)}.</p>
+      </details>`;
   } else {
-    h += `<div class="stats"><div class="stat"><div class="muted">Reps max</div><div class="big-num">${Math.max(...H.map(x => x.maxReps))}</div></div>
-      <div class="stat"><div class="muted">Séances</div><div class="big-num">${H.length}</div></div></div>
-      <div class="card">${chart({ series: [{ label: 'reps max', pts: H.map(x => ({ x: x.day, y: x.maxReps })) }], aria: 'Progression', yFmt: v => fmt(Math.round(v)) })}</div>`;
+    h += `<span class="label">Courbe</span><div class="card">${chart({ series: [{ label: 'reps max', pts: H.map(x => ({ x: x.day, y: x.maxReps })) }], aria: 'Progression', yFmt: v => fmt(Math.round(v)) })}</div>`;
   }
 
-  h += `<span class="label">Historique</span>
-    <div class="card">${[...H].reverse().map(x => `<div class="list-row"><div>${fmtDate(x.date)}<div class="muted" style="font-size:14px">${setsStr(x.sets)}</div></div>
-      <div style="text-align:right;white-space:nowrap">${x.best ? `<b>${fmt(round(x.best, 0.5))}</b><div class="muted" style="font-size:12px">1RM est.</div>` : ''}</div></div>`).join('')}</div>`;
+  const HR = [...H].reverse(), shown = HR.slice(0, ui.exHistAll ? HR.length : 5), topBest = Math.max(...H.map(x => x.best || 0));
+  h += `<span class="label">Historique · ${plural(H.length, 'séance')}</span>
+    <div class="card exh-hist">${shown.map(x => `<div class="eh-row${x.best && x.best >= topBest ? ' rec' : ''}"><div class="eh-d"><b>${fmtDate(x.date, { day: 'numeric', month: 'short' })}</b><small>${fmtDate(x.date, { weekday: 'short' })}</small></div>
+      <div class="eh-sets">${x.sets.map(z => `<span>${z.w ? `${fmt(z.w)}×` : ''}${z.r != null ? z.r : ''}${z.rpe ? `<i>@${fmt(z.rpe)}</i>` : ''}</span>`).join('')}</div>
+      ${x.best ? `<b class="eh-b">${fmt(round(x.best, 0.5))}${x.best >= topBest ? ' 🏆' : ''}</b>` : ''}</div>`).join('')}
+      ${H.length > 5 ? `<button class="btn small ghost more-btn" data-action="exhist-all">${ui.exHistAll ? 'Voir moins' : `Voir les ${H.length} séances`}</button>` : ''}</div>`;
   return h;
+}
+/** « Prochaine séance » en grand. */
+function nextBig(P) {
+  if (!P) return '';
+  const [cls, lbl] = KIND_TAG[P.kind] || KIND_TAG.keep;
+  const main = P.unit === 'min' ? `${P.reps}<i>min</i>` : P.unit === 's' ? `${P.w ? `+${fmt(P.w)} kg · ` : ''}${fmtSec(P.reps)}` : P.w != null ? `${fmt(P.w)}<i>kg</i> × ${P.reps}` : `${P.reps}<i>reps</i>`;
+  return `<div class="nxt"><div class="nxt-h"><small>Prochaine séance</small><span class="tag ${cls}">${lbl}</span>${helpLink('coach')}</div>
+    <b class="nxt-v">🎯 ${main}</b><div class="nxt-why" data-action="coach-more">${esc(P.why)}</div></div>`;
 }
 
 /* ---------- Poids de corps ---------- */
@@ -1469,7 +1498,7 @@ function addActiveExercise(name) {
   render(); if (!ui.focus) scrollToEx(state.active.exercises.length - 1);
 }
 function openExercise(name) {
-  ui.tab = 'progres'; ui.progMode = 'exos'; ui.exDetail = name; ui.friend = null;
+  ui.tab = 'progres'; ui.progMode = 'exos'; ui.exDetail = name; ui.friend = null; ui.exHistAll = false;
   render(); window.scrollTo(0, 0);
 }
 
@@ -1798,6 +1827,8 @@ Object.assign(actions, {
   'lvl-all'() { ui.lvlAll = !ui.lvlAll; render(); },
   'prog-mode'(d) { ui.progMode = d.m; ui.exDetail = null; render(); },
   'ex-muscle'(d) { ui.exMuscle = d.m || null; haptic(); render(); exFilter(); },
+  'exhist-all'() { ui.exHistAll = !ui.exHistAll; render(); },
+  'rm-toggle'(d, el, e) { e.preventDefault(); ui.rmOpen = !ui.rmOpen; render(); },
   'wk-chart'(d) { ui.wkChart = d.c; haptic(); render(); },
   'stuck-all'() { ui.stuckAll = !ui.stuckAll; render(); },
   'set-period'(d) { ui.period = d.p; render(); },

@@ -165,7 +165,10 @@ function guideSections() {
         <li><b>En haut</b> : tes 30 derniers jours (séances, tonnes, records, séances de suite), l'évolution du volume par rapport au mois d'avant et ta meilleure progression.</li>
         <li><b>Mouvements clés</b> : tes exercices les plus fréquents en tuiles, avec ton max estimé sur 1 rép., l'évolution sur 30 jours et une mini-courbe. Touche une tuile pour la fiche complète.</li>
         <li><b>Records</b> : tes records des 30 derniers jours en cartes dorées à faire défiler.</li>
-        <li><b>Exercices</b> : cherche un exercice par son nom ou filtre par muscle.</li>
+        <li><b>Exercices</b> : cherche un exercice par son nom ou filtre par muscle. La fiche d'un exercice montre ton max en grand, la prochaine séance conseillée, la courbe, puis l'historique (5 dernières séances, record en doré). Le tableau des charges par nombre de reps est replié : touche-le pour l'ouvrir.</li>
+        <li><b>Prochains caps</b> : un anneau par exercice montre où tu en es vers le prochain palier rond, avec la date estimée.</li>
+        <li><b>Séances</b> : tes stats (7 et 30 jours, durée moyenne, records), la régularité, le calendrier et tes séances rangées par mois, avec une couleur par type de séance.</li>
+        <li><b>Badges</b> : l'anneau montre ta collection, ton dernier badge et le prochain à viser.</li>
         <li><b>Régularité</b> : calendrier des 6 derniers mois, une case par jour, plus c'est vert plus le volume est gros.</li>
         <li><b>Graphiques</b> : touche une courbe pour lire la valeur exacte, choisis la période (1M, 3M, 6M, 1A, Tout).</li>
         <li><b>Volume par semaine</b> (tonnes soulevées) et <b>séances par semaine</b> : la régularité est le premier moteur de progrès.</li>

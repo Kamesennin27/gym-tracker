@@ -61,13 +61,18 @@ function predictCard() {
   const rows = [...freq.values()].sort((a, b) => b.n - a.n).slice(0, 8)
     .map(x => liftForecast(x.name)).filter(Boolean).slice(0, 4);
   if (!rows.length) return '';
-  return `<span class="label">Prochains caps · au rythme actuel</span><div class="card forecast">${rows.map(F => `
-    <button class="fc-row" data-action="open-ex" data-name="${esc(F.name)}">
-      <div class="fc-top"><b>${esc(F.name)}</b><span class="fc-rate ${F.tr.perWeek >= 0.1 ? 'up' : ''}">${F.tr.perWeek >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(F.tr.perWeek * 10) / 10))} kg/sem</span></div>
-      <div class="fc-bar"><span style="width:${Math.min(100, 100 * F.tr.now / F.goalKg).toFixed(0)}%"></span><i>${fmt(round(F.tr.now, 0.5))}</i><i>${fmt(F.goalKg)}</i></div>
-      <div class="fc-txt">${forecastLine(F)}</div>
-    </button>`).join('')}
-    <p class="muted" style="font-size:12px;margin:8px 0 0">Projection de ton 1RM estimé sur les 4 derniers mois. Plus tu avances, plus les gains ralentissent : vois-le comme un cap, pas une promesse.</p></div>`;
+  const ring = (pct, cls) => { const r = 22, c = 2 * Math.PI * r; return `<svg class="fc-ring ${cls}" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="${r}" /><circle cx="26" cy="26" r="${r}" class="on" stroke-dasharray="${(c * pct).toFixed(1)} ${c.toFixed(1)}" /></svg>`; };
+  return `<span class="label">Prochains caps <span class="lbl-note">· au rythme actuel</span></span><div class="fc-grid">${rows.map(F => {
+    const pct = Math.max(0.03, Math.min(1, F.tr.now / F.goalKg)), stop = F.tr.perWeek < 0.1;
+    return `<button class="fc-c${stop ? ' stop' : ''}" data-action="open-ex" data-name="${esc(F.name)}">
+      <div class="fc-rw">${ring(pct, stop ? 'stop' : '')}<span class="fc-pc">${Math.round(pct * 100)}%</span></div>
+      <span class="fc-n">${esc(F.name)}</span>
+      <b class="fc-g">${fmt(round(F.tr.now, 0.5))} → ${fmt(F.goalKg)} kg</b>
+      <span class="fc-w">${stop ? '⏸ Rythme à l\'arrêt' : `📅 ${etaText(F.goalEta) || 'dans plus d\'un an'}`}</span>
+      <span class="fc-r ${stop ? '' : 'up'}">${F.tr.perWeek >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(F.tr.perWeek * 10) / 10))} kg/sem</span>
+    </button>`;
+  }).join('')}</div>
+    <p class="muted" style="font-size:12px;margin:-4px 2px 14px">Projection de ton max estimé sur les 4 derniers mois. Plus tu avances, plus les gains ralentissent : un cap, pas une promesse.</p>`;
 }
 
 /* ---------- Bilan de l'année ---------- */

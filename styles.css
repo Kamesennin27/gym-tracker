@@ -2125,3 +2125,95 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .ph-t { min-width: 0; }
 .ph-t b { font-size: 21px; white-space: nowrap; }
 :root[data-theme="kawaii"] .phero .bhero-in::after { display: none; }
+
+/* ===== Fiche exercice ===== */
+.exh { position: relative; border-radius: 22px; padding: 16px; margin: 4px 0 12px; overflow: hidden; background: radial-gradient(120% 90% at 100% 0%, rgba(var(--accent-rgb), .28), transparent 60%), linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid rgba(var(--accent-rgb), .25); box-shadow: 0 10px 28px rgba(0,0,0,.25); }
+.exh-top h2 { margin: 0; font-size: 24px; letter-spacing: -.02em; line-height: 1.15; }
+.exh-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+.exh-tags span { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: rgba(255,255,255,.07); color: var(--muted); }
+:root[data-mode="light"] .exh-tags span { background: rgba(0,0,0,.05); }
+.exh-tags .pl { background: rgba(251,146,60,.16); color: var(--warn); }
+.exh-tags .lv { color: #111; }
+.exh-main { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.exh-main small, .exh-stats small { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.exh-big { font-size: 52px; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.exh-big i { font-style: normal; font-size: 18px; color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+.exh-p { font-size: 14px; font-weight: 800; padding: 5px 10px; border-radius: 999px; margin-bottom: 6px; white-space: nowrap; }
+.exh-p.pos { background: rgba(var(--accent-rgb), .18); color: var(--accent); }
+.exh-p.neg { background: rgba(251,146,60,.18); color: var(--warn); }
+.exh-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 14px; }
+.exh-stats > div { padding: 9px 10px; border-radius: 14px; background: rgba(0,0,0,.18); min-width: 0; }
+:root[data-mode="light"] .exh-stats > div { background: rgba(255,255,255,.6); }
+.exh-stats b { display: block; font-size: 16px; white-space: nowrap; }
+.exh-stats span { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nxt { border-radius: 20px; padding: 14px 16px; margin-bottom: 12px; background: linear-gradient(135deg, rgba(var(--accent-rgb), .22), rgba(var(--accent-rgb), .06)); border: 1px solid rgba(var(--accent-rgb), .45); }
+.nxt-h { display: flex; align-items: center; gap: 8px; }
+.nxt-h small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); flex: 1; }
+.nxt-v { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 4px; }
+.nxt-v i { font-style: normal; font-size: 15px; color: var(--muted); margin: 0 3px; }
+.nxt-why { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.exh-fc { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+.exh-fc .muted { font-size: 12px; }
+.fold > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::after { content: "›"; font-size: 22px; color: var(--muted); transition: transform .2s; }
+.fold[open] > summary { margin-bottom: 10px; }
+.fold[open] > summary::after { transform: rotate(90deg); }
+.fold > summary .muted { font-size: 12px; margin-left: auto; }
+.exh-hist { padding: 6px 14px; }
+.eh-row { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.eh-row:last-of-type { border-bottom: 0; }
+.eh-d { display: flex; flex-direction: column; }
+.eh-d b { font-size: 14px; }
+.eh-d small { font-size: 11px; color: var(--muted); }
+.eh-sets { display: flex; flex-wrap: wrap; gap: 4px; }
+.eh-sets span { font-size: 12px; font-weight: 600; padding: 2px 7px; border-radius: 8px; background: var(--card2); font-variant-numeric: tabular-nums; }
+.eh-sets i { font-style: normal; color: var(--muted); font-weight: 500; margin-left: 2px; }
+.eh-b { font-size: 15px; white-space: nowrap; }
+.eh-row.rec .eh-b { color: #eab308; }
+:root[data-theme="kawaii"] .exh, :root[data-theme="kawaii"] .nxt { border-radius: 26px; }
+
+/* ===== Séances, caps, badges ===== */
+.ss-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+.ss-t { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(160deg, rgba(var(--accent-rgb), .12), var(--card) 60%); }
+.ss-t b { font-size: 30px; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
+.ss-t small { font-size: 13px; color: var(--muted); }
+.ss-t span { font-size: 11px; color: var(--accent); font-weight: 600; margin-top: 2px; }
+.ss-month { text-transform: capitalize; }
+.sess-c.tinted { border-left: 4px solid var(--sc); background: linear-gradient(90deg, color-mix(in srgb, var(--sc) 9%, var(--card)), var(--card) 55%); }
+
+.fc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.fc-c { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; border-radius: 18px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; text-align: left; min-width: 0; }
+.fc-c:active { transform: scale(.97); }
+.fc-rw { position: relative; width: 52px; height: 52px; margin-bottom: 6px; }
+.fc-ring { width: 52px; height: 52px; transform: rotate(-90deg); }
+.fc-ring circle { fill: none; stroke: var(--card2); stroke-width: 6; }
+.fc-ring circle.on { stroke: var(--accent); stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), .5)); }
+.fc-ring.stop circle.on { stroke: var(--warn); filter: none; }
+.fc-pc { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12px; font-weight: 800; }
+.fc-n { font-size: 13px; font-weight: 600; color: var(--muted); max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fc-g { font-size: 16px; white-space: nowrap; }
+.fc-w { font-size: 12px; color: var(--text); }
+.fc-c.stop .fc-w { color: var(--warn); }
+.fc-r { font-size: 11px; color: var(--muted); font-weight: 600; }
+.fc-r.up { color: var(--accent); }
+
+.bdg-hero { display: flex; align-items: center; gap: 14px; padding: 16px; margin: 4px 0 12px; border-radius: 22px; background: radial-gradient(100% 100% at 0% 0%, rgba(250,204,21,.2), transparent 60%), linear-gradient(160deg, var(--card2), var(--card)); border: 1px solid rgba(250,204,21,.3); position: relative; }
+.bdg-ring { width: 96px; height: 96px; flex: none; transform: rotate(-90deg); }
+.bdg-ring circle { fill: none; stroke: var(--card2); stroke-width: 9; }
+.bdg-ring circle.on { stroke: #facc15; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(250,204,21,.55)); }
+.bdg-c { position: absolute; left: 16px; width: 96px; height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.bdg-c b { font-size: 30px; font-weight: 800; line-height: 1; }
+.bdg-c small { font-size: 12px; color: var(--muted); }
+.bdg-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bdg-txt > small { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #eab308; }
+.bdg-last, .bdg-next { font-size: 13px; line-height: 1.35; }
+.bdg-next small { color: var(--muted); }
+.badge.new { box-shadow: 0 0 0 1px rgba(250,204,21,.6) inset, 0 0 14px rgba(250,204,21,.2); }
+.badge.next { opacity: 1; border: 1.5px dashed rgba(var(--accent-rgb), .6); }
+.b-date.nx { color: var(--accent); font-weight: 700; }
+:root[data-theme="kawaii"] .ss-t, :root[data-theme="kawaii"] .fc-c { border-radius: 22px; }
+.nxt { background: linear-gradient(135deg, rgba(var(--accent-rgb), .22), rgba(var(--accent-rgb), .06)), var(--card); }
+.card.sess-c.tinted { border-left: 0; box-shadow: inset 4px 0 0 var(--sc); }
+:root[data-theme="kawaii"] .card.sess-c.tinted { box-shadow: inset 5px 0 0 var(--sc), 0 4px 14px rgba(236,72,153,.08); }
+.nxt-h .tag { background: var(--card2); color: var(--text); opacity: 1; }
