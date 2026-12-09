@@ -401,6 +401,51 @@ function nyChip() {
   if (k === 'eve') { const h = 23 - new Date().getHours(); return `<span class="hh-chip ny">🥂 ${h ? `Plus que ${plural(h + 1, 'heure')} avant ${y + 1}` : `Dernière heure de ${y} !`}</span>`; }
   return `<span class="hh-chip ny">🥂 Réveillon ce soir</span>`;
 }
+/* Sons du feu d'artifice, synthétisés (aucun fichier) : sifflet de fusée, détonation, crépitements, grésillement des saules */
+function fwAudio(W) {
+  if (state.settings.fxSound === false || typeof unlockAudio !== 'function') return null;
+  unlockAudio(); if (!actx) return null;
+  const A = actx, master = A.createGain(), comp = A.createDynamicsCompressor();
+  master.gain.value = .9; master.connect(comp).connect(A.destination);
+  const len = A.sampleRate * 2, buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  let live = 0;
+  const out = x => { if (!A.createStereoPanner) return master; const p = A.createStereoPanner(); p.pan.value = Math.max(-.8, Math.min(.8, (x / W) * 1.6 - .8)); p.connect(master); return p; };
+  const noise = (t, dur, type, f0, f1, vol, dest, q = 1) => {
+    const src = A.createBufferSource(), f = A.createBiquadFilter(), g = A.createGain();
+    src.buffer = buf; src.loop = true; src.playbackRate.value = .8 + Math.random() * .4;
+    f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    src.connect(f).connect(g).connect(dest); src.start(t, Math.random() * 1.5); src.stop(t + dur + .05);
+  };
+  return {
+    launch(x, dur) {
+      if (A.state !== 'running' || live > 10) return; const t = A.currentTime, o = out(x);
+      noise(t, dur, 'bandpass', 500, 2600, .05, o, 2);   // souffle qui monte
+      if (Math.random() < .4) {                          // sifflet
+        const osc = A.createOscillator(), g = A.createGain(); osc.type = 'sine';
+        osc.frequency.setValueAtTime(900, t); osc.frequency.exponentialRampToValueAtTime(2400 + Math.random() * 800, t + dur);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.035, t + .1); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        osc.connect(g).connect(o); osc.start(t); osc.stop(t + dur + .05);
+      }
+    },
+    boom(x, ty, big) {
+      if (A.state !== 'running' || live > 10) return; live++; setTimeout(() => live--, 1500);
+      const t = A.currentTime + .03 + Math.random() * .05, o = out(x), v = Math.min(1, big);
+      noise(t, 1.6 * v, 'lowpass', 2200, 120, .9 * v, o);          // détonation
+      noise(t, .25, 'highpass', 3000, 1500, .25, o);               // claquement
+      const osc = A.createOscillator(), g = A.createGain();         // grondement grave
+      osc.frequency.setValueAtTime(90, t); osc.frequency.exponentialRampToValueAtTime(32, t + .9);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.7 * v, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 1);
+      osc.connect(g).connect(o); osc.start(t); osc.stop(t + 1.05);
+      if (ty === 'crackle' || ty === 'cross') { const n = ty === 'crackle' ? 34 : 14, d0 = ty === 'crackle' ? .5 : .9;   // crépitements
+        for (let i = 0; i < n; i++) noise(t + d0 + Math.random() * 1.3, .03 + Math.random() * .03, 'highpass', 2500 + Math.random() * 3000, 1800, .12 + Math.random() * .14, o); }
+      if (ty === 'willow' || ty === 'palm') noise(t + .3, 2.6, 'highpass', 6000, 3000, .05, o);   // grésillement de la pluie d'or
+    },
+    end() { try { master.gain.setTargetAtTime(.0001, A.currentTime, .4); setTimeout(() => master.disconnect(), 3000); } catch (e) { /* rien */ } },
+  };
+}
+
 function fireworks(ms = 9000, pal = null) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.fw')) return;
   const cv = document.createElement('canvas'); cv.className = 'fw'; cv.setAttribute('aria-hidden', 'true');
@@ -415,13 +460,17 @@ function fireworks(ms = 9000, pal = null) {
   const TYPES = ['peony', 'chrys', 'willow', 'ring', 'ring2', 'heart', 'palm', 'cross', 'crackle', 'star', 'peony', 'chrys'];
   const rockets = [], sparks = [], flashes = []; const MAX = 1400;
   let t0 = performance.now(), last = 0, raf, finale = false;
+  const snd = fwAudio(W);
   const launch = (x, type) => {
     const ty = type || pick(TYPES), hy = H * R(.14, .42);
-    rockets.push({ x: x ?? W * R(.12, .88), y: H + 4, px: 0, py: 0, vx: R(-.6, .6), vy: -Math.sqrt(2 * .09 * (H - hy)), ty, c: pick(COL), c2: pick(COL) });
+    const vy = Math.sqrt(2 * .09 * (H - hy)), rx = x ?? W * R(.12, .88);
+    rockets.push({ x: rx, y: H + 4, px: 0, py: 0, vx: R(-.6, .6), vy: -vy, ty, c: pick(COL), c2: pick(COL) });
+    if (snd) snd.launch(rx, Math.max(.4, vy / .09 / 60));
   };
   const spark = o => { if (sparks.length < MAX) sparks.push(Object.assign({ px: o.x, py: o.y, life: 1, fade: .012, drag: .985, grav: .045, size: 1.8, trail: false, strobe: false }, o)); };
   const burst = r => {
     const { x, y, ty, c, c2 } = r, big = R(.9, 1.25);
+    if (snd) snd.boom(x, ty, big);
     flashes.push({ x, y, c, a: .55 });
     const ring = (n, sp, col, extra = {}) => { const rot = R(0, 6.3); for (let i = 0; i < n; i++) { const a = rot + i / n * Math.PI * 2; spark(Object.assign({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: col }, extra)); } };
     if (ty === 'peony') { for (let i = 0; i < 90; i++) { const a = R(0, 6.3), sp = R(.4, 1) * 4.2 * big; spark({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: i % 4 ? c : c2, fade: R(.01, .016) }); } }
@@ -440,7 +489,7 @@ function fireworks(ms = 9000, pal = null) {
     // petites braises scintillantes autour de chaque bombe
     for (let i = 0; i < 14; i++) { const a = R(0, 6.3), sp = R(.3, 1.4); spark({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: '#fff', strobe: true, fade: .02, size: 1.1 }); }
   };
-  const end = () => { cancelAnimationFrame(raf); cv.classList.add('out'); setTimeout(() => cv.remove(), 600); };
+  const end = () => { cancelAnimationFrame(raf); if (snd) snd.end(); cv.classList.add('out'); setTimeout(() => cv.remove(), 600); };
   cv.addEventListener('click', end);
   (function frame(now) {
     const el = now - t0;
