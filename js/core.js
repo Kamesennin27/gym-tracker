@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.86.1';
+const APP_VERSION = '0.87.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -229,10 +229,11 @@ function snow(kind) {
   el.className = H ? 'snow hearts' : G ? 'snow sparkle' : B ? 'snow sparkle bats' : 'snow'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < (H ? 16 : 36); i++) {
     const f = document.createElement('i'), s = H ? 8 + Math.random() * 9 : 2 + Math.random() * 4;
-    if (G && !B && i % 4 === 2) f.className = 'cf';
+    if ((G && i % 4 === 2) || (B && (i % 4 === 1 || i % 4 === 2))) f.className = B ? 'lf' : 'cf';
     if (!H && i % 4 === 0) { f.className = 'fk'; f.textContent = [...(B ? '🦇🕸🦇' : G ? '✦✧✶' : '❄❅❆')][i % 3]; f.style.fontSize = (10 + Math.random() * 10).toFixed(0) + 'px'; }
     f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${((H ? 14 : 9) + Math.random() * 12).toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s`;
     if (f.className === 'cf') f.style.setProperty('--cc', ['#f5c451', '#e6e9f5', '#ffb3d9', '#9fd8ff', '#ffe08a'][i % 5]);
+    if (f.className === 'lf') f.style.setProperty('--cc', ['#ff7a1a', '#c2410c', '#e0a92e', '#9a3412', '#d97706'][i % 5]);
     el.appendChild(f);
   }
   document.body.appendChild(el);
@@ -349,7 +350,7 @@ function xmasScene() {
       <path d="M-8 19L${(roofW - 12) / 2} -6L${roofW - 4} 19Z" fill="#7a2e1c"/><path d="M-9 19L${(roofW - 12) / 2} -7L${roofW - 3} 19" stroke="#f4f8ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
       <rect x="${roofW - 30}" y="-1" width="7" height="12" fill="#5b2d18"/><rect x="${roofW - 31}" y="-3" width="9" height="3" rx="1" fill="#f4f8ff"/>
       ${icicles(-6, 21, roofW + 2)}${win(5, 25)}${win(roofW - 29, 25)}
-      <rect x="${(roofW - 12) / 2 - 5}" y="32" width="10" height="16" rx="5 5 0 0" fill="#3d1d0f"/><circle cx="${(roofW - 12) / 2}" cy="31" r="3.6" fill="none" stroke="#1f8f4a" stroke-width="2"/><circle cx="${(roofW - 12) / 2}" cy="34" r=".9" fill="#e63946"/>
+      <rect x="${(roofW - 12) / 2 - 5}" y="32" width="10" height="16" rx="4" fill="#3d1d0f"/><circle cx="${(roofW - 12) / 2}" cy="31" r="3.6" fill="none" stroke="#1f8f4a" stroke-width="2"/><circle cx="${(roofW - 12) / 2}" cy="34" r=".9" fill="#e63946"/>
       <circle class="xs-smoke" cx="${roofW - 26.5}" cy="-8" r="4"/><circle class="xs-smoke s2" cx="${roofW - 23}" cy="-14" r="5"/></g>`;
   const lamp = (x) => `<g transform="translate(${x} 128)"><circle class="xs-halo" cx="0" cy="2" r="14" fill="url(#vsHalo)"/><rect x="-1.2" y="4" width="2.4" height="36" fill="#2b2b33"/><path d="M-4 4h8l-1.5-7h-5z" fill="#2b2b33"/><rect x="-2.6" y="-2" width="5.2" height="5" fill="#ffd77a"/><path d="M-5-3h10" stroke="#f4f8ff" stroke-width="2.2" stroke-linecap="round"/></g>`;
   const fence = Array.from({ length: 9 }, (_, i) => `<rect x="${300 + i * 10}" y="150" width="3" height="14" fill="#8a5a33"/><rect x="${299.5 + i * 10}" y="148.5" width="4" height="2.4" rx="1.2" fill="#fff"/>`).join('') + '<path d="M298 154h92M298 160h92" stroke="#8a5a33" stroke-width="1.8"/>';
@@ -654,6 +655,7 @@ function applyTheme() {
   const ak = t[0] === 'nouvelan' || t[0] === 'halloween' ? 'or' : t[0];   // icônes / écrans de démarrage : ceux du thème Or
   xmasDeco(t[0] === 'noel' || t[0] === 'kawaii' ? t[0] : '');
   if (typeof nyDeco === 'function') nyDeco();
+  if (typeof hwDeco === 'function') hwDeco();
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = ak === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${ak}.png`;
   // écrans de démarrage assortis (pris en compte par l'iPhone à l'ajout sur l'écran d'accueil)
