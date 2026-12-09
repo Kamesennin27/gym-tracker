@@ -196,14 +196,15 @@ function guideSections() {
     ['corps', '🧍 Corps : poids, mensurations, photos', `
       <p><b>Poids</b></p>
       <ul>
+        <li>Le champ est pré-rempli avec ta dernière pesée : ajuste avec <b>−</b> / <b>+</b> (100 g par appui) puis « Enregistrer ». Touche la date pour noter un autre jour.</li>
         <li>Pèse-toi <b>le matin, à jeun, après les toilettes</b>, idéalement tous les jours ou presque.</li>
         <li>Regarde la <b>moyenne sur 7 jours</b>, pas la pesée du jour : l'eau et le sel font varier le poids de ±1 kg.</li>
         <li>Repères : prise de masse ≈ <b>+0,25 à 0,5 %</b> du poids par semaine ; sèche ≈ <b>−0,5 à 1 %</b>.</li>
       </ul>
       <p><b>Objectif de poids</b> : fixe un poids cible (et une date si tu veux). L'app affiche ta progression sur la moyenne 7 jours, ton rythme réel (tendance des 4 dernières semaines) comparé au rythme conseillé (prise ≈ +0,25 à 0,5 %/sem, sèche ≈ −0,5 à 1 %/sem), et la date d'arrivée estimée. Le graphique montre l'objectif (jaune) et la tendance (bleu).</p>
-      <p><b>Mensurations</b> : bras, épaules, poitrine, taille, hanches, cuisse, mollet, cou. Mesure toutes les 2 à 4 semaines, à froid, au même endroit. La taille qui reste stable pendant que les bras grossissent, c'est une prise de masse propre.</p>
+      <p><b>Mensurations</b> : bras, épaules, poitrine, taille, hanches, cuisse, mollet, cou. Touche « Prendre mes mensurations » en haut : une fiche s'ouvre (date modifiable, ta dernière valeur en gris), puis te montre ce qui a changé. Chaque mesure a sa tuile avec sa mini-courbe et l'écart depuis le début ; touche une tuile pour voir sa courbe. Mesure toutes les 2 à 4 semaines, à froid, au même endroit. La taille qui reste stable pendant que les bras grossissent, c'est une prise de masse propre.</p>
       <p><b>Composition corporelle</b> (Mensurations) : renseigne ta taille une fois, puis note ton tour de cou et ton tour de taille au nombril (et les hanches pour les femmes) avec une pesée proche. L'app estime ton <b>% de masse grasse</b> (méthode US Navy, ±3-4 %), ta <b>masse maigre</b> et ton <b>FFMI</b> (indice de muscle : ~18-20 moyen, 22-23 très musclé, ~25 limite naturelle chez les hommes), et le bilan de ta prise de masse (« +2 kg dont 1,6 kg de masse maigre »).</p>
-      <p><b>Photos</b> : face, profil, dos. Même lumière, même endroit, même heure. Touche 2 photos pour les comparer avec le curseur avant / après. Le miroir ment moins que la balance 😉</p>`],
+      <p><b>Photos</b> : touche la case Face, Profil ou Dos de la « Séance photo » pour la prendre (refaire une pose le même jour remplace l'ancienne). Même lumière, même endroit, même heure. Touche 2 photos pour les comparer avec le curseur avant / après. Le miroir ment moins que la balance 😉</p>`],
 
     ['sante', '🍎 Importer le poids depuis Santé', `
       <p>Apple ne laisse pas les web-apps lire l'app Santé. On passe donc par un <b>raccourci iOS</b>, à créer une seule fois (2 minutes) :</p>

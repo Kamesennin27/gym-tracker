@@ -13,12 +13,58 @@ const POSES = ['Face', 'Profil', 'Dos'];
 
 function viewCorps() {
   const m = ui.bodyMode || 'poids';
-  const seg = `<div class="seg seg3">
-      <button class="${m === 'poids' ? 'on' : ''}" data-action="body-mode" data-m="poids">Poids</button>
-      <button class="${m === 'mesures' ? 'on' : ''}" data-action="body-mode" data-m="mesures">Mensurations</button>
-      <button class="${m === 'photos' ? 'on' : ''}" data-action="body-mode" data-m="photos">Photos</button>
+  const seg = `<div class="seg seg3 body-seg">
+      <button class="${m === 'poids' ? 'on' : ''}" data-action="body-mode" data-m="poids">⚖️ Poids</button>
+      <button class="${m === 'mesures' ? 'on' : ''}" data-action="body-mode" data-m="mesures">📏 Mesures</button>
+      <button class="${m === 'photos' ? 'on' : ''}" data-action="body-mode" data-m="photos">📸 Photos</button>
     </div>`;
-  return banner('tete-cote', 'Ton corps', 'Poids, mensurations, photos', 'sm', '58%') + seg + (m === 'mesures' ? viewMesures() : m === 'photos' ? viewPhotos() : viewPoids());
+  return bodyHero(m) + seg + (m === 'mesures' ? viewMesures() : m === 'photos' ? viewPhotos() : viewPoids());
+}
+
+/** Petite courbe générique (valeurs dans l'ordre). */
+function miniSpark(vals, cls = '') {
+  const v = vals.filter(x => x != null);
+  if (v.length < 2) return '';
+  const mn = Math.min(...v), mx = Math.max(...v), r = mx - mn || 1, W = 100, H = 28;
+  const pts = v.map((y, i) => `${(i * W / (v.length - 1)).toFixed(1)},${(H - 3 - (y - mn) / r * (H - 6)).toFixed(1)}`).join(' ');
+  return `<svg class="spark ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" /><polyline points="${pts}" /></svg>`;
+}
+const sgn1 = (d, unit = '') => `${d > 0.05 ? '+' : d < -0.05 ? '−' : '±'}${fmt1(Math.abs(d))}${unit}`;
+const agoTxt = n => (n <= 0 ? "aujourd'hui" : n === 1 ? 'hier' : `il y a ${n} jours`);
+
+/** En-tête illustré, différent selon la section. */
+function bodyHero(m) {
+  const t = today();
+  let inner = '';
+  if (m === 'poids') {
+    const W = sortedWeights(), a7 = avgBetween(W, t - 6, t), p7 = avgBetween(W, t - 13, t - 7), last = W[W.length - 1];
+    const d = a7 != null && p7 != null ? a7 - p7 : null, G = state.weightGoal;
+    const good = d == null || Math.abs(d) < 0.05 ? '' : !G ? '' : (G.target > G.start) === (d > 0) ? ' good' : ' bad';
+    const sp = W.filter(w => dayN(w.date) > t - 42).map(w => avgBetween(W, dayN(w.date) - 6, dayN(w.date)));
+    inner = `<small class="bh-k">Moyenne 7 jours</small>
+      <div class="bh-big">${a7 != null ? fmt1(a7) : '–'}<span>kg</span></div>
+      <div class="bh-row">${d != null ? `<span class="bh-chip${good}">${d > 0.05 ? '▲' : d < -0.05 ? '▼' : '='} ${sgn1(d, ' kg')} cette semaine</span>` : ''}
+        ${last ? `<span class="bh-chip">Dernière : <b>${fmt1(last.kg)} kg</b> · ${agoTxt(t - dayN(last.date))}</span>` : '<span class="bh-chip">Aucune pesée</span>'}</div>
+      ${miniSpark(sp, 'bh-spark')}`;
+  } else if (m === 'mesures') {
+    const M = sortedMeasures(), lastD = M.length ? M[M.length - 1].date : null, ago = lastD ? t - dayN(lastD) : null;
+    const C = compSeries(), lc = C[C.length - 1];
+    const gains = MEASURES.map(([k, l]) => { const s = measureSeries(k); return s.length > 1 ? { l, d: s[s.length - 1].y - s[0].y } : null; })
+      .filter(x => x && x.d > 0 && !/Taille|Hanches/.test(x.l)).sort((a, b) => b.d - a.d);
+    const g0 = gains[0];
+    inner = `<small class="bh-k">${lc ? 'Masse grasse estimée' : g0 ? `${g0.l} · depuis le début` : 'Mensurations'}</small>
+      <div class="bh-big">${lc ? `${fmt1(lc.bf)}<span>%</span>` : g0 ? `+${fmt1(g0.d)}<span>cm</span>` : 'Mesure-toi'}</div>
+      <div class="bh-row">${lc ? `<span class="bh-chip">FFMI <b>${fmt1(lc.ffmi)}</b></span><span class="bh-chip">Masse maigre <b>${fmt1(lc.lean)} kg</b></span>` : ''}
+        ${lc && g0 ? `<span class="bh-chip good">💪 ${g0.l} +${fmt1(g0.d)} cm</span>` : ''}
+        ${lastD ? `<span class="bh-chip${ago >= 28 ? ' bad' : ''}">Dernière mesure ${agoTxt(ago)}${ago >= 28 ? ' · à refaire' : ''}</span>` : ''}</div>
+      <button class="btn primary bh-cta" data-action="measure-go" data-here="1">📏 ${M.length ? 'Prendre mes mensurations' : 'Mes premières mensurations'}</button>`;
+  } else {
+    const n = ui.phCount;
+    inner = `<small class="bh-k">Photos de progression</small>
+      <div class="bh-big">${n != null ? n : '…'}<span>photo${n === 1 ? '' : 's'}</span></div>
+      <div class="bh-row"><span class="bh-chip">🔒 Restent sur ce téléphone</span></div>`;
+  }
+  return `<div class="bhero bh-${m}"><div class="bhero-bg" style="background-image:url(img/tete-cote.jpg)"></div><div class="bhero-in">${inner}</div></div>`;
 }
 
 /* ---------- Mensurations ---------- */
@@ -29,35 +75,27 @@ function measureSeries(key) {
 
 function viewMesures() {
   const M = sortedMeasures();
-  const lastVal = k => { const s = measureSeries(k); return s.length ? s[s.length - 1].y : null; };
-  const lastD = M.length ? M[M.length - 1].date : null, ago = lastD ? today() - dayN(lastD) : null;
-  let h = compCard() + `<span class="label">Nouvelle mesure</span><div class="card">
-      ${lastD ? `<p class="muted" style="font-size:14px;margin:0 0 10px">Dernière mesure : <b style="color:${ago >= 28 ? 'var(--warn)' : 'var(--text)'}">${ago === 0 ? "aujourd'hui" : ago === 1 ? 'hier' : `il y a ${ago} jours`}</b>${ago >= 28 ? ' · c\'est le bon moment pour refaire le point' : ''}</p>` : ''}
-      <input type="date" id="m-date" class="txt" aria-label="Date des mesures" value="${todayISO()}" max="${todayISO()}" style="margin-bottom:10px">
-      <div class="grid-m">${MEASURES.map(([k, l]) => `<label>${l}<span class="fld"><input data-mfield="${k}" inputmode="decimal" placeholder="${lastVal(k) != null ? inVal(lastVal(k)) : '–'}"><span>cm</span></span></label>`).join('')}</div>
-      <button class="btn primary big" data-action="add-measure" style="margin:12px 0 0">Enregistrer</button>
-      <p class="muted" style="font-size:13px;margin:8px 0 0">Mesure à froid, le matin, toujours au même endroit (bras contracté, taille au nombril…). Une fois toutes les 2 à 4 semaines suffit.</p>
-    </div>`;
-  if (!M.length) return h + `<div class="card empty"><p>Aucune mensuration pour l'instant.</p></div>`;
-
-  const t = today();
-  const rows = MEASURES.map(([k, l]) => {
+  let h = compCard();
+  if (!M.length) return h + `<div class="card empty"><p>Aucune mensuration pour l'instant. Touche « Mes premières mensurations » : 2 minutes avec un mètre ruban, et tu verras tout changer au fil des mois.</p></div>`;
+  const sel = ui.measure && measureSeries(ui.measure).length ? ui.measure : MEASURES.find(([k]) => measureSeries(k).length)[0];
+  const tiles = MEASURES.map(([k, l]) => {
     const s = measureSeries(k);
     if (!s.length) return '';
-    const last = s[s.length - 1], first = s[0];
-    const b30 = [...s].reverse().find(p => p.x <= t - 30);
-    const d = (a, b) => { const x = a - b; return `<span class="${Math.abs(x) < 0.05 ? 'muted' : ''}">${x > 0 ? '+' : x < 0 ? '−' : '±'}${fmt1(Math.abs(x))}</span>`; };
-    return `<button class="m-row${ui.measure === k ? ' sel' : ''}" data-action="pick-measure" data-k="${k}">
-      <span>${l}</span><b>${fmt1(last.y)}</b><span>${s.length > 1 ? d(last.y, first.y) : '–'}</span><span>${b30 && b30 !== last ? d(last.y, b30.y) : '–'}</span></button>`;
+    const last = s[s.length - 1], d = last.y - s[0].y, inv = k === 'taille' || k === 'hanches';
+    const cls = Math.abs(d) < 0.05 ? '' : (d > 0) !== inv ? ' good' : ' bad';
+    return `<button class="mt${k === sel ? ' sel' : ''}" data-action="pick-measure" data-k="${k}" aria-pressed="${k === sel}">
+      <small>${l}</small><b>${fmt1(last.y)}<i>cm</i></b><span class="mt-d${cls}">${s.length > 1 ? sgn1(d) : 'nouveau'}</span>${miniSpark(s.map(p => p.y))}</button>`;
   }).join('');
-  const sel = ui.measure && measureSeries(ui.measure).length ? ui.measure : MEASURES.find(([k]) => measureSeries(k).length)[0];
   const c = chart({ series: [{ label: MEASURES.find(x => x[0] === sel)[1] + ' (cm)', pts: measureSeries(sel) }], aria: 'Mensuration' });
-  h += `<span class="label">Évolution · touche une ligne pour la courbe</span>
-    <div class="card m-table"><div class="m-row m-h"><span></span><span>Actuel</span><span>Depuis début</span><span>30 j</span></div>${rows}</div>
+  const first = M[0].date;
+  h += `<span class="label">Évolution depuis le ${fmtDate(first, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+    <div class="m-tiles">${tiles}</div>
     ${c ? `<div class="card">${c}</div>` : `<div class="card muted">La courbe apparaîtra à la 2ᵉ mesure.</div>`}
     <span class="label">Historique</span>
-    <div class="card">${[...M].reverse().map(x => `<div class="list-row"><div>${fmtDate(x.date)}<div class="muted" style="font-size:13px">${MEASURES.filter(([k]) => x.v[k] != null).map(([k, l]) => `${l} ${fmt1(x.v[k])}`).join(' · ')}</div></div>
-      <button class="x-btn" data-action="del-measure" data-date="${x.date}" aria-label="Supprimer">×</button></div>`).join('')}</div>`;
+    <div class="card">${[...M].reverse().slice(0, ui.mAll ? M.length : 3).map(x => `<div class="list-row m-hist"><div><b>${fmtDate(x.date)}</b><div class="m-chips">${MEASURES.filter(([k]) => x.v[k] != null).map(([k, l]) => `<span>${l} <b>${fmt1(x.v[k])}</b></span>`).join('')}</div></div>
+      <button class="x-btn" data-action="del-measure" data-date="${x.date}" aria-label="Supprimer">×</button></div>`).join('')}
+      ${M.length > 3 ? `<button class="btn small ghost more-btn" data-action="m-all">${ui.mAll ? 'Voir moins' : `Voir les ${M.length} mesures`}</button>` : ''}</div>
+    <p class="muted" style="font-size:12px">Mesure à froid, le matin, toujours au même endroit (bras contracté, taille au nombril…). Une fois toutes les 2 à 4 semaines suffit.</p>`;
   return h;
 }
 
@@ -101,16 +139,18 @@ async function downscale(file, max = 1280) {
 }
 
 function viewPhotos() {
-  return `<div class="card">
-      <div class="grid2" style="margin:0">
-        <label>Pose<select id="ph-pose">${POSES.map(p => `<option ${ui.phPose === p ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
-        <label>Date<input type="date" id="ph-date" class="txt" value="${todayISO()}" max="${todayISO()}" style="padding:9px"></label>
-      </div>
-      <label class="btn primary big file-btn" style="margin:10px 0 0">📷 Ajouter une photo<input type="file" id="photo-file" accept="image/*"></label>
-      <p class="muted" style="font-size:13px;margin:8px 0 0">Même endroit, même lumière, même heure (le matin), même pose. Une série toutes les 2 à 4 semaines. Les photos restent sur ce téléphone et ne sont jamais partagées avec tes amis.</p>
+  const d = ui.phDate || todayISO();
+  return `<div class="card ph-shoot">
+      <div class="ex-head"><b>Séance photo</b><label class="date-box ph-datebox"><input type="date" id="ph-date" value="${d}" max="${todayISO()}" aria-label="Date des photos"></label></div>
+      <div class="ph-slots" id="photo-slots">${POSES.map(p => phSlot(p)).join('')}</div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">Touche une pose pour la prendre. Même endroit, même lumière, le matin. Une série toutes les 2 à 4 semaines.</p>
     </div>
     <div id="photo-cmp"></div>
     <div id="photo-grid"><p class="muted" style="text-align:center">Chargement…</p></div>`;
+}
+function phSlot(pose, ph) {
+  return `<label class="ph-slot${ph ? ' has' : ''}">${ph ? `<img src="${photoURL(ph)}" alt="">` : `<span class="ph-sil ph-sil-${POSES.indexOf(pose)}"></span>`}
+    <span class="ph-pose">${ph ? '✓ ' : '＋ '}${pose}</span><input type="file" class="ph-slot-file" data-pose="${pose}" accept="image/*"></label>`;
 }
 
 async function fillPhotos() {
@@ -119,10 +159,13 @@ async function fillPhotos() {
   let photos;
   try { photos = await PhotoDB.all(); } catch (e) { grid.innerHTML = '<div class="card muted">Stockage des photos indisponible sur ce navigateur.</div>'; return; }
   if (!grid.isConnected) return;   // l'écran a changé pendant le chargement des photos
-  ui.phCount = photos.length;
+  const cnt = ui.phCount; ui.phCount = photos.length;
+  if (cnt !== photos.length) { const big = document.querySelector('.bh-photos .bh-big'); if (big) big.innerHTML = `${photos.length}<span>photo${photos.length === 1 ? '' : 's'}</span>`; }
+  const slots = document.getElementById('photo-slots'), day = ui.phDate || todayISO();
+  if (slots) slots.innerHTML = POSES.map(p => phSlot(p, photos.find(x => x.date === day && x.pose === p))).join('');
   const sel = (ui.phSel || []).filter(id => photos.some(p => p.id === id));
   ui.phSel = sel;
-  if (!photos.length) { grid.innerHTML = '<div class="card empty"><p>Aucune photo. Prends ta photo « avant » aujourd\'hui : dans 3 mois tu seras content de l\'avoir 📸</p></div>'; }
+  if (!photos.length) { grid.innerHTML = '<p class="muted" style="text-align:center;font-size:14px;margin:14px 8px">Prends ta photo « avant » aujourd\'hui : dans 3 mois tu seras content de l\'avoir 📸</p>'; }
   else {
     const byDate = new Map();
     photos.forEach(p => (byDate.get(p.date) || byDate.set(p.date, []).get(p.date)).push(p));
@@ -156,12 +199,14 @@ function daysBetweenTxt(a, b) {
   return d >= 60 ? `${Math.round(d / 30)} mois` : d >= 14 ? `${Math.round(d / 7)} semaines` : plural(d, 'jour');
 }
 
-async function addPhoto(file) {
+async function addPhoto(file, poseArg) {
   try {
     toast('Enregistrement…');
     const blob = await downscale(file);
     const date = ($('#ph-date') && $('#ph-date').value) || todayISO();
-    const pose = ($('#ph-pose') && $('#ph-pose').value) || 'Face';
+    const pose = poseArg || 'Face';
+    const old = (await PhotoDB.all()).find(p => p.date === date && p.pose === pose);
+    if (old) await PhotoDB.del(old.id);
     ui.phPose = pose;
     await PhotoDB.put({ id: uid(), date, pose, at: Date.now(), blob });
     toast('Photo ajoutée 📸');
@@ -187,7 +232,8 @@ Object.assign(actions, {
   'del-measure'(d) {
     removeWithUndo(() => state.measures, v => { state.measures = v; }, m => m.date === d.date, `Mesures du ${fmtDate(d.date)} supprimées`);
   },
-  'pick-measure'(d) { ui.measure = d.k; render(); },
+  'pick-measure'(d) { ui.measure = d.k; haptic(); render(); },
+  'm-all'() { ui.mAll = !ui.mAll; render(); },
   'photo-pick'(d) {
     const s = ui.phSel || [];
     ui.phSel = s.includes(d.id) ? s.filter(x => x !== d.id) : [...s, d.id].slice(-2);
@@ -219,7 +265,8 @@ document.addEventListener('input', e => {
   }
 });
 document.addEventListener('change', e => {
-  if (e.target.id === 'photo-file' && e.target.files[0]) { addPhoto(e.target.files[0]); e.target.value = ''; }
+  if (e.target.classList.contains('ph-slot-file') && e.target.files[0]) { addPhoto(e.target.files[0], e.target.dataset.pose); e.target.value = ''; }
+  if (e.target.id === 'ph-date') { ui.phDate = e.target.value || todayISO(); fillPhotos(); }
 });
 
 /* ---------- Composition corporelle (taille + mensurations) ----------
@@ -313,27 +360,28 @@ function measureDiff(v, prev) {
 }
 
 /** Saisie rapide des mensurations depuis l'accueil, puis bilan de l'évolution. */
-function openMeasureSheet() {
+function openMeasureSheet(here) {
   const before = sortedMeasures(), last = k => { const s = measureSeries(k); return s.length ? s[s.length - 1].y : null; };
   const bg = document.createElement('div');
   bg.className = 'sheet-bg';
   bg.innerHTML = `<div class="sheet ms-sheet" role="dialog" aria-modal="true" aria-label="Mensurations">
     <div class="sheet-grab"></div><h3 class="sheet-title">📏 Mensurations du jour</h3>
     <p class="sheet-text" style="margin-bottom:10px">À froid, toujours au même endroit. Remplis seulement ce que tu mesures : en gris, ta dernière valeur.</p>
+    <label class="date-box" style="margin-bottom:10px"><input type="date" data-qdate value="${todayISO()}" max="${todayISO()}" aria-label="Date des mesures"></label>
     <div class="grid-m">${MEASURES.map(([k, l]) => `<label>${l}<span class="fld"><input data-qm="${k}" inputmode="decimal" placeholder="${last(k) != null ? inVal(last(k)) : '–'}"><span>cm</span></span></label>`).join('')}</div>
-    <div class="sheet-btns" style="margin-top:14px"><button class="btn ghost" data-r="cancel">Plus tard</button><button class="btn primary" data-r="ok">Enregistrer</button></div></div>`;
+    <div class="sheet-btns" style="margin-top:14px"><button class="btn ghost" data-r="cancel">${here ? 'Annuler' : 'Plus tard'}</button><button class="btn primary" data-r="ok">Enregistrer</button></div></div>`;
   const close = () => { bg.classList.add('out'); setTimeout(() => bg.remove(), 220); };
   bg.addEventListener('click', e => {
     if (e.target === bg) return close();
     const r = e.target.closest('[data-r]'); if (!r) return;
     haptic();
-    if (r.dataset.r === 'cancel') { actions['measure-later'](); return close(); }
+    if (r.dataset.r === 'cancel') { if (!here) actions['measure-later'](); return close(); }
     if (r.dataset.r === 'view') { close(); ui.tab = 'poids'; ui.bodyMode = 'mesures'; render(); window.scrollTo(0, 0); return; }
     if (r.dataset.r === 'close') return close();
     const v = {};
     bg.querySelectorAll('[data-qm]').forEach(i => { const x = num(i.value); if (x != null && x > 0 && x < 300) v[i.dataset.qm] = x; });
     if (!Object.keys(v).length) { toast('Remplis au moins une mesure'); return; }
-    const date = todayISO();
+    const date = (bg.querySelector('[data-qdate]') || {}).value || todayISO();
     state.measures = state.measures || [];
     const ex = state.measures.find(m => m.date === date);
     if (ex) Object.assign(ex.v, v); else state.measures.push({ date, v });

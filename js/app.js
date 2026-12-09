@@ -1290,23 +1290,21 @@ function deltaHtml(d, suffix) {
 
 function viewPoids() {
   const W = sortedWeights(), t = today();
-  const a7 = avgBetween(W, t - 6, t), p7 = avgBetween(W, t - 13, t - 7);
-  const last = W[W.length - 1];
-  let h = `<div class="card">
-      <div class="weigh">
-        <label class="date-box"><input type="date" id="w-date" value="${todayISO()}" max="${todayISO()}" aria-label="Date"></label>
-        <label class="fld"><input id="w-kg" inputmode="decimal" enterkeyhint="done" placeholder="${last ? inVal(last.kg) : '75,0'}" aria-label="Poids"><span>kg</span></label>
+  const last = W[W.length - 1], tw = W.find(w => w.date === todayISO());
+  const startV = tw ? tw.kg : last ? last.kg : null;
+  let h = `<div class="card weigh2">
+      <div class="ex-head"><b>${tw ? '✅ Pesé aujourd\'hui' : 'Nouvelle pesée'}</b><label class="date-box w-datebox"><input type="date" id="w-date" value="${todayISO()}" max="${todayISO()}" aria-label="Date"></label></div>
+      <div class="w-step">
+        <button class="w-pm" data-action="w-step" data-d="-0.1" aria-label="Moins 100 g">−</button>
+        <label class="w-val"><input id="w-kg" inputmode="decimal" enterkeyhint="done" value="${startV != null ? inVal(startV) : ''}" placeholder="75,0" aria-label="Poids"><span>kg</span></label>
+        <button class="w-pm" data-action="w-step" data-d="0.1" aria-label="Plus 100 g">+</button>
       </div>
-      <button class="btn primary big" data-action="add-weight" style="margin:0">Enregistrer la pesée</button>
-      <div class="row" style="margin-top:8px"><button class="btn small" data-action="health-import" style="flex:1">🍎 Importer depuis Santé</button><button class="btn small ghost" data-action="help" data-s="sante">Comment ?</button></div>
-    </div>
-    <div class="stats">
-      <div class="stat"><div class="muted">Moyenne 7 jours</div><div class="big-num">${a7 != null ? fmt1(a7) : '–'}</div>${deltaHtml(a7 != null && p7 != null ? a7 - p7 : null, 'vs 7 j préc.')}</div>
-      <div class="stat"><div class="muted">Dernière pesée</div><div class="big-num">${last ? fmt1(last.kg) : '–'}</div><div class="muted" style="font-size:14px">${last ? fmtDate(last.date) : 'aucune'}</div></div>
+      <button class="btn primary big" data-action="add-weight" style="margin:12px 0 0">${tw ? 'Mettre à jour' : 'Enregistrer la pesée'}</button>
+      <div class="w-links"><button class="btn small ghost" data-action="health-import">🍎 Importer depuis Santé</button><button class="btn small ghost" data-action="help" data-s="sante">Comment ?</button></div>
     </div>`;
   h += weightGoalCard(W) + compCard(true);
   const pts = W.filter(w => dayN(w.date) > t - periodDays());
-  const G = state.weightGoal, tr = weightTrend(W);
+  const G = state.weightGoal, tr = weightTrend(W), a7 = avgBetween(W, t - 6, t);
   const series = [
     { label: 'pesées', kind: 'dots', pts: pts.map(p => ({ x: dayN(p.date), y: p.kg })), color: '#9aa3b2' },
     { label: 'moyenne 7 jours', pts: pts.map(p => ({ x: dayN(p.date), y: avgBetween(W, dayN(p.date) - 6, dayN(p.date)) })) }];
@@ -1319,21 +1317,27 @@ function viewPoids() {
     }
   }
   const c = chart({ series, aria: 'Évolution du poids' });
-  h += c ? `<div class="card">${periodSeg()}${c}</div>` : `<div class="card muted" style="text-align:center">Le graphique apparaîtra après 2 pesées.</div>`;
+  h += `<span class="label">Courbe</span>` + (c ? `<div class="card">${periodSeg()}${c}</div>` : `<div class="card muted" style="text-align:center">Le graphique apparaîtra après 2 pesées.</div>`);
 
   const weeks = new Map();
   W.forEach(w => { const k = mondayOf(w.date); (weeks.get(k) || weeks.set(k, []).get(k)).push(w.kg); });
-  const wk = [...weeks.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 9).map(([k, xs]) => ({ k, avg: sum(xs) / xs.length, n: xs.length }));
+  const wk = [...weeks.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 13).map(([k, xs]) => ({ k, avg: sum(xs) / xs.length, n: xs.length }));
   if (wk.length) {
-    h += `<span class="label">Moyennes hebdomadaires</span><div class="card">` + wk.slice(0, 8).map((w, i) => {
-      const prev = wk[i + 1];
-      return `<div class="list-row"><div>Sem. du ${fmtDate(w.k, { day: 'numeric', month: 'short' })}<div class="muted" style="font-size:13px">${plural(w.n, 'pesée')}</div></div>
-        <div style="text-align:right"><b>${fmt1(w.avg)} kg</b>${prev ? deltaHtml(w.avg - prev.avg, '') : ''}</div></div>`;
-    }).join('') + `</div>`;
+    const shown = wk.slice(0, ui.wkAll ? 12 : 5), mn = Math.min(...shown.map(w => w.avg)), mx = Math.max(...shown.map(w => w.avg)), r = mx - mn || 1;
+    h += `<span class="label">Semaine par semaine</span><div class="card wk-bars">` + shown.map((w, i) => {
+      const prev = wk[i + 1], d = prev ? w.avg - prev.avg : null;
+      return `<div class="wkb"><span class="wkb-l">${i === 0 ? 'Cette sem.' : fmtDate(w.k, { day: 'numeric', month: 'short' })}<small>${plural(w.n, 'pesée')}</small></span>
+        <span class="wkb-bar"><i style="width:${(30 + 70 * (w.avg - mn) / r).toFixed(0)}%"></i></span>
+        <span class="wkb-v"><b>${fmt1(w.avg)}</b>${d != null ? `<small class="${d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'muted'}">${sgn1(d)}</small>` : ''}</span></div>`;
+    }).join('') + (wk.length > 5 ? `<button class="btn small ghost more-btn" data-action="wk-all">${ui.wkAll ? 'Voir moins' : 'Voir 12 semaines'}</button>` : '') + `</div>`;
   }
   if (W.length) {
-    h += `<span class="label">Pesées</span><div class="card">` + W.slice(-30).reverse().map(w => `<div class="list-row"><span>${fmtDate(w.date)}</span><span><b>${fmt1(w.kg)} kg</b>
-      <button class="x-btn" data-action="del-weight" data-date="${w.date}" aria-label="Supprimer">×</button></span></div>`).join('') + `</div>`;
+    const L = W.slice().reverse(), shown = L.slice(0, ui.wAll ? 60 : 6);
+    h += `<span class="label">Pesées · ${W.length}</span><div class="card w-list">` + shown.map((w, i) => {
+      const nx = L[i + 1], d = nx ? w.kg - nx.kg : null;
+      return `<div class="list-row"><span>${fmtDate(w.date)}</span><span class="w-r"><b>${fmt1(w.kg)} kg</b>${d != null ? `<small class="muted">${sgn1(d)}</small>` : ''}
+      <button class="x-btn" data-action="del-weight" data-date="${w.date}" aria-label="Supprimer">×</button></span></div>`;
+    }).join('') + (W.length > 6 ? `<button class="btn small ghost more-btn" data-action="w-all">${ui.wAll ? 'Voir moins' : `Voir tout (${Math.min(60, W.length)})`}</button>` : '') + `</div>`;
   }
   return h;
 }
@@ -1727,6 +1731,13 @@ Object.assign(actions, {
     render(); toast(nb.includes('wgoal') ? '🎯 Objectif de poids atteint !' : 'Pesée enregistrée');
     if (nb.length) confetti();
   },
+  'w-step'(d) {
+    const i = $('#w-kg'); if (!i) return;
+    const v = num(i.value) || (state.weights.length ? sortedWeights().slice(-1)[0].kg : 75);
+    i.value = inVal(Math.round((v + Number(d.d)) * 10) / 10); haptic();
+  },
+  'wk-all'() { ui.wkAll = !ui.wkAll; render(); },
+  'w-all'() { ui.wAll = !ui.wAll; render(); },
   'del-weight'(d) {
     removeWithUndo(() => state.weights, v => { state.weights = v; }, w => w.date === d.date, `Pesée du ${fmtDate(d.date)} supprimée`);
   },

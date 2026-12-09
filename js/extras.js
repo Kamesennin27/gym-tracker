@@ -109,7 +109,7 @@ function measureNudge() {
 }
 
 Object.assign(actions, {
-  'measure-go'() { openMeasureSheet(); },
+  'measure-go'(d) { openMeasureSheet(!!(d && d.here)); },
   'measure-later'() { state.seen = { ...(state.seen || {}), measureNudge: Date.now() }; save(); render(); toast('Je te le rappelle dans 10 jours 📏'); },
   'recap-close'(d) { state.seen = { ...(state.seen || {}), [d.k]: Date.now() }; save(); render(); },
   'nudge-later'() { state.seen = { ...(state.seen || {}), backupNudge: Date.now() }; save(); render(); },
