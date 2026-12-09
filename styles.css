@@ -2612,3 +2612,15 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .sleigh.far { z-index: -1; pointer-events: none; }
 .sleigh.far .sl-in { scale: .55; opacity: .8; filter: drop-shadow(0 0 8px rgba(255, 224, 138, .35)); }
 .sleigh.balloon.far .sl-in { scale: .6; filter: drop-shadow(0 0 8px rgba(255, 143, 200, .4)); }
+/* 25 décembre : Noël marqué sur le calendrier */
+.day.xmasd { overflow: hidden; background: linear-gradient(160deg, rgba(230, 57, 70, .28), rgba(22, 163, 74, .22)); box-shadow: 0 0 0 1.5px rgba(255, 210, 63, .75) inset; color: var(--text); }
+.day.xmasd .xd-art { position: absolute; inset: 8% 8% 4%; width: 84%; height: 88%; opacity: .55; pointer-events: none; }
+.day.xmasd b { position: relative; z-index: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); color: #fff; }
+.day.xmasd small { position: relative; z-index: 1; }
+.day.xmasd.done { background: linear-gradient(160deg, #c8102e, #1f8f4a); }
+:root[data-mode="light"] .day.xmasd b { color: #7a0d1c; text-shadow: 0 0 3px #fff, 0 0 6px #fff; }
+.day.xmasd { justify-content: space-between; padding: 2px 0 3px; }
+.day.xmasd .xd-art { inset: 14% 4% 14%; width: 92%; height: 72%; opacity: .95; }
+.day.xmasd b { font-size: 11px; line-height: 1; }
+.day.xmasd .xd-lbl { font-size: 8.5px; font-weight: 800; color: #ffd23f; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); letter-spacing: .02em; }
+:root[data-mode="light"] .day.xmasd .xd-lbl { color: #b8102b; text-shadow: 0 0 3px #fff; }

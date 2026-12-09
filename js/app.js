@@ -1107,6 +1107,12 @@ function sessionsByDay() {
   return m;
 }
 
+/* petit dessin de Noël pour le 25 décembre du calendrier */
+const XMAS_DAY_ART = `<svg class="xd-art" viewBox="0 0 40 40" aria-hidden="true">
+  <path d="M20 6l11 16h-5l7 10H7l7-10H9z" fill="#1f8f4a"/><path d="M12 22q8 4 16-1M10 31q10 4 20-1" stroke="#ffd23f" stroke-width="1.3" fill="none" stroke-dasharray="1 2"/>
+  <circle cx="16" cy="18" r="1.6" fill="#e63946"/><circle cx="24" cy="25" r="1.6" fill="#3ba7ff"/><circle cx="15" cy="28" r="1.6" fill="#ffd23f"/><circle cx="26" cy="31" r="1.4" fill="#e63946"/><circle cx="21" cy="14" r="1.3" fill="#fff"/>
+  <path d="M20 1.5l1.3 2.7 3 .4-2.2 2 .6 3L20 8.2l-2.7 1.4.6-3-2.2-2 3-.4z" fill="#ffd23f"/><rect x="18" y="32" width="4" height="4" fill="#7a3f22"/>
+  <rect x="27" y="31" width="9" height="7" rx="1" fill="#e63946"/><path d="M31.5 31v7M27 34h9" stroke="#ffd23f" stroke-width="1.2"/><rect x="4" y="32" width="7" height="6" rx="1" fill="#3ba7ff"/><path d="M7.5 32v6" stroke="#fff" stroke-width="1.1"/></svg>`;
 function calendar() {
   const m = ui.calMonth || todayISO().slice(0, 7);
   const [Y, M] = m.split('-').map(Number);
@@ -1121,8 +1127,9 @@ function calendar() {
     const iso = `${m}-${String(d).padStart(2, '0')}`, ss = byDay.get(iso), pj = proj.get(iso);
     const k = ss ? 'done' : pj === 'rest' ? 'rest' : pj ? 'plan' : '';
     const lbl = ss ? ss.map(s => s.name.slice(0, 4)).join('+') : pj === 'rest' ? '😴' : pj ? pname(pj).slice(0, 4) : '';
-    cells += `<button class="day ${k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}" data-action="cal-day" data-iso="${iso}">
-      ${ss ? `<span class="day-ok">${ic('tick')}</span>` : ''}<b>${d}</b>${lbl ? `<small>${esc(lbl)}</small>` : ''}</button>`;
+    const xmas = M === 12 && d === 25;
+    cells += `<button class="day ${k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}${xmas ? ' xmasd' : ''}" data-action="cal-day" data-iso="${iso}"${xmas ? ' aria-label="25 décembre, Noël"' : ''}>
+      ${xmas ? XMAS_DAY_ART : ''}${ss ? `<span class="day-ok">${ic('tick')}</span>` : ''}<b>${d}</b>${xmas ? '<small class="xd-lbl">Noël</small>' : lbl ? `<small>${esc(lbl)}</small>` : ''}</button>`;
   }
   const label = new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const count = state.sessions.filter(s => isoOf(s.start).startsWith(m)).length;
