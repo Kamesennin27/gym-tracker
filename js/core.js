@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.69.4';
+const APP_VERSION = '0.70.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -207,7 +207,11 @@ function snow(kind) {
 }
 /* ---------- Thème Noël : guirlandes électriques + traîneau ---------- */
 const XL_COLORS = ['#ff3b4e', '#ffd23f', '#2ee66b', '#3ba7ff', '#ff9f1c', '#f8f4ff'];
-function xmasLights(n, cls = '') {
+const KW_COLORS = ['#ff8fc8', '#c9a7ff', '#8fe3cf', '#ffd58a', '#8fc9ff', '#ffb3a7'];
+const decoTheme = () => { const t = document.documentElement.dataset.theme; return t === 'noel' || t === 'kawaii' ? t : ''; };
+function xmasLights(n, cls = '', pal) {
+  pal = pal || (document.documentElement.dataset.theme === 'kawaii' ? KW_COLORS : XL_COLORS);
+  if (pal === KW_COLORS) cls += ' kw';
   const seg = 100 / n;
   let d = 'M0 2', bulbs = '';
   for (let i = 0; i < n; i++) {
@@ -216,7 +220,7 @@ function xmasLights(n, cls = '') {
     for (const t of [0.3, 0.7]) {   // deux ampoules par feston, posées sur la courbe
       const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * xm + t * t * x1, y = 2 * (1 - t) * t * 14 + 2;
       const k = i * 2 + (t > .5 ? 1 : 0);
-      bulbs += `<i style="left:${x.toFixed(2)}%;top:${(y / 18 * 100).toFixed(1)}%;--c:${XL_COLORS[k % XL_COLORS.length]};--d:${(k * 0.12).toFixed(2)}s;--k:${k};--q:${(Math.random() * 1.6).toFixed(2)}s;--r:${t < .5 ? -14 : 14}deg"></i>`;
+      bulbs += `<i style="left:${x.toFixed(2)}%;top:${(y / 18 * 100).toFixed(1)}%;--c:${pal[k % pal.length]};--d:${(k * 0.12).toFixed(2)}s;--k:${k};--q:${(Math.random() * 1.6).toFixed(2)}s;--r:${t < .5 ? -14 : 14}deg"></i>`;
     }
   }
   return `<div class="xl ${cls}" aria-hidden="true"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="${d}"/></svg>${bulbs}</div>`;
@@ -411,7 +415,7 @@ let xlTimer = 0, xlIdx = 0;
 function xlCycle() {
   clearInterval(xlTimer);
   const root = document.documentElement;
-  if (root.dataset.theme !== 'noel') { delete root.dataset.xl; return; }
+  if (!decoTheme()) { delete root.dataset.xl; return; }
   root.dataset.xl = XL_MODES[xlIdx % XL_MODES.length];
   xlTimer = setInterval(() => { if (!document.hidden) root.dataset.xl = XL_MODES[++xlIdx % XL_MODES.length]; }, 7000);
 }
@@ -450,7 +454,8 @@ function mistletoeSVG() {
     <circle cx="22" cy="18" r="3" fill="#f8f8f0"/><circle cx="28" cy="18" r="3" fill="#f8f8f0"/><circle cx="25" cy="21.5" r="3" fill="#f8f8f0"/></svg>`;
 }
 function xmasDress(view) {
-  if (!view || document.documentElement.dataset.theme !== 'noel' || state.active) return;
+  if (!view || !decoTheme() || state.active) return;
+  if (decoTheme() === 'kawaii') return kawaiiDress(view);
   const cap = '<div class="xcap" aria-hidden="true"></div>';
   view.querySelectorAll('.bhero, .squad, .guide-intro').forEach(h => {
     if (h.querySelector(':scope > .xl')) return;
@@ -466,33 +471,132 @@ function xmasDress(view) {
     h.classList.add('xdressed');
   });
 }
+/* ---------- Thème Kawaii : mobiles, montgolfière, village bonbon ---------- */
+function kwOrn(kind, c, c2 = '#fff') {
+  const hook = (y) => `<circle cx="12" cy="2.6" r="1.6" fill="none" stroke="#f3b6cf" stroke-width="1"/><path d="M12 4.2V${y}" stroke="#f3b6cf" stroke-width="1"/>`;
+  const face = (x, y, s = 1) => `<path d="M${x - 3 * s} ${y}q1 -1.2 2 0M${x + 1 * s} ${y}q1 -1.2 2 0" stroke="#5a2a3f" stroke-width="${.9 * s}" fill="none" stroke-linecap="round"/><path d="M${x - .8 * s} ${y + 2 * s}q.8 .8 1.6 0" stroke="#5a2a3f" stroke-width="${.8 * s}" fill="none" stroke-linecap="round"/><circle cx="${x - 4 * s}" cy="${y + 1.8 * s}" r="${1.3 * s}" fill="#ff8fb5" opacity=".7"/><circle cx="${x + 4 * s}" cy="${y + 1.8 * s}" r="${1.3 * s}" fill="#ff8fb5" opacity=".7"/>`;
+  const body = {
+    heart: `${hook(11)}<path d="M12 33C3 26 1 20 1 16a5.5 5.5 0 0 1 11-3a5.5 5.5 0 0 1 11 3c0 4-2 10-11 17Z" fill="${c}"/><ellipse cx="6.5" cy="15.5" rx="2" ry="3" fill="#fff" opacity=".55" transform="rotate(-25 6.5 15.5)"/>${face(12, 20)}`,
+    candy: `${hook(14)}<path d="M6.5 21L1 16.5v9ZM17.5 21L23 16.5v9Z" fill="${c}"/><ellipse cx="12" cy="21" rx="6.8" ry="6" fill="${c}"/><path d="M7 17l5 8M10.5 15.4l5.6 9" stroke="${c2}" stroke-width="1.6" opacity=".9"/><ellipse cx="9.5" cy="18.4" rx="1.6" ry="1" fill="#fff" opacity=".6"/>`,
+    berry: `${hook(11)}<path d="M12 34C4.5 29 3.5 20.5 5.6 15.6C8 12.5 16 12.5 18.4 15.6C20.5 20.5 19.5 29 12 34Z" fill="#ff6b8b"/>${[[9, 19], [14, 18], [11.5, 23], [8, 25], [15.5, 24], [12, 28.5]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx=".6" ry=".9" fill="#ffe08a"/>`).join('')}<path d="M6.5 14.4l3-3 2.5 2 2.5-2 3 3-5.5 1z" fill="#5cc98a"/>`,
+    moon: `${hook(9)}<path d="M15.5 9.5a11.5 11.5 0 1 0 0 23A9.5 9.5 0 1 1 15.5 9.5Z" fill="${c2}"/><path d="M8.5 20q1 -1.2 2 0" stroke="#5a2a3f" stroke-width=".9" fill="none" stroke-linecap="round"/><circle cx="8" cy="23" r="1.3" fill="#ff8fb5" opacity=".7"/>`,
+    cloud: `${hook(14)}<path d="M5.5 29.5a5 5 0 0 1 .4-10a6.5 6.5 0 0 1 12.4-2a5.2 5.2 0 0 1 .6 12Z" fill="#fff"/>${face(12, 23, .9)}`,
+    lolly: `${hook(9)}<circle cx="12" cy="17" r="8" fill="${c}"/><path d="M12 17a2 2 0 0 1 2 2a4 4 0 0 1-6 -2a6 6 0 0 1 10 -3" stroke="${c2}" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M12 25v10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M9.5 26.5l5 2" stroke="#ff8fc8" stroke-width="1.4"/>`,
+    star: `${hook(10)}<path d="M12 9.5l3.3 6.7 7.4 1.1-5.4 5.2 1.3 7.3L12 26.3l-6.6 3.5 1.3-7.3-5.4-5.2 7.4-1.1z" fill="${c2}" stroke-linejoin="round" stroke="${c2}" stroke-width="1.6"/>${face(12, 19.5, .8)}`,
+    bow: `${hook(16)}<path d="M12 19C6 12 0 15 2 20C4 25 9 22 12 19ZM12 19C18 12 24 15 22 20C20 25 15 22 12 19Z" fill="${c}"/><path d="M12 19L8 29M12 19L16 29" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="19" r="2.4" fill="${c2}"/>`,
+  }[kind];
+  return `<svg viewBox="0 0 24 36" aria-hidden="true">${body}</svg>`;
+}
+const KW_HERO_ORNS = [['heart', '#ff8fc8', '', 6, 6, 22], ['moon', '', '#ffe08a', 16, 22, 22], ['candy', '#c9a7ff', '#fff', 26, 4, 25], ['berry', '', '', 36, 18, 21],
+  ['star', '', '#ffd58a', 46, 6, 24], ['cloud', '', '', 56, 22, 25], ['lolly', '#8fe3cf', '#fff', 66, 4, 21], ['bow', '#ff8fc8', '#ffe08a', 76, 16, 23], ['heart', '#c9a7ff', '', 86, 4, 20], ['candy', '#8fe3cf', '#fff', 95, 18, 22]];
+function kwHang(list) {
+  return `<div class="orns" aria-hidden="true">${list.map(([k, c, c2, x, l, sz], i) =>
+    `<span class="orn" style="left:${x}%;--l:${l}px;--z:${sz}px;--t:-${(i * .7).toFixed(1)}s;--a:${(2.6 + (i % 3) * .5).toFixed(1)}s">${kwOrn(k, c, c2)}</span>`).join('')}</div>`;
+}
+const KW_BALLOON = `<svg viewBox="0 0 80 112" aria-hidden="true">
+  <defs><linearGradient id="kbB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3d9"/><stop offset="1" stop-color="#ff6fae"/></linearGradient></defs>
+  <path d="M40 74C12 56 4 40 4 27A18 18 0 0 1 40 17A18 18 0 0 1 76 27C76 40 68 56 40 74Z" fill="url(#kbB)"/>
+  <path d="M40 17C30 30 30 54 40 74C50 54 50 30 40 17Z" fill="#d6b3ff" opacity=".85"/><path d="M22 13C14 26 18 50 40 74C24 52 22 30 30 12Z" fill="#fff" opacity=".22"/>
+  <ellipse cx="18" cy="25" rx="4" ry="7" fill="#fff" opacity=".5" transform="rotate(-25 18 25)"/>
+  <path d="M31 38q2-2.4 4 0M45 38q2-2.4 4 0" stroke="#5a2a3f" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M37.5 43q2.5 2.4 5 0" stroke="#5a2a3f" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  <circle cx="28" cy="42" r="3" fill="#ff5c9a" opacity=".45"/><circle cx="52" cy="42" r="3" fill="#ff5c9a" opacity=".45"/>
+  <path d="M33 70L31 88M47 70L49 88M40 74V88" stroke="#c98ba8" stroke-width="1"/>
+  <rect x="28" y="88" width="24" height="15" rx="3" fill="#d9a066"/><path d="M28 93h24M28 98h24M34 88v15M40 88v15M46 88v15" stroke="#b07a45" stroke-width=".8"/><rect x="27" y="86.5" width="26" height="3.5" rx="1.7" fill="#c4894f"/>
+  <circle cx="32" cy="85" r="3" fill="#ff8fc8"/><circle cx="38" cy="84" r="3" fill="#ffe08a"/><circle cx="44" cy="85" r="3" fill="#8fe3cf"/><circle cx="32" cy="85" r="1" fill="#fff"/><circle cx="38" cy="84" r="1" fill="#fff"/><circle cx="44" cy="85" r="1" fill="#fff"/>
+  <path d="M49 85v-9l7 3-7 3" fill="#c9a7ff" stroke="#9b7bd6" stroke-width=".6"/>
+  <g class="kb-sp" fill="#fff"><path d="M8 60l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/><path d="M70 54l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></g>
+</svg>`;
+const KW_CLOUDS = ['14% 18% 1', '70% 34% .8', '30% 62% .9', '80% 78% 1.1'].map((v, i) => { const [x, y, sc] = v.split(' ');
+  return `<span class="kcloud" style="left:${x};top:${y};--sc:${sc};animation-delay:-${i * 9}s"></span>`; }).join('');
+function kawaiiDress(view) {
+  const cap = '<div class="xcap kw" aria-hidden="true"></div>';
+  view.querySelectorAll('.bhero, .squad, .guide-intro').forEach(h => {
+    if (h.querySelector(':scope > .xl')) return;
+    let deco;
+    if (h.classList.contains('pghero')) {
+      const ps = state.programs.slice(0, 5);
+      deco = `<div class="orns">${ps.map((p, i) => `<span class="orn" style="left:${(34 + i * 9)}%;--l:${[10, 18, 6, 14, 8][i]}px;--z:22px;--t:-${i * .6}s;--a:${2.8 + i * .3}s">${kwOrn('candy', sessColor(p.name), '#fff').replace('</svg>', `<text x="12" y="23.4" text-anchor="middle" font-size="6.4" font-weight="900" fill="#fff" font-family="system-ui">${esc((p.name.match(/\p{L}/u) || ['?'])[0].toUpperCase())}</text></svg>`)}</span>`).join('')}</div>`;
+    } else if (h.classList.contains('phero')) deco = `<div class="xwreath kcake">${KW_CAKE}</div>`;
+    else deco = kwHang([['heart', '#ff8fc8', '', 36, 8, 16], ['star', '', '#ffd58a', 46, 22, 16], ['cloud', '', '', 56, 6, 18], ['berry', '', '', 66, 16, 15]]);
+    h.insertAdjacentHTML('afterbegin', cap + xmasLights(6, 'xl-card', KW_COLORS) + deco);
+    h.classList.add('xdressed');
+  });
+}
+const KW_CAKE = `<svg viewBox="0 0 80 76" aria-hidden="true">
+  <path d="M40 2v14" stroke="none"/><rect x="37" y="14" width="6" height="16" rx="2" fill="#c9a7ff"/><path d="M37 18l6-2M37 23l6-2M37 28l6-2" stroke="#fff" stroke-width="1.2"/>
+  <path class="flame" d="M40 4q5 6 0 11q-5 -5 0 -11z" fill="#ffd23f"/><circle class="fglow" cx="40" cy="10" r="8" fill="#ffb020" opacity=".25"/>
+  <path d="M12 46h56l-5 26H17z" fill="#ffb3a7"/><path d="M20 46l2 26M32 46l1 26M48 46l-1 26M60 46l-2 26" stroke="#ff8f80" stroke-width="1.4"/>
+  <path d="M10 46C10 34 20 28 40 28C60 28 70 34 70 46C66 50 62 44 58 49C54 53 50 45 46 50C42 54 38 45 34 50C30 54 26 45 22 49C18 53 14 44 10 46Z" fill="#fff0f7"/>
+  <path d="M20 36l3 1M30 32l1 3M48 33l3-1M58 38l1 3M38 38l3 1" stroke-width="2" stroke-linecap="round" stroke="#ff8fc8"/><path d="M26 40l2-2M52 41l3 1M44 34l1-2" stroke-width="2" stroke-linecap="round" stroke="#8fe3cf"/>
+  <circle cx="40" cy="30" r="5" fill="#ff4f7a"/><circle cx="38.5" cy="28.5" r="1.4" fill="#fff" opacity=".7"/>
+  <path d="M32 58q1.5-1.6 3 0M45 58q1.5-1.6 3 0" stroke="#5a2a3f" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M38.5 62q1.5 1.4 3 0" stroke="#5a2a3f" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+  <circle cx="28" cy="61" r="2.6" fill="#ff5c9a" opacity=".4"/><circle cx="52" cy="61" r="2.6" fill="#ff5c9a" opacity=".4"/></svg>`;
+function kawaiiScene() {
+  const P = ['#ff8fc8', '#c9a7ff', '#8fe3cf', '#ffd58a', '#8fc9ff', '#ffb3a7'];
+  const lolly = (x, h, c, c2, i) => `<g transform="translate(${x} ${200 - h})"><path d="M0 14V${h}" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M0 ${h * .6}l-3 3" stroke="#ff8fc8" stroke-width="1.2"/>
+    <circle r="13" cy="0" fill="${c}"/><path d="M0 0a3 3 0 0 1 3 3a6 6 0 0 1-9-3a9 9 0 0 1 15-5a11 11 0 0 1-4 15" stroke="${c2}" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="-5" cy="-6" r="2.6" fill="#fff" opacity=".5"/>
+    <path d="M-4 14q4 4 8 0" fill="${P[(i + 2) % 6]}"/></g>`;
+  const cotton = (x, h, c) => `<g transform="translate(${x} ${200 - h})"><path d="M0 10V${h}" stroke="#f6d7a7" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="-8" cy="4" r="10" fill="${c}"/><circle cx="8" cy="4" r="10" fill="${c}"/><circle cx="0" cy="-6" r="12" fill="${c}"/><circle cx="-4" cy="-9" r="3.4" fill="#fff" opacity=".5"/></g>`;
+  const mush = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M-12 8h24v26a3 3 0 0 1-3 3h-18a3 3 0 0 1-3-3z" fill="#fff6ea"/><path d="M-4 37V27a4 4 0 0 1 8 0v10" fill="#c98b5c"/><circle cx="7" cy="18" r="3.4" class="xs-win"/>
+    <path d="M-24 10C-22-12 22-12 24 10C14 13-14 13-24 10Z" fill="${c}"/><circle cx="-12" cy="-1" r="3.4" fill="#fff"/><circle cx="4" cy="-5" r="4.2" fill="#fff"/><circle cx="14" cy="3" r="2.8" fill="#fff"/><circle cx="-2" cy="5" r="2.2" fill="#fff"/></g>`;
+  const rainbow = P.slice(0, 5).map((c, i) => `<path d="M${40 + i * 7} 196A${155 - i * 7} ${150 - i * 7} 0 0 1 ${350 - i * 7} 196" stroke="${c}" stroke-width="7.5" fill="none" opacity=".85"/>`).join('');
+  const castle = `<g transform="translate(195 110)">
+    <rect x="-34" y="30" width="68" height="60" fill="#ffd1e6"/><path d="M-34 30h68v8c-5 6-9-2-13 4c-4 6-8-2-12 4c-4 6-8-2-12 4c-4 6-8-2-12 3c-5 5-9-1-11 2z" fill="#fff"/>
+    ${[-46, 46].map(x => `<rect x="${x - 10}" y="20" width="20" height="70" fill="#e5d4ff"/><path d="M${x - 14} 22L${x} -6L${x + 14} 22Z" fill="#ff8fc8"/><path d="M${x} -6v-12" stroke="#c98ba8" stroke-width="1.2"/><path d="M${x} -18l9 3-9 3z" fill="#ffd58a"/><circle cx="${x}" cy="40" r="4" class="xs-win"/><path d="M${x - 10} 22h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`).join('')}
+    <rect x="-12" y="4" width="24" height="30" fill="#e5d4ff"/><path d="M-17 6L0 -26L17 6Z" fill="#c9a7ff"/><path d="M0-26v-12" stroke="#c98ba8" stroke-width="1.2"/><path d="M0-38c-3-4-8-1-5 2l5 4 5-4c3-3-2-6-5-2z" fill="#ff5c9a"/><circle cx="0" cy="16" r="5" class="xs-win"/>
+    <path d="M-10 90V70a10 10 0 0 1 20 0v20" fill="#ff8fc8"/><path d="M0 74c-2-3-6-1-4 2l4 3 4-3c2-3-2-5-4-2z" fill="#fff"/>
+    <rect x="-28" y="50" width="9" height="12" rx="4.5" class="xs-win"/><rect x="19" y="50" width="9" height="12" rx="4.5" class="xs-win"/></g>`;
+  const sprinkles = Array.from({ length: 26 }, (_, i) => `<rect x="${(i * 37 + 9) % 390}" y="${212 + (i * 11) % 14}" width="5" height="1.8" rx=".9" fill="${P[i % 6]}" transform="rotate(${(i * 47) % 180} ${(i * 37 + 9) % 390} ${212 + (i * 11) % 14})"/>`).join('');
+  const twinkles = Array.from({ length: 10 }, (_, i) => `<path class="tw" d="M${(i * 41 + 20) % 390} ${30 + (i * 23) % 110}l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#fff" style="animation-delay:-${(i * .4).toFixed(1)}s"/>`).join('');
+  return `<div class="xscene kw" aria-hidden="true"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice">
+    ${twinkles}${rainbow}
+    <g fill="#fff"><circle cx="40" cy="192" r="14"/><circle cx="58" cy="186" r="16"/><circle cx="76" cy="194" r="12"/><circle cx="314" cy="194" r="12"/><circle cx="332" cy="186" r="16"/><circle cx="350" cy="192" r="14"/></g>
+    <path d="M0 176Q70 148 150 170T300 160T390 168V230H0Z" fill="#e8dbff"/>
+    ${cotton(22, 66, '#ffc2e0')}${cotton(368, 72, '#c2e4ff')}
+    ${castle}
+    ${lolly(120, 64, '#ff8fc8', '#fff', 0)}${lolly(272, 58, '#8fe3cf', '#fff', 1)}${lolly(346, 46, '#ffd58a', '#ff8fc8', 2)}
+    ${mush(70, 162, '#ff6b8b')}${mush(318, 166, '#c9a7ff')}
+    <path d="M0 196Q100 182 200 194T390 190V230H0Z" fill="#ffe3f0"/>
+    <path d="M0 196Q100 182 200 194T390 190" stroke="#fff" stroke-width="5" fill="none"/>
+    <g transform="translate(150 182)"><path d="M0 0l6 20 6-20z" fill="#e8b47a"/><path d="M1 4l10 0M2 9l8 0M4 14l4 0" stroke="#c98b5c" stroke-width=".8"/><circle cx="6" cy="-4" r="7" fill="#ffb3d9"/><circle cx="6" cy="-12" r="5.5" fill="#c2f0e2"/><circle cx="6" cy="-18" r="2.4" fill="#ff4f7a"/></g>
+    <g transform="translate(232 186)"><circle r="10" fill="#e8b47a"/><circle r="10" fill="none" stroke="#ff8fc8" stroke-width="5" stroke-dasharray="40 10"/><circle r="3.6" fill="#ffe3f0"/></g>
+    ${sprinkles}
+  </svg></div>`;
+}
 let sleighTimer = 0;
 function sleighFly() {
   clearTimeout(sleighTimer);
-  if (document.documentElement.dataset.theme !== 'noel' || state.settings.snow === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const th = decoTheme();
+  if (!th || state.settings.snow === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (document.hidden) { sleighTimer = setTimeout(sleighFly, 8000); return; }
   let el = document.querySelector('.sleigh');
+  if (el && el.dataset.kind !== th) { el.remove(); el = null; }
   if (!el) {
-    el = document.createElement('button'); el.className = 'sleigh'; el.setAttribute('aria-label', 'Traîneau du père Noël');
-    el.innerHTML = `<div class="sl-in">${SLEIGH_SVG}</div>`;
-    el.onclick = () => { toast('🎅 Ho ho ho ! Une séance de plus et tu es sur la liste des sages.', 3000); if (typeof confetti === 'function') confetti(); };
+    const K = th === 'kawaii';
+    el = document.createElement('button'); el.className = 'sleigh' + (K ? ' balloon' : ''); el.dataset.kind = th; el.setAttribute('aria-label', K ? 'Montgolfière cœur' : 'Traîneau du père Noël');
+    el.innerHTML = `<div class="sl-in">${K ? KW_BALLOON : SLEIGH_SVG}</div>`;
+    el.onclick = () => { toast(K ? '💖 Coucou ! Ta régularité fait battre le cœur de Mochi.' : '🎅 Ho ho ho ! Une séance de plus et tu es sur la liste des sages.', 3000); if (typeof confetti === 'function') confetti(); };
     el.addEventListener('animationend', e => { if (e.target === el) el.classList.remove('fly'); });
     document.body.appendChild(el);
   }
-  el.style.setProperty('--y', (70 + Math.random() * 110).toFixed(0) + 'px');
+  el.style.setProperty('--y', (th === 'kawaii' ? 120 + Math.random() * 160 : 70 + Math.random() * 110).toFixed(0) + 'px');
   el.classList.remove('fly'); void el.offsetWidth; el.classList.add('fly');
   sleighTimer = setTimeout(sleighFly, 45000 + Math.random() * 30000);
 }
-function xmasDeco(on) {
+function xmasDeco(th) {
+  const on = !!th;
   document.documentElement.classList.toggle('xl-still', state.settings.snow === false);
   const bar = document.querySelector('.topbar');
   let xl = bar && bar.querySelector('.xl');
+  if (xl && xl.dataset.kind !== th) { xl.remove(); xl = null; }
+  const oldSky = document.querySelector('.xsky'); if (oldSky && oldSky.dataset.kind !== th) oldSky.remove();
   if (!on) { if (xl) xl.remove(); document.querySelectorAll('.sleigh, .xsky').forEach(e => e.remove()); clearTimeout(sleighTimer); xlCycle(); return; }
-  if (bar && !xl) bar.insertAdjacentHTML('beforeend', xmasLights(Math.max(6, Math.round(innerWidth / 52)), 'xl-top'));
+  if (bar && !xl) { bar.insertAdjacentHTML('beforeend', xmasLights(Math.max(6, Math.round(innerWidth / 52)), 'xl-top', th === 'kawaii' ? KW_COLORS : XL_COLORS)); bar.lastElementChild.dataset.kind = th; }
   if (!document.querySelector('.xsky') && document.body) {
-    const sky = document.createElement('div'); sky.className = 'xsky'; sky.setAttribute('aria-hidden', 'true');
-    let h = '<div class="xs-moon"></div><i class="shoot"></i><i class="shoot s2"></i>';
-    const BK = ['#ff3b4e', '#ffd23f', '#2ee66b', '#ff3b4e', '#ffb020', '#3ba7ff', '#2ee66b'];
+    const sky = document.createElement('div'); sky.className = 'xsky' + (th === 'kawaii' ? ' kw' : ''); sky.dataset.kind = th; sky.setAttribute('aria-hidden', 'true');
+    let h = '<div class="xs-moon"></div><i class="shoot"></i><i class="shoot s2"></i>' + (th === 'kawaii' ? KW_CLOUDS : '');
+    const BK = th === 'kawaii' ? ['#ff8fc8', '#c9a7ff', '#8fe3cf', '#ffb3d9', '#ffd58a', '#8fc9ff', '#d6b3ff'] : ['#ff3b4e', '#ffd23f', '#2ee66b', '#ff3b4e', '#ffb020', '#3ba7ff', '#2ee66b'];
     BK.forEach((c, i) => { h += `<u style="--c:${c};left:${(i * 15 + Math.random() * 8).toFixed(0)}%;top:${(10 + Math.random() * 80).toFixed(0)}%;--z:${(90 + Math.random() * 120).toFixed(0)}px;animation-delay:-${(i * 3.1).toFixed(1)}s;animation-duration:${(18 + i * 3)}s"></u>`; });
     for (let i = 0; i < 18; i++) h += `<em style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;animation-delay:-${(Math.random() * 6).toFixed(1)}s"></em>`;
     for (let i = 0; i < 46; i++) h += `<b style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--s:${(1 + Math.random() * 1.8).toFixed(1)}px;animation-delay:-${(Math.random() * 4).toFixed(1)}s;animation-duration:${(2.5 + Math.random() * 3).toFixed(1)}s"></b>`;
@@ -512,7 +616,7 @@ function applyTheme() {
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = light ? '#f4f6f5' : '#050607';
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
   snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : null);
-  xmasDeco(t[0] === 'noel');
+  xmasDeco(t[0] === 'noel' || t[0] === 'kawaii' ? t[0] : '');
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = t[0] === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${t[0]}.png`;
   // écrans de démarrage assortis (pris en compte par l'iPhone à l'ajout sur l'écran d'accueil)
