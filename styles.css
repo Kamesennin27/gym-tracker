@@ -2320,3 +2320,29 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .guide summary .g-t { flex: 1; text-align: center; padding: 0 8px; line-height: 1.25; }
 .mode-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; } .mode-seg .ic { width: 17px; height: 17px; }
 .ic-sun { color: #fbbf24; }
+
+/* ---------- Thème Noël v2 ---------- */
+.hh-chip.noel { background: rgba(22, 163, 74, .18); color: #4ade80; }
+:root[data-mode="light"] .hh-chip.noel { color: #15803d; }
+/* le houx ne passe pas seul à la ligne */
+:root[data-theme="noel"] .streak-card .hero-k::after { display: none; }
+/* carte du jour emballée comme un cadeau : ruban + nœud dans le coin */
+:root[data-theme="noel"] .home-hero .hh-in::after { content: ''; position: absolute; top: 6px; right: 10px; width: 42px; height: 30px; pointer-events: none; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 34'%3E%3Cpath d='M25 14C16 0 3 4 8 13C11 18 20 16 25 14Z' fill='%23e63946' stroke='%23ffd23f' stroke-width='1.5'/%3E%3Cpath d='M25 14C34 0 47 4 42 13C39 18 30 16 25 14Z' fill='%23e63946' stroke='%23ffd23f' stroke-width='1.5'/%3E%3Cpath d='M23 15L17 32M27 15L33 32' stroke='%23e63946' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='14' r='4.5' fill='%23ffd23f'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+:root[data-theme="noel"] .home-hero .hh-chips { padding-right: 52px; }
+/* séances faites de la semaine = petits paquets cadeaux */
+:root[data-theme="noel"] .ws.done { background: linear-gradient(90deg, transparent 44%, #ffd23f 44% 56%, transparent 56%), linear-gradient(#b8102b, #8f0c21); color: #fff; }
+:root[data-theme="noel"] .ws.done .ws-n, :root[data-theme="noel"] .ws.done .ws-t { color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+/* boule de Noël suspendue aux cartes « Autres séances » */
+:root[data-theme="noel"] .or-c { overflow: visible; margin-top: 8px; }
+:root[data-theme="noel"] .or-c::before { width: 2px; height: 14px; border-radius: 0; position: absolute; top: -8px; left: 22px; margin: 0; background: #d4b25a; }
+:root[data-theme="noel"] .or-c::after { content: ''; position: absolute; top: 4px; left: 16px; width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff8 0 18%, transparent 22%), var(--sc); box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+:root[data-theme="noel"] .or-c b { margin-top: 14px; }
+:root[data-theme="noel"] .other-rail { padding-top: 10px; }
+/* mode clair : fond neigeux, neige des cartes visible */
+:root[data-mode="light"][data-theme="noel"] body { background-color: #f6f3ee;
+  background-image: radial-gradient(circle at 20% 30%, rgba(22, 163, 74, .06), transparent 40%), radial-gradient(circle at 80% 70%, rgba(230, 57, 70, .06), transparent 40%); }
+:root[data-mode="light"][data-theme="noel"] :is(.hero, .goal2, .recov-card, .banner, .wrapped-cta)::before { filter: drop-shadow(0 1px 0 rgba(120, 140, 170, .55)) drop-shadow(0 2px 3px rgba(80, 100, 130, .25)); }
+:root[data-mode="light"][data-theme="noel"] .card { box-shadow: 0 0 0 1px rgba(184, 16, 43, .08), 0 6px 18px -12px rgba(120, 20, 30, .35); }

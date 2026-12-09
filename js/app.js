@@ -390,7 +390,7 @@ function viewSeanceIdle() {
   const g = goal(), ws = weekStats(), cyc = cycleInfo();
   const weekChips = `<div class="hh-chips"><button class="hh-week" data-action="tab" data-tab="progres">${ringSVG(ws.goal ? ws.now / ws.goal : 0, 34, '', '')}<span><b>${ws.now}/${ws.goal || '–'}</b> cette semaine</span></button>
     ${ws.streak ? `<span class="hh-chip fire">🔥 ${ws.streak} sem.</span>` : ''}
-    <span class="hh-chip">${g.icon} ${g.label}</span>${cyc ? `<span class="hh-chip">🔄 S${cyc.idx + 1}/${cyc.weeks}</span>` : ''}${ws.cardio ? `<span class="hh-chip">❤️ ${ws.cardio} min</span>` : ''}</div>`;
+    ${typeof noelChip === 'function' ? noelChip() : ''}<span class="hh-chip">${g.icon} ${g.label}</span>${cyc ? `<span class="hh-chip">🔄 S${cyc.idx + 1}/${cyc.weeks}</span>` : ''}${ws.cardio ? `<span class="hh-chip">❤️ ${ws.cardio} min</span>` : ''}</div>`;
 
   if (!state.programs.length) {
     h += weekChips + `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;

@@ -375,3 +375,14 @@ function checkStreakTier() {
     setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3100);
   } else if (cur < seen) { state.streakSeen = cur; save(); }   // série perdue : on pourra refêter les paliers
 }
+
+/* ---------- Thème Noël : compte à rebours ---------- */
+function noelDay() {
+  const d = new Date();
+  return document.documentElement.dataset.theme === 'noel' && d.getMonth() === 11 ? d.getDate() : 0;
+}
+function noelChip() {
+  const n = noelDay();
+  if (!n) return '';
+  return n < 25 ? `<span class="hh-chip noel">🎄 Noël dans ${plural(25 - n, 'jour')}</span>` : n === 25 ? `<span class="hh-chip noel">🎄 Joyeux Noël !</span>` : '';
+}
