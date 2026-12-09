@@ -2317,3 +2317,4 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .home-hero > .art { bottom: auto; height: 360px; width: 70%; opacity: .5;
   -webkit-mask-image: linear-gradient(to left, #000 30%, transparent 95%), linear-gradient(to top, transparent 0, #000 30%); mask-image: linear-gradient(to left, #000 30%, transparent 95%); }
 .home-hero { padding: 0; border: 0; }
+.guide summary .g-t { flex: 1; text-align: center; padding: 0 8px; line-height: 1.25; }

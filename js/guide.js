@@ -315,7 +315,7 @@ function viewGuide() {
     </div>
     ${guideSections().map(([id, title, body]) => `
       <details class="card guide" id="g-${id}" ${open === id ? 'open' : ''}>
-        <summary>${title}</summary>
+        <summary>${title.split(' ')[0]}<span class="g-t">${title.slice(title.indexOf(' ') + 1)}</span></summary>
         <div class="guide-body">${body}</div>
       </details>`).join('')}
     <p class="muted" style="text-align:center">Gym Tracker v${APP_VERSION}</p>`;
