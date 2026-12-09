@@ -149,7 +149,7 @@ function musclesOfEx(name) {
   const m = muscleOf(name), s = new Set([m]);
   if (isCompound(name)) {
     if (m === 'Pectoraux' || m === 'Épaules') s.add('Triceps');
-    if (m === 'Dos') s.add('Biceps');
+    if (m === 'Dos' && !/soulev[ée] de terre|deadlift|rack pull|good morning/i.test(name)) s.add('Biceps');   // tirages et rowings, pas le soulevé (bras tendus)
     if (m === 'Quadriceps' || m === 'Ischios') s.add('Fessiers');
     if (/soulev[ée] de terre(?! roumain)|deadlift/i.test(name)) { s.add('Ischios'); s.add('Fessiers'); }
   }
