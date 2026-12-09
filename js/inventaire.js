@@ -59,13 +59,13 @@ const INV_SVG = {
     <path d="M24 6l2.6 5.8M16.4 13.6h5.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg>`,
   renne: `<svg viewBox="0 0 76 60"><defs><linearGradient id="ivR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08445"/><stop offset=".7" stop-color="#9a6130"/><stop offset="1" stop-color="#7d4a22"/></linearGradient>
     <radialGradient id="ivRh" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#d0975a"/><stop offset="1" stop-color="#9f6532"/></radialGradient><radialGradient id="ivRn" cx=".35" cy=".3"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#ff2a3a"/><stop offset="1" stop-color="#c0101e"/></radialGradient></defs>
-    <g class="lg b"><path d="M53 38v15" stroke="#7d4a22" stroke-width="3.6" stroke-linecap="round"/><path d="M53 49v5" stroke="#e8c79a" stroke-width="3.2" stroke-linecap="round"/><path d="M51 56.6h4.4" stroke="#3a2412" stroke-width="2.8" stroke-linecap="round"/></g>
-    <g class="lg a"><path d="M31 38v15" stroke="#7d4a22" stroke-width="3.6" stroke-linecap="round"/><path d="M31 49v5" stroke="#e8c79a" stroke-width="3.2" stroke-linecap="round"/><path d="M29 56.6h4.4" stroke="#3a2412" stroke-width="2.8" stroke-linecap="round"/></g>
+    <g class="lg b r"><path d="M53 38v15" stroke="#7d4a22" stroke-width="3.6" stroke-linecap="round"/><path d="M53 49v5" stroke="#e8c79a" stroke-width="3.2" stroke-linecap="round"/><path d="M51 56.6h4.4" stroke="#3a2412" stroke-width="2.8" stroke-linecap="round"/></g>
+    <g class="lg a f"><path d="M31 38v15" stroke="#7d4a22" stroke-width="3.6" stroke-linecap="round"/><path d="M31 49v5" stroke="#e8c79a" stroke-width="3.2" stroke-linecap="round"/><path d="M29 56.6h4.4" stroke="#3a2412" stroke-width="2.8" stroke-linecap="round"/></g>
     <g class="tl"><circle cx="60.6" cy="27" r="3.2" fill="#fff8ec"/><circle cx="62.6" cy="25.4" r="2.2" fill="#fff8ec"/><circle cx="59" cy="25" r="1.8" fill="#f3e3cc"/></g>
     <ellipse cx="44" cy="32" rx="17.4" ry="10.6" fill="url(#ivR)"/><path d="M33 38c6 3.4 16 3.4 22 0" stroke="#e8c79a" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".75"/>
     <path d="M36 25c5-2 13-2 18 1" stroke="#d9a366" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/>
-    <g class="lg a"><path d="M49 38v15" stroke="#9a6130" stroke-width="3.8" stroke-linecap="round"/><path d="M49 49v5" stroke="#f0d4ac" stroke-width="3.4" stroke-linecap="round"/><path d="M47 56.6h4.4" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/></g>
-    <g class="lg b"><path d="M35 38v15" stroke="#9a6130" stroke-width="3.8" stroke-linecap="round"/><path d="M35 49v5" stroke="#f0d4ac" stroke-width="3.4" stroke-linecap="round"/><path d="M33 56.6h4.4" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="lg a r"><path d="M49 38v15" stroke="#9a6130" stroke-width="3.8" stroke-linecap="round"/><path d="M49 49v5" stroke="#f0d4ac" stroke-width="3.4" stroke-linecap="round"/><path d="M47 56.6h4.4" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="lg b f"><path d="M35 38v15" stroke="#9a6130" stroke-width="3.8" stroke-linecap="round"/><path d="M35 49v5" stroke="#f0d4ac" stroke-width="3.4" stroke-linecap="round"/><path d="M33 56.6h4.4" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/></g>
     <path d="M33 29c-3-4-5-8-6-12l-7 3c1 5 4 9 8 12z" fill="#a86a34"/>
     <g fill="#fff8ec"><circle cx="30" cy="31" r="4"/><circle cx="27.4" cy="27.6" r="3.2"/><circle cx="31.6" cy="34.6" r="3"/><circle cx="33.6" cy="30" r="2.6"/></g>
     <g class="scarf"><path d="M33.6 25.6c3 3 4 8 3 13l-4.4-.6c.8-4 0-8-2.4-10.4z" fill="#d61f2c"/><path d="M34.6 31l3.4.4M34.4 35l3 .4" stroke="#fff" stroke-width="1.4"/></g>
@@ -83,9 +83,9 @@ const INV_SVG = {
     <linearGradient id="ivCb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33204f"/><stop offset="1" stop-color="#140a22"/></linearGradient>
     <radialGradient id="ivCe" cx=".4" cy=".35"><stop offset="0" stop-color="#d4ffd9"/><stop offset=".55" stop-color="#7dff9a"/><stop offset="1" stop-color="#2fbf5a"/></radialGradient></defs>
     <g class="tl"><path d="M50 28c6-2 9.4-7.6 8.4-13.6-.6-3.6 1.8-5.6 4.2-4" stroke="#1c1030" stroke-width="4.6" fill="none" stroke-linecap="round"/></g>
-    <g class="lg b"><path d="M47 33v8.6" stroke="#120818" stroke-width="5" stroke-linecap="round"/><ellipse cx="46.4" cy="43.2" rx="3.2" ry="2" fill="#120818"/></g><g class="lg a"><path d="M25 33v8.6" stroke="#120818" stroke-width="5" stroke-linecap="round"/><ellipse cx="24.4" cy="43.2" rx="3.2" ry="2" fill="#120818"/></g>
+    <g class="lg b r"><path d="M47 33v8.6" stroke="#120818" stroke-width="5" stroke-linecap="round"/><ellipse cx="46.4" cy="43.2" rx="3.2" ry="2" fill="#120818"/></g><g class="lg a f"><path d="M25 33v8.6" stroke="#120818" stroke-width="5" stroke-linecap="round"/><ellipse cx="24.4" cy="43.2" rx="3.2" ry="2" fill="#120818"/></g>
     <ellipse cx="37" cy="31" rx="15.4" ry="10.4" fill="url(#ivCb)"/><path d="M28 23.4c6-2.6 14-2.6 19.6 1" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".3"/>
-    <g class="lg a"><path d="M43 33v8.6" stroke="#1c1030" stroke-width="5" stroke-linecap="round"/><ellipse cx="42.4" cy="43.2" rx="3.2" ry="2" fill="#1c1030"/></g><g class="lg b"><path d="M29 33v8.6" stroke="#1c1030" stroke-width="5" stroke-linecap="round"/><ellipse cx="28.4" cy="43.2" rx="3.2" ry="2" fill="#1c1030"/></g>
+    <g class="lg a r kx"><path d="M43 33v8.6" stroke="#1c1030" stroke-width="5" stroke-linecap="round"/><ellipse cx="42.4" cy="43.2" rx="3.2" ry="2" fill="#1c1030"/></g><g class="lg b f"><path d="M29 33v8.6" stroke="#1c1030" stroke-width="5" stroke-linecap="round"/><ellipse cx="28.4" cy="43.2" rx="3.2" ry="2" fill="#1c1030"/></g>
     <path d="M9.6 28.6c4.6 2.8 12.2 2.8 16.8 0" stroke="#ff7a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="18" cy="31.8" r="2.3" fill="#ffd23f"/><path d="M16.4 31.8h3.2" stroke="#b8860b" stroke-width=".6"/><circle cx="17.3" cy="31" r=".6" fill="#fff" opacity=".8"/>
     <g class="hd"><g class="ear"><path d="M8.4 11.6L6.6 -.4c-.2-1.6 1.2-2.4 2.4-1.4L16.4 6.6z" fill="#1c1030"/><path d="M9.6 9.4L8.6 2.4l4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
     <g class="ear"><path d="M27.6 11.6L29.4 -.4c.2-1.6-1.2-2.4-2.4-1.4L19.6 6.6z" fill="#1c1030"/><path d="M26.4 9.4l1-7-4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
@@ -94,26 +94,51 @@ const INV_SVG = {
     <ellipse cx="10.6" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/><ellipse cx="25.4" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/>
     <g class="ey"><ellipse cx="13.4" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/><ellipse cx="22.6" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/>
     <ellipse cx="13.8" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/><ellipse cx="22.2" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/>
-    <circle cx="12.4" cy="16" r="1.25" fill="#fff"/><circle cx="21.2" cy="16" r="1.25" fill="#fff"/><circle cx="14.6" cy="19.8" r=".55" fill="#fff"/><circle cx="23.4" cy="19.8" r=".55" fill="#fff"/></g>
-    <path d="M16.8 21.8h2.4l-1.2 1.4z" fill="#ff9ec4" stroke="#ff9ec4" stroke-width=".6" stroke-linejoin="round"/><path d="M15.6 23.6q1.2 1.4 2.4 0q1.2 1.4 2.4 0" stroke="#ff9ec4" stroke-width=".8" fill="none" stroke-linecap="round"/></g></svg>`,
-  chatAssis: `<svg viewBox="0 0 66 46"><defs><radialGradient id="ivCh2" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#3d2860"/><stop offset=".6" stop-color="#1f1236"/><stop offset="1" stop-color="#130a22"/></radialGradient>
-    <linearGradient id="ivCb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33204f"/><stop offset="1" stop-color="#140a22"/></linearGradient>
-    <radialGradient id="ivCe" cx=".4" cy=".35"><stop offset="0" stop-color="#d4ffd9"/><stop offset=".55" stop-color="#7dff9a"/><stop offset="1" stop-color="#2fbf5a"/></radialGradient></defs>
+    <circle cx="12.4" cy="16" r="1.25" fill="#fff"/><circle cx="21.2" cy="16" r="1.25" fill="#fff"/><circle cx="14.6" cy="19.8" r=".55" fill="#fff"/><circle cx="23.4" cy="19.8" r=".55" fill="#fff"/></g><path d="M16.8 21.8h2.4l-1.2 1.4z" fill="#ff9ec4" stroke="#ff9ec4" stroke-width=".6" stroke-linejoin="round"/><path d="M15.6 23.6q1.2 1.4 2.4 0q1.2 1.4 2.4 0" stroke="#ff9ec4" stroke-width=".8" fill="none" stroke-linecap="round"/></g></svg>`,
+  chatAssis: `<svg viewBox="0 0 66 46">
     <g class="tl2"><path d="M42 43.4c7 .6 12.4-1.4 13.4-5.4.6-2.6-1.4-4-3.2-2.8" stroke="#1c1030" stroke-width="4.4" fill="none" stroke-linecap="round"/></g>
-    <path d="M33 26c-8 0-12.4 7-12 13.4.2 3.4 2.6 5.4 6 5.4h12c3.4 0 5.8-2 6-5.4.4-6.4-4-13.4-12-13.4z" fill="url(#ivCb2)"/>
-    <ellipse cx="33" cy="37" rx="5.4" ry="6" fill="#3a2858" opacity=".55"/>
-    <g fill="#1c1030"><ellipse cx="28.6" cy="43.6" rx="3.6" ry="2.4"/><ellipse cx="37.4" cy="43.6" rx="3.6" ry="2.4"/></g>
-    <path d="M27.4 44.2v-1.2M29.8 44.2v-1.2M36.2 44.2v-1.2M38.6 44.2v-1.2" stroke="#4a3570" stroke-width=".6" stroke-linecap="round"/>
-    <path d="M24.6 28.6c4.6 2.8 12.2 2.8 16.8 0" stroke="#ff7a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="33" cy="31.8" r="2.3" fill="#ffd23f"/><path d="M31.4 31.8h3.2" stroke="#b8860b" stroke-width=".6"/><circle cx="32.3" cy="31" r=".6" fill="#fff" opacity=".8"/>
-    <g class="hd"><g class="ear"><path d="M23.4 11.6L21.6 -.4c-.2-1.6 1.2-2.4 2.4-1.4L31.4 6.6z" fill="#1c1030"/><path d="M24.6 9.4L23.6 2.4l4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
-    <g class="ear"><path d="M42.6 11.6L44.4 -.4c.2-1.6-1.2-2.4-2.4-1.4L34.6 6.6z" fill="#1c1030"/><path d="M41.4 9.4l1-7-4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
-    <circle cx="33" cy="18" r="12.6" fill="url(#ivCh2)"/><path d="M24 11c2.4-3.4 6-4.8 9.6-4.6" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".35"/>
-    <g stroke="#cbb8ff" stroke-width=".55" stroke-linecap="round" opacity=".7"><path d="M23 22.4l-6.6-1.2M23 24l-6.2 1.4M43 22.4l6.6-1.2M43 24l6.2 1.4"/></g>
-    <ellipse cx="25.6" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/><ellipse cx="40.4" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/>
-    <g class="ey"><ellipse cx="28.4" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/><ellipse cx="37.6" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/>
-    <ellipse cx="28.8" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/><ellipse cx="37.2" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/>
-    <circle cx="27.4" cy="16" r="1.25" fill="#fff"/><circle cx="36.2" cy="16" r="1.25" fill="#fff"/><circle cx="29.6" cy="19.8" r=".55" fill="#fff"/><circle cx="38.4" cy="19.8" r=".55" fill="#fff"/></g>
-    <path d="M31.8 21.8h2.4l-1.2 1.4z" fill="#ff9ec4" stroke="#ff9ec4" stroke-width=".6" stroke-linejoin="round"/><path d="M30.6 23.6q1.2 1.4 2.4 0q1.2 1.4 2.4 0" stroke="#ff9ec4" stroke-width=".8" fill="none" stroke-linecap="round"/></g></svg>`,
+    <path d="M33 26c-8 0-12.4 7-12 13.4.2 3.4 2.6 5.4 6 5.4h12c3.4 0 5.8-2 6-5.4.4-6.4-4-13.4-12-13.4z" fill="url(#ivCb)"/><ellipse cx="33" cy="37" rx="5.4" ry="6" fill="#3a2858" opacity=".55"/><g fill="#1c1030"><ellipse cx="28.6" cy="43.6" rx="3.6" ry="2.4"/><ellipse cx="37.4" cy="43.6" rx="3.6" ry="2.4"/></g><path d="M27.4 44.2v-1.2M29.8 44.2v-1.2M36.2 44.2v-1.2M38.6 44.2v-1.2" stroke="#4a3570" stroke-width=".6" stroke-linecap="round"/><path d="M24.6 28.6c4.6 2.8 12.2 2.8 16.8 0" stroke="#ff7a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="33" cy="31.8" r="2.3" fill="#ffd23f"/><path d="M31.4 31.8h3.2" stroke="#b8860b" stroke-width=".6"/><circle cx="32.3" cy="31" r=".6" fill="#fff" opacity=".8"/>
+    <g transform="translate(15 0) rotate(0 18 18) scale(1)"><g class="hd"><g class="ear"><path d="M8.4 11.6L6.6 -.4c-.2-1.6 1.2-2.4 2.4-1.4L16.4 6.6z" fill="#1c1030"/><path d="M9.6 9.4L8.6 2.4l4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <g class="ear"><path d="M27.6 11.6L29.4 -.4c.2-1.6-1.2-2.4-2.4-1.4L19.6 6.6z" fill="#1c1030"/><path d="M26.4 9.4l1-7-4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <circle cx="18" cy="18" r="12.6" fill="url(#ivCh)"/><path d="M9 11c2.4-3.4 6-4.8 9.6-4.6" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".35"/>
+    <g stroke="#cbb8ff" stroke-width=".55" stroke-linecap="round" opacity=".7"><path d="M8 22.4l-6.6-1.2M8 24l-6.2 1.4M28 22.4l6.6-1.2M28 24l6.2 1.4"/></g>
+    <ellipse cx="10.6" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/><ellipse cx="25.4" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/>
+    <g class="ey"><ellipse cx="13.4" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/><ellipse cx="22.6" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/>
+    <ellipse cx="13.8" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/><ellipse cx="22.2" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/>
+    <circle cx="12.4" cy="16" r="1.25" fill="#fff"/><circle cx="21.2" cy="16" r="1.25" fill="#fff"/><circle cx="14.6" cy="19.8" r=".55" fill="#fff"/><circle cx="23.4" cy="19.8" r=".55" fill="#fff"/></g><path d="M16.8 21.8h2.4l-1.2 1.4z" fill="#ff9ec4" stroke="#ff9ec4" stroke-width=".6" stroke-linejoin="round"/><path d="M15.6 23.6q1.2 1.4 2.4 0q1.2 1.4 2.4 0" stroke="#ff9ec4" stroke-width=".8" fill="none" stroke-linecap="round"/></g></g></svg>`,
+  chatBoule: `<svg viewBox="0 0 66 46"><g class="bd">
+    <ellipse cx="38" cy="36.4" rx="17.6" ry="9.6" fill="url(#ivCb)"/><path d="M27 28.6c7-3 17-3 23 .6" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".3"/>
+    <g class="tl3"><path d="M54 40c2 4-2 6.4-10 6-9-.4-17-.6-22-1.6-3-.6-3.6-3-1.6-4" stroke="#1c1030" stroke-width="4.4" fill="none" stroke-linecap="round"/></g>
+    <ellipse cx="25" cy="42.6" rx="4.2" ry="2.4" fill="#1c1030"/><path d="M23.4 43.4v-1M25.6 43.4v-1" stroke="#4a3570" stroke-width=".6" stroke-linecap="round"/></g>
+    <g class="hb"><g transform="translate(4 17.4) rotate(-14 18 18) scale(0.86)"><g class="hd"><g class="ear"><path d="M8.4 11.6L6.6 -.4c-.2-1.6 1.2-2.4 2.4-1.4L16.4 6.6z" fill="#1c1030"/><path d="M9.6 9.4L8.6 2.4l4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <g class="ear"><path d="M27.6 11.6L29.4 -.4c.2-1.6-1.2-2.4-2.4-1.4L19.6 6.6z" fill="#1c1030"/><path d="M26.4 9.4l1-7-4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <circle cx="18" cy="18" r="12.6" fill="url(#ivCh)"/><path d="M9 11c2.4-3.4 6-4.8 9.6-4.6" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".35"/>
+    <g stroke="#cbb8ff" stroke-width=".55" stroke-linecap="round" opacity=".7"><path d="M8 22.4l-6.6-1.2M8 24l-6.2 1.4M28 22.4l6.6-1.2M28 24l6.2 1.4"/></g>
+    <ellipse cx="10.6" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/><ellipse cx="25.4" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/>
+    <g class="ey" stroke="#d6c6ff" stroke-width="1.2" fill="none" stroke-linecap="round"><path d="M10.2 18.2q3.2 2.8 6.4 0M19.4 18.2q3.2 2.8 6.4 0"/><path d="M10.4 18.6l-1.2 .8M25.6 18.6l1.2 .8" stroke-width=".8"/></g><path d="M16.8 21.8h2.4l-1.2 1.4z" fill="#ff9ec4" stroke="#ff9ec4" stroke-width=".6" stroke-linejoin="round"/><path d="M15.6 23.6q1.2 1.4 2.4 0q1.2 1.4 2.4 0" stroke="#ff9ec4" stroke-width=".8" fill="none" stroke-linecap="round"/></g></g></g></svg>`,
+  chatEtire: `<svg viewBox="0 0 66 46">
+    <g class="tl"><path d="M53 23c4-4 5-10 3-15-1-3 1.4-4.6 3.6-3" stroke="#1c1030" stroke-width="4.6" fill="none" stroke-linecap="round"/></g>
+    <path d="M48 26v17M52.4 25v18" stroke="#120818" stroke-width="5" stroke-linecap="round"/><ellipse cx="47.4" cy="43.4" rx="3" ry="1.9" fill="#120818"/>
+    <path d="M21 42.6c-4.4-4.4-1.6-11.6 6.6-15 7-3 13-7.8 19.4-9.8 6.4-2 11 1.6 10 6.8-1 5.2-5.6 7.6-11.4 8.8-8 1.6-12 6-16.4 8.8-2.8 1.8-6.2 2-8.2-.6z" fill="url(#ivCb)"/>
+    <path d="M31 28.4c6-3 13-6.4 19-7.4" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".3"/>
+    <ellipse cx="51.8" cy="43.6" rx="3" ry="1.9" fill="#1c1030"/>
+    <path d="M27 40.4L1.6 43.4M29 42L4.4 44.6" stroke="#1c1030" stroke-width="4.6" stroke-linecap="round"/><ellipse cx=".6" cy="43.6" rx="3" ry="1.9" fill="#1c1030"/><ellipse cx="3.4" cy="44.6" rx="3" ry="1.8" fill="#1c1030"/><path d="M-.6 44.2v-1M1.6 44.2v-1M2.4 45.2v-1M4.6 45.2v-1" stroke="#4a3570" stroke-width=".6" stroke-linecap="round"/>
+    <g transform="translate(6 14.6) rotate(-6 18 18) scale(0.88)"><g class="hd"><g class="ear"><path d="M8.4 11.6L6.6 -.4c-.2-1.6 1.2-2.4 2.4-1.4L16.4 6.6z" fill="#1c1030"/><path d="M9.6 9.4L8.6 2.4l4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <g class="ear"><path d="M27.6 11.6L29.4 -.4c.2-1.6-1.2-2.4-2.4-1.4L19.6 6.6z" fill="#1c1030"/><path d="M26.4 9.4l1-7-4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <circle cx="18" cy="18" r="12.6" fill="url(#ivCh)"/><path d="M9 11c2.4-3.4 6-4.8 9.6-4.6" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".35"/>
+    <g stroke="#cbb8ff" stroke-width=".55" stroke-linecap="round" opacity=".7"><path d="M8 22.4l-6.6-1.2M8 24l-6.2 1.4M28 22.4l6.6-1.2M28 24l6.2 1.4"/></g>
+    <ellipse cx="10.6" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/><ellipse cx="25.4" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/>
+    <g class="ey" stroke="#d6c6ff" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M10.6 19q2.8-3.2 5.6 0M19.8 19q2.8-3.2 5.6 0"/></g><path d="M16.8 21.8h2.4l-1.2 1.4z" fill="#ff9ec4" stroke="#ff9ec4" stroke-width=".6" stroke-linejoin="round"/><ellipse class="mo" cx="18" cy="25" rx="2" ry="2.5" fill="#5a1030" stroke="#ff9ec4" stroke-width=".7"/><ellipse cx="18" cy="26.2" rx="1.1" ry=".8" fill="#ff7fae"/></g></g></svg>`,
+  chatToilette: `<svg viewBox="0 0 66 46">
+    <g class="tl2"><path d="M42 43.4c7 .6 12.4-1.4 13.4-5.4.6-2.6-1.4-4-3.2-2.8" stroke="#1c1030" stroke-width="4.4" fill="none" stroke-linecap="round"/></g>
+    <path d="M33 26c-8 0-12.4 7-12 13.4.2 3.4 2.6 5.4 6 5.4h12c3.4 0 5.8-2 6-5.4.4-6.4-4-13.4-12-13.4z" fill="url(#ivCb)"/><ellipse cx="33" cy="37" rx="5.4" ry="6" fill="#3a2858" opacity=".55"/><ellipse cx="37.4" cy="43.6" rx="3.6" ry="2.4" fill="#1c1030"/><path d="M24.6 28.6c4.6 2.8 12.2 2.8 16.8 0" stroke="#ff7a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="33" cy="31.8" r="2.3" fill="#ffd23f"/><path d="M31.4 31.8h3.2" stroke="#b8860b" stroke-width=".6"/><circle cx="32.3" cy="31" r=".6" fill="#fff" opacity=".8"/>
+    <g class="hg"><g transform="translate(15 0) rotate(-12 18 18) scale(1)"><g class="hd"><g class="ear"><path d="M8.4 11.6L6.6 -.4c-.2-1.6 1.2-2.4 2.4-1.4L16.4 6.6z" fill="#1c1030"/><path d="M9.6 9.4L8.6 2.4l4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <g class="ear"><path d="M27.6 11.6L29.4 -.4c.2-1.6-1.2-2.4-2.4-1.4L19.6 6.6z" fill="#1c1030"/><path d="M26.4 9.4l1-7-4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <circle cx="18" cy="18" r="12.6" fill="url(#ivCh)"/><path d="M9 11c2.4-3.4 6-4.8 9.6-4.6" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".35"/>
+    <g stroke="#cbb8ff" stroke-width=".55" stroke-linecap="round" opacity=".7"><path d="M8 22.4l-6.6-1.2M8 24l-6.2 1.4M28 22.4l6.6-1.2M28 24l6.2 1.4"/></g>
+    <ellipse cx="10.6" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/><ellipse cx="25.4" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/>
+    <g class="ey" stroke="#d6c6ff" stroke-width="1.3" fill="none" stroke-linecap="round"><path d="M10.6 19q2.8-3.2 5.6 0M19.8 19q2.8-3.2 5.6 0"/></g><path d="M16.8 21.8h2.4l-1.2 1.4z" fill="#ff9ec4" stroke="#ff9ec4" stroke-width=".6" stroke-linejoin="round"/><path d="M15.6 23.6q1.2 1.4 2.4 0q1.2 1.4 2.4 0" stroke="#ff9ec4" stroke-width=".8" fill="none" stroke-linecap="round"/><ellipse class="tg" cx="18.4" cy="25.4" rx="1.1" ry="1.5" fill="#ff7fae"/></g></g></g>
+    <g class="paw"><path d="M28.4 37.6L29.4 28" stroke="#1c1030" stroke-width="5" stroke-linecap="round"/><ellipse cx="29.6" cy="26.4" rx="3.2" ry="2.6" fill="#1c1030"/><g fill="#ff9ec4"><circle cx="28.4" cy="25.6" r=".6"/><circle cx="30" cy="25" r=".6"/><circle cx="31.2" cy="26" r=".6"/><ellipse cx="29.8" cy="27.2" rx="1.1" ry=".8"/></g></g></svg>`,
 };
 Object.keys(INV_FRAMES).forEach(k => { INV_SVG[k] = INV_FRAMES[k]; });
 const INV = [
@@ -188,8 +213,9 @@ function invDeco() {
    Chat : s'assoit, sieste, s'étire, toilette, papillon. Renne : broute, saute de joie, renifle, s'ébroue, s'allonge. Parfois il arrive en courant. */
 const invGround = () => { const t = document.querySelector('.tabbar'); const r = t && t.getBoundingClientRect(); return r && r.height ? Math.max(0, innerHeight - r.top) : 0; };
 const PET_ACTS = { chat: ['sit', 'nap', 'stretch', 'groom', 'bfly'], renne: ['graze', 'jump', 'sniff', 'shake', 'lie'] };
-const PET_SIT = { sit: 1, nap: 1, groom: 1, bfly: 1 };   // poses du chat assis
+const PET_POSES = { s: 'chatAssis', b: 'chatBoule', e: 'chatEtire', g: 'chatToilette' };   // poses du chat, en fondu
 const PET_BF = '<svg viewBox="0 0 20 16"><g class="w"><path d="M10 8C7 1 1 0 1 4s5 5 9 4zM10 8c-3 3-7 6-5 7s4-3 5-7z" fill="#ffb35a"/><path d="M10 8c3-7 9-8 9-4s-5 5-9 4zM10 8c3 3 7 6 5 7s-4-3-5-7z" fill="#ff7a1a"/></g><path d="M10 4v9" stroke="#3a2412" stroke-width="1.4" stroke-linecap="round"/></svg>';
+const PET_GRASS = '<svg viewBox="0 0 26 10"><g stroke-linecap="round" fill="none"><path d="M3 10q-1-5 2-9M6 10q1-4-1-7M9 10q0-4 3-6" stroke="#4caf50" stroke-width="1.4"/><path d="M15 10q-2-5 1-8M18 10q1-5 4-7M21 10q0-3-2-5" stroke="#66bb6a" stroke-width="1.3"/></g></svg>';
 function petFx(el, cls, txt, n, life) {   // petites particules (z de sieste, étoiles, poussière)
   for (let i = 0; i < n; i++) setTimeout(() => {
     if (!el.isConnected) return;
@@ -202,44 +228,53 @@ function invWalk(force) {
   const id = invS().deco.compagnon; if (!id) { invPetTimer = 0; return; }
   invPetTimer = setTimeout(invWalk, 25000 + Math.random() * 20000);
   if (document.hidden || state.active || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const old = document.querySelector('.inv-pet'); if (old) { if (!force) return; clearTimeout(old._t); old.remove(); }
+  const old = document.querySelector('.inv-pet'); if (old) { if (!force) return; clearTimeout(old._t); clearInterval(old._i); old.remove(); }
   const cat = id === 'chat', W = innerWidth, w = cat ? 66 : 78;
   const pool = PET_ACTS[cat ? 'chat' : 'renne'].filter(a => a !== invWalk.last);
   const act = PET_ACTS[cat ? 'chat' : 'renne'].includes(force) ? force : pool[Math.random() * pool.length | 0]; invWalk.last = act;
   const run = force ? false : Math.random() < .25;
   const el = document.createElement('button'); el.className = `inv-pet iv-${id}${run ? ' run' : ''}`; el.setAttribute('aria-label', invItem(id).name);
   el.style.bottom = invGround() + 'px';
-  el.innerHTML = `<span class="pet-sh"></span><span class="pet-in"><span class="pet-w">${INV_SVG[id]}</span>${cat ? `<span class="pet-s">${INV_SVG.chatAssis}</span>` : ''}</span>`;
+  el.innerHTML = `<span class="pet-sh"></span><span class="pet-in"><span class="pet-w">${INV_SVG[id]}</span>${cat ? Object.entries(PET_POSES).map(([k, v]) => `<span class="pet-x pet-${k}">${INV_SVG[v]}</span>`).join('') : ''}</span>`;
   document.body.appendChild(el);
+  const on = (...c) => el.classList.add(...c), off = (...c) => el.classList.remove(...c);
+  const pose = k => { if (k) el.dataset.pose = k; else delete el.dataset.pose; };
   const go = (x, fast, then) => {
     const from = parseFloat(el.dataset.x), d = Math.abs(from - x) / ((cat ? 46 : 62) * (fast ? 2.6 : 1));
-    el.classList.add('walk'); el.classList.toggle('run', !!fast); el.style.transition = `translate ${d.toFixed(2)}s linear`; el.style.translate = x + 'px 0'; el.dataset.x = x;
-    el._t = setTimeout(() => { el.classList.remove('walk', 'run'); then(); }, d * 1000 + 30);
+    on('walk'); el.classList.toggle('run', !!fast); el.style.transition = `translate ${d.toFixed(2)}s linear`; el.style.translate = x + 'px 0'; el.dataset.x = x;
+    el._t = setTimeout(() => { off('walk', 'run'); then(); }, d * 1000 + 30);
   };
-  const start = W + 8, stop = Math.round(W * (.25 + Math.random() * .4)), stay = 9000 + Math.random() * 6000;
+  // déroulé : liste d'étapes [action, durée en ms]
+  const seq = (steps, done) => { let i = 0; const nx = () => { if (!el.isConnected) return; if (i >= steps.length) { done(); return; } const [f, d] = steps[i++]; if (f) f(); el._t = setTimeout(nx, d); }; nx(); };
+  const every = (f, ms) => { clearInterval(el._i); f(); el._i = setInterval(f, ms); }, stop = () => clearInterval(el._i);
+  const sound = f => { if (typeof actx !== 'undefined' && actx && state.settings.fxSound !== false) { try { f(); } catch (e) { /* audio */ } } };
+  const creep = () => { const x = parseFloat(el.dataset.x) - 9; on('walk', 'slow'); el.style.transition = 'translate 1.2s ease-in-out'; el.style.translate = x + 'px 0'; el.dataset.x = x; setTimeout(() => off('walk', 'slow'), 1200); };   // petits pas
+  const start = W + 8, stopX = Math.round(W * (.25 + Math.random() * .4)), S = 9000 + Math.random() * 6000;
   el.dataset.x = start; el.style.translate = start + 'px 0'; void el.offsetWidth;
-  const leave = () => go(-w - 10, Math.random() < .3, () => el.remove());
-  go(stop, run, () => {
-    el.classList.add('a-' + act); if (cat && PET_SIT[act]) el.classList.add('sit');
-    let zz = 0;
-    if (act === 'nap') { petFx(el, 'pet-z', 'z', 3, 2600); zz = setInterval(() => { if (el.classList.contains('a-nap')) petFx(el, 'pet-z', 'z', 3, 2600); }, 3300); }
-    if (act === 'bfly') { const bf = document.createElement('span'); bf.className = 'pet-bf'; bf.innerHTML = PET_BF; el.appendChild(bf); }
-    if (act === 'jump') zz = setInterval(() => petFx(el, 'pet-st', '✦', 3, 900), 1100);
-    if (act === 'shake') {
-      const ring = () => { petFx(el, 'pet-du', '•', 8, 800); if (typeof jingle === 'function' && typeof actx !== 'undefined' && actx && state.settings.fxSound !== false) { try { jingle(0, .07); jingle(.1, .06); jingle(.2, .05); } catch (e) { /* audio */ } } };
-      setTimeout(ring, 300); zz = setInterval(ring, 2600);
-    }
-    el._t = setTimeout(() => {
-      clearInterval(zz);
-      const out = { graze: 'lift', sniff: 'lift2', lie: 'getup', nap: 'wake', bfly: 'pounce' }[act] || '';
-      el.classList.remove('a-' + act); if (out) el.classList.add(out);
-      if (act === 'bfly') el.querySelector('.pet-bf')?.classList.add('away');
-      el._t = setTimeout(() => { el.classList.remove('sit'); if (out) el.classList.remove(out); el._t = setTimeout(leave, cat ? 250 : 0); }, out ? (act === 'lie' ? 700 : act === 'nap' ? 900 : 520) : 200);
-    }, stay);
-  });
+  const leave = () => { stop(); el.querySelectorAll('.pet-grass').forEach(g => g.classList.add('gone')); go(-w - 10, Math.random() < .3, () => el.remove()); };
+  const ACTS = {
+    // chat
+    sit: [[() => pose('s'), S], [() => pose(), 350]],
+    nap: [[() => pose('s'), 1500], [() => { pose('b'); on('a-nap'); every(() => { if (el.classList.contains('a-nap')) petFx(el, 'pet-z', 'z', 3, 2600); }, 3300); }, S],
+      [() => { stop(); off('a-nap'); el.querySelectorAll('.pet-z').forEach(z => z.remove()); pose('s'); }, 1300], [() => pose('e'), 2000], [() => pose(), 350]],
+    stretch: [[null, 400], [() => pose('e'), 2600], [() => pose(), 600], [() => on('legx'), 1700], [() => off('legx'), 600], [() => pose('s'), 2600], [() => pose(), 350]],
+    groom: [[() => { pose('g'); on('lick'); }, 3000], [() => { off('lick'); on('wipe'); }, 2700], [() => { off('wipe'); on('lick'); }, 2400], [() => { off('lick'); pose('s'); }, 1500], [() => pose(), 350]],
+    bfly: [[() => { pose('s'); on('a-bfly'); const bf = document.createElement('span'); bf.className = 'pet-bf'; bf.innerHTML = PET_BF; el.appendChild(bf); }, 4200],
+      [() => { pose(); on('crouch'); }, 1600], [() => { off('crouch'); on('pounce'); el.querySelector('.pet-bf')?.classList.add('away'); }, 650],
+      [() => { off('pounce', 'a-bfly'); pose('s'); on('puzzled'); }, 1600], [() => { off('puzzled'); pose(); }, 350]],
+    // renne
+    graze: [[() => { el.insertAdjacentHTML('beforeend', `<span class="pet-grass">${PET_GRASS}</span>`); on('a-graze'); }, S * .45], [() => { off('a-graze'); on('lift', 'chew'); }, 2000],
+      [() => { off('lift', 'chew'); on('a-graze'); }, S * .4], [() => { off('a-graze'); on('lift'); }, 550], [() => off('lift'), 0]],
+    jump: [[() => { on('a-jump'); every(() => petFx(el, 'pet-st', '✦', 3, 900), 1100); }, 3300], [() => { stop(); off('a-jump'); on('pant'); }, 2000], [() => off('pant'), 0]],
+    sniff: [[() => { on('a-sniff'); every(() => petFx(el, 'pet-pf', '·', 3, 700), 900); }, 2400], [creep, 2600], [creep, 2600], [() => { stop(); off('a-sniff'); on('lift2'); }, 550], [() => off('lift2'), 0]],
+    shake: [[() => { on('a-shake'); every(() => { setTimeout(() => petFx(el, 'pet-du', '•', 10, 800), 700); sound(() => { jingle(.7, .07); jingle(.82, .06); jingle(.95, .05); }); }, 2600); }, 5200], [() => { stop(); off('a-shake'); }, 500]],
+    lie: [[() => on('lie1'), 900], [() => on('lie2'), 900], [() => on('doze'), S - 900], [() => off('doze'), 700], [() => off('lie2'), 900], [() => off('lie1'), 800]],
+  };
+  go(stopX, run, () => seq(ACTS[act], leave));
   el.onclick = () => {
     if (typeof haptic === 'function') haptic();
-    if (el.classList.contains('a-nap')) { el.classList.remove('a-nap'); el.querySelectorAll('.pet-z').forEach(z => z.remove()); petFx(el, 'pet-st', '!', 1, 900); return; }
+    if (el.classList.contains('a-nap')) { el.classList.remove('a-nap'); el.dataset.pose = 's'; el.querySelectorAll('.pet-z').forEach(z => z.remove()); petFx(el, 'pet-st', '!', 1, 900); return; }   // réveillé en sursaut
+    if (el.classList.contains('doze')) { el.classList.remove('doze'); }
     el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
     const hrt = document.createElement('i'); hrt.className = 'inv-heart'; hrt.textContent = cat ? '♥' : '★'; el.appendChild(hrt); setTimeout(() => hrt.remove(), 1100);
     if (!cat) { el.classList.add('glow'); setTimeout(() => el.classList.remove('glow'), 1200); if (typeof jingle === 'function' && typeof actx !== 'undefined' && actx && state.settings.fxSound !== false) { try { jingle(0, .1); jingle(.14, .08); } catch (e) { /* audio */ } } }
