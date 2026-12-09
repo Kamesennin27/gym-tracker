@@ -223,6 +223,7 @@ function render() {
   updateTimerUI();
   $('#timer-next').innerHTML = iconHTML(nextInfo());
   iconify($('#view'));
+  if (typeof xmasDress === 'function') xmasDress($('#view'));
   a11yPass($('#view'));
   if (ui.justDone) { const el = document.getElementById('set-' + ui.justDone); if (el) el.classList.add('pop'); ui.justDone = null; }
   if (ui.countUp) { countUp(); ui.countUp = false; }

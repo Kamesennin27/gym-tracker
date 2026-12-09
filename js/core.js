@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.65.0';
+const APP_VERSION = '0.66.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -302,6 +302,57 @@ function xlCycle() {
   if (root.dataset.theme !== 'noel') { delete root.dataset.xl; return; }
   root.dataset.xl = XL_MODES[xlIdx % XL_MODES.length];
   xlTimer = setInterval(() => { if (!document.hidden) root.dataset.xl = XL_MODES[++xlIdx % XL_MODES.length]; }, 7000);
+}
+/* ---------- Noël : habillage des autres pages ---------- */
+function stockingSVG(c, letter) {
+  return `<svg viewBox="0 0 26 36" aria-hidden="true"><path d="M6 6h13v15c0 3 1 5 3 6.5c3 2.2 2 7.5-3 7.5H9c-5 0-8-4-6.5-8l3.5-6Z" fill="${c}"/>
+    <path d="M7 27q5 2 9-1" stroke="#fff" stroke-width="1.4" fill="none" opacity=".55" stroke-dasharray="2 2"/><rect x="4.5" y="2" width="16" height="7" rx="3" fill="#f6f9ff"/>
+    <circle cx="20" cy="31" r="1.2" fill="#fff" opacity=".6"/><text x="12.5" y="20" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" font-family="system-ui">${letter}</text></svg>`;
+}
+function adventLit() {   // bougies allumées : dimanches de l'Avent déjà passés
+  const now = new Date(), y = now.getFullYear(), xmas = new Date(y, 11, 25);
+  const s4 = new Date(y, 11, 24); s4.setDate(24 - s4.getDay());   // 4e dimanche de l'Avent
+  let n = 0; for (let k = 3; k >= 0; k--) { const d = new Date(s4); d.setDate(s4.getDate() - k * 7); if (now >= d) n++; }
+  return now > xmas ? 4 : n;
+}
+function wreathSVG(lit) {
+  const leaves = Array.from({ length: 22 }, (_, i) => { const a = i / 22 * Math.PI * 2, x = 40 + Math.cos(a) * 26, y = 58 + Math.sin(a) * 9;
+    return `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="3.4" transform="rotate(${(a * 57.3 + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${i % 2 ? '#1d6b3a' : '#2a8a4c'}"/>`; }).join('');
+  const berries = [[18, 62], [30, 67], [52, 67], [63, 61], [40, 49], [24, 52]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.4" fill="#e63946"/>`).join('');
+  const candles = [[22, 40, '#c1121f'], [34, 36, '#c1121f'], [48, 36, '#c1121f'], [60, 40, '#c1121f']].map(([x, h, c], i) =>
+    `<rect x="${x - 3.5}" y="${58 - h + 18}" width="7" height="${h - 14}" rx="1.5" fill="${i === 2 ? '#d8b4e2' : c}"/>${i < lit ? `<path class="flame" d="M${x} ${58 - h + 6}q4 5 0 10q-4-5 0-10z" fill="#ffd23f" style="animation-delay:-${i * .3}s"/><circle cx="${x}" cy="${58 - h + 13}" r="7" fill="#ffb020" opacity=".25" class="fglow"/>` : `<path d="M${x} ${58 - h + 18}v-3" stroke="#333" stroke-width="1.2"/>`}`).join('');
+  return `<svg viewBox="0 0 80 76" aria-hidden="true">${candles}${leaves}${berries}</svg>`;
+}
+function globeSVG() {
+  return `<svg viewBox="0 0 60 70" aria-hidden="true"><defs><clipPath id="gclip"><circle cx="30" cy="28" r="24"/></clipPath></defs>
+    <circle cx="30" cy="28" r="24" fill="rgba(180,215,255,.22)" stroke="rgba(255,255,255,.55)" stroke-width="1.5"/>
+    <g clip-path="url(#gclip)"><path d="M6 44q24-8 48 0v10H6z" fill="#f4f8ff"/><path d="M30 14l9 13h-5l7 10H19l7-10h-5z" fill="#1d6b3a"/><rect x="28" y="37" width="4" height="5" fill="#7a3f22"/><path d="M30 10l1.3 2.7 3 .3-2.2 2 .6 3L30 16.6 27.3 18l.6-3-2.2-2 3-.3z" fill="#ffd23f"/>
+      ${Array.from({ length: 14 }, (_, i) => `<circle class="gs" cx="${(10 + (i * 37) % 40).toFixed(0)}" cy="${(8 + (i * 23) % 34).toFixed(0)}" r="${i % 3 ? 1 : 1.5}" fill="#fff" style="animation-delay:-${(i * .37).toFixed(2)}s"/>`).join('')}</g>
+    <ellipse cx="21" cy="17" rx="5" ry="9" fill="#fff" opacity=".25" transform="rotate(30 21 17)"/>
+    <path d="M10 50h40l4 14H6z" fill="#7a3f22"/><path d="M10 50h40" stroke="#ffd23f" stroke-width="2"/><rect x="6" y="62" width="48" height="5" rx="2" fill="#5b2d18"/></svg>`;
+}
+function mistletoeSVG() {
+  return `<svg viewBox="0 0 50 46" aria-hidden="true"><path d="M25 0v10" stroke="#e63946" stroke-width="2"/><path d="M19 9c3 3 9 3 12 0l-3 5h-6z" fill="#e63946"/>
+    <path d="M25 13C18 16 10 15 4 22C12 26 20 22 25 15Z" fill="#7cb342"/><path d="M25 13C32 16 40 15 46 22C38 26 30 22 25 15Z" fill="#8bc34a"/>
+    <path d="M25 14C21 22 16 27 12 36C20 34 24 26 25 16Z" fill="#689f38"/><path d="M25 14C29 22 34 27 38 36C30 34 26 26 25 16Z" fill="#7cb342"/>
+    <circle cx="22" cy="18" r="3" fill="#f8f8f0"/><circle cx="28" cy="18" r="3" fill="#f8f8f0"/><circle cx="25" cy="21.5" r="3" fill="#f8f8f0"/></svg>`;
+}
+function xmasDress(view) {
+  if (!view || document.documentElement.dataset.theme !== 'noel' || state.active) return;
+  const cap = '<div class="xcap" aria-hidden="true"></div>';
+  view.querySelectorAll('.bhero, .squad, .guide-intro').forEach(h => {
+    if (h.querySelector(':scope > .xl')) return;
+    let deco = '';
+    if (h.classList.contains('pghero')) {
+      const ps = state.programs.slice(0, 5);
+      deco = `<div class="orns stock">${ps.map((p, i) => `<span class="orn" style="left:${(96 - (ps.length - 1 - i) * 11)}%;--l:${[10, 18, 6, 14, 8][i]}px;--z:24px;--t:-${i * .6}s;--a:${2.8 + i * .3}s">${stockingSVG(sessColor(p.name), esc((p.name.match(/\p{L}/u) || ['?'])[0].toUpperCase()))}</span>`).join('')}</div>`;
+    } else if (h.classList.contains('phero')) deco = `<div class="xwreath" title="Couronne de l'Avent">${wreathSVG(adventLit())}</div>`;
+    else if (h.classList.contains('bhero')) deco = `<div class="xglobe">${globeSVG()}</div>`;
+    else if (h.classList.contains('squad')) deco = `<div class="orns"><span class="orn mist" style="left:84%;--l:6px;--z:56px;--t:0s;--a:3.4s">${mistletoeSVG()}</span></div>`;
+    else deco = xmasHang([['stripe', '#e63946', '#fff', 70, 8, 18], ['star', '', '#ffd23f', 80, 22, 18], ['glitter', '#1f8f4a', '#ffd23f', 90, 6, 18]]);
+    h.insertAdjacentHTML('afterbegin', cap + xmasLights(6, 'xl-card') + deco);
+    h.classList.add('xdressed');
+  });
 }
 let sleighTimer = 0;
 function sleighFly() {
