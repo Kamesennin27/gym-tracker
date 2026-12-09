@@ -215,6 +215,8 @@ function render() {
     const dir = render.tab && render.tab !== ui.tab ? (order.indexOf(ui.tab) > order.indexOf(render.tab) ? 'from-r' : 'from-l') : '';
     view.classList.remove('enter', 'from-r', 'from-l'); void view.offsetWidth;
     view.classList.add('enter'); if (dir) view.classList.add(dir);
+    // on retire la classe une fois l'apparition finie, sinon chaque nouveau rendu rejoue le fondu de toute la page
+    clearTimeout(render.enterT); render.enterT = setTimeout(() => view.classList.remove('enter', 'from-r', 'from-l'), 900);
     render.key = key; render.tab = ui.tab;
   }
   try {

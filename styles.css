@@ -1967,8 +1967,6 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 @keyframes rpop { from { transform: scale(.6); opacity: 0; } }
 @keyframes rpick { from { transform: translateY(8px) scale(.4); opacity: 0; } }
 .react-who { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 5px; font-size: 12px; color: var(--muted); }
-.react-fly { position: fixed; z-index: 9999; pointer-events: none; font-size: 22px; transform: translate(-50%, 0); animation: rfly 1s ease-out forwards; }
-@keyframes rfly { 0% { opacity: 0; transform: translate(-50%, 0) scale(.5); } 15% { opacity: 1; transform: translate(-50%, -12px) scale(1.2); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), -110px) scale(.9) rotate(15deg); } }
 
 .my-reacts { padding: 12px 14px; background: linear-gradient(135deg, rgba(var(--accent-rgb), .16), var(--card) 60%); }
 .mr-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
@@ -2646,3 +2644,65 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .hh-chip.fete { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
 :root[data-mode="light"] .day.xmasd[style*="--sp1"] .xd-art { filter: drop-shadow(0 0 1px rgba(40,30,60,.55)); }
 .demo-fw { display: flex; gap: 8px; margin-bottom: 12px; } .demo-fw .btn { flex: 1; margin: 0; }
+
+/* ===== Réactions : identité, plateau animé, effets ===== */
+.react.has { border-color: color-mix(in srgb, var(--r1) 45%, var(--line)); background: color-mix(in srgb, var(--r1) 12%, var(--card2)); }
+.react.on { border-color: transparent; background: linear-gradient(135deg, var(--r1), var(--r2)); box-shadow: 0 3px 12px color-mix(in srgb, var(--r2) 45%, transparent); }
+.react.on b { color: #fff; }
+.react .rx-e { display: inline-block; }
+.react.just { animation: rxJust .55s cubic-bezier(.3,1.8,.5,1); }
+.react.just b { animation: rxCount .5s cubic-bezier(.3,1.8,.5,1); }
+@keyframes rxJust { 0% { transform: scale(.6); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes rxCount { 0% { transform: translateY(8px); opacity: 0; } }
+.react-bar.open { padding: 5px 6px; gap: 2px; background: color-mix(in srgb, var(--card2) 92%, #fff 8%); }
+.react-bar.open .react.pick { flex-direction: column; gap: 1px; min-width: 52px; min-height: 52px; padding: 4px 4px 3px; border-radius: 16px; }
+.react-bar.open .react.pick small { font-size: 9.5px; font-weight: 700; color: var(--muted); letter-spacing: .02em; white-space: nowrap; }
+.react-bar.open .react.pick.on { background: linear-gradient(135deg, var(--r1), var(--r2)); }
+.react-bar.open .react.pick.on small { color: #fff; }
+.react-bar.open .react.pick:active { transform: scale(.85); }
+.react-bar.open .rx-e { font-size: 24px; filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--r2) 55%, transparent)); }
+.react-bar.open .rx-check .rx-e { animation: rxIdlePunch 1.6s ease-in-out .3s infinite; }
+.react-bar.open .rx-feu .rx-e { animation: rxIdleFire .9s ease-in-out infinite; transform-origin: 50% 90%; }
+.react-bar.open .rx-force .rx-e { animation: rxIdleFlex 1.4s ease-in-out .15s infinite; transform-origin: 30% 80%; }
+.react-bar.open .rx-bravo .rx-e { animation: rxIdleClap .8s ease-in-out .45s infinite; }
+@keyframes rxIdlePunch { 0%, 60%, 100% { transform: none; } 70% { transform: translateX(-3px) scale(.9); } 78% { transform: translateX(4px) scale(1.25) rotate(-8deg); } 90% { transform: none; } }
+@keyframes rxIdleFire { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(.94, 1.1) skewX(-3deg); } 65% { transform: scale(1.05, .95) skewX(3deg); } }
+@keyframes rxIdleFlex { 0%, 55%, 100% { transform: none; } 65% { transform: scale(1.22) rotate(-10deg); } 75% { transform: scale(1.1); } 85% { transform: scale(1.22) rotate(-10deg); } }
+@keyframes rxIdleClap { 0%, 50%, 100% { transform: none; } 60% { transform: scale(.82); } 70% { transform: scale(1.15); } 80% { transform: scale(.88); } 90% { transform: scale(1.08); } }
+
+.react-who { align-items: center; gap: 6px; }
+.rw-stack { display: inline-flex; padding-left: 6px; }
+.rw-av { position: relative; margin-left: -6px; }
+.rw-av .avatar.xs { width: 22px; height: 22px; box-shadow: 0 0 0 2px var(--card); }
+.rw-av > i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); font-size: 12px; box-shadow: 0 0 0 2px var(--card); }
+.rw-av em { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 11px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.rw-txt { font-size: 12px; color: var(--muted); }
+
+.rx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9998; pointer-events: none; }
+.rx-cry { position: fixed; z-index: 9999; pointer-events: none; transform: translate(-50%, 0); font: italic 900 26px/1 system-ui, -apple-system, sans-serif; letter-spacing: .01em; white-space: nowrap;
+  background: linear-gradient(180deg, #fff 10%, var(--r1) 55%, var(--r2)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  -webkit-text-stroke: 1px rgba(0,0,0,.35); filter: drop-shadow(0 3px 0 rgba(0,0,0,.35)) drop-shadow(0 0 12px color-mix(in srgb, var(--r2) 70%, transparent)); animation: rxCry 1.25s cubic-bezier(.3,1.6,.5,1) forwards; }
+.rx-cry.rx-check { animation-name: rxCryPunch; }
+@keyframes rxCry { 0% { opacity: 0; transform: translate(-50%, 14px) scale(.3) rotate(-8deg); } 18% { opacity: 1; transform: translate(-50%, -6px) scale(1.15) rotate(-6deg); } 30% { transform: translate(-50%, 0) scale(1) rotate(-6deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -26px) scale(.95) rotate(-6deg); } }
+@keyframes rxCryPunch { 0% { opacity: 0; transform: translate(-50%, 0) scale(2.4) rotate(-12deg); } 14% { opacity: 1; transform: translate(-50%, 0) scale(.9) rotate(-8deg); } 24% { transform: translate(-50%, 0) scale(1.08) rotate(-8deg); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -20px) scale(1) rotate(-8deg); } }
+
+.tl-row.rxfx-check { animation: rxShake .45s ease-out; }
+.tl-row.rxfx-feu { animation: rxHeat 1s ease-out; }
+.tl-row.rxfx-force { animation: rxFlexRow .7s cubic-bezier(.3,1.6,.5,1); }
+.tl-row.rxfx-bravo { animation: rxGlow 1s ease-out; }
+@keyframes rxShake { 0%, 100% { transform: none; } 15% { transform: translateX(-7px) rotate(-.6deg); } 30% { transform: translateX(6px) rotate(.5deg); } 45% { transform: translateX(-4px); } 60% { transform: translateX(3px); } 80% { transform: translateX(-1px); } }
+@keyframes rxHeat { 0% { box-shadow: inset 0 -40px 40px -30px rgba(249,115,22,0); } 25% { box-shadow: inset 0 -60px 50px -30px rgba(249,115,22,.55); background: rgba(239,68,68,.08); } 100% { box-shadow: inset 0 -40px 40px -30px rgba(249,115,22,0); } }
+@keyframes rxFlexRow { 0%, 100% { transform: none; } 30% { transform: scale(1.03); } 55% { transform: scale(.99); } 75% { transform: scale(1.015); } }
+@keyframes rxGlow { 0%, 100% { background: transparent; } 25% { background: color-mix(in srgb, var(--r1) 16%, transparent); } }
+.tl-row { border-radius: 12px; }
+
+.mr-p { background: color-mix(in srgb, var(--r1, var(--accent)) 14%, var(--card2)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--r1, var(--accent)) 30%, transparent); }
+.sess-reacts span { background: color-mix(in srgb, var(--r1, var(--accent)) 16%, transparent); }
+.my-reacts.reveal .mr-p { animation: rxIn .5s cubic-bezier(.3,1.7,.5,1) both; }
+.my-reacts.reveal .mr-row:nth-of-type(2) .mr-p { animation-delay: .25s; }
+.my-reacts.reveal .mr-row:nth-of-type(3) .mr-p { animation-delay: .5s; }
+.my-reacts.reveal .mr-row:nth-of-type(4) .mr-p { animation-delay: .75s; }
+.my-reacts.reveal .mr-burst { animation: rxJust .6s cubic-bezier(.3,1.8,.5,1) 3; }
+@keyframes rxIn { from { opacity: 0; transform: translateY(10px) scale(.5); } }
+@media (prefers-reduced-motion: reduce) { .react-bar.open .rx-e, .react.just, .tl-row[class*="rxfx-"], .my-reacts.reveal * { animation: none !important; } }
+.react.on .rx-e { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 3px rgba(0,0,0,.45)); }

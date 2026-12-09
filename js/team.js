@@ -50,6 +50,14 @@ function teamCard() {
 
 /* ---------- Réactions ---------- */
 const REACT_EMOJIS = ['👊', '🔥', '💪', '👏'];
+/** Identité de chaque réaction : nom, couleurs, cri. */
+const RX = {
+  '👊': { k: 'check', name: 'Check', c1: '#38bdf8', c2: '#6366f1', cry: 'BAM !' },
+  '🔥': { k: 'feu', name: 'En feu', c1: '#fbbf24', c2: '#ef4444', cry: 'EN FEU !' },
+  '💪': { k: 'force', name: 'Costaud', c1: '#fde047', c2: '#f59e0b', cry: 'COSTAUD !' },
+  '👏': { k: 'bravo', name: 'Bravo', c1: '#f472b6', c2: '#a855f7', cry: 'BRAVO !' },
+};
+const rxStyle = e => `--r1:${RX[e].c1};--r2:${RX[e].c2}`;
 let REACTS = {}, reactsOff = false;   // { code: { clé: [{ e, n, em, m }] } }
 const sessKey = (day, name) => `${day}|${String(name || 'une séance').slice(0, 80)}`;
 const reactCode = f => (DEMO ? f.id : f.syncCode);
@@ -89,20 +97,30 @@ const myCode = () => (DEMO ? 'me' : state.sync && state.sync.code);
 /** Réactions groupées par emoji : [[emoji, [noms], moiInclus]] */
 function reactGroups(list) {
   const by = new Map();
-  list.forEach(r => { const g = by.get(r.e) || { n: [], m: false }; g.n.push(r.m ? 'toi' : r.n); g.m = g.m || r.m; by.set(r.e, g); });
-  return REACT_EMOJIS.filter(e => by.has(e)).map(e => [e, by.get(e).n, by.get(e).m]);
+  list.forEach(r => { const g = by.get(r.e) || { n: [], m: false, r: [] }; g.n.push(r.m ? 'toi' : r.n); g.m = g.m || r.m; g.r.push(r); by.set(r.e, g); });
+  return REACT_EMOJIS.filter(e => by.has(e)).map(e => [e, by.get(e).n, by.get(e).m, by.get(e).r]);
 }
 function reactBar(code, day, name, prs = 0) {
   if (!code || !reactsOn()) return '';
   const k = sessKey(day, name), list = (REACTS[code] || {})[k] || [], G = reactGroups(list), id = `${code}|${k}`;
   const open = ui.reactOpen === id, btn = (e, cls = '') => {
-    const g = G.find(x => x[0] === e), mine = !!(g && g[2]);
-    return `<button class="react${mine ? ' on' : ''}${cls}" data-action="react" data-c="${esc(code)}" data-k="${esc(k)}" data-e="${e}" aria-pressed="${mine}" aria-label="Réagir ${e}${g ? `, ${g[1].length}` : ''}">${e}${g ? `<b>${g[1].length}</b>` : ''}</button>`;
+    const g = G.find(x => x[0] === e), mine = !!(g && g[2]), just = ui.reactJust === `${id}|${e}` ? ' just' : '';
+    return `<button class="react rx-${RX[e].k}${mine ? ' on' : ''}${g ? ' has' : ''}${cls}${just}" style="${rxStyle(e)}" data-action="react" data-c="${esc(code)}" data-k="${esc(k)}" data-e="${e}" aria-pressed="${mine}" aria-label="${RX[e].name}${g ? `, ${g[1].length}` : ''}"><span class="rx-e">${e}</span>${cls ? `<small>${RX[e].name}</small>` : g ? `<b>${g[1].length}</b>` : ''}</button>`;
   };
-  const who = G.length ? `<div class="react-who">${G.map(([e, ns]) => `<span>${e} ${ns.slice(0, 3).map(esc).join(', ')}${ns.length > 3 ? ` +${ns.length - 3}` : ''}</span>`).join('')}</div>` : '';
-  if (open) return `<div class="react-bar open">${REACT_EMOJIS.map(e => btn(e, ' pick')).join('')}<button class="react close" data-action="react-open" data-id="${esc(id)}" aria-label="Fermer">✕</button></div>${who}`;
-  return `<div class="react-bar">${G.map(([e]) => btn(e)).join('')}
+  // qui a réagi : petites têtes empilées, chacune avec son emoji
+  const all = G.flatMap(([e, , , rs]) => rs.map(r => ({ ...r, e }))), ppl = new Map();
+  all.forEach(r => { const id = r.m ? '\u0000moi' : r.n, P = ppl.get(id) || { ...r, es: '' }; P.es += r.e; ppl.set(id, P); });
+  const who = all.length ? `<div class="react-who"><span class="rw-stack">${[...ppl.values()].slice(0, 5).map(r => `<span class="rw-av">${r.m ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji }, 'xs') : reactorAv(r)}<em>${[...r.es].slice(-1).join('')}</em></span>`).join('')}</span>
+    <span class="rw-txt">${whoText(all)}</span></div>` : '';
+  if (open) return `<div class="react-bar open" data-rid="${esc(id)}">${REACT_EMOJIS.map(e => btn(e, ' pick')).join('')}<button class="react close" data-action="react-open" data-id="${esc(id)}" aria-label="Fermer">✕</button></div>${who}`;
+  return `<div class="react-bar" data-rid="${esc(id)}">${G.map(([e]) => btn(e)).join('')}
     <button class="react add${G.length ? '' : ' empty'}" data-action="react-open" data-id="${esc(id)}" aria-label="Ajouter une réaction">${G.length ? '＋' : `${prs ? '👏 Féliciter' : '＋ Réagir'}`}</button></div>${who}`;
+}
+/** « Lucas, toi et 2 autres » */
+function whoText(all) {
+  const ns = [...new Set(all.map(r => (r.m ? 'toi' : r.n)))];
+  const s = ns.length <= 2 ? ns.join(' et ') : `${ns.slice(0, 2).join(', ')} et ${ns.length - 2} autre${ns.length > 3 ? 's' : ''}`;
+  return esc(s.charAt(0).toUpperCase() + s.slice(1));
 }
 /** Réactions reçues sur tes séances des 2 dernières semaines. */
 function myReactsHtml() {
@@ -116,7 +134,7 @@ function myReactsHtml() {
     <div class="mr-head"><span class="mr-burst">${[...new Set(rows.flatMap(x => x.a.map(r => r.e)))].slice(0, 4).join('')}</span>
       <span><b>${plural(total, 'réaction')}</b> de ${plural(people, 'ami')}<small>ces 2 dernières semaines</small></span></div>
     ${rows.map(x => `<div class="mr-row"><div class="mr-t"><b>${esc(x.name)}</b><small>${daysAgoN(x.day)}</small></div>
-      <div class="mr-ppl">${x.a.map(r => `<span class="mr-p">${reactorAv(r)}${esc(r.n)}<em>${r.e}</em></span>`).join('')}</div></div>`).join('')}
+      <div class="mr-ppl">${x.a.map(r => `<span class="mr-p" style="${rxStyle(r.e)}">${reactorAv(r)}${esc(r.n)}<em>${r.e}</em></span>`).join('')}</div></div>`).join('')}
   </div>`;
 }
 /** Avatar de celui qui a réagi : celui de l'ami s'il est dans ta liste, sinon son emoji. */
@@ -129,20 +147,148 @@ function sessReactsHtml(s) {
   if (!reactsOn() || !s) return '';
   const list = ((REACTS[myCode()] || {})[sessKey(dayN(isoOf(s.start)), s.name)] || []).filter(r => !r.m);
   if (!list.length) return '';
-  return `<div class="sess-reacts">${reactGroups(list).map(([e, ns]) => `<span>${e} ${ns.map(esc).join(', ')}</span>`).join('')}</div>`;
+  return `<div class="sess-reacts">${reactGroups(list).map(([e, ns]) => `<span style="${rxStyle(e)}">${e} ${ns.map(esc).join(', ')}</span>`).join('')}</div>`;
 }
-/** Petit emoji qui s'envole du bouton. */
-function reactBurst(el, e) {
-  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const r = el.getBoundingClientRect();
-  for (let i = 0; i < 5; i++) {
-    const s = document.createElement('span');
-    s.className = 'react-fly'; s.textContent = e;
-    s.style.left = `${r.left + r.width / 2}px`; s.style.top = `${r.top}px`;
-    s.style.setProperty('--dx', `${(Math.random() * 70 - 35).toFixed(0)}px`);
-    s.style.animationDelay = `${i * 55}ms`;
-    document.body.appendChild(s); setTimeout(() => s.remove(), 1200);
+/* ---------- Effets de réaction : chaque emoji a son animation et son son ---------- */
+let rxCv = null, rxCtx = null, rxParts = [], rxRaf = 0, rxLast = 0;
+function rxLayer() {
+  const d = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  if (!rxCv) { rxCv = document.createElement('canvas'); rxCv.className = 'rx-layer'; document.body.appendChild(rxCv); rxCtx = rxCv.getContext('2d'); }
+  if (rxCv.width !== Math.round(W * d) || rxCv.height !== Math.round(H * d)) { rxCv.width = Math.round(W * d); rxCv.height = Math.round(H * d); }
+  rxCtx.setTransform(d, 0, 0, d, 0, 0);
+  if (!rxRaf) { rxLast = performance.now(); rxRaf = requestAnimationFrame(rxLoop); }
+}
+const rxLerp = (a, b, t) => a + (b - a) * t;
+function rxLoop(now) {
+  const dt = Math.min(40, now - rxLast) / 16.67; rxLast = now;
+  const c = rxCtx; c.clearRect(0, 0, innerWidth, innerHeight);
+  rxParts = rxParts.filter(p => {
+    if (p.wait > 0) { p.wait -= dt * 16.67; return true; }
+    p.t += dt * 16.67; const u = p.t / p.life;
+    if (u >= 1) return false;
+    p.vx *= Math.pow(p.drag || 1, dt); p.vy = p.vy * Math.pow(p.drag || 1, dt) + (p.g || 0) * dt;
+    p.x += p.vx * dt + (p.wig ? Math.sin(p.t / 90 + p.ph) * p.wig : 0); p.y += p.vy * dt; p.rot = (p.rot || 0) + (p.vr || 0) * dt;
+    c.save();
+    if (p.kind === 'flame') {
+      const col = u < .25 ? '255,236,140' : u < .55 ? '255,150,40' : u < .8 ? '235,60,30' : '90,70,70';
+      const r = p.r * (u < .3 ? rxLerp(.5, 1.2, u / .3) : rxLerp(1.2, .4, (u - .3) / .7));
+      c.globalCompositeOperation = u < .8 ? 'lighter' : 'source-over';
+      const gr = c.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+      gr.addColorStop(0, `rgba(${col},${(1 - u) * .9})`); gr.addColorStop(1, `rgba(${col},0)`);
+      c.fillStyle = gr; c.beginPath(); c.arc(p.x, p.y, r, 0, 7); c.fill();
+    } else if (p.kind === 'ring') {
+      c.globalAlpha = (1 - u) * .9; c.strokeStyle = p.col; c.lineWidth = p.w * (1 - u) + .5;
+      c.beginPath(); c.arc(p.x, p.y, p.r0 + (p.r1 - p.r0) * (1 - Math.pow(1 - u, 3)), 0, 7); c.stroke();
+    } else if (p.kind === 'line') {
+      const e = 1 - Math.pow(1 - u, 2), a = p.a, d0 = p.d0 + e * p.len, d1 = d0 + p.len * (1 - u) * .7;
+      c.globalAlpha = 1 - u; c.strokeStyle = p.col; c.lineWidth = p.w; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(p.x + Math.cos(a) * d0, p.y + Math.sin(a) * d0); c.lineTo(p.x + Math.cos(a) * d1, p.y + Math.sin(a) * d1); c.stroke();
+    } else if (p.kind === 'conf') {
+      c.translate(p.x, p.y); c.rotate(p.rot); c.scale(1, Math.cos(p.t / 70 + p.ph));
+      c.globalAlpha = u > .75 ? (1 - u) * 4 : 1; c.fillStyle = p.col; c.fillRect(-p.r, -p.r * .45, p.r * 2, p.r * .9);
+    } else if (p.kind === 'star') {
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = (1 - u) * (p.tw ? .6 + .4 * Math.sin(p.t / 40 + p.ph) : 1);
+      c.translate(p.x, p.y); c.rotate(p.rot); c.fillStyle = p.col; const r = p.r * (1 - u * .5);
+      c.beginPath(); for (let i = 0; i < 8; i++) { const rr = i % 2 ? r * .28 : r, a = i * Math.PI / 4; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.fill();
+    } else if (p.kind === 'dot') {
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = 1 - u; c.fillStyle = p.col;
+      c.beginPath(); c.arc(p.x, p.y, p.r * (1 - u * .6), 0, 7); c.fill();
+    } else if (p.kind === 'emoji') {
+      const sc = p.sc(u), a = u > p.fade ? 1 - (u - p.fade) / (1 - p.fade) : Math.min(1, u * 8);
+      c.globalAlpha = a; c.translate(p.x, p.y); c.rotate(p.rot); c.scale(sc, sc);
+      c.font = `${p.r}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if (p.glow) { c.shadowColor = p.glow; c.shadowBlur = 18; }
+      c.fillText(p.ch, 0, 0);
+    }
+    c.restore();
+    return true;
+  });
+  if (rxParts.length) rxRaf = requestAnimationFrame(rxLoop);
+  else { rxRaf = 0; if (rxCv) { rxCv.remove(); rxCv = null; } }
+}
+const rxRnd = (a, b) => a + Math.random() * (b - a);
+const rxP = o => ({ t: 0, vx: 0, vy: 0, wait: 0, ph: Math.random() * 7, ...o });
+/** Courbes d'échelle pour l'emoji géant. */
+const RXSC = {
+  punch: u => (u < .12 ? rxLerp(.4, 2.9, u / .12) : u < .22 ? rxLerp(2.9, 2.1, (u - .12) / .1) : 2.1 + (u - .22) * .5),
+  flex: u => (u < .1 ? rxLerp(.4, 2.2, u / .1) : u < .2 ? rxLerp(2.2, 1.7, (u - .1) / .1) : u < .3 ? rxLerp(1.7, 2.6, (u - .2) / .1) : u < .4 ? rxLerp(2.6, 2.2, (u - .3) / .1) : 2.2),
+  pop: u => (u < .15 ? rxLerp(.3, 1.9, u / .15) : u < .25 ? rxLerp(1.9, 1.5, (u - .15) / .1) : 1.5),
+};
+function rxCry(e, x, y) {
+  const t = document.createElement('div');
+  t.className = `rx-cry rx-${RX[e].k}`; t.textContent = RX[e].cry; t.setAttribute('style', rxStyle(e));
+  t.style.left = `${Math.max(70, Math.min(innerWidth - 70, x))}px`; t.style.top = `${Math.max(60, y - 70)}px`;
+  document.body.appendChild(t); setTimeout(() => t.remove(), 1300);
+}
+/** Lance l'effet de la réaction e au centre du rectangle r (et fait vibrer la carte rid). */
+function reactFx(e, r, rid, quiet) {
+  const k = RX[e] && RX[e].k; if (!k) return;
+  if (!quiet) { rxSound(k); hapticPattern(k === 'check' ? 'warn' : k === 'force' ? 'pr' : 'set'); }
+  if (!r || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const x = r.left + r.width / 2, y = r.top + r.height / 2, { c1, c2 } = RX[e];
+  rxLayer();
+  const add = o => rxParts.push(rxP(o));
+  if (k === 'check') {
+    add({ kind: 'emoji', ch: e, x, y: y - 10, vy: -.5, r: 30, life: 1000, fade: .6, sc: RXSC.punch, rot: -.25, vr: .006, glow: c1 });
+    [0, 90, 190].forEach((w, i) => add({ kind: 'ring', x, y: y - 10, r0: 10, r1: 90 + i * 30, w: 7 - i * 2, col: i === 1 ? '#fff' : c1, life: 600, wait: 100 + w }));
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + rxRnd(-.1, .1); add({ kind: 'line', x, y: y - 10, a, d0: 26, len: rxRnd(40, 75), w: rxRnd(2, 4), col: i % 3 ? c1 : '#fff', life: 420, wait: 110 }); }
+    for (let i = 0; i < 18; i++) { const a = rxRnd(0, 7), v = rxRnd(3, 8); add({ kind: 'dot', x, y: y - 10, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: .9, r: rxRnd(1.5, 3.5), col: i % 2 ? c2 : '#e0f2fe', life: rxRnd(400, 700), wait: 110 }); }
+  } else if (k === 'feu') {
+    add({ kind: 'emoji', ch: e, x, y, vy: -1.6, drag: .985, r: 30, life: 1300, fade: .55, sc: RXSC.pop, rot: 0, glow: '#f97316' });
+    for (let i = 0; i < 55; i++) add({ kind: 'flame', x: x + rxRnd(-22, 22), y: y + rxRnd(-4, 10), vx: rxRnd(-.5, .5), vy: rxRnd(-4.2, -2), drag: .985, r: rxRnd(10, 22), wig: rxRnd(.4, 1.2), life: rxRnd(650, 1150), wait: rxRnd(0, 380) });
+    for (let i = 0; i < 22; i++) add({ kind: 'dot', x: x + rxRnd(-25, 25), y, vx: rxRnd(-1.2, 1.2), vy: rxRnd(-6, -3), drag: .97, g: .04, wig: .8, r: rxRnd(1, 2.2), col: i % 2 ? '#fde68a' : '#fb923c', life: rxRnd(800, 1400), wait: rxRnd(60, 500) });
+  } else if (k === 'force') {
+    add({ kind: 'emoji', ch: e, x, y: y - 14, vy: -.25, r: 30, life: 1300, fade: .65, sc: RXSC.flex, rot: 0, glow: '#facc15' });
+    add({ kind: 'ring', x, y: y - 14, r0: 14, r1: 80, w: 6, col: c1, life: 550, wait: 40 });
+    add({ kind: 'ring', x, y: y - 14, r0: 14, r1: 110, w: 5, col: c2, life: 650, wait: 300 });
+    for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2, v = rxRnd(3.5, 7.5); add({ kind: 'star', x, y: y - 14, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: .9, g: .03, r: rxRnd(4, 9), vr: rxRnd(-.1, .1), tw: 1, col: i % 3 ? c1 : '#fff', life: rxRnd(700, 1100), wait: i % 2 ? 40 : 300 }); }
+  } else if (k === 'bravo') {
+    [-1, 1].forEach((s, i) => add({ kind: 'emoji', ch: e, x: x + s * 26, y: y - 8, vy: -1.1, drag: .97, r: 26, life: 1000, fade: .6, sc: RXSC.pop, rot: s * .3, wait: i * 140 }));
+    const cols = ['#f472b6', '#a855f7', '#fde047', '#22d3ee', '#fb7185', '#ffffff'];
+    for (let i = 0; i < 70; i++) { const a = rxRnd(-Math.PI * .92, -Math.PI * .08), v = rxRnd(5, 11); add({ kind: 'conf', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: .94, g: .2, r: rxRnd(3, 5.5), vr: rxRnd(-.25, .25), rot: rxRnd(0, 7), col: cols[i % cols.length], life: rxRnd(1100, 1600), wait: i < 35 ? 0 : 140 }); }
+    for (let i = 0; i < 10; i++) add({ kind: 'star', x: x + rxRnd(-50, 50), y: y + rxRnd(-60, 0), r: rxRnd(3, 6), tw: 1, col: '#fff', life: rxRnd(500, 800), wait: rxRnd(100, 500) });
   }
+  rxCry(e, x, y);
+  // la carte de la séance réagit aussi
+  if (rid) requestAnimationFrame(() => {
+    const bar = document.querySelector(`[data-rid="${CSS.escape(rid)}"]`), row = bar && (bar.closest('.tl-row') || bar.parentElement);
+    if (!row) return;
+    row.classList.remove('rxfx-check', 'rxfx-feu', 'rxfx-force', 'rxfx-bravo'); void row.offsetWidth;
+    row.style.setProperty('--r1', c1); row.style.setProperty('--r2', c2); row.classList.add(`rxfx-${k}`);
+    setTimeout(() => row.classList.remove(`rxfx-${k}`), 1100);
+  });
+}
+/** Sons synthétisés (aucun fichier). */
+function rxNoise(at, dur, vol, type, f, q = 1, f2, swell) {
+  const A = actx, t = A.currentTime + at, n = Math.floor(A.sampleRate * dur), buf = A.createBuffer(1, n, A.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (swell ? Math.sin(Math.PI * i / n) : Math.pow(1 - i / n, 2.5));
+  const src = A.createBufferSource(), fl = A.createBiquadFilter(), g = A.createGain();
+  src.buffer = buf; fl.type = type; fl.Q.value = q; fl.frequency.setValueAtTime(f, t); if (f2) fl.frequency.exponentialRampToValueAtTime(f2, t + dur);
+  g.gain.value = vol; src.connect(fl).connect(g).connect(A.destination); src.start(t);
+}
+function rxSound(k) {
+  if (typeof fxSoundOn === 'function' && !fxSoundOn()) return;
+  try {
+    unlockAudio(); if (!actx) return;
+    if (k === 'check') { tone(150, 0, .3, { vol: .55, to: 42, glide: .18 }); rxNoise(0, .14, .45, 'lowpass', 1600); rxNoise(.005, .05, .2, 'highpass', 3000); tone(900, .1, .25, { vol: .05, to: 1400, type: 'triangle' }); }
+    else if (k === 'feu') { rxNoise(0, .6, .35, 'bandpass', 300, 1.2, 2600, true); tone(90, 0, .5, { vol: .18, to: 160 }); for (let i = 0; i < 7; i++) rxNoise(.15 + Math.random() * .6, .03, .25, 'highpass', 2500); }
+    else if (k === 'force') { tone(65, 0, .3, { vol: .45, to: 40 }); [110, 165, 220].forEach(f => tone(f, .02, .35, { type: 'sawtooth', vol: .08, lp: 1300 })); [220, 277, 330, 440].forEach(f => tone(f, .26, .7, { type: 'sawtooth', vol: .07, lp: 2400 })); tone(880, .3, .5, { vol: .05, type: 'triangle' }); }
+    else if (k === 'bravo') { [0, .12, .24, .3].forEach((at, i) => rxNoise(at, .07, i === 3 ? .5 : .4, 'bandpass', 1400 + i * 120, .9)); [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, .36 + i * .07, .35, { vol: .07, type: 'triangle' })); }
+  } catch (e) { /* audio indisponible */ }
+}
+/** En arrivant sur Amis : les réactions reçues « arrivent » avec leurs effets. */
+function reactReveal(n) {
+  const card = document.querySelector('.my-reacts');
+  if (!card) return;
+  const r = card.getBoundingClientRect(), off = r.top < 60 || r.top > innerHeight - 160;
+  if (off) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  setTimeout(() => reactRevealGo(card, n), off ? 600 : 0);
+}
+function reactRevealGo(card, n) {
+  card.classList.add('reveal'); setTimeout(() => card.classList.remove('reveal'), 2500);
+  const head = card.querySelector('.mr-burst'), es = [...new Set([...card.querySelectorAll('.mr-p em')].map(x => x.textContent))].slice(0, Math.min(3, n));
+  if (!head) return;
+  es.forEach((e, i) => setTimeout(() => reactFx(e, head.getBoundingClientRect(), null, i > 0), 200 + i * 650));
 }
 
 /** Réactions factices en démo, pour voir à quoi ça ressemble. */
@@ -159,7 +305,7 @@ function demoReacts() {
 function reactBadge() {
   const b = document.querySelector('.tabbar button[data-tab="amis"]');
   if (!b) return;
-  if (ui.tab === 'amis' && state.reactUnread) { state.reactUnread = 0; save(); }
+  if (ui.tab === 'amis' && state.reactUnread) { const n = state.reactUnread; state.reactUnread = 0; save(); setTimeout(() => reactReveal(n), 450); }
   const n = state.reactUnread || 0;
   let el = b.querySelector('.tab-badge');
   if (!n) { if (el) el.remove(); return; }
@@ -175,8 +321,10 @@ Object.assign(actions, {
     const tgt = (REACTS[code] = REACTS[code] || {}), list = (tgt[k] = tgt[k] || []);
     const i = list.findIndex(r => r.e === e && r.m), adding = i < 0;
     if (adding) list.push({ e, n: state.profile.name || 'Moi', em: state.profile.emoji, m: true }); else list.splice(i, 1);
-    if (adding) { reactBurst(el, e); hapticPattern('set'); } else haptic();
+    const rect = el && el.getBoundingClientRect(), rid = `${code}|${k}`;
+    if (adding) ui.reactJust = `${rid}|${e}`;
     ui.reactOpen = null; render();
+    if (adding) { reactFx(e, rect, rid); setTimeout(() => { if (ui.reactJust === `${rid}|${e}`) ui.reactJust = null; }, 700); } else haptic();
     if (DEMO) return;
     try {
       if (adding) {
