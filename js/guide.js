@@ -95,7 +95,8 @@ function guideSections() {
       <p class="tip">💡 Moins de séries ne veut pas dire moins d'efforts : chaque série doit compter. Note ton RPE honnêtement, le coach ajuste les charges.</p>`],
 
     ['planning', '🔁 Cycle et planning', `
-      <p>Dans <b>Programmes → Mon cycle</b>, écris ton cycle jour par jour : tes séances <b>et tes jours de repos</b> (bouton « + 😴 Repos »).</p>
+      <p>En haut de <b>Programmes</b> : la séance du jour (bouton « ▶ Commencer ») et tes 7 prochains jours. Chaque séance a sa couleur, partout dans l'app. Chaque carte de séance montre ses exercices, le nombre de séries, la durée estimée et le prochain jour prévu ; ▶ la lance, « Modifier » ouvre l'éditeur où chaque exercice est replié (touche-le pour le modifier).</p>
+      <p>Touche <b>Mon cycle</b> pour l'ouvrir, puis écris ton cycle jour par jour : tes séances <b>et tes jours de repos</b> (bouton « + 😴 Repos »).</p>
       <p class="ex-box">Pec/triceps → Dos/biceps → 😴 → Épaules/bras → Jambes → 😴 → on recommence</p>
       <p><b>📋 Mon ordre</b> (par défaut) : l'app suit ton cycle à la lettre, un jour = une étape.</p>
       <p>Ton cycle ne colle pas à ton objectif de séances par semaine ? Un bouton « Placer les repos » apparaît et répartit les jours de repos pour toi.</p>

@@ -627,22 +627,75 @@ function viewProgrammes() {
     if (p) return viewEditor(p);
     ui.editing = null;
   }
-  let h = state.programs.map(p => `
-    <div class="card">
-      <div class="ex-head"><h2>${esc(p.name)} <span class="pill">${fmt(Math.round(perWeekOf(p) * 10) / 10)}×/sem</span></h2><div class="row" style="margin:0;gap:6px"><button class="btn small ghost" data-action="prog-send" data-id="${p.id}">Envoyer</button><button class="btn small" data-action="edit-program" data-id="${p.id}">Modifier</button></div></div>
-      <div class="prog-muscles">${[...primaryOfProgram(p)].map(m => `<span>${m}</span>`).join('')}${[...musclesOfProgram(p)].filter(m => !primaryOfProgram(p).has(m)).map(m => `<span class="sec">${m}</span>`).join('')}</div>
-      <div class="muted" style="margin-top:6px">${p.exercises.map(e => `${esc(e.name)}${e.sets && e.reps ? ` <span style="opacity:.7">${e.sets}×${repsLabel(parseReps(e.reps))}</span>` : ''}${e.superset ? ' ⇄' : ''}`).join(' · ') || 'Aucun exercice'}</div>
-    </div>`).join('');
+  let h = state.programs.map(p => programCard(p)).join('');
   if (state.programs.length) {
-    h = banner('barre-sol', 'Tes programmes', 'Cycle, volume et séances', 'sm', '62%') + undoProgBanner() + aiProgPanel() + cycleCard() + h;
+    h = progsHero() + undoProgBanner() + aiProgPanel() + (ui.cycOpen ? cycleCard() : cycleSummary()) + `<span class="label">Tes séances · ${state.programs.length}</span>` + h;
     h += volumeCard();
-    h += `<button class="btn" data-action="apply-goal">${goal().icon} Adapter séries / reps / repos (${goal().label} · volume ${vol().label.toLowerCase()})</button>`;
+    h += `<span class="label">Outils</span><div class="pg-tools">
+      <button class="pgt" data-action="new-program"><span>＋</span><b>Nouveau programme</b><small>de zéro</small></button>
+      <button class="pgt" data-action="prog-import"><span>📥</span><b>Importer</b><small>un programme reçu</small></button>
+      <button class="pgt" data-action="apply-goal"><span>${goal().icon}</span><b>Adapter</b><small>${goal().label} · volume ${vol().label.toLowerCase()}</small></button>
+      <button class="pgt" data-action="tpl-open"><span>📚</span><b>Modèles</b><small>PPL, full body…</small></button>
+    </div>
+    ${ui.tplOpen ? `<div class="card tpl-list">${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc}</span></button>`).join('')}</div>` : ''}`;
   } else {
     h += aiProgPanel() + `<span class="label">Partir d'un modèle</span>` + Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn prog" data-action="seed" data-t="${k}"><span class="prog-name">${t.label}</span><span class="muted">${t.desc}</span></button>`).join('');
+    h += `<button class="btn big" data-action="new-program">+ Nouveau programme</button><button class="btn ghost" data-action="prog-import">Importer un programme reçu</button>`;
   }
-  h += `<button class="btn big" data-action="new-program">+ Nouveau programme</button><button class="btn ghost" data-action="prog-import">Importer un programme reçu</button>`;
-  if (state.programs.length) h += `<details class="card"><summary>Ajouter un modèle complet</summary><div style="margin-top:10px">${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div></details>`;
   return h;
+}
+
+/** Durée estimée d'un programme (séries × (≈40 s d'effort + repos)). */
+function progMinutes(p) {
+  const sec = sum(p.exercises.map(e => (+e.sets || 3) * (40 + (+e.rest || state.settings.defaultRest || 120))));
+  return Math.round(sec / 300) * 5;
+}
+function programCard(p) {
+  const prim = [...primaryOfProgram(p)], sec = [...musclesOfProgram(p)].filter(m => !primaryOfProgram(p).has(m));
+  const nSets = sum(p.exercises.map(e => +e.sets || 0)), last = [...state.sessions].reverse().find(x => x.programId === p.id || x.name === p.name);
+  const nx = projection(14), nextIso = [...nx.entries()].find(([, v]) => v === p.id);
+  const when = nextIso ? (nextIso[0] === todayISO() ? "aujourd'hui" : dayN(nextIso[0]) - today() === 1 ? 'demain' : fmtDate(nextIso[0], { weekday: 'long' })) : null;
+  return `<div class="card pcard" style="--sc:${sessColor(p.name)}">
+    <div class="pc-head">
+      <div class="pc-t"><h2>${esc(p.name)}</h2>
+        <div class="pc-meta"><span>${fmt(Math.round(perWeekOf(p) * 10) / 10)}×/sem</span><span>${plural(p.exercises.length, 'exo')}</span><span>${nSets} séries</span><span>≈ ${progMinutes(p)} min</span></div></div>
+      <button class="pc-ic" data-action="prog-send" data-id="${p.id}" aria-label="Envoyer ${esc(p.name)}">${ic('share')}</button>
+    </div>
+    <div class="prog-muscles">${prim.map(m => `<span>${m}</span>`).join('')}${sec.map(m => `<span class="sec">${m}</span>`).join('')}</div>
+    <ol class="pc-ex">${p.exercises.map(e => `<li${e.superset ? ' class="ss"' : ''}><span>${esc(e.name) || '<i>sans nom</i>'}${e.superset ? ' <b class="pc-ss">⇄</b>' : ''}</span><b>${e.sets && e.reps ? `${e.sets}×${repsLabel(parseReps(e.reps))}` : ''}</b></li>`).join('') || '<li class="muted">Aucun exercice</li>'}</ol>
+    <div class="pc-foot"><span class="muted">${when ? `📅 Prochaine : <b>${when}</b>` : ''}${when && last ? ' · ' : ''}${last ? `faite ${daysAgo(last.start)}` : ''}</span>
+      <div class="pc-btns">${!state.active ? `<button class="btn small ghost" data-action="start" data-id="${p.id}" aria-label="Commencer ${esc(p.name)}">▶</button>` : ''}<button class="btn small" data-action="edit-program" data-id="${p.id}">Modifier</button></div></div>
+  </div>`;
+}
+/** En-tête : la séance du jour et les 7 prochains jours. */
+function progsHero() {
+  const pr = projection(8), td = todayISO(), entries = [...pr.entries()].slice(0, 7);
+  const name = id => (state.programs.find(p => p.id === id) || {}).name || '';
+  const doneToday = state.sessions.some(x => isoOf(x.start) === td);
+  const first = entries[0], isToday = first && first[0] === td;
+  const nextS = entries.find(([, v]) => v !== 'rest');
+  const big = isToday ? (first[1] === 'rest' ? 'Repos 😴' : esc(name(first[1]))) : nextS ? esc(name(nextS[1])) : '–';
+  const k = doneToday && !isToday ? 'Séance du jour faite ✅ · Prochaine' : isToday ? "Aujourd'hui" : 'Prochaine séance';
+  const pid = isToday && first[1] !== 'rest' ? first[1] : null;
+  const days = entries.map(([iso, v]) => {
+    const d = new Date(iso + 'T12:00'), rest = v === 'rest';
+    return `<div class="phd${iso === td ? ' td' : ''}${rest ? ' rest' : ''}" style="${rest ? '' : `--sc:${sessColor(name(v))}`}"><small>${iso === td ? 'Auj.' : ['D', 'L', 'M', 'M', 'J', 'V', 'S'][d.getDay()]}</small><b>${rest ? '😴' : esc(shortName(name(v)))}</b></div>`;
+  }).join('');
+  return `<div class="bhero pghero"><div class="bhero-bg" style="background-image:url(img/barre-sol.jpg);background-position:center 62%"></div><div class="bhero-in">
+    <small class="bh-k">${k}${!isToday && nextS ? ` · ${dayN(nextS[0]) - today() === 1 ? 'demain' : fmtDate(nextS[0], { weekday: 'long' })}` : ''}</small>
+    <div class="pg-big">${big}</div>
+    ${pid && !state.active && !doneToday ? `<button class="btn primary bh-cta" data-action="start" data-id="${pid}">▶ Commencer</button>` : ''}
+    <div class="phd-row">${days}</div>
+  </div></div>`;
+}
+/** Cycle replié : résumé + bouton pour l'ouvrir. */
+function cycleSummary() {
+  const m = planMode(), full = fullCycle(), nSess = full.filter(id => id !== REST).length;
+  const lbl = m === 'auto' ? '🧠 Auto' : m === 'jours' ? '📅 Jours fixes' : '📋 Mon ordre';
+  return `<button class="card cyc-sum" data-action="cyc-open">
+    <span class="cyc-sum-ic">${ic('sync')}</span>
+    <span class="cyc-sum-t"><b>Mon cycle · ${lbl}</b><small>${m === 'jours' ? `${plural(WEEK_ORDER.filter(d => validPid(weekPlan()[d])).length, 'séance')} par semaine` : `${plural(full.length, 'étape')} · ~${fmt(Math.round(sum(state.programs.map(perWeekOf)) * 10) / 10)} séances / semaine`} · touche pour modifier</small></span>
+    <i class="as-chev">›</i></button>`;
 }
 
 /** Jour de la prochaine séance projetée (« demain », « jeudi »…). */
@@ -676,7 +729,7 @@ function cycleCard() {
   if (auto && cur != null) { let k = -1; cur = full.findIndex(id => id !== REST && ++k === cur); }
   const opts = id => `<option value="${REST}" ${id === REST ? 'selected' : ''}>— Repos —</option>` + state.programs.map(p => `<option value="${p.id}" ${p.id === id ? 'selected' : ''}>${esc(p.name)}</option>`).join('');
   const nSess = full.filter(id => id !== REST).length, nRest = full.length - nSess;
-  return `<span class="label">🔁 Mon cycle ${helpLink('planning')}</span>
+  return `<div class="label-row"><span class="label">🔁 Mon cycle ${helpLink('planning')}</span><button class="btn small ghost" data-action="cyc-open">Replier ▴</button></div>
     <div class="card plan">
       <div class="seg seg3" style="margin-bottom:10px">
         <button class="${!auto && !jours ? 'on' : ''}" data-action="plan-mode" data-m="ordre">📋 Mon ordre</button>
@@ -770,13 +823,18 @@ function volumeCard() {
 
 function viewEditor(p) {
   return `
+    <button class="back" data-action="done-edit">‹ Programmes</button>
     <span class="label">Nom du programme</span>
     <input class="txt big" data-pfield="name" value="${esc(p.name)}" placeholder="ex. Push" aria-label="Nom du programme">
     ${planCycle().length ? `<p class="muted" style="font-size:14px">Fréquence : ${fmt(Math.round(perWeekOf(p) * 10) / 10)} fois par semaine (d'après ton cycle).</p>`
       : `<label class="check-line" style="color:var(--muted)">Je fais cette séance <select data-pfreq style="width:auto;margin:0 6px"><option value="">auto</option>${[1, 2, 3, 4].map(n => `<option value="${n}" ${p.perWeek === n ? 'selected' : ''}>${n}×</option>`).join('')}</select> par semaine</label>`}
-    <div class="label-row"><span class="label">Exercices</span>${p.exercises.length > 1 ? '<button class="btn small ghost" data-action="prog-reorder">↕ Réorganiser</button>' : ''}</div>
-    ${p.exercises.map((x, xi) => { const kd = x.name.trim() ? exKind(x.name) : 'reps'; return `
-      <div class="card${x.superset ? ' ss' : ''}">
+    <div class="label-row"><span class="label">Exercices · ${p.exercises.length} · ≈ ${progMinutes(p)} min</span>${p.exercises.length > 1 ? '<button class="btn small ghost" data-action="prog-reorder">↕ Réorganiser</button>' : ''}</div>
+    ${p.exercises.map((x, xi) => { const kd = x.name.trim() ? exKind(x.name) : 'reps';
+      if (x.name.trim() && ui.peOpen !== xi) return `<button class="card pe-row${x.superset ? ' ss' : ''}" data-action="pe-open" data-xi="${xi}" style="--sc:${sessColor(muscleOf(x.name))}">
+        <span class="pe-n">${xi + 1}</span><span class="pe-t"><b>${esc(x.name)}</b><small>${muscleOf(x.name)} · ${x.sets || '?'} × ${esc(x.reps || '?')}${kd === 'cardio' ? ' min' : kd === 'time' ? ' s' : ''} · repos ${fmtSec(+x.rest || state.settings.defaultRest)}${x.superset ? ' · ⇄ superset' : ''}</small></span><i class="as-chev">›</i></button>`;
+      return `
+      <div class="card pe-open${x.superset ? ' ss' : ''}">
+        ${x.name.trim() ? `<button class="pe-close" data-action="pe-open" data-xi="-1">Replier ▴</button>` : ''}
         <input class="txt" data-xfield="name" data-xi="${xi}" value="${esc(x.name)}" placeholder="Nom de l'exercice" list="ex-names" aria-label="Nom de l'exercice ${xi + 1}">
         <div class="grid3">
           <label>Séries<input data-xfield="sets" data-xi="${xi}" inputmode="numeric" value="${x.sets ?? ''}"></label>
@@ -796,7 +854,7 @@ function viewEditor(p) {
         </div>
       </div>`; }).join('')}
     <datalist id="ex-names">${allExerciseNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-    <p class="muted">Reps : un nombre (8) ou une fourchette (8-12). Le coach fait monter les reps jusqu'au haut de la fourchette, puis augmente la charge.</p>
+    <p class="muted" style="font-size:13px">Touche un exercice pour le modifier. Reps : un nombre (8) ou une fourchette (8-12). Le coach fait monter les reps jusqu'au haut de la fourchette, puis augmente la charge.</p>
     <button class="btn big" data-action="add-ex">+ Ajouter un exercice</button>
     <button class="btn primary big" data-action="done-edit">Terminé</button>
     <button class="btn ghost danger" data-action="del-program">Supprimer le programme</button>`;
@@ -1545,10 +1603,13 @@ Object.assign(actions, {
     ui.tab = 'programmes'; ui.editing = p.id; render();
     setTimeout(() => $('[data-pfield="name"]')?.focus(), 50);
   },
-  'edit-program'(d) { ui.editing = d.id; render(); window.scrollTo(0, 0); },
+  'edit-program'(d) { ui.editing = d.id; ui.peOpen = null; render(); window.scrollTo(0, 0); },
+  'pe-open'(d) { const i = +d.xi; ui.peOpen = i >= 0 && ui.peOpen !== i ? i : null; haptic(); render(); },
+  'cyc-open'() { ui.cycOpen = !ui.cycOpen; haptic(); render(); },
+  'tpl-open'() { ui.tplOpen = !ui.tplOpen; render(); },
   'add-ex'() {
     const p = editedProgram(); if (!p) return;
-    p.exercises.push({ id: uid(), name: '', sets: 3, reps: goal().isolation.reps, rest: null }); save(); render();
+    p.exercises.push({ id: uid(), name: '', sets: 3, reps: goal().isolation.reps, rest: null }); ui.peOpen = p.exercises.length - 1; save(); render();
     const inputs = document.querySelectorAll('[data-xfield="name"]');
     inputs[inputs.length - 1]?.focus();
   },
