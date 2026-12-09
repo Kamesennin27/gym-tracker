@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.62.0';
+const APP_VERSION = '0.63.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -204,6 +204,76 @@ function snow(kind) {
   }
   document.body.appendChild(el);
 }
+/* ---------- Thème Noël : guirlandes électriques + traîneau ---------- */
+const XL_COLORS = ['#ff3b4e', '#ffd23f', '#2ee66b', '#3ba7ff', '#ff9f1c', '#f8f4ff'];
+function xmasLights(n, cls = '') {
+  const seg = 100 / n;
+  let d = 'M0 2', bulbs = '';
+  for (let i = 0; i < n; i++) {
+    const x0 = i * seg, xm = x0 + seg / 2, x1 = x0 + seg;
+    d += ` Q${xm.toFixed(2)} 16 ${x1.toFixed(2)} 2`;
+    for (const t of [0.3, 0.7]) {   // deux ampoules par feston, posées sur la courbe
+      const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * xm + t * t * x1, y = 2 * (1 - t) * t * 14 + 2;
+      const k = i * 2 + (t > .5 ? 1 : 0);
+      bulbs += `<i style="left:${x.toFixed(2)}%;top:${(y / 18 * 100).toFixed(1)}%;--c:${XL_COLORS[k % XL_COLORS.length]};--d:${(k * 0.12).toFixed(2)}s;--r:${t < .5 ? -14 : 14}deg"></i>`;
+    }
+  }
+  return `<div class="xl ${cls}" aria-hidden="true"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="${d}"/></svg>${bulbs}</div>`;
+}
+const SLEIGH_SVG = (() => {
+  const deer = (ox, lead) => `<g transform="translate(${ox} 0)">
+    <path d="M14 29 Q16 31 15 33" stroke="#e63946" stroke-width="2.2" fill="none"/>
+    <g class="lg1"><path d="M15 35 L10 44 M18 35 L15 45" stroke="#5e3a1d" stroke-width="2.4" stroke-linecap="round"/></g>
+    <g class="lg2"><path d="M28 35 L34 43 M31 34 L38 41" stroke="#5e3a1d" stroke-width="2.4" stroke-linecap="round"/></g>
+    <ellipse cx="23" cy="30" rx="13" ry="7" fill="#8a5a33"/><path d="M35 27 l4 -3 l-1 5z" fill="#f3e6d3"/>
+    <path d="M12 29 L6 18 L11 15 L17 26Z" fill="#8a5a33"/>
+    <path d="M9 12 L7 3 M7.5 6 L3 4 M8 9 L12 4 M10 6 L14 6" stroke="#e2bf86" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="6" cy="16" rx="5.5" ry="4" fill="#8a5a33"/><ellipse cx="1.8" cy="17.6" rx="3" ry="2.4" fill="#a2713f"/>
+    <path d="M10 12.5 l5 -2 l-3 4z" fill="#6e4524"/><circle cx="6" cy="14.8" r=".9" fill="#1b0f06"/>
+    ${lead ? '<circle class="rnose" cx="-.6" cy="17.2" r="2.2" fill="#ff2a3d"/>' : '<circle cx="-.4" cy="17.2" r="1.6" fill="#2b1a0c"/>'}
+    <circle cx="15.5" cy="33.5" r="1.6" fill="#ffd23f"/></g>`;
+  const sparks = [[244, 30, 2.2], [258, 22, 1.6], [270, 34, 1.9], [284, 26, 1.3], [296, 33, 1.1], [252, 40, 1.4], [276, 42, 1]]
+    .map(([x, y, r], i) => `<circle class="sp" cx="${x}" cy="${y}" r="${r}" style="animation-delay:-${(i * .23).toFixed(2)}s"/>`).join('');
+  return `<svg viewBox="-6 0 310 60" aria-hidden="true">
+    <g fill="#ffe08a">${sparks}</g>
+    <path d="M14 28 Q80 34 170 37" stroke="#e8c45a" stroke-width="1.1" fill="none"/>
+    ${deer(0, true)}${deer(46)}${deer(92)}
+    <path d="M206 31 Q199 12 214 9 Q226 11 223 31Z" fill="#8b5a2b"/><path d="M209 13 Q214 16 219 12" stroke="#5e3a1d" stroke-width="1.6" fill="none"/>
+    <path d="M178 37 Q175 22 186 18 Q199 18 199 37Z" fill="#e63946"/><rect x="178" y="30" width="21" height="3" fill="#2b2b2b"/><rect x="186" y="29.5" width="4" height="4" fill="none" stroke="#ffd23f" stroke-width="1"/>
+    <g class="wave"><path d="M193 24 L202 15" stroke="#e63946" stroke-width="4.2" stroke-linecap="round"/><circle cx="203" cy="14" r="2.6" fill="#1f7a3f"/></g>
+    <circle cx="186" cy="14" r="5" fill="#f2c9a0"/><path d="M180.5 15 Q186 28 191.5 15 Q186 18 180.5 15Z" fill="#fff"/>
+    <path d="M181 11 Q185 1 194 5 L199 12 Q190 8.5 181 11Z" fill="#e63946"/><rect x="180" y="9.6" width="13.5" height="3.2" rx="1.6" fill="#fff"/><circle cx="199" cy="12.5" r="2.2" fill="#fff"/>
+    <path d="M155 47 Q150 31 163 31 L174 37 H222 Q231 37 230 24 L237 22 Q240 47 224 47 Z" fill="#c1121f"/>
+    <path d="M160 41 H226" stroke="#ffd23f" stroke-width="1.4"/>
+    <path d="M147 44 Q141 52 152 54 H224 Q236 54 238 46 M162 47 V54 M216 47 V54" stroke="#ffd23f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </svg>`;
+})();
+let sleighTimer = 0;
+function sleighFly() {
+  clearTimeout(sleighTimer);
+  if (document.documentElement.dataset.theme !== 'noel' || state.settings.snow === false || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (document.hidden) { sleighTimer = setTimeout(sleighFly, 8000); return; }
+  let el = document.querySelector('.sleigh');
+  if (!el) {
+    el = document.createElement('button'); el.className = 'sleigh'; el.setAttribute('aria-label', 'Traîneau du père Noël');
+    el.innerHTML = `<div class="sl-in">${SLEIGH_SVG}</div>`;
+    el.onclick = () => { toast('🎅 Ho ho ho ! Une séance de plus et tu es sur la liste des sages.', 3000); if (typeof confetti === 'function') confetti(); };
+    el.addEventListener('animationend', e => { if (e.target === el) el.classList.remove('fly'); });
+    document.body.appendChild(el);
+  }
+  el.style.setProperty('--y', (70 + Math.random() * 110).toFixed(0) + 'px');
+  el.classList.remove('fly'); void el.offsetWidth; el.classList.add('fly');
+  sleighTimer = setTimeout(sleighFly, 45000 + Math.random() * 30000);
+}
+function xmasDeco(on) {
+  document.documentElement.classList.toggle('xl-still', state.settings.snow === false);
+  const bar = document.querySelector('.topbar');
+  let xl = bar && bar.querySelector('.xl');
+  if (!on) { if (xl) xl.remove(); const sl = document.querySelector('.sleigh'); if (sl) sl.remove(); clearTimeout(sleighTimer); return; }
+  if (bar && !xl) bar.insertAdjacentHTML('beforeend', xmasLights(Math.max(6, Math.round(innerWidth / 52)), 'xl-top'));
+  clearTimeout(sleighTimer); sleighTimer = setTimeout(sleighFly, 3500);
+  if (state.settings.snow === false) { const sl = document.querySelector('.sleigh'); if (sl) sl.remove(); }
+}
 function applyTheme() {
   const t = THEMES.find(x => x[0] === state.settings.theme) || THEMES[0];
   document.documentElement.dataset.theme = t[0];
@@ -214,6 +284,7 @@ function applyTheme() {
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = light ? '#f4f6f5' : '#050607';
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
   snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : null);
+  xmasDeco(t[0] === 'noel');
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = t[0] === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${t[0]}.png`;
   // écrans de démarrage assortis (pris en compte par l'iPhone à l'ajout sur l'écran d'accueil)
