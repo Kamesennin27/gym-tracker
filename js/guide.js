@@ -39,7 +39,7 @@ function guideSections() {
         <li><b>La grande carte du haut</b> = ta séance du jour, à la couleur du programme : exercices, durée estimée, dernière fois, puis le gros bouton <b>Commencer</b>. Les jours de repos, le bouton devient « Lancer quand même ».</li>
         <li><b>Les pastilles</b> au-dessus : séances faites cette semaine sur ton objectif (touche-la pour Progrès), série de semaines 🔥, objectif, semaine du cycle, cardio.</li>
         <li><b>La bande des 7 jours</b> en bas de la carte : ✓ = séance faite, 🌙 = repos ; touche un jour pour le voir en détail.</li>
-        <li>En dessous : les alertes (équilibre, bilan de la semaine, sauvegarde, mesures), la <b>Récupération</b> (« Voir mes muscles » déplie les personnages), tes séries et défis.</li>
+        <li>Au-dessus : tes séries, défis et alertes (équilibre, bilan de la semaine, sauvegarde, mesures). En dessous : la <b>Récupération</b> avec tes muscles (« Détail par muscle » pour la liste), puis le Coach IA.</li>
         <li><b>Autres séances</b> : fais glisser les cartes de couleur pour lancer un autre programme ou une <b>Séance libre</b>.</li>
       </ul>`],
     ['seance', '🏋️ Pendant la séance', `

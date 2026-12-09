@@ -407,6 +407,8 @@ function viewSeanceIdle() {
     const doneToday = state.sessions.some(s => isoOf(s.start) === td0);
     const restToday = pr && pr.get(td0) === 'rest';
     const resting = restToday && !doneToday;
+    h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
+    h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
     h += `<div class="home-hero${resting ? ' rest' : ''}${doneToday ? ' done' : ''}" style="--sc:${sessColor(np.name)}">
         <div class="hh-bg">${art(resting ? 'repos' : programArt(np))}</div>
         <div class="hh-in">
@@ -422,16 +424,14 @@ function viewSeanceIdle() {
         </div>
         ${weekStrip()}
       </div>`;
-    h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
     h += recoveryCard();
-    h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
+    h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
     const others = state.programs.filter((p, i) => i !== nextIdx && p.exercises.length);
     if (others.length) h += '<span class="label">Autres séances</span><div class="other-rail">' + others.map(p => {
       const last = lastSessionOf(p.id);
       return `<button class="or-c" data-action="start" data-id="${p.id}" style="--sc:${sessColor(p.name)}">
         <b>${esc(p.name)}</b><small>${plural(p.exercises.length, 'exercice')} · ~${estMinutes(p)} min</small><small>${last ? daysAgo(last.start) : 'jamais faite'}</small><span class="or-go">▶</span></button>`;
     }).join('') + `<button class="or-c or-free" data-action="start-free"><b>Séance libre</b><small>sans programme</small><span class="or-go">＋</span></button></div>`;
-    h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
   }
   if (!state.programs.length) h += `<button class="btn ghost" data-action="start-free">Séance libre</button>`;
   if (state.sessions.length < 5) h += `<button class="btn ghost" data-action="help">📖 Mode d'emploi : bien utiliser l'app</button>`;
