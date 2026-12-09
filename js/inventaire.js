@@ -79,21 +79,41 @@ const INV_SVG = {
     <ellipse cx="13.4" cy="18" rx="2.4" ry="1.4" fill="#ff8fa3" opacity=".55"/>
     <path d="M7 21.4c1.4 1.2 3.2 1.2 4.4 0" stroke="#5a3418" stroke-width=".9" fill="none" stroke-linecap="round"/>
     <circle class="iv-nose" cx="4.4" cy="18.2" r="3.4" fill="url(#ivRn)"/><ellipse cx="3.4" cy="16.9" rx="1.2" ry=".8" fill="#fff" opacity=".8"/></g></svg>`,
-  chat: `<svg viewBox="0 0 66 46"><g class="tl"><path d="M50 22c7-2 11-8 10-15-.4-3 2.6-3.6 3.4-.6 2 9-3 17-12 19z" fill="#12091a"/></g>
-    <g class="lg b"><path d="M45 29l1 8-1 7" stroke="#1d1128" stroke-width="3.6" fill="none" stroke-linecap="round"/></g><g class="lg a"><path d="M20 30v14" stroke="#1d1128" stroke-width="3.6" stroke-linecap="round"/></g>
-    <path d="M14 22c2-7 13-9 24-8 9 1 15 5 14 11-1 6-8 7-16 7H22c-5 0-9-4-8-10z" fill="#12091a"/>
-    <g class="lg a"><path d="M41 29l2 8-1 7" stroke="#12091a" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g class="lg b"><path d="M24 30v14" stroke="#12091a" stroke-width="3.8" stroke-linecap="round"/></g>
-    <g class="hd"><circle cx="15" cy="16" r="8.4" fill="#12091a"/><path class="ear" d="M9 11l-1.4-8.4 6.4 4.6zM18 9l3.6-7.4 1.6 8.4z" fill="#12091a"/><path d="M9.4 9l-.6-3.6 2.6 2z" fill="#6b3a7a"/>
-    <g class="ey"><ellipse cx="11.6" cy="15" rx="2" ry="2.3" fill="#7dff9a"/><ellipse cx="17.6" cy="15" rx="2" ry="2.3" fill="#7dff9a"/><path d="M11.6 13.2v3.6M17.6 13.2v3.6" stroke="#12091a" stroke-width=".9"/></g>
-    <path d="M13.8 19.4l.8 1 .8-1z" fill="#ff8fb1"/><path d="M7 19.6l-5 .4M7 21l-5 2M22 19.6l5 .4M22 21l5 2" stroke="#6b5f80" stroke-width=".5"/>
-    <path d="M11 24.4c2 2 6 2 8 0" stroke="#ff7a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="15" cy="26.8" r="1.6" fill="#ffd23f"/></g></svg>`,
-  chatAssis: `<svg viewBox="0 0 66 46"><g class="tl2"><path d="M40 43c8 0 16-1 18-5 1-3-1-5-3-4 0 3-5 5-15 5z" fill="#12091a"/></g>
-    <ellipse cx="38" cy="35" rx="11" ry="9.6" fill="#12091a"/><path d="M26 44c-2-8-1-16 3-22l8 2c0 7 1 14 3 20z" fill="#12091a"/>
-    <path d="M28 44V30M33 44V30" stroke="#1d1128" stroke-width="3.4" stroke-linecap="round"/><path d="M26.4 44h4M31.4 44h4" stroke="#1d1128" stroke-width="2.4" stroke-linecap="round"/>
-    <g class="hd"><circle cx="30" cy="15" r="8.6" fill="#12091a"/><path class="ear" d="M24 10l-1.4-8.6 6.6 4.8zM33 8l3.8-7.6 1.6 8.6z" fill="#12091a"/><path d="M24.4 8l-.6-3.6 2.6 2z" fill="#6b3a7a"/>
-    <g class="ey"><ellipse cx="26.6" cy="14" rx="2" ry="2.3" fill="#7dff9a"/><ellipse cx="32.8" cy="14" rx="2" ry="2.3" fill="#7dff9a"/><path d="M26.6 12.2v3.6M32.8 12.2v3.6" stroke="#12091a" stroke-width=".9"/></g>
-    <path d="M28.8 18.4l.9 1 .9-1z" fill="#ff8fb1"/><path d="M22 18.6l-5 .4M22 20l-5 2M37 18.6l5 .4M37 20l5 2" stroke="#6b5f80" stroke-width=".5"/>
-    <path d="M26 23.6c2 2 6 2 8 0" stroke="#ff7a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="30" cy="26" r="1.6" fill="#ffd23f"/></g></svg>`,
+  chat: `<svg viewBox="0 0 66 46"><defs><radialGradient id="ivCh" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#3d2860"/><stop offset=".6" stop-color="#1f1236"/><stop offset="1" stop-color="#130a22"/></radialGradient>
+    <linearGradient id="ivCb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33204f"/><stop offset="1" stop-color="#140a22"/></linearGradient>
+    <radialGradient id="ivCe" cx=".4" cy=".35"><stop offset="0" stop-color="#d4ffd9"/><stop offset=".55" stop-color="#7dff9a"/><stop offset="1" stop-color="#2fbf5a"/></radialGradient></defs>
+    <g class="tl"><path d="M50 28c6-2 9.4-7.6 8.4-13.6-.6-3.6 1.8-5.6 4.2-4" stroke="#1c1030" stroke-width="4.6" fill="none" stroke-linecap="round"/></g>
+    <g class="lg b"><path d="M47 33v8.6" stroke="#120818" stroke-width="5" stroke-linecap="round"/><ellipse cx="46.4" cy="43.2" rx="3.2" ry="2" fill="#120818"/></g><g class="lg a"><path d="M25 33v8.6" stroke="#120818" stroke-width="5" stroke-linecap="round"/><ellipse cx="24.4" cy="43.2" rx="3.2" ry="2" fill="#120818"/></g>
+    <ellipse cx="37" cy="31" rx="15.4" ry="10.4" fill="url(#ivCb)"/><path d="M28 23.4c6-2.6 14-2.6 19.6 1" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".3"/>
+    <g class="lg a"><path d="M43 33v8.6" stroke="#1c1030" stroke-width="5" stroke-linecap="round"/><ellipse cx="42.4" cy="43.2" rx="3.2" ry="2" fill="#1c1030"/></g><g class="lg b"><path d="M29 33v8.6" stroke="#1c1030" stroke-width="5" stroke-linecap="round"/><ellipse cx="28.4" cy="43.2" rx="3.2" ry="2" fill="#1c1030"/></g>
+    <path d="M9.6 28.6c4.6 2.8 12.2 2.8 16.8 0" stroke="#ff7a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="18" cy="31.8" r="2.3" fill="#ffd23f"/><path d="M16.4 31.8h3.2" stroke="#b8860b" stroke-width=".6"/><circle cx="17.3" cy="31" r=".6" fill="#fff" opacity=".8"/>
+    <g class="hd"><g class="ear"><path d="M8.4 11.6L6.6 -.4c-.2-1.6 1.2-2.4 2.4-1.4L16.4 6.6z" fill="#1c1030"/><path d="M9.6 9.4L8.6 2.4l4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <g class="ear"><path d="M27.6 11.6L29.4 -.4c.2-1.6-1.2-2.4-2.4-1.4L19.6 6.6z" fill="#1c1030"/><path d="M26.4 9.4l1-7-4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <circle cx="18" cy="18" r="12.6" fill="url(#ivCh)"/><path d="M9 11c2.4-3.4 6-4.8 9.6-4.6" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".35"/>
+    <g stroke="#cbb8ff" stroke-width=".55" stroke-linecap="round" opacity=".7"><path d="M8 22.4l-6.6-1.2M8 24l-6.2 1.4M28 22.4l6.6-1.2M28 24l6.2 1.4"/></g>
+    <ellipse cx="10.6" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/><ellipse cx="25.4" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/>
+    <g class="ey"><ellipse cx="13.4" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/><ellipse cx="22.6" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/>
+    <ellipse cx="13.8" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/><ellipse cx="22.2" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/>
+    <circle cx="12.4" cy="16" r="1.25" fill="#fff"/><circle cx="21.2" cy="16" r="1.25" fill="#fff"/><circle cx="14.6" cy="19.8" r=".55" fill="#fff"/><circle cx="23.4" cy="19.8" r=".55" fill="#fff"/></g>
+    <path d="M16.8 21.8h2.4l-1.2 1.4z" fill="#ff9ec4" stroke="#ff9ec4" stroke-width=".6" stroke-linejoin="round"/><path d="M15.6 23.6q1.2 1.4 2.4 0q1.2 1.4 2.4 0" stroke="#ff9ec4" stroke-width=".8" fill="none" stroke-linecap="round"/></g></svg>`,
+  chatAssis: `<svg viewBox="0 0 66 46"><defs><radialGradient id="ivCh2" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#3d2860"/><stop offset=".6" stop-color="#1f1236"/><stop offset="1" stop-color="#130a22"/></radialGradient>
+    <linearGradient id="ivCb2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#33204f"/><stop offset="1" stop-color="#140a22"/></linearGradient>
+    <radialGradient id="ivCe" cx=".4" cy=".35"><stop offset="0" stop-color="#d4ffd9"/><stop offset=".55" stop-color="#7dff9a"/><stop offset="1" stop-color="#2fbf5a"/></radialGradient></defs>
+    <g class="tl2"><path d="M42 43.4c7 .6 12.4-1.4 13.4-5.4.6-2.6-1.4-4-3.2-2.8" stroke="#1c1030" stroke-width="4.4" fill="none" stroke-linecap="round"/></g>
+    <path d="M33 26c-8 0-12.4 7-12 13.4.2 3.4 2.6 5.4 6 5.4h12c3.4 0 5.8-2 6-5.4.4-6.4-4-13.4-12-13.4z" fill="url(#ivCb2)"/>
+    <ellipse cx="33" cy="37" rx="5.4" ry="6" fill="#3a2858" opacity=".55"/>
+    <g fill="#1c1030"><ellipse cx="28.6" cy="43.6" rx="3.6" ry="2.4"/><ellipse cx="37.4" cy="43.6" rx="3.6" ry="2.4"/></g>
+    <path d="M27.4 44.2v-1.2M29.8 44.2v-1.2M36.2 44.2v-1.2M38.6 44.2v-1.2" stroke="#4a3570" stroke-width=".6" stroke-linecap="round"/>
+    <path d="M24.6 28.6c4.6 2.8 12.2 2.8 16.8 0" stroke="#ff7a1a" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="33" cy="31.8" r="2.3" fill="#ffd23f"/><path d="M31.4 31.8h3.2" stroke="#b8860b" stroke-width=".6"/><circle cx="32.3" cy="31" r=".6" fill="#fff" opacity=".8"/>
+    <g class="hd"><g class="ear"><path d="M23.4 11.6L21.6 -.4c-.2-1.6 1.2-2.4 2.4-1.4L31.4 6.6z" fill="#1c1030"/><path d="M24.6 9.4L23.6 2.4l4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <g class="ear"><path d="M42.6 11.6L44.4 -.4c.2-1.6-1.2-2.4-2.4-1.4L34.6 6.6z" fill="#1c1030"/><path d="M41.4 9.4l1-7-4.8 4z" fill="#ff9ec4" opacity=".8"/></g>
+    <circle cx="33" cy="18" r="12.6" fill="url(#ivCh2)"/><path d="M24 11c2.4-3.4 6-4.8 9.6-4.6" stroke="#b9a0ff" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".35"/>
+    <g stroke="#cbb8ff" stroke-width=".55" stroke-linecap="round" opacity=".7"><path d="M23 22.4l-6.6-1.2M23 24l-6.2 1.4M43 22.4l6.6-1.2M43 24l6.2 1.4"/></g>
+    <ellipse cx="25.6" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/><ellipse cx="40.4" cy="23.2" rx="2.6" ry="1.5" fill="#ff7fae" opacity=".45"/>
+    <g class="ey"><ellipse cx="28.4" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/><ellipse cx="37.6" cy="17.6" rx="3.5" ry="4" fill="url(#ivCe)"/>
+    <ellipse cx="28.8" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/><ellipse cx="37.2" cy="18" rx="1.7" ry="2.9" fill="#0b0514"/>
+    <circle cx="27.4" cy="16" r="1.25" fill="#fff"/><circle cx="36.2" cy="16" r="1.25" fill="#fff"/><circle cx="29.6" cy="19.8" r=".55" fill="#fff"/><circle cx="38.4" cy="19.8" r=".55" fill="#fff"/></g>
+    <path d="M31.8 21.8h2.4l-1.2 1.4z" fill="#ff9ec4" stroke="#ff9ec4" stroke-width=".6" stroke-linejoin="round"/><path d="M30.6 23.6q1.2 1.4 2.4 0q1.2 1.4 2.4 0" stroke="#ff9ec4" stroke-width=".8" fill="none" stroke-linecap="round"/></g></svg>`,
 };
 Object.keys(INV_FRAMES).forEach(k => { INV_SVG[k] = INV_FRAMES[k]; });
 const INV = [

@@ -237,7 +237,7 @@ function friendsRail() {
       <span class="fr-goal">${g.icon} ${g.label}</span>
       <div class="fr-stats"><span><b>${fs.n}</b>séances</span><span><b>${fs.prs}</b>records</span><span><b>${fmtK(fs.vol).replace(/\s?t$/, '')}</b>${/t$/.test(fmtK(fs.vol)) ? 'tonnes' : 'kg'}</span></div>
       ${sparkline(f)}
-      <span class="fr-foot">${last ? `Dernière séance ${daysAgoN(last)}` : 'Pas encore de séance'}${nx ? `<br>📅 ${esc(nx)}` : ''}</span>
+      <span class="fr-foot">${pActive(f) ? '<span class="fr-live" title="Entraîné ces 2 derniers jours"><i></i>Actif</span>' : ''}${last ? `Dernière séance ${daysAgoN(last)}` : 'Pas encore de séance'}${nx ? `<br>📅 ${esc(nx)}` : ''}</span>
       ${f.syncCode ? '<span class="fr-sync" title="Synchro auto">🔄</span>' : ''}${verOlder(f.ver, '0.31.0') ? '<span class="fr-old">app pas à jour</span>' : ''}
     </button>`;
   }).join('');
