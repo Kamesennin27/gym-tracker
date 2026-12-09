@@ -206,6 +206,7 @@ function render() {
   document.documentElement.classList.toggle('onboarding', ui.tab === 'seance' && !state.programs.length && !state.sessions.length && !state.active);
   $('#title').textContent = state.active && ui.tab === 'seance' ? 'En séance' : TITLES[ui.tab];
   document.querySelectorAll('.tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === ui.tab));
+  if (typeof reactBadge === 'function') reactBadge();
   for (const k in CHART_REG) delete CHART_REG[k];
   const view = $('#view');
   const key = [ui.tab, ui.progMode, ui.bodyMode, ui.exDetail, ui.friend, ui.editing, !!state.active, ui.focus, !!ui.checkin, ui.summary].join('|');
@@ -991,7 +992,7 @@ function sessionCard(s, compact) {
   const open = compact || ui.openSession === s.id;
   return `<div class="card" id="s-${s.id}">
     <button class="hist-head" ${compact ? '' : `data-action="toggle-hist" data-id="${s.id}"`}>
-      <div><b>${esc(s.name)}</b>${nPR ? ` <span class="pill">🏆 ${nPR}</span>` : ''}<div class="muted">${fmtDate(s.start)} · ${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')}${vol ? ` · ${fmtK(vol)}` : ''}</div></div>
+      <div><b>${esc(s.name)}</b>${nPR ? ` <span class="pill">🏆 ${nPR}</span>` : ''}<div class="muted">${fmtDate(s.start)} · ${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')}${vol ? ` · ${fmtK(vol)}` : ''}</div>${typeof sessReactsHtml === 'function' ? sessReactsHtml(s) : ''}</div>
       ${compact ? '' : `<span class="muted">${open ? '▴' : '▾'}</span>`}
     </button>
     ${open ? `<div class="hist-body">${s.exercises.map(e => `<div class="hist-ex" data-action="open-ex" data-name="${esc(e.name)}"><div>${esc(e.name)} <span class="muted">›</span></div><div class="muted">${setsStr(e.sets)}</div></div>`).join('')}

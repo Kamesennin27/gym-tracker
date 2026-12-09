@@ -293,6 +293,15 @@ function viewRankings() {
   return h;
 }
 
+/** Dernières séances d'un ami, avec les réactions. */
+function friendSessions(f) {
+  const ss = [...(f.s || [])].sort((a, b) => b[0] - a[0]).slice(0, 4);
+  if (!ss.length) return '';
+  return `<span class="label">Ses dernières séances</span><div class="card feed tl">${ss.map(x => `<div class="tl-row${x[3] ? ' pr' : ''}">${avatar(f)}<div class="tl-body">
+      <div><b>${esc(x[4] || 'Séance')}</b> <span class="muted" style="font-size:13px">· ${daysAgoN(x[0])}</span></div>
+      <div class="tl-chips"><span>${plural(x[2], 'série')}</span><span>${fmtK(x[1])}</span>${x[3] ? `<span class="tl-pr">🏆 ${plural(x[3], 'record')}</span>` : ''}</div>
+      ${typeof reactBar === 'function' ? reactBar(reactCode(f), x[0], x[4] || 'une séance', x[3]) : ''}</div></div>`).join('')}</div>`;
+}
 function viewCompare(f) {
   const me = buildProfile();
   const A = pStats(me), B = pStats(f);
@@ -323,6 +332,7 @@ function viewCompare(f) {
       <div class="vs-row"><span class="vs-a">${gA.icon} ${gA.label}</span><span class="vs-l">Objectif</span><span class="vs-b">${gB.icon} ${gB.label}</span></div>
     </div>`;
 
+  h += friendSessions(f);
   h += `<span class="label">Volume par semaine (tonnes)</span><div class="card">${chart({
     series: [
       { label: me.name, pts: weeklyVolumeSeries(me), color: COLORS[0] },

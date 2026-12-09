@@ -187,7 +187,7 @@ function socialFeedHtml() {
     return `${head}<div class="tl-row${it.prs ? ' pr' : ''}">${avatar(it.f)}<div class="tl-body">
       <div><b>${esc(it.f.name)}</b> <span class="muted">a fait</span> <b>${esc(it.name)}</b></div>
       <div class="tl-chips"><span>${plural(it.sets, 'série')}</span><span>${fmtK(it.vol)}</span>${it.prs ? `<span class="tl-pr">🏆 ${plural(it.prs, 'record')}</span>` : ''}</div>
-      ${reactBar(reactCode(it.f), it.day, it.name)}</div></div>`;
+      ${reactBar(reactCode(it.f), it.day, it.name, it.prs)}</div></div>`;
   }).join('')}
     ${feed.length > 5 ? `<button class="btn small ghost more-btn" data-action="feed-more">${ui.feedAll ? 'Voir moins' : `Voir plus (${feed.length - 5})`}</button>` : ''}</div>`;
   return h;

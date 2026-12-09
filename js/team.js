@@ -77,6 +77,7 @@ function notifyNewReactions() {
   if (!seen) { save(); return; }          // première lecture : on mémorise sans notifier
   const fresh = sigs.filter(s => !seen.includes(s));
   if (fresh.length) {
+    if (ui.tab !== 'amis') state.reactUnread = (state.reactUnread || 0) + fresh.length;
     const [k, e, n] = fresh[0].split('|').slice(1), who = fresh.length > 1 ? `${n} et ${fresh.length - 1} autre${fresh.length > 2 ? 's' : ''}` : n;
     toast(`${e} ${who} ${fresh.length > 1 ? 'ont' : 'a'} réagi à ta séance ${fresh[0].split('|')[1]}`, 3500);
     hapticPattern('set');
@@ -84,26 +85,64 @@ function notifyNewReactions() {
   save();
 }
 
-function reactBar(code, day, name) {
+const myCode = () => (DEMO ? 'me' : state.sync && state.sync.code);
+/** Réactions groupées par emoji : [[emoji, [noms], moiInclus]] */
+function reactGroups(list) {
+  const by = new Map();
+  list.forEach(r => { const g = by.get(r.e) || { n: [], m: false }; g.n.push(r.m ? 'toi' : r.n); g.m = g.m || r.m; by.set(r.e, g); });
+  return REACT_EMOJIS.filter(e => by.has(e)).map(e => [e, by.get(e).n, by.get(e).m]);
+}
+function reactBar(code, day, name, prs = 0) {
   if (!code || !reactsOn()) return '';
-  const k = sessKey(day, name), list = (REACTS[code] || {})[k] || [];
-  return `<div class="react-bar">${REACT_EMOJIS.map(e => {
-    const xs = list.filter(r => r.e === e), mine = xs.some(r => r.m);
-    return `<button class="react${mine ? ' on' : ''}" data-action="react" data-c="${esc(code)}" data-k="${esc(k)}" data-e="${e}" aria-pressed="${mine}" aria-label="Réagir ${e}${xs.length ? `, ${xs.length}` : ''}">${e}${xs.length ? `<b>${xs.length}</b>` : ''}</button>`;
-  }).join('')}</div>`;
+  const k = sessKey(day, name), list = (REACTS[code] || {})[k] || [], G = reactGroups(list), id = `${code}|${k}`;
+  const open = ui.reactOpen === id, btn = (e, cls = '') => {
+    const g = G.find(x => x[0] === e), mine = !!(g && g[2]);
+    return `<button class="react${mine ? ' on' : ''}${cls}" data-action="react" data-c="${esc(code)}" data-k="${esc(k)}" data-e="${e}" aria-pressed="${mine}" aria-label="Réagir ${e}${g ? `, ${g[1].length}` : ''}">${e}${g ? `<b>${g[1].length}</b>` : ''}</button>`;
+  };
+  const who = G.length ? `<div class="react-who">${G.map(([e, ns]) => `<span>${e} ${ns.slice(0, 3).map(esc).join(', ')}${ns.length > 3 ? ` +${ns.length - 3}` : ''}</span>`).join('')}</div>` : '';
+  if (open) return `<div class="react-bar open">${REACT_EMOJIS.map(e => btn(e, ' pick')).join('')}<button class="react close" data-action="react-open" data-id="${esc(id)}" aria-label="Fermer">✕</button></div>${who}`;
+  return `<div class="react-bar">${G.map(([e]) => btn(e)).join('')}
+    <button class="react add${G.length ? '' : ' empty'}" data-action="react-open" data-id="${esc(id)}" aria-label="Ajouter une réaction">${G.length ? '＋' : `${prs ? '👏 Féliciter' : '＋ Réagir'}`}</button></div>${who}`;
 }
 /** Réactions reçues sur tes séances des 2 dernières semaines. */
 function myReactsHtml() {
   if (!reactsOn()) return '';
-  const mine = REACTS[DEMO ? 'me' : state.sync.code] || {}, t = today();
+  const mine = REACTS[myCode()] || {}, t = today();
   const rows = Object.entries(mine).map(([k, a]) => { const [d, ...n] = k.split('|'); return { day: +d, name: n.join('|'), a: a.filter(r => !r.m) }; })
     .filter(x => x.a.length && x.day > t - 14).sort((a, b) => b.day - a.day).slice(0, 4);
   if (!rows.length) return '';
-  return `<span class="label">Réactions à tes séances</span><div class="card feed my-reacts">${rows.map(x => {
-    const by = new Map(); x.a.forEach(r => by.set(r.e, [...(by.get(r.e) || []), r.n]));
-    return `<div class="feed-row"><div class="react-big">${[...by.keys()].join('')}</div><div><b>${esc(x.name)}</b> <span class="muted" style="font-size:13px">· ${daysAgoN(x.day)}</span>
-      <div class="muted" style="font-size:13px">${[...by.entries()].map(([e, ns]) => `${e} ${ns.map(esc).join(', ')}`).join(' · ')}</div></div></div>`;
-  }).join('')}</div>`;
+  const total = sum(rows.map(x => x.a.length)), people = new Set(rows.flatMap(x => x.a.map(r => r.n))).size;
+  return `<span class="label">Réactions à tes séances</span><div class="card my-reacts">
+    <div class="mr-head"><span class="mr-burst">${[...new Set(rows.flatMap(x => x.a.map(r => r.e)))].slice(0, 4).join('')}</span>
+      <span><b>${plural(total, 'réaction')}</b> de ${plural(people, 'ami')}<small>ces 2 dernières semaines</small></span></div>
+    ${rows.map(x => `<div class="mr-row"><div class="mr-t"><b>${esc(x.name)}</b><small>${daysAgoN(x.day)}</small></div>
+      <div class="mr-ppl">${x.a.map(r => `<span class="mr-p">${reactorAv(r)}${esc(r.n)}<em>${r.e}</em></span>`).join('')}</div></div>`).join('')}
+  </div>`;
+}
+/** Avatar de celui qui a réagi : celui de l'ami s'il est dans ta liste, sinon son emoji. */
+function reactorAv(r) {
+  const f = state.friends.find(x => x.name === r.n);
+  return f ? avatar(f, 'xs') : `<i>${esc(r.em || '💪')}</i>`;
+}
+/** Réactions reçues sur une de tes séances (affichées dans l'historique). */
+function sessReactsHtml(s) {
+  if (!reactsOn() || !s) return '';
+  const list = ((REACTS[myCode()] || {})[sessKey(dayN(isoOf(s.start)), s.name)] || []).filter(r => !r.m);
+  if (!list.length) return '';
+  return `<div class="sess-reacts">${reactGroups(list).map(([e, ns]) => `<span>${e} ${ns.map(esc).join(', ')}</span>`).join('')}</div>`;
+}
+/** Petit emoji qui s'envole du bouton. */
+function reactBurst(el, e) {
+  if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = el.getBoundingClientRect();
+  for (let i = 0; i < 5; i++) {
+    const s = document.createElement('span');
+    s.className = 'react-fly'; s.textContent = e;
+    s.style.left = `${r.left + r.width / 2}px`; s.style.top = `${r.top}px`;
+    s.style.setProperty('--dx', `${(Math.random() * 70 - 35).toFixed(0)}px`);
+    s.style.animationDelay = `${i * 55}ms`;
+    document.body.appendChild(s); setTimeout(() => s.remove(), 1200);
+  }
 }
 
 /** Réactions factices en démo, pour voir à quoi ça ressemble. */
@@ -114,15 +153,30 @@ function demoReacts() {
   last.forEach((s, i) => { REACTS.me[sessKey(dayN(isoOf(s.start)), s.name)] = [{ e: '🔥', n: 'Lucas', em: '🐺' }, ...(i !== 1 ? [{ e: '👊', n: 'Mehdi', em: '🦁' }] : [])]; });
   state.friends.forEach(f => (f.s || []).slice(-2).forEach(x => { (REACTS[f.id] = REACTS[f.id] || {})[sessKey(x[0], x[4])] = [{ e: '💪', n: f.id === 'demo-f1' ? 'Mehdi' : 'Lucas', em: '🦁' }]; }));
   state.reactSeen = [];
+  state.reactUnread = 2;
+}
+/** Pastille sur l'onglet Amis : réactions reçues pas encore vues. */
+function reactBadge() {
+  const b = document.querySelector('.tabbar button[data-tab="amis"]');
+  if (!b) return;
+  if (ui.tab === 'amis' && state.reactUnread) { state.reactUnread = 0; save(); }
+  const n = state.reactUnread || 0;
+  let el = b.querySelector('.tab-badge');
+  if (!n) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('span'); el.className = 'tab-badge'; b.appendChild(el); }
+  el.textContent = n > 9 ? '9+' : n;
+  b.setAttribute('aria-label', `Amis, ${n} nouvelle${n > 1 ? 's' : ''} réaction${n > 1 ? 's' : ''}`);
 }
 
 Object.assign(actions, {
+  'react-open'(d) { ui.reactOpen = ui.reactOpen === d.id ? null : d.id; haptic(); render(); },
   async react(d, el) {
     const code = d.c, k = d.k, e = d.e;
     const tgt = (REACTS[code] = REACTS[code] || {}), list = (tgt[k] = tgt[k] || []);
     const i = list.findIndex(r => r.e === e && r.m), adding = i < 0;
     if (adding) list.push({ e, n: state.profile.name || 'Moi', em: state.profile.emoji, m: true }); else list.splice(i, 1);
-    haptic(); render();
+    if (adding) { reactBurst(el, e); hapticPattern('set'); } else haptic();
+    ui.reactOpen = null; render();
     if (DEMO) return;
     try {
       if (adding) {
