@@ -3337,13 +3337,22 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .hw-owl { animation-duration: 7s; }
 /* nuit du 31 octobre : lune géante rouge sang */
 .hwsky.n31 { background: radial-gradient(85% 55% at 72% 12%, #5a0a14 0%, transparent 62%), radial-gradient(130% 70% at 50% 0%, #2a0a1e 0%, #14060f 50%, #07040c 85%), #07040c; }
-.hwsky.n31 .hw-moon { width: 156px; height: 156px; right: -18px; top: calc(var(--safe-t, 0px) + 58px);
-  background: radial-gradient(circle at 40% 36%, #ff9a7a, #d81e1e 45%, #6e0410 94%); animation: hwMoon31 6s ease-in-out infinite alternate; }
-.hwsky.n31 .hw-moon::before { width: 32px; height: 32px; left: 30px; top: 40px; background: rgba(70, 0, 10, .32); }
-.hwsky.n31 .hw-moon::after { width: 22px; height: 22px; left: 92px; top: 90px; background: rgba(70, 0, 10, .32); }
-.hwsky.n31 .hw-moon i { width: 15px; height: 15px; left: 56px; top: 104px; background: rgba(70, 0, 10, .32); }
-@keyframes hwMoon31 { from { box-shadow: 0 0 60px 20px rgba(220, 20, 30, .5), 0 0 200px 90px rgba(150, 0, 20, .35); } to { box-shadow: 0 0 80px 28px rgba(240, 30, 30, .65), 0 0 260px 120px rgba(170, 0, 20, .45); } }
-.hw-fly.n31b svg { filter: drop-shadow(0 0 3px rgba(255, 60, 60, .5)); }
+.hwsky.n31 .hw-moon { display: none; }   /* le soir du 31, la lune se lève dans le décor du bas */
+/* lune du 31 : elle se lève petite et pâle, puis grossit et vire au rouge sang */
+.hw-m31 { transform-box: view-box; transform-origin: 190px 168px; }
+.hw-m31 .m-pale { opacity: 1; } .hw-m31 .m-red, .hw-m31 .m-cr, .hw-m31 .hw-m31g, .hw-m31b { opacity: 0; }
+.xscene.hws.m31go .hw-m31 { animation: hwM31Rise 5s cubic-bezier(.35, .1, .25, 1) forwards; }
+.xscene.hws.m31go .hw-m31 .m-pale { animation: hwM31Fade 5s ease-in forwards; }
+.xscene.hws.m31go .hw-m31 .m-red, .xscene.hws.m31go .hw-m31 .m-cr { animation: hwM31Red 5s ease-in forwards; }
+.xscene.hws.m31go .hw-m31 .hw-m31g { animation: hwM31Red 5s ease-in forwards, hwHalo 2.4s ease-in-out 5s infinite alternate; }
+.xscene.hws.m31go .hw-m31b { animation: hwM31Bats 1.4s ease-out 4.2s forwards; }
+@keyframes hwM31Rise { 0% { transform: translateY(70px) scale(.38); } 35% { transform: translateY(20px) scale(.5); } 100% { transform: none; } }
+@keyframes hwM31Fade { 0%, 30% { opacity: 1; } 85%, 100% { opacity: 0; } }
+@keyframes hwM31Red { 0%, 30% { opacity: 0; } 85%, 100% { opacity: 1; } }
+@keyframes hwM31Bats { to { opacity: 1; } }
+:is(:root.xl-still, .xscene.hws.m31done) .hw-m31 { transform: none; } :is(:root.xl-still, .xscene.hws.m31done) :is(.hw-m31 .m-red, .hw-m31 .m-cr, .hw-m31 .hw-m31g, .hw-m31b) { opacity: 1; } :is(:root.xl-still, .xscene.hws.m31done) .hw-m31 .m-pale { opacity: 0; }
+.xscene.hws.m31done .hw-m31g { animation: hwHalo 2.4s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .hw-m31 { transform: none !important; } .hw-m31 :is(.m-red, .m-cr, .hw-m31g, .hw-m31b) { opacity: 1 !important; } .hw-m31 .m-pale { opacity: 0 !important; } }
 @media (prefers-reduced-motion: reduce) { .hw-hpw, .hw-pop, .hw-prg { display: none; } .home-hero > .hw-web { animation: none !important; } }
 
 /* Nouvel An — le bouchon de champagne */
@@ -3412,7 +3421,7 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 :root[data-mode="light"] .frost::before { background: radial-gradient(ellipse at center, transparent 52%, rgba(160, 200, 240, .2) 74%, rgba(180, 215, 245, .5) 100%); }
 .demo-ev { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; } .demo-ev .btn { margin: 0; }
 .frost.on.fast { transition-duration: 3s; } .frost.fast .fr-c { animation-duration: 5s !important; animation-delay: 0s !important; }
-.hw-m31g { animation: hwHalo 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.hw-m31g { transform-box: fill-box; transform-origin: center; }
 
 /* ===== v0.94 : traces de bottes du père Noël + inventaire ===== */
 .xm-gift:not(.opened) { padding-bottom: 34px; }
