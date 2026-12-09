@@ -1169,7 +1169,8 @@ function weekStrip() {
 }
 
 /** Couleur stable pour un nom de séance (Push, Jambes…). */
-const SESS_COLORS = ['#4ade80', '#60a5fa', '#fb923c', '#f472b6', '#facc15', '#a78bfa', '#2dd4bf', '#f87171', '#c084fc', '#94a3b8'];
+// palette profonde : émeraude, saphir, ambre, rubis, améthyste, pétrole, cuivre, indigo, prune, olive
+const SESS_COLORS = ['#0f9f6e', '#2f6fdb', '#d4930f', '#c8284a', '#8b4fd8', '#138a9e', '#b8653a', '#4f46e5', '#a3367a', '#6b7f2a'];
 /** Couleur d'une séance : chaque programme a la sienne (dans l'ordre de la liste) ; sinon une couleur stable tirée du nom. */
 const sessColor = n => {
   const i = state.programs.findIndex(p => p.name === n);
@@ -1178,7 +1179,7 @@ const sessColor = n => {
   return SESS_COLORS[x % SESS_COLORS.length];
 };
 /** Couleur fixe par muscle (pour l'éditeur). */
-const MUSCLE_COLORS = { Pectoraux: '#60a5fa', Dos: '#4ade80', Épaules: '#fb923c', Biceps: '#f472b6', Triceps: '#facc15', Quadriceps: '#a78bfa', Ischios: '#2dd4bf', Fessiers: '#f87171', Mollets: '#c084fc', Abdos: '#94a3b8' };
+const MUSCLE_COLORS = { Pectoraux: '#2f6fdb', Dos: '#0f9f6e', Épaules: '#d4930f', Biceps: '#c8284a', Triceps: '#8b4fd8', Quadriceps: '#138a9e', Ischios: '#b8653a', Fessiers: '#a3367a', Mollets: '#4f46e5', Abdos: '#6b7f2a' };
 function viewSeances() {
   if (!state.sessions.length) return calendar() + `<div class="card empty"><p>Aucune séance enregistrée pour l'instant.</p></div>`;
   const t = today(), in30 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 30);
