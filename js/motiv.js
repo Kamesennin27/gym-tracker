@@ -349,6 +349,35 @@ function histRaw(h = state.profile.hist) { return h && h.y > 0 && h.pw > 0 ? Mat
 const histBonus = h => Math.round(histRaw(h) * HIST_RATE);
 /** Blasons : total de jours de séance (ne se perd jamais) + historique déclaré. */
 const myTotal = () => new Set(state.sessions.map(s => dayN(isoOf(s.start)))).size + histBonus();
+/** Historique déclaré une seule fois (accueil ou première ouverture), ensuite définitif. */
+const histDone = () => !!(state.profile.hist && typeof state.profile.hist === 'object');
+const HIST_YEARS = [0, .5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20], HIST_PW = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7];
+const histYL = y => (y === 0 ? 'Je débute (moins de 6 mois)' : y === .5 ? '6 mois' : `${fmt(y)} an${y >= 2 ? 's' : ''}`);
+function histDraft() { return (ui.histDraft = ui.histDraft || { y: 0, pw: Math.min(7, state.settings.weeklyGoal || 4) }); }
+/** Champs de saisie (accueil et fenêtre de première ouverture). */
+function histFields() {
+  const d = histDraft(), b = histBonus(d), t = streakTier(b);
+  return `<label class="ob-l">Tu t'entraînes depuis</label>
+    <select class="txt" data-hist="y">${HIST_YEARS.map(y => `<option value="${y}" ${d.y === y ? 'selected' : ''}>${histYL(y)}</option>`).join('')}</select>
+    ${d.y ? `<label class="ob-l">Séances par semaine, en moyenne</label>
+    <select class="txt" data-hist="pw">${HIST_PW.map(v => `<option value="${v}" ${d.pw === v ? 'selected' : ''}>${fmt(v)}</option>`).join('')}</select>
+    <p class="hist-calc">≈ ${histRaw(d)} séances avant l'app, comptées pour moitié : <b>+${b}</b> pour tes blasons${t ? ` (${esc(t.name.toLowerCase())})` : ''}.</p>` : ''}
+    <p class="hist-honest">🤝 Sois honnête : ton blason est visible par tes amis, et <b>ce choix est définitif</b>.</p>`;
+}
+function histSave() { const d = histDraft(); state.profile.hist = { y: d.y, pw: d.y ? d.pw : 0, at: Date.now() }; ui.histDraft = null; save(); }
+/** Utilisateur déjà installé qui n'a jamais répondu : fenêtre obligatoire, une seule fois. */
+function histGate() {
+  let el = document.querySelector('.hist-gate');
+  const need = !DEMO && !histDone() && (state.programs.length || state.sessions.length) && !state.active && ui.tab !== 'guide';
+  if (!need) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'hist-gate'; document.body.appendChild(el); }
+  el.innerHTML = `<div class="hist-box" role="dialog" aria-modal="true" aria-labelledby="hg-t">
+    <div class="hist-art">${streakImg(STREAK_TIERS[12])}${streakImg(STREAK_TIERS[8])}${streakImg(STREAK_TIERS[14])}</div>
+    <h3 id="hg-t">Ton passé à la salle compte</h3>
+    <p class="muted">Les blasons comptent tes jours de séance. Si tu t'entraînais avant l'app, une partie de ces séances est ajoutée à ton total.</p>
+    ${histFields()}
+    <button class="btn primary big" data-action="hist-ok">Valider</button></div>`;
+}
 const peerTotal = P => (P.me ? myTotal() : P.td != null ? P.td : new Set((P.s || []).map(x => x[0])).size);
 const peerStreak = P => (P.me ? myStreak() : streakOfDays((P.s || []).map(x => x[0])));
 const streakTier = n => { let t = null; STREAK_TIERS.forEach((x, i) => { if (n >= x.at) t = { ...x, i }; }); return t; };
@@ -841,3 +870,14 @@ function nyShow() {   // une fois par jour : le soir du 31 et le 1er janvier
   setTimeout(() => { k === 'juillet' ? fireworks(28000, ['#2f6bff', '#ffffff', '#ff3045'], 'juillet') : fireworks(27000, null, 'ny'); toast(k === 'juillet' ? '🎆 Bon 14 juillet ! Le feu d\'artifice est pour toi.' : k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
 }
 setTimeout(nyShow, 0);
+
+Object.assign(actions, {
+  async 'hist-ok'() {
+    const d = histDraft();
+    const txt = d.y ? `${histYL(d.y)} à ${fmt(d.pw)} séance${d.pw > 1 ? 's' : ''} par semaine : +${histBonus(d)} jours de séance.` : 'Tu débutes : ton total partira de tes séances notées dans l\'app.';
+    if (!await askConfirm(`Confirmer ?\n\n${txt} Tu ne pourras plus le modifier.`, { okText: 'Confirmer' })) return;
+    histSave(); render(); haptic();
+    if (typeof checkStreakTier === 'function') checkStreakTier();
+    if (typeof syncOn === 'function' && syncOn() && typeof pushProfile === 'function') pushProfile().catch(() => {});
+  },
+});

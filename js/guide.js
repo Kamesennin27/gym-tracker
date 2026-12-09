@@ -251,7 +251,7 @@ function guideSections() {
     ['serie', '🏅 Blasons et série', `
       <p>Les <b>blasons</b> comptent ton <b>nombre total de jours de séance</b> (deux séances le même jour comptent pour un). Ce total ne baisse jamais : une pause, une blessure ou des vacances ne te font rien perdre.</p>
       ${streakGallery()}
-      <p><b>Tu t'entraînais avant l'app ?</b> Dans ⚙︎ Réglages → Profil → « Historique avant l'app », indique depuis combien de temps et combien de séances par semaine. Ces séances comptent <b>pour moitié</b>, car elles ne sont pas enregistrées : 3 ans à 4,5 séances par semaine ≈ 700 séances, soit 350 ajoutées.</p>
+      <p><b>Tu t'entraînais avant l'app ?</b> À l'installation (ou à la première ouverture après la mise à jour), l'app te demande depuis combien de temps tu t'entraînes et à combien de séances par semaine. Ces séances comptent <b>pour moitié</b>, car elles ne sont pas enregistrées : 3 ans à 4,5 séances par semaine ≈ 700 séances, soit 352 ajoutées. Sois honnête : ce choix est <b>définitif</b> (il reste affiché dans Réglages mais ne se modifie plus).</p>
       <p>La <b>série</b> 🔥 compte à part tes jours de séance d'affilée. Elle retombe à zéro s'il se passe plus de <b>14 jours</b> sans séance ; l'app te prévient dès 10 jours.</p>
       <p>Chaque nouveau blason a son animation à la fin de la séance qui le débloque. Ton blason est visible par tes amis.</p>
 `],

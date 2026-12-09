@@ -53,6 +53,9 @@ function viewOnboardingSteps() {
       ${goalPicker()}
       <label class="ob-l">Séances par semaine</label>
       <div class="ob-chips">${[2, 3, 4, 5, 6].map(n => `<button class="chip${(state.settings.weeklyGoal || 4) === n ? ' on' : ''}" data-action="ob-goal" data-n="${n}">${n}</button>`).join('')}</div>
+      <h3 style="margin:18px 0 0">Ton expérience</h3>
+      <p class="muted" style="margin:4px 0 0">Tes blasons comptent tes jours de séance. Si tu t'entraînais déjà, une partie de ton passé est ajoutée.</p>
+      ${histFields()}
       ${obNav(i)}</div>`;
   return `<div class="card onboard ob">${obDots(i)}
       <h2>Ton programme</h2>
@@ -75,6 +78,7 @@ function obSave() {
     }
     if (h && h >= 120 && h <= 230) state.profile.height = Math.round(h);
   }
+  if (i === 3) histSave();
   save();
 }
 /** Fin de l'accueil : cycle calé sur le nombre de séances par semaine, puis visite guidée. */
