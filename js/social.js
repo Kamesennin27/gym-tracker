@@ -31,7 +31,7 @@ function buildProfileRaw() {
   const last7 = W.filter(w => dayN(w.date) > t - 7).map(w => w.kg);
   const bw = last7.length ? r1(sum(last7) / last7.length) : (W.length ? W[W.length - 1].kg : null);
   return {
-    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [], nx: typeof myPlanForProfile === 'function' ? myPlanForProfile() : [], pg: typeof myProgramsForProfile === 'function' ? myProgramsForProfile() : [],
+    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, fr: myFr(), ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [], nx: typeof myPlanForProfile === 'function' ? myPlanForProfile() : [], pg: typeof myProgramsForProfile === 'function' ? myProgramsForProfile() : [],
     goal: goalKey(), at: Date.now(), bw, ex, td: typeof myTotal === 'function' ? myTotal() : undefined,
     s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
@@ -121,8 +121,12 @@ const AVATARS = ['a1', 'a2', 'a22', 'a6', 'a11', 'a19', 'a20', 'a18', 'a4', 'a26
 const avatarImg = id => (AVATARS.includes(id) ? `<img src="img/avatars/${id}.webp" alt="" loading="lazy" decoding="async">` : '');
 function avatar(P, cls = '') {
   const im = avatarImg(P && P.av);
-  return im ? `<span class="avatar img ${cls}">${im}</span>` : `<span class="avatar ${cls}">${esc((P && P.emoji) || '💪')}</span>`;
+  const a = im ? `<span class="avatar img ${cls}">${im}</span>` : `<span class="avatar ${cls}">${esc((P && P.emoji) || '💪')}</span>`;
+  // cadre de profil débloqué dans l'inventaire (visible par les amis)
+  const fr = P && P.fr && typeof INV_FRAMES !== 'undefined' && INV_FRAMES[P.fr];
+  return fr && !/\bxs\b/.test(cls) ? `<span class="av-fr fr-${P.fr} ${cls}">${a}<i class="av-frame" aria-hidden="true">${fr}</i></span>` : a;
 }
+const myFr = () => (state.settings.deco && state.settings.deco.profil) || null;
 
 function goalPicker() {
   return `<div class="goal-pick">${Object.entries(GOALS).map(([k, g]) => `
@@ -183,7 +187,7 @@ function amisSetup(open) {
   const st = pStats(buildProfile());
   return `<div class="card amis-setup${open ? ' open' : ''}" id="amis-setup">
     <button class="as-head" data-action="amis-setup" aria-expanded="${open}">
-      ${avatar({ av: state.profile.avatar, emoji: state.profile.emoji })}
+      ${avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: myFr() })}
       <span><b>${esc(state.profile.name || 'Mon profil')}</b><small>Profil, code ami et ajout d'amis</small></span>
       <i class="as-chev">›</i></button>
     ${open ? `<div class="as-body">

@@ -54,11 +54,12 @@ const XM_GIFTS = ['Un jour de repos sans culpabilité, valable quand tu veux.', 
 const xmGiftDay = () => { const d = new Date(); return d.getMonth() === 11 && (d.getDate() === 25 ? d.getHours() >= 6 : d.getDate() > 25 && d.getDate() <= 29); };
 /** Paquets de la pile : couleur du papier, du couvercle, du ruban, et hauteur en plus (paquets hauts). */
 const XM_WRAP = [
-  { box: '#c1121f', lid: '#e0242f', rib: '#ffd23f', hi: '#fff3b0', dot: '#ffd23f', t: 0, w: 82 },
-  { box: '#1f7a3f', lid: '#2a9a50', rib: '#e63946', hi: '#ff9aa5', dot: '#fff', t: 18, w: 68 },
-  { box: '#1d4e89', lid: '#2b67b0', rib: '#dfe8f5', hi: '#fff', dot: '#bfe3ff', t: -6, w: 62 },
-  { box: '#5b2a86', lid: '#7440a8', rib: '#f5c451', hi: '#fff1a8', dot: '#f5c451', t: 8, w: 72 },
-];
+  { box: '#c1121f', lid: '#e0242f', rib: '#ffd23f', hi: '#fff3b0', dot: '#ffd23f', t: 0, w: 70 },
+  { box: '#1f7a3f', lid: '#2a9a50', rib: '#e63946', hi: '#ff9aa5', dot: '#fff', t: 18, w: 56 },
+  { box: '#1d4e89', lid: '#2b67b0', rib: '#dfe8f5', hi: '#fff', dot: '#bfe3ff', t: -6, w: 54 },
+  { box: '#5b2a86', lid: '#7440a8', rib: '#f5c451', hi: '#fff1a8', dot: '#f5c451', t: 8, w: 60 },
+  { box: '#d4a017', lid: '#f0b90b', rib: '#c1121f', hi: '#ff8a95', dot: '#fff', t: 2, w: 54 },
+]
 function xmGiftSVG(v = 0) {
   const c = XM_WRAP[v % XM_WRAP.length], t = c.t;
   return `<svg viewBox="0 ${-t - 4} 90 ${96 + t}" width="${c.w}" height="${(c.w * (96 + t) / 90).toFixed(0)}">
@@ -74,7 +75,7 @@ function xmGiftSVG(v = 0) {
     <path d="M45 32l-9 12M45 32l9 12" stroke="${c.rib}" stroke-width="4" stroke-linecap="round"/><circle cx="45" cy="31" r="4.4" fill="${c.hi}"/></g></g></g>
     ${v === 0 ? `<g class="xmg-tag"><path d="M66 52l14-3 3 9-14 3z" fill="#f7ecd0"/><text x="74" y="57" font-size="4.2" font-weight="800" fill="#c1121f" text-anchor="middle" transform="rotate(-12 74 57)" font-family="Georgia,serif">Pour toi</text></g>` : ''}</svg>`;
 }
-const XM_PILE = 4;
+const XM_PILE = 5;
 const xmState = () => { const y = new Date().getFullYear(), g = DEMO ? ui.xmGift : state.settings.xmGift; return g && g.y === y && Array.isArray(g.o) ? g : { y, o: [] }; };
 function xmGift() {
   if (state.settings.theme !== 'noel' || !(xmGiftDay() || (DEMO && ui.demoGift))) return '';

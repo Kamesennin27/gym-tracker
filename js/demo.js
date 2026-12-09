@@ -191,6 +191,10 @@ function demoCard() {
 }
 
 // Pastille permanente en mode démo
+if (DEMO) {   // quelques amis de la démo portent un cadre de profil, pour voir ce que tes amis verront
+  const FR = { 'demo-f1': 'houx', 'demo-f3': 'toile', 'demo-f8': 'dore' };
+  (state.friends || []).forEach(f => { if (FR[f.id] && !f.fr) f.fr = FR[f.id]; });
+}
 if (DEMO) {
   document.body.classList.add('is-demo');
   const pill = document.createElement('button');

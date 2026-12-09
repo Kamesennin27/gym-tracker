@@ -421,7 +421,7 @@ function viewSeanceIdle() {
         <div class="hh-in">
           ${weekChips}
           <div class="hh-k">${doneToday ? '✅ Séance du jour faite · prochaine ' + nextDayLabel() : resting ? (planMode() === 'auto' ? 'Repos conseillé aujourd\'hui 😴' : 'Repos aujourd\'hui 😴') + ' · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
-          ${typeof invHero === 'function' && invHero() ? `<div class="inv-hero-row">${invHero()}</div>` : ''}<div class="hh-name">${esc(np.name)}</div>
+          <div class="hh-name">${esc(np.name)}</div>
           ${resting ? `<div class="hero-why">${esc(pr.why.get(td0) || '')}. Tu peux quand même lancer la séance si tu te sens prêt.</div>` : ''}
           <div class="hh-meta"><span>${ic('dumbbell')} ${plural(np.exercises.length, 'exercice')}</span><span>⏱ ~${estMinutes(np)} min</span><span>${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</span></div>
           <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}${np.exercises.length > 6 ? `<span>+${np.exercises.length - 6}</span>` : ''}</div>
@@ -429,7 +429,7 @@ function viewSeanceIdle() {
           <button class="btn ${resting || doneToday ? '' : 'primary glow'} big hh-go" data-action="start" data-id="${np.id}">${resting || doneToday ? 'Lancer quand même' : 'Commencer 💪'}</button>
           ${cy ? `<div class="hero-after">Ensuite : ${cy.after.map(id => esc(state.programs.find(p => p.id === id).name)).join(' → ')}</div>` : ''}
         </div>
-        ${weekStrip()}
+        ${typeof invHero === 'function' ? invHero() : ''}${weekStrip()}
       </div>`;
     h += (typeof xmGift === 'function' ? xmGift() : '') + recoveryCard();
     h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;

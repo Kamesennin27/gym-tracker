@@ -6,17 +6,43 @@
    - « compagnon » : passe de temps en temps en bas de l'écran.
    Stockage : state.settings.inv = { id: date }, state.settings.deco = { slot: id }.
    ========================================================================== */
-const INV_SLOTS = { tete: 'Logo', carte: 'Carte du jour', compagnon: 'Compagnon' };
-const INV_SRC = { noel: 'Cadeau du père Noël, le 25 décembre', halloween: '« Un bonbon ou un sort ? » le soir du 31 octobre', nouvelan: 'Le 1er janvier, en ouvrant l\'app' };
+const INV_SLOTS = { tete: 'Logo', carte: 'Carte du jour', compagnon: 'Compagnon', profil: 'Profil · vu par tes amis' };
+const INV_SRC = { noel: 'Cadeaux du père Noël, le 25 décembre', halloween: '« Un bonbon ou un sort ? » le soir du 31 octobre', nouvelan: 'Le 1er janvier, en ouvrant l\'app' };
+const ivFur = (pts, r) => pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${(r * (i % 2 ? .86 : 1)).toFixed(2)}"/>`).join('');
+/* cadres de profil : dessinés autour d'un avatar de 100 × 100 (centre 50, 50) */
+const ivRing = (n, r, f) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return f(50 + Math.cos(a) * r, 50 + Math.sin(a) * r, a * 180 / Math.PI + 90, i); }).join('');
+const INV_FRAMES = {
+  houx: `<svg viewBox="-14 -14 128 128"><circle cx="50" cy="50" r="53" fill="none" stroke="#14532d" stroke-width="6"/>
+    ${ivRing(14, 54, (x, y, a, i) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a + (i % 2 ? 62 : -62)).toFixed(0)})" d="M0-10c3 2 2 4 5 5-2 1-1 3-3 4 2 1 1 3 3 4-3 1-4 3-5 5-1-2-2-4-5-5 2-1 1-3 3-4-2-1-1-3-3-4 3-1 4-3 5-5z" fill="${i % 3 ? '#1f7a3f' : '#2ea558'}" stroke="#0d3b20" stroke-width=".6"/>`)}
+    ${ivRing(5, 55, (x, y) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle cx="-2.4" cy="1" r="3.2" fill="#d61f2c"/><circle cx="2.4" cy="1.4" r="3" fill="#e63946"/><circle cx="0" cy="-2.6" r="3" fill="#c1121f"/><circle cx="-.8" cy="-3.4" r=".9" fill="#fff" opacity=".7"/></g>`)}
+    <g transform="translate(50 104)"><path d="M0 0c-6-7-16-8-15-2 1 5 9 4 15 2zM0 0c6-7 16-8 15-2-1 5-9 4-15 2z" fill="#d61f2c" stroke="#8e0f19"/><path d="M-1 1l-5 9M1 1l5 9" stroke="#d61f2c" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="#ff4d5a"/></g></svg>`,
+  toile: `<svg viewBox="-14 -14 128 128"><circle cx="50" cy="50" r="53" fill="none" stroke="#2a0f3d" stroke-width="6"/><circle cx="50" cy="50" r="53" fill="none" stroke="#ff7a1a" stroke-width="1.4" stroke-dasharray="3 5" opacity=".8"/>
+    <g stroke="#ece4ff" stroke-width=".9" fill="none" opacity=".85"><path d="M-8 -8L22 18M-8 -8L36 4M-8 -8L6 34"/><path d="M8 6q5-2 8 2M2 14q7-3 11 3M-2 22q9-4 14 3"/><path d="M14 -1q4 4 2 9M24 0q2 6-3 11"/></g>
+    <g transform="translate(18 14)"><path d="M0 0v10" stroke="#ece4ff" stroke-width=".7"/><ellipse cy="13" rx="3.4" ry="4" fill="#12091a"/><path d="M-3 11l-4-2M-3 13l-5 0M-3 15l-4 2M3 11l4-2M3 13l5 0M3 15l4 2" stroke="#12091a" stroke-width="1"/><circle cx="-1.2" cy="12" r=".7" fill="#ff3b3b"/><circle cx="1.2" cy="12" r=".7" fill="#ff3b3b"/></g>
+    <g transform="translate(92 8) rotate(15)"><path d="M0 0c-4-4-11-4-14-1 3 0 4 2 4 4 2-2 5-1 6 1 1-2 3-3 4-4zM0 0c4-4 11-4 14-1-3 0-4 2-4 4-2-2-5-1-6 1-1-2-3-3-4-4z" fill="#160a22" stroke="#7d5aa6" stroke-width=".5"/><circle cx="-1.4" cy="-.6" r=".6" fill="#ff3b3b"/><circle cx="1.4" cy="-.6" r=".6" fill="#ff3b3b"/></g>
+    <g transform="translate(90 92)"><ellipse cx="-4" cy="0" rx="6" ry="8" fill="#b8460f"/><ellipse cx="4" cy="0" rx="6" ry="8" fill="#b8460f"/><ellipse rx="6" ry="8.6" fill="#e8641a"/><path d="M0-8c0-3 1-4 3-4" stroke="#2f4f1f" stroke-width="2" fill="none"/><path d="M-5-1l3-2 .5 3zM5-1l-3-2-.5 3zM-5 3c2 4 8 4 10 0l-2 1-1 2-1.5-1.4L0 5l-1.2-1.4L-2.6 5l-1-1.4z" fill="#ffcf4a"/></g></svg>`,
+  dore: `<svg viewBox="-14 -14 128 128"><defs><linearGradient id="ivFd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".35" stop-color="#f5c451"/><stop offset=".65" stop-color="#b8860b"/><stop offset="1" stop-color="#ffe58a"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="54" fill="none" stroke="url(#ivFd)" stroke-width="5"/><circle cx="50" cy="50" r="59" fill="none" stroke="#f5c451" stroke-width="1" opacity=".7"/>
+    ${ivRing(8, 59, (x, y, a, i) => `<path class="iv-tw" style="animation-delay:-${(i * .35).toFixed(2)}s" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${i % 2 ? .6 : 1})" d="M0-7l1.6 5.4L7 0l-5.4 1.6L0 7l-1.6-5.4L-7 0l5.4-1.6z" fill="#fff4b8"/>`)}
+    <g transform="translate(50 -4)"><path d="M-12 6l-2-11 7 5 7-9 7 9 7-5-2 11z" fill="url(#ivFd)" stroke="#8a5e05" stroke-width=".8"/><circle cx="0" cy="2.4" r="1.8" fill="#e63946"/></g></svg>`,
+};
 const INV_SVG = {
-  bonnet: `<svg viewBox="0 0 42 32"><defs><linearGradient id="ivH" x1="0" x2="1"><stop offset="0" stop-color="#b3121f"/><stop offset=".5" stop-color="#e63946"/><stop offset="1" stop-color="#a10f1b"/></linearGradient></defs>
-    <path d="M5 23C7 10 19 2 31 6c4 2 6 6 5 11-4-3-8-4-12-2-6 2-10 5-12 9z" fill="url(#ivH)"/><path d="M12 20c4-6 10-10 17-11" stroke="#ff8a95" stroke-width="1.4" fill="none" opacity=".6" stroke-linecap="round"/>
-    <rect x="2" y="20" width="28" height="9" rx="4.5" fill="#fbfbff"/><path d="M5 23.5h3M10 25.5h3M15 23h3M20 25.5h3M25 23.5h3" stroke="#d8e2f0" stroke-width="1.3" stroke-linecap="round"/>
-    <circle cx="36" cy="18" r="5" fill="#fbfbff"/><circle cx="34.6" cy="16.6" r="1.6" fill="#fff"/><circle cx="37.4" cy="19.6" r="1.2" fill="#d8e2f0"/></svg>`,
-  couronne: `<svg viewBox="0 0 42 30"><defs><linearGradient id="ivC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#f5c451"/><stop offset="1" stop-color="#b8860b"/></linearGradient></defs>
-    <path d="M5 26L3 7l9 8 9-13 9 13 9-8-2 19z" fill="url(#ivC)" stroke="#8a6508" stroke-width=".8" stroke-linejoin="round"/><rect x="4.4" y="23" width="33.2" height="5.4" rx="1.6" fill="#d4a017" stroke="#8a6508" stroke-width=".8"/>
-    <circle cx="3" cy="7" r="2" fill="#fff1a8"/><circle cx="21" cy="2.4" r="2.2" fill="#fff1a8"/><circle cx="39" cy="7" r="2" fill="#fff1a8"/>
-    <circle cx="13" cy="25.7" r="1.6" fill="#e63946"/><circle cx="21" cy="25.7" r="1.9" fill="#3b82f6"/><circle cx="29" cy="25.7" r="1.6" fill="#22c55e"/><path d="M21 9l2.4 5-2.4 5-2.4-5z" fill="#e63946"/></svg>`,
+  bonnet: `<svg viewBox="0 0 50 42"><defs><linearGradient id="ivH" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#ff5a66"/><stop offset=".55" stop-color="#d61f2c"/><stop offset="1" stop-color="#8e0f19"/></linearGradient>
+    <radialGradient id="ivFur" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eef3fa"/><stop offset="1" stop-color="#c9d4e3"/></radialGradient></defs>
+    <path d="M5 32C6 20 11 10 21 6c8-3 16-1 19 6 2 5 2 10 1 14-2-4-5-7-9-7 2 4 3 9 3 13z" fill="url(#ivH)"/>
+    <path d="M32 19c4-1 7 2 9 7" stroke="#6e0a13" stroke-width="1.3" fill="none" opacity=".55"/><path d="M10 27c1-8 5-15 12-18" stroke="#ff9aa3" stroke-width="1.8" fill="none" opacity=".5" stroke-linecap="round"/>
+    <g fill="url(#ivFur)"><rect x="2" y="29" width="37" height="9.6" rx="4.8"/>${ivFur([[5, 30], [9.5, 29.2], [14, 29.6], [18.5, 29], [23, 29.6], [27.5, 29.2], [32, 29.6], [36, 30.2]], 2.6)}${ivFur([[5, 37.6], [10, 38.4], [15, 37.8], [20, 38.4], [25, 37.8], [30, 38.4], [35, 37.6]], 2.2)}</g>
+    <g fill="url(#ivFur)"><circle cx="41.4" cy="28" r="4.8"/>${ivFur([[38.6, 25.4], [44.2, 25.8], [45, 30], [41.6, 32.6], [37.8, 30.4]], 2.5)}</g></svg>`,
+  couronne: `<svg viewBox="0 0 48 34"><defs><linearGradient id="ivC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".45" stop-color="#f5c451"/><stop offset="1" stop-color="#a87406"/></linearGradient>
+    <linearGradient id="ivCb" x1="0" x2="1"><stop offset="0" stop-color="#8a5e05"/><stop offset=".3" stop-color="#ffe58a"/><stop offset=".6" stop-color="#e0a92a"/><stop offset="1" stop-color="#7a5204"/></linearGradient>
+    <radialGradient id="ivPe" cx=".35" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e8dcc0"/></radialGradient></defs>
+    <path d="M8 26c4-6 28-6 32 0v2H8z" fill="#7a1022"/>
+    <path d="M6 28L3 11l9 8 2.4-11 5 9.6L24 4l4.6 13.6 5-9.6L36 19l9-8-3 17z" fill="url(#ivC)" stroke="#8a5e05" stroke-width=".8" stroke-linejoin="round"/>
+    <path d="M24 9l2.4 6.4L24 22l-2.4-6.6z" fill="#e63946" stroke="#7a0c15" stroke-width=".5"/><path d="M23.4 11l.8 2.6" stroke="#fff" stroke-width=".7" opacity=".7"/>
+    <g fill="url(#ivPe)"><circle cx="3" cy="11" r="2.2"/><circle cx="14.4" cy="8" r="2"/><circle cx="24" cy="3.4" r="2.4"/><circle cx="33.6" cy="8" r="2"/><circle cx="45" cy="11" r="2.2"/></g>
+    <rect x="4.6" y="25.6" width="38.8" height="7" rx="2" fill="url(#ivCb)" stroke="#8a5e05" stroke-width=".8"/>
+    <ellipse cx="13" cy="29.1" rx="2.2" ry="1.8" fill="#3b82f6"/><path d="M24 26.8l2.4 2.3-2.4 2.3-2.4-2.3z" fill="#22c55e"/><ellipse cx="35" cy="29.1" rx="2.2" ry="1.8" fill="#e63946"/>
+    <path d="M7 27.4h34" stroke="#fff8d0" stroke-width=".7" opacity=".7"/></svg>`,
   globe: `<svg viewBox="0 0 48 58"><defs><clipPath id="ivGc"><circle cx="24" cy="24" r="19"/></clipPath><radialGradient id="ivGg" cx=".32" cy=".28"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".45" stop-color="#dff1ff" stop-opacity=".12"/><stop offset="1" stop-color="#9fd0ff" stop-opacity=".4"/></radialGradient>
     <linearGradient id="ivGb" x1="0" x2="1"><stop offset="0" stop-color="#5a2a10"/><stop offset=".5" stop-color="#9a5326"/><stop offset="1" stop-color="#4a220c"/></linearGradient></defs>
     <g clip-path="url(#ivGc)"><rect width="48" height="48" fill="#17345a"/><path d="M4 33q20-9 40 0v12H4z" fill="#eef6ff"/>
@@ -25,32 +51,51 @@ const INV_SVG = {
     <g class="iv-sn" fill="#fff">${Array.from({ length: 14 }, (_, i) => `<circle cx="${(7 + (i * 37) % 34).toFixed(0)}" cy="${(6 + (i * 23) % 26).toFixed(0)}" r="${(i % 3 ? .8 : 1.1)}" style="animation-delay:-${(i * .37).toFixed(2)}s"/>`).join('')}</g></g>
     <circle cx="24" cy="24" r="19" fill="url(#ivGg)" stroke="#e9f6ff" stroke-opacity=".7" stroke-width="1.2"/><path d="M12 15a14 14 0 0 1 9-6" stroke="#fff" stroke-width="2" fill="none" opacity=".7" stroke-linecap="round"/>
     <path d="M8 41h32l3 13H5z" fill="url(#ivGb)"/><rect x="6" y="40" width="36" height="3.4" rx="1.2" fill="#f5c451"/><text x="24" y="51" text-anchor="middle" font-size="5" font-weight="800" fill="#f5c451" font-family="Georgia,serif">GYM</text></svg>`,
-  etoile: `<svg viewBox="0 0 44 44"><defs><radialGradient id="ivSg"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient><linearGradient id="ivS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#d4a017"/></linearGradient></defs>
-    <circle cx="22" cy="22" r="21" fill="url(#ivSg)" class="iv-halo"/><path d="M22 4l5.3 11.3 12.4 1.5-9.1 8.5 2.4 12.2L22 31.6 11 37.5l2.4-12.2-9.1-8.5 12.4-1.5z" fill="url(#ivS)" stroke="#b8860b" stroke-width="1" stroke-linejoin="round"/>
-    <path d="M22 9l3 6.6M14 17h6" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></svg>`,
-  renne: `<svg viewBox="0 0 66 54"><g class="iv-body">
-    <g stroke="#5a3414" stroke-width="2" stroke-linecap="round" fill="none"><path d="M15 12c-2-5-1-9 2-11M16.4 7l3-2M15 12c-4-3-7-4-10-3M9 9.4l-1.4-3.4"/></g>
-    <g class="iv-lg a"><path d="M27 34l-1 15M45 34l2 15" stroke="#6b3e17" stroke-width="3.4" stroke-linecap="round"/></g><g class="iv-lg b"><path d="M31 34l1 15M49 33l-1 16" stroke="#7d4a1c" stroke-width="3.4" stroke-linecap="round"/></g>
-    <ellipse cx="38" cy="28" rx="16" ry="9.4" fill="#9a5f2c"/><ellipse cx="38" cy="32" rx="11" ry="4.4" fill="#d2a06a"/><path d="M52 23c4-2 6 0 5 3-2 0-3-1-5-1z" fill="#fff4e0"/>
-    <path d="M26 24c-4-4-7-8-9-11l-4 4c2 5 5 9 9 12z" fill="#9a5f2c"/><path d="M19 22l4 4" stroke="#c0392b" stroke-width="3" stroke-linecap="round"/><circle cx="21" cy="26.6" r="2" fill="#f5c451" stroke="#b8860b" stroke-width=".6"/>
-    <ellipse cx="12" cy="16" rx="7.6" ry="5.4" fill="#a86a33"/><path d="M14 11.6l3.4-3 .6 4z" fill="#7d4a1c"/><ellipse cx="7" cy="18.4" rx="3.6" ry="2.8" fill="#d2a06a"/>
-    <circle cx="12.6" cy="14.4" r="1.2" fill="#1b0f08"/><circle cx="12.9" cy="14" r=".4" fill="#fff"/>
-    <circle class="iv-nose" cx="3.8" cy="18.2" r="2.8" fill="#ff2a3a"/></g></svg>`,
-  chat: `<svg viewBox="0 0 60 44"><g class="iv-body">
-    <path class="iv-tail" d="M44 22c8-2 12-8 10-16-1-3 2-4 3-1 3 9-2 18-12 20z" fill="#12091a"/>
-    <g class="iv-lg a"><path d="M20 30v11M40 30v11" stroke="#12091a" stroke-width="3.6" stroke-linecap="round"/></g><g class="iv-lg b"><path d="M24 30v11M44 29v12" stroke="#1d1128" stroke-width="3.6" stroke-linecap="round"/></g>
-    <ellipse cx="32" cy="25" rx="15" ry="8.4" fill="#12091a"/><circle cx="14" cy="17" r="8" fill="#12091a"/><path d="M8 12l-1-9 6 5zM17 10l3-8 2 9z" fill="#12091a"/><path d="M8.6 9.4l-.4-3.6 2.6 2.2z" fill="#6b3a7a"/>
-    <ellipse cx="10.6" cy="16" rx="2" ry="2.3" fill="#7dff9a"/><ellipse cx="16.6" cy="16" rx="2" ry="2.3" fill="#7dff9a"/><path d="M10.6 14.2v3.6M16.6 14.2v3.6" stroke="#12091a" stroke-width=".9"/>
-    <path d="M12.8 20l.8 1 .8-1z" fill="#ff8fb1"/><path d="M6 20l-5 .6M6 21.6l-5 2M21 20l5 .6M21 21.6l5 2" stroke="#6b5f80" stroke-width=".5"/>
-    <path d="M10 25c2 2 6 2 8 0" stroke="#ff7a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="14" cy="27.4" r="1.6" fill="#ffd23f"/></g></svg>`,
+  etoile: `<svg viewBox="0 0 48 62"><defs><radialGradient id="ivSg"><stop offset="0" stop-color="#fff3b0" stop-opacity=".9"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient><linearGradient id="ivS" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#d4a017"/></linearGradient>
+    <linearGradient id="ivT" x1="0" x2="1"><stop offset="0" stop-color="#14532d"/><stop offset=".5" stop-color="#1f7a3f"/><stop offset="1" stop-color="#0f3d22"/></linearGradient></defs>
+    <path d="M24 30L8 60h32z" fill="url(#ivT)"/><path d="M24 30l-9 17h18z" fill="#2a9a50" opacity=".55"/><path d="M12 54c8 3 16 3 25-2M16 45c6 2 12 2 17-1" stroke="#f5c451" stroke-width="1.1" fill="none"/>
+    <circle cx="15" cy="56" r="1.5" fill="#e63946"/><circle cx="30" cy="51" r="1.4" fill="#3b82f6"/><circle cx="22" cy="44" r="1.3" fill="#e63946"/><rect x="21" y="26" width="6" height="6" fill="#b8860b"/>
+    <circle cx="24" cy="18" r="19" fill="url(#ivSg)" class="iv-halo"/><path d="M24 1l5 10.6 11.6 1.4-8.5 8 2.2 11.4L24 26.8l-10.3 5.6 2.2-11.4-8.5-8 11.6-1.4z" fill="url(#ivS)" stroke="#b8860b" stroke-width="1" stroke-linejoin="round"/>
+    <path d="M24 6l2.6 5.8M16.4 13.6h5.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg>`,
+  renne: `<svg viewBox="0 0 74 60"><defs><linearGradient id="ivR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8692f"/><stop offset="1" stop-color="#7d4a1c"/></linearGradient></defs>
+    <g class="lg b"><path d="M51 34l1 12-1 11" stroke="#6b3e17" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M49 57h4.4" stroke="#2a1a0c" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="lg a"><path d="M27 35l-1 11 1 11" stroke="#6b3e17" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M25 57h4.4" stroke="#2a1a0c" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="tl"><path d="M57 25c4-3 7-2 7 1-2 1-4 1-6 1z" fill="#fff4e0"/></g>
+    <path d="M22 30c0-9 8-12 18-12s19 2 19 11c0 7-7 9-18 9s-19-2-19-8z" fill="url(#ivR)"/><path d="M27 35c4 2 18 2 24 0" stroke="#e0b07a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <g class="lg a"><path d="M47 35l1 11-1 11" stroke="#8b5524" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M45 57h4.4" stroke="#2a1a0c" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="lg b"><path d="M31 35l-1 11 1 11" stroke="#8b5524" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M29 57h4.4" stroke="#2a1a0c" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="hd"><path d="M28 25c-3-4-6-8-8-12l-6 3c2 5 5 9 9 12z" fill="#a8692f"/><path d="M21 21.4l4.6 4" stroke="#c0392b" stroke-width="3.2" stroke-linecap="round"/><circle cx="23.4" cy="26" r="2.2" fill="#f5c451" stroke="#b8860b" stroke-width=".6"/>
+    <g stroke="#5a3414" stroke-width="2" stroke-linecap="round" fill="none"><path d="M17 11c-1-5 0-8 3-10M18.4 6.4l3-1.6M17 11c-4-3-8-4-11-3M10 8.6L8.4 5.2"/></g>
+    <ellipse cx="14" cy="16" rx="7.8" ry="5.6" fill="#b5763a"/><path class="ear" d="M17.6 12l5-3-1.4 5z" fill="#8b5524"/><ellipse cx="8.6" cy="18.6" rx="4" ry="3" fill="#dcae78"/>
+    <g class="ey"><circle cx="14.4" cy="14.6" r="1.3" fill="#1b0f08"/><circle cx="14.8" cy="14.2" r=".45" fill="#fff"/></g>
+    <circle class="iv-nose" cx="5" cy="18.4" r="3" fill="#ff2a3a"/><circle cx="4.2" cy="17.4" r=".9" fill="#fff" opacity=".7"/></g></svg>`,
+  chat: `<svg viewBox="0 0 66 46"><g class="tl"><path d="M50 22c7-2 11-8 10-15-.4-3 2.6-3.6 3.4-.6 2 9-3 17-12 19z" fill="#12091a"/></g>
+    <g class="lg b"><path d="M45 29l1 8-1 7" stroke="#1d1128" stroke-width="3.6" fill="none" stroke-linecap="round"/></g><g class="lg a"><path d="M20 30v14" stroke="#1d1128" stroke-width="3.6" stroke-linecap="round"/></g>
+    <path d="M14 22c2-7 13-9 24-8 9 1 15 5 14 11-1 6-8 7-16 7H22c-5 0-9-4-8-10z" fill="#12091a"/>
+    <g class="lg a"><path d="M41 29l2 8-1 7" stroke="#12091a" stroke-width="3.8" fill="none" stroke-linecap="round"/></g><g class="lg b"><path d="M24 30v14" stroke="#12091a" stroke-width="3.8" stroke-linecap="round"/></g>
+    <g class="hd"><circle cx="15" cy="16" r="8.4" fill="#12091a"/><path class="ear" d="M9 11l-1.4-8.4 6.4 4.6zM18 9l3.6-7.4 1.6 8.4z" fill="#12091a"/><path d="M9.4 9l-.6-3.6 2.6 2z" fill="#6b3a7a"/>
+    <g class="ey"><ellipse cx="11.6" cy="15" rx="2" ry="2.3" fill="#7dff9a"/><ellipse cx="17.6" cy="15" rx="2" ry="2.3" fill="#7dff9a"/><path d="M11.6 13.2v3.6M17.6 13.2v3.6" stroke="#12091a" stroke-width=".9"/></g>
+    <path d="M13.8 19.4l.8 1 .8-1z" fill="#ff8fb1"/><path d="M7 19.6l-5 .4M7 21l-5 2M22 19.6l5 .4M22 21l5 2" stroke="#6b5f80" stroke-width=".5"/>
+    <path d="M11 24.4c2 2 6 2 8 0" stroke="#ff7a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="15" cy="26.8" r="1.6" fill="#ffd23f"/></g></svg>`,
+  chatAssis: `<svg viewBox="0 0 66 46"><g class="tl2"><path d="M40 43c8 0 16-1 18-5 1-3-1-5-3-4 0 3-5 5-15 5z" fill="#12091a"/></g>
+    <ellipse cx="38" cy="35" rx="11" ry="9.6" fill="#12091a"/><path d="M26 44c-2-8-1-16 3-22l8 2c0 7 1 14 3 20z" fill="#12091a"/>
+    <path d="M28 44V30M33 44V30" stroke="#1d1128" stroke-width="3.4" stroke-linecap="round"/><path d="M26.4 44h4M31.4 44h4" stroke="#1d1128" stroke-width="2.4" stroke-linecap="round"/>
+    <g class="hd"><circle cx="30" cy="15" r="8.6" fill="#12091a"/><path class="ear" d="M24 10l-1.4-8.6 6.6 4.8zM33 8l3.8-7.6 1.6 8.6z" fill="#12091a"/><path d="M24.4 8l-.6-3.6 2.6 2z" fill="#6b3a7a"/>
+    <g class="ey"><ellipse cx="26.6" cy="14" rx="2" ry="2.3" fill="#7dff9a"/><ellipse cx="32.8" cy="14" rx="2" ry="2.3" fill="#7dff9a"/><path d="M26.6 12.2v3.6M32.8 12.2v3.6" stroke="#12091a" stroke-width=".9"/></g>
+    <path d="M28.8 18.4l.9 1 .9-1z" fill="#ff8fb1"/><path d="M22 18.6l-5 .4M22 20l-5 2M37 18.6l5 .4M37 20l5 2" stroke="#6b5f80" stroke-width=".5"/>
+    <path d="M26 23.6c2 2 6 2 8 0" stroke="#ff7a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="30" cy="26" r="1.6" fill="#ffd23f"/></g></svg>`,
 };
+Object.keys(INV_FRAMES).forEach(k => { INV_SVG[k] = INV_FRAMES[k]; });
 const INV = [
   { id: 'bonnet', slot: 'tete', src: 'noel', name: 'Bonnet du père Noël', d: 'Se pose sur le logo, en haut de l\'écran.' },
-  { id: 'globe', slot: 'carte', src: 'noel', name: 'Boule à neige', d: 'Trône sur la carte du jour : la neige tombe sur un petit sapin et une haltère.' },
-  { id: 'etoile', slot: 'carte', src: 'noel', name: 'Étoile du sommet', d: 'L\'étoile du grand sapin brille sur ta carte du jour.' },
-  { id: 'renne', slot: 'compagnon', src: 'noel', name: 'Petit renne', d: 'Trotte de temps en temps en bas de l\'écran, le nez qui brille. Touche-le !' },
-  { id: 'chat', slot: 'compagnon', src: 'halloween', name: 'Chat de la sorcière', d: 'Il s\'est échappé du balai. Il passe parfois en bas de l\'écran. Touche-le !' },
+  { id: 'globe', slot: 'carte', src: 'noel', name: 'Boule à neige', d: 'Posée au bas de ta carte du jour : la neige tombe sur un petit sapin et une haltère.' },
+  { id: 'etoile', slot: 'carte', src: 'noel', name: 'Étoile du sommet', d: 'Un petit sapin et son étoile, posés au bas de ta carte du jour.' },
+  { id: 'renne', slot: 'compagnon', src: 'noel', name: 'Petit renne', d: 'Il vient trotter sur la barre du bas, s\'arrête brouter et fait briller son nez. Touche-le !' },
+  { id: 'houx', slot: 'profil', src: 'noel', name: 'Couronne de houx', d: 'Une couronne de houx et son nœud rouge autour de ta photo de profil. Tes amis la voient.' },
+  { id: 'chat', slot: 'compagnon', src: 'halloween', name: 'Chat de la sorcière', d: 'Il se balade sur la barre du bas, s\'assoit, cligne des yeux et remue la queue. Touche-le !' },
+  { id: 'toile', slot: 'profil', src: 'halloween', name: 'Cadre d\'Halloween', d: 'Toile, araignée, chauve-souris et citrouille autour de ta photo de profil. Tes amis le voient.' },
   { id: 'couronne', slot: 'tete', src: 'nouvelan', name: 'Couronne de la nouvelle année', d: 'Une couronne dorée sur le logo, pour régner sur la salle toute l\'année.' },
+  { id: 'dore', slot: 'profil', src: 'nouvelan', name: 'Cadre doré scintillant', d: 'Un cadre en or qui scintille autour de ta photo de profil. Tes amis le voient.' },
 ];
 const invS = () => { const st = state.settings; st.inv = st.inv || {}; st.deco = st.deco || {}; return st; };
 const invItem = id => INV.find(x => x.id === id);
@@ -70,7 +115,7 @@ function invUnlockFx(it) {
   const worn = invS().deco[it.slot] === it.id;
   const el = document.createElement('div'); el.className = 'inv-un';
   el.innerHTML = `<div class="inv-un-c" role="dialog" aria-label="Nouvel objet débloqué"><div class="inv-un-rays"></div><div class="inv-un-k">Nouvel objet !</div>
-    <div class="inv-un-ic iv-${it.id}">${INV_SVG[it.id]}</div><b>${it.name}</b><p>${it.d}</p><small>${INV_SLOTS[it.slot]} · objet unique${worn ? ' · déjà porté' : ''} · à retrouver dans Réglages → Inventaire</small>
+    <div class="inv-un-ic iv-${it.id}">${it.slot === 'profil' && typeof avatar === 'function' ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: it.id }, 'big') : INV_SVG[it.id]}</div><b>${it.name}</b><p>${it.d}</p><small>${INV_SLOTS[it.slot]} · objet unique${worn ? ' · déjà porté' : ''} · à retrouver dans Réglages → Inventaire</small>
     <div class="inv-un-b"><button class="btn ghost" data-action="inv-wear" data-id="${it.id}">${worn ? 'Le ranger' : 'Le porter'}</button><button class="btn primary" data-action="inv-close">${worn ? 'Super, je le garde !' : 'Super !'}</button></div></div>`;
   document.body.appendChild(el);
   if (typeof hapticPattern === 'function') hapticPattern('pr');
@@ -82,17 +127,17 @@ function invUnlockFx(it) {
 function invCard() {
   const st = invS(), n = INV.filter(x => st.inv[x.id]).length;
   return `<span class="label" id="inventaire">Inventaire · ${n}/${INV.length}</span><div class="card inv-card">
-    <p class="muted" style="margin:0 0 10px;font-size:13px">Des objets uniques se débloquent pendant les fêtes. Touche un objet pour le porter ou le ranger. Il reste affiché quel que soit le thème.</p>
+    <p class="muted" style="margin:0 0 10px;font-size:13px">Des objets uniques se débloquent pendant les fêtes. Touche un objet pour le porter ou le ranger. Il reste affiché quel que soit le thème. Les cadres de profil sont visibles par tes amis.</p>
     <div class="inv-grid">${INV.map(it => {
       if (!st.inv[it.id]) return `<div class="inv-t lock"><span class="inv-ic">${INV_SVG[it.id]}</span><b>???</b><small>${INV_SRC[it.src]}</small></div>`;
       const on = st.deco[it.slot] === it.id;
-      return `<button class="inv-t${on ? ' on' : ''}" data-action="inv-wear" data-id="${it.id}"><span class="inv-ic iv-${it.id}">${INV_SVG[it.id]}</span><b>${it.name}</b><small>${INV_SLOTS[it.slot]} · ${on ? 'porté' : 'rangé'}</small></button>`;
+      return `<button class="inv-t${on ? ' on' : ''}" data-action="inv-wear" data-id="${it.id}"><span class="inv-ic iv-${it.id}">${it.slot === 'profil' && typeof avatar === 'function' ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: it.id }) : INV_SVG[it.id]}</span><b>${it.name}</b><small>${INV_SLOTS[it.slot]} · ${on ? 'porté' : 'rangé'}</small></button>`;
     }).join('')}</div></div>`;
 }
 /** Objet posé sur la carte du jour (appelé dans le rendu de l'accueil). */
 function invHero() {
   const id = invS().deco.carte;
-  return id && INV_SVG[id] ? `<span class="inv-hero iv-${id}" aria-hidden="true">${INV_SVG[id]}</span>` : '';
+  return id && INV_SVG[id] ? `<div class="inv-shelf" aria-hidden="true"><span class="inv-hero iv-${id}">${INV_SVG[id]}</span></div>` : '';
 }
 
 /* ---------- logo et compagnon ---------- */
@@ -109,21 +154,38 @@ function invDeco() {
   if (invPetTimer && invDeco.pet === pet) return;
   invDeco.pet = pet; clearTimeout(invPetTimer); invPetTimer = setTimeout(invWalk, 4000);
 }
+/* Le compagnon arrive sur la barre du bas, s'arrête un moment (le chat s'assoit, le renne broute), puis repart. */
+const invGround = () => { const t = document.querySelector('.tabbar'); const r = t && t.getBoundingClientRect(); return r && r.height ? Math.max(0, innerHeight - r.top) : 0; };
 function invWalk() {
   clearTimeout(invPetTimer);
   const id = invS().deco.compagnon; if (!id) { invPetTimer = 0; return; }
-  invPetTimer = setTimeout(invWalk, 40000 + Math.random() * 35000);
-  if (document.hidden || state.active || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  document.querySelector('.inv-pet')?.remove();
+  invPetTimer = setTimeout(invWalk, 45000 + Math.random() * 40000);
+  if (document.hidden || state.active || matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.inv-pet')) return;
+  const cat = id === 'chat', W = innerWidth, w = cat ? 66 : 74, speed = cat ? 46 : 62;
   const el = document.createElement('button'); el.className = `inv-pet iv-${id}`; el.setAttribute('aria-label', invItem(id).name);
-  el.innerHTML = `<span class="inv-pet-in">${INV_SVG[id]}</span>`;
+  el.style.bottom = invGround() + 'px';
+  el.innerHTML = `<span class="pet-sh"></span><span class="pet-in"><span class="pet-w">${INV_SVG[id]}</span>${cat ? `<span class="pet-s">${INV_SVG.chatAssis}</span>` : ''}</span>`;
+  document.body.appendChild(el);
+  const go = (x, then) => {
+    const from = parseFloat(el.dataset.x), d = Math.abs(from - x) / speed;
+    el.classList.add('walk'); el.style.transition = `translate ${d.toFixed(2)}s linear`; el.style.translate = x + 'px 0'; el.dataset.x = x;
+    el._t = setTimeout(() => { el.classList.remove('walk'); then(); }, d * 1000 + 30);
+  };
+  const start = W + 8, stop = Math.round(W * (.25 + Math.random() * .4));
+  el.dataset.x = start; el.style.translate = start + 'px 0'; void el.offsetWidth;
+  go(stop, () => {
+    el.classList.add(cat ? 'sit' : 'graze');
+    el._t = setTimeout(() => {
+      el.classList.remove('sit', 'graze'); if (!cat) el.classList.add('lift');
+      el._t = setTimeout(() => { el.classList.remove('lift'); go(-w - 10, () => el.remove()); }, cat ? 450 : 520);
+    }, 6000 + Math.random() * 4000);
+  });
   el.onclick = () => {
     if (typeof haptic === 'function') haptic();
     el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
-    const hrt = document.createElement('i'); hrt.className = 'inv-heart'; hrt.textContent = id === 'chat' ? '♥' : '★'; el.appendChild(hrt); setTimeout(() => hrt.remove(), 1100);
+    const hrt = document.createElement('i'); hrt.className = 'inv-heart'; hrt.textContent = cat ? '♥' : '★'; el.appendChild(hrt); setTimeout(() => hrt.remove(), 1100);
+    if (!cat) { el.classList.add('glow'); setTimeout(() => el.classList.remove('glow'), 1200); if (typeof jingle === 'function' && typeof actx !== 'undefined' && actx && state.settings.fxSound !== false) { try { jingle(0, .1); jingle(.14, .08); } catch (e) { /* audio */ } } }
   };
-  el.addEventListener('animationend', e => { if (e.target === el) el.remove(); });
-  document.body.appendChild(el);
 }
 
 Object.assign(actions, {
@@ -136,7 +198,7 @@ Object.assign(actions, {
     if (un) { const b = un.querySelector('[data-action="inv-wear"]'); if (b) b.textContent = st.deco[it.slot] === it.id ? 'Le ranger' : 'Le porter'; const c = un.querySelector('[data-action="inv-close"]'); if (c) c.textContent = st.deco[it.slot] === it.id ? 'Super, je le garde !' : 'Super !'; }
     render();
   },
-  'inv-close'() { const un = document.querySelector('.inv-un'); if (un) { un.classList.add('out'); setTimeout(() => un.remove(), 300); } },
+  'inv-close'() { const un = document.querySelector('.inv-un'); if (un) { un.classList.add('out'); setTimeout(() => un.remove(), 300); } setTimeout(invNewYear, 700); },
   'inv-open'() { ui.tab = 'reglages'; render(); setTimeout(() => document.getElementById('inventaire')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); },
 });
 
@@ -144,6 +206,7 @@ Object.assign(actions, {
 function invNewYear() {
   const d = new Date();
   if (d.getMonth() !== 0 || d.getDate() !== 1 || !document.querySelector('#view')) return;
+  if (document.querySelector('.inv-un')) return;
   const it = invGive('nouvelan'); if (it) setTimeout(() => invUnlockFx(it), 1500);
 }
 setTimeout(() => { invDeco(); invNewYear(); }, 0);
