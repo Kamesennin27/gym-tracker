@@ -417,7 +417,7 @@ function viewSeanceIdle() {
     h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
     h += `<div class="home-hero hero art-card${resting ? ' rest' : ''}${doneToday ? ' done' : ''}" style="--sc:${sessColor(np.name)}">
         ${art(resting ? 'repos' : programArt(np))}
-        ${state.settings.theme === 'noel' ? xmasLights(7, 'xl-card') + xmasHang(HERO_ORNS) : state.settings.theme === 'kawaii' ? xmasLights(7, 'xl-card', KW_COLORS) + kwHang(KW_HERO_ORNS) : state.settings.theme === 'nouvelan' && typeof nyHang === 'function' ? nyBunting(6, 'nyb-card') + nyHang() : state.settings.theme === 'halloween' && typeof hwHang === 'function' ? hwGarland(6, 'hwg-hero') + hwWeb() + hwHang() : ''}
+        ${state.settings.theme === 'noel' ? xmasLights(7, 'xl-card') + xmasHang(HERO_ORNS) : state.settings.theme === 'kawaii' ? xmasLights(7, 'xl-card', KW_COLORS) + kwHang(KW_HERO_ORNS) : state.settings.theme === 'nouvelan' && typeof nyHang === 'function' ? nyBunting(6, 'nyb-card') + nyHang() : state.settings.theme === 'halloween' && typeof hwHang === 'function' ? hwHero() : ''}
         <div class="hh-in">
           ${weekChips}
           <div class="hh-k">${doneToday ? '✅ Séance du jour faite · prochaine ' + nextDayLabel() : resting ? (planMode() === 'auto' ? 'Repos conseillé aujourd\'hui 😴' : 'Repos aujourd\'hui 😴') + ' · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>

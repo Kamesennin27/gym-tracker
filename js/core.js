@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.87.0';
+const APP_VERSION = '0.88.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -229,8 +229,8 @@ function snow(kind) {
   el.className = H ? 'snow hearts' : G ? 'snow sparkle' : B ? 'snow sparkle bats' : 'snow'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < (H ? 16 : 36); i++) {
     const f = document.createElement('i'), s = H ? 8 + Math.random() * 9 : 2 + Math.random() * 4;
-    if ((G && i % 4 === 2) || (B && (i % 4 === 1 || i % 4 === 2))) f.className = B ? 'lf' : 'cf';
-    if (!H && i % 4 === 0) { f.className = 'fk'; f.textContent = [...(B ? '🦇🕸🦇' : G ? '✦✧✶' : '❄❅❆')][i % 3]; f.style.fontSize = (10 + Math.random() * 10).toFixed(0) + 'px'; }
+    if ((G && i % 4 === 2) || (B && i % 4 !== 3)) f.className = B ? 'lf' : 'cf';
+    if (!H && !B && i % 4 === 0) { f.className = 'fk'; f.textContent = [...(G ? '✦✧✶' : '❄❅❆')][i % 3]; f.style.fontSize = (10 + Math.random() * 10).toFixed(0) + 'px'; }
     f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${((H ? 14 : 9) + Math.random() * 12).toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s`;
     if (f.className === 'cf') f.style.setProperty('--cc', ['#f5c451', '#e6e9f5', '#ffb3d9', '#9fd8ff', '#ffe08a'][i % 5]);
     if (f.className === 'lf') f.style.setProperty('--cc', ['#ff7a1a', '#c2410c', '#e0a92e', '#9a3412', '#d97706'][i % 5]);

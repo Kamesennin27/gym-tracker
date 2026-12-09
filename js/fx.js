@@ -34,7 +34,7 @@ function plateSVG(w, big) {
 const FX_GLYPHS = {
   noel: ['❄', '❅', '❆', '❄', '🎁', '⭐'], kawaii: ['💖', '💗', '🎀', '✨', '💕', '🌸'],
   or: ['🪙', '✨', '⭐', '🪙'], glace: ['❄', '💎', '✧', '❅'], rouge: ['🔥', '💥', '🔥'], violet: ['✨', '🔮', '⭐', '💫'],
-  nouvelan: ['🎆', '🥂', '✨', '🎇', '🍾', '⭐'], halloween: ['🎃', '🦇', '👻', '🕸', '🍬', '🎃'],
+  nouvelan: ['🎆', '🥂', '✨', '🎇', '🍾', '⭐'], halloween: ['🎃', '💀', '👻', '🍬', '🕯️', '🎃'],
 };
 const FX_EMOJI = { vert: '🏆', rouge: '🔥', glace: '🧊', or: '👑', violet: '🔮', noel: '🎄', nouvelan: '🥂', halloween: '🎃', kawaii: '💖' };
 const curTheme = () => state.settings.theme || 'vert';
