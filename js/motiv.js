@@ -367,6 +367,7 @@ function streakCard() {
       ${next ? `<div class="streak-bar"><span style="width:${(Math.max(0, Math.min(1, pct)) * 100).toFixed(0)}%"></span></div>
         <div class="muted" style="font-size:12px">${S.n ? `Encore ${plural(next.at - S.n, 'séance')} pour la ${next.name.toLowerCase()}` : `${plural(next.at, 'séance')} pour débloquer la ${next.name.toLowerCase()}`}${S.best > S.n ? ` · record ${S.best}` : ''}</div>`
       : `<div class="muted" style="font-size:12px">Palier maximum atteint 👑 · record ${S.best}</div>`}
+      <button class="stk-link" data-action="help" data-s="serie">Voir tous les blasons ›</button>
       ${warn ? `<div class="streak-warn">${ic('warn')} Plus que ${plural(S.left, 'jour')} pour garder ta série</div>` : ''}
     </div></div>`;
 }

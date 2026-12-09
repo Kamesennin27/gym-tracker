@@ -2770,3 +2770,24 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .react-bar.open .react .rx-img, .feed.tl .react-bar.open .react .rx-img { width: 36px; height: 36px; }
 .react.has .rx-img, .react.on .rx-img { filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
 .rx-cry { padding: 6px 4px 2px; line-height: 1.1; }
+
+/* Galerie des blasons de série (mode d'emploi) */
+.stk-gal { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.stk-t { --sg: #a8a29e; position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 1px; padding: 8px 4px 7px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); }
+.stk-t .streak-img { width: 64px; height: 64px; margin-bottom: 3px; }
+.stk-t .streak-img.locked { filter: grayscale(.55) brightness(.8); opacity: .85; }
+.stk-t b { font-size: 12.5px; line-height: 1.15; }
+.stk-t small { font-size: 11px; color: var(--muted); }
+.stk-t em { font-style: normal; font-size: 10.5px; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--sg); opacity: .9; }
+.stk-t.got { border-color: color-mix(in srgb, var(--sg) 45%, var(--line)); background: linear-gradient(180deg, color-mix(in srgb, var(--sg) 14%, var(--card2)), var(--card2)); }
+.stk-t.got .streak-img { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sg) 60%, transparent)); }
+.stk-t:not(.got) em { color: var(--muted); }
+.stk-t.me { border: 2px solid var(--sg); box-shadow: 0 0 16px color-mix(in srgb, var(--sg) 45%, transparent); }
+.stk-t.me .streak-img { animation: stkGlowG 2.4s ease-in-out infinite; }
+@keyframes stkGlowG { 50% { transform: scale(1.08); } }
+.stk-me { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 1px 8px; border-radius: 999px; background: var(--sg); color: #111; font-size: 10px; font-weight: 800; }
+.stk-t.t1 { --sg: #a8a29e; } .stk-t.t2 { --sg: #d97706; } .stk-t.t3 { --sg: #cbd5e1; } .stk-t.t4 { --sg: #facc15; } .stk-t.t5 { --sg: #c084fc; } .stk-t.t6 { --sg: #f97316; }
+.stk-t.t7 { --sg: #38bdf8; } .stk-t.t8 { --sg: #fde68a; } .stk-t.t9 { --sg: #a855f7; } .stk-t.t10 { --sg: #c4b5fd; } .stk-t.t11 { --sg: #4ade80; } .stk-t.t12 { --sg: #60a5fa; }
+.stk-t.t13 { --sg: #ef4444; } .stk-t.t14 { --sg: #8b5cf6; } .stk-t.t15 { --sg: #f59e0b; } .stk-t.t16 { --sg: #fb923c; } .stk-t.t17 { --sg: #f0abfc; }
+.stk-link { display: inline-block; margin-top: 4px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .stk-t.me .streak-img { animation: none; } }

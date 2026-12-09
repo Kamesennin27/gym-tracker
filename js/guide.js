@@ -5,6 +5,18 @@
    Les chiffres des objectifs viennent de GOALS (coach.js) pour rester à jour.
    ========================================================= */
 
+/** Tous les paliers de série avec leur blason ; ton palier actuel est mis en avant. */
+function streakGallery() {
+  if (typeof STREAK_TIERS === 'undefined') return '';
+  const S = myStreak(), cur = streakTier(S.n);
+  return `<div class="stk-gal">${STREAK_TIERS.map((t, i) => {
+    const got = S.n >= t.at, me = cur && cur.i === i;
+    return `<div class="stk-t t${i + 1}${got ? ' got' : ''}${me ? ' me' : ''}">${me ? '<span class="stk-me">Toi</span>' : ''}${streakImg({ ...t, i }, got ? '' : 'locked')}
+      <b>${esc(t.name.replace(/^Série (de la |du |de |d'|en )?/, '').replace(/^./, c => c.toUpperCase()))}</b><small>${t.at} séances</small><em>${esc(t.title)}</em></div>`;
+  }).join('')}</div>
+  <p class="muted" style="font-size:13px">${S.n ? `Ta série : <b>${S.n}</b> séance${S.n > 1 ? 's' : ''} d'affilée.` : 'Pas encore de série en cours.'}${(() => { const nx = STREAK_TIERS.find(x => x.at > S.n); return nx ? ` Prochain blason : <b>${esc(nx.name)}</b> dans ${nx.at - S.n} séance${nx.at - S.n > 1 ? 's' : ''}.` : ' Tu as tous les blasons !'; })()}</p>`;
+}
+
 function guideSections() {
   const g = GOALS;
   const goalRows = Object.values(g).map(x => `
@@ -236,9 +248,9 @@ function guideSections() {
         <li>Astuce : ajoute le raccourci à l'écran d'accueil ou dans le widget Raccourcis pour le lancer en un geste. Tu peux aussi l'automatiser (onglet Automatisation → chaque matin).</li>
       </ul>`],
 
-    ['serie', '🔥 Série de séances', `
+    ['serie', '🔥 Série de séances et blasons', `
       <p>La série compte tes <b>jours de séance d'affilée</b>. Elle tombe à zéro s'il se passe plus de <b>14 jours</b> sans séance ; l'app te prévient dès 10 jours.</p>
-      <p class="ex-box">3 : pierre · 7 : bronze · 12 : argent · 20 : or · 30 : améthyste · 45 : feu · 65 : céleste · 100 : divine · 150 : dragon · 200 : cristal · 250 : venimeuse · 300 : dragon de glace · 365 : infernale · 450 : cosmique · 550 : roi lion · 700 : phénix · 1000 : ultime</p>
+      ${streakGallery()}
       <p>Chaque palier a son logo et une animation à la fin de la séance qui le débloque. Ton record est gardé. Ta série est visible par tes amis.</p>
 `],
     ['genes', '🛟 Gênes, douleurs et équilibre', `
