@@ -34,13 +34,13 @@ function makeTimedEx(px, kind) {
     warm: false, wd: [], menu: false, lastDone: null,
   };
 }
-function makeActiveEx(px, ready) {
+function makeActiveEx(px, ready, before) {
   const kind = exKind(px.name);
   if (kind !== 'reps') return makeTimedEx(px, kind);
   const rr = parseReps(px.reps) || parseReps(presetFor(px.name, false).reps);
   const last = lastPerf(px.name);
   let n = px.sets || (last && last.sets.length) || 3;
-  const presc = prescribe(px.name, rr, n), step = stepFor(px.name), cyc = cycleInfo();
+  const presc = prescribe(px.name, rr, n, before), step = stepFor(px.name), cyc = cycleInfo();
   if (cyc && cyc.deload) {
     n = Math.max(1, Math.ceil(n * 0.6));
     if (presc.w != null) presc.w = Math.max(step, floorTo(presc.w * 0.9, step));
@@ -95,7 +95,7 @@ function startSession(programId, readiness) {
   const ready = readinessFactor(readiness);
   state.active = {
     id: uid(), programId: p ? p.id : null, name: p ? p.name : 'Séance libre', readiness: readiness || null,
-    start: Date.now(), exercises: (p ? p.exercises : []).map(px => makeActiveEx(px, ready)),
+    start: Date.now(), exercises: (p ? p.exercises : []).map((px, i, all) => makeActiveEx(px, ready, all.slice(0, i))),
   };
   ui.summary = null; ui.checkin = null; ui.focusEi = null; ui.addEx = false;
   save(); requestWakeLock(); render(); window.scrollTo(0, 0);
@@ -488,7 +488,7 @@ function addExPanel() {
 function replaceEx(ei, name) {
   const ex = state.active.exercises[ei];
   if (ex.sets.some(s => s.done)) { ex.name = name; ex.last = lastPerf(name); ex.histBest = bestE1RM(name); ex.replace = false; recomputePR(ex); }
-  else state.active.exercises[ei] = makeActiveEx({ name, sets: ex.targetSets || ex.sets.length, reps: repsLabel(exReps(ex)), rest: ex.rest, superset: ex.superset });
+  else state.active.exercises[ei] = makeActiveEx({ name, sets: ex.targetSets || ex.sets.length, reps: repsLabel(exReps(ex)), rest: ex.rest, superset: ex.superset }, null, state.active.exercises.slice(0, ei));
   save(); render(); scrollToEx(ei);
 }
 
@@ -1668,7 +1668,7 @@ function beginSession(pid) {
 }
 function addActiveExercise(name) {
   const pr = presetFor(name, false);
-  state.active.exercises.push(makeActiveEx({ name, sets: pr.sets, reps: pr.reps, rest: pr.rest }));
+  state.active.exercises.push(makeActiveEx({ name, sets: pr.sets, reps: pr.reps, rest: pr.rest }, null, state.active.exercises));
   ui.addEx = false; save();
   if (ui.focus) ui.focusEi = state.active.exercises.length - 1;
   render(); if (!ui.focus) scrollToEx(state.active.exercises.length - 1);

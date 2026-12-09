@@ -454,10 +454,50 @@ function startEstimate(name) {
   if (S && !S.approx && !S.st.iso && bw) return { e1: S.st[state.profile.sex === 'F' ? 'F' : 'H'][1] * 0.9 * bw / S.factor, from: null };   // repère « novice », polyarticulaires seulement
   return null;
 }
-function prescribe(name, rr, nSets) {
+/* ---------- Pré-fatigue ----------
+   Le même exercice ne se fait pas avec la même énergie selon ce qui précède :
+   triceps après les pectoraux (développés) ≠ triceps après les épaules ou en début de séance.
+   Charge déjà subie par le muscle principal : séries du même muscle + moitié des séries où il est secondaire. */
+function preFatigueLoad(name, before) {
+  const m = muscleOf(name);
+  if (m === 'Autre') return 0;
+  return sum(before.map(e => {
+    const n = Array.isArray(e.sets) ? e.sets.filter(x => x.done !== false && (x.r || x.w)).length : (e.sets || 3);
+    return muscleOf(e.name) === m ? n : musclesOfEx(e.name).has(m) ? n * 0.5 : 0;
+  }));
+}
+/** Niveau de pré-fatigue du muscle principal : 0 frais · 1 un peu (≈ 2 à 5 séries) · 2 bien entamé (5 séries ou plus).
+ *  Ex. triceps : après 4 séries de développé militaire → 1 ; après développé couché + incliné + dips → 2. */
+const preFatigue = (name, before) => { const L = preFatigueLoad(name, before || []); return L >= 5 ? 2 : L >= 2 ? 1 : 0; };
+const PF_TXT = ['frais', 'un peu fatigués', 'déjà bien travaillés'];
+/** Muscles qui ont pré-fatigué le muscle principal (pour l'explication). */
+function preFatigueBy(name, before) {
+  const m = muscleOf(name);
+  return [...new Set((before || []).filter(e => muscleOf(e.name) !== m && musclesOfEx(e.name).has(m)).map(e => muscleOf(e.name).toLowerCase()))];
+}
+
+function prescribe(name, rr, nSets, before) {
   const g = { ...goal(), rpe: targetRPE() }, rir = 10 - g.rpe, step = stepFor(name);
   rr = rr || parseReps(presetFor(name, false).reps);
-  const H = exHistory(name);
+  const Hall = exHistory(name);
+  // même contexte de fatigue si on en a l'historique : la charge et la stagnation se jugent à conditions égales ;
+  // sinon le contexte le plus proche, avec ≈ 5 % de charge par niveau d'écart
+  let H = Hall, pf = null, diff = 0;
+  if (before && Hall.length) {
+    pf = preFatigue(name, before);
+    const lv = [...new Set(Hall.map(h => h.pf || 0))].sort((a, b) => Math.abs(a - pf) - Math.abs(b - pf) || a - b)[0];
+    H = Hall.filter(h => (h.pf || 0) === lv); diff = pf - lv;
+  }
+  const r = prescribeH(name, rr, nSets, H, g, rir, step);
+  const mixed = pf != null && Hall.some(h => (h.pf || 0) !== pf);
+  if (diff && r.w != null) { const f = Math.pow(0.95, diff); r.w = Math.max(step, round(r.w * f, stepFor(name, r.w * f))); }
+  if (mixed && r.why) {
+    const by = preFatigueBy(name, before), mus = muscleOf(name).toLowerCase();
+    r.why += ` · Aujourd'hui tes ${mus} sont ${PF_TXT[pf]}${pf && by.length ? ` (${by.join(', ')} avant)` : ''} : ${diff ? `${diff > 0 ? '−' : '+'}${Math.abs(diff) * 5} % par rapport à tes séances où ils étaient ${PF_TXT[pf - diff]}` : 'comparé à tes séances dans les mêmes conditions'}.`;
+  }
+  return r;
+}
+function prescribeH(name, rr, nSets, H, g, rir, step) {
   if (!H.length) {
     const est = startEstimate(name);
     if (est && est.e1 > 0) {

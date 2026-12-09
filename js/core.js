@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.81.1';
+const APP_VERSION = '0.82.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -641,9 +641,10 @@ const exHistory = memo(exHistoryRaw);
 function exHistoryRaw(name) {
   const k = keyEx(name), out = [];
   state.sessions.forEach(s => {
-    const e = s.exercises.find(x => keyEx(x.name) === k);
+    const i = s.exercises.findIndex(x => keyEx(x.name) === k), e = s.exercises[i];
     if (e && e.sets.length) out.push({
       id: s.id, date: s.start, day: dayN(isoOf(s.start)), sets: e.sets,
+      pf: typeof preFatigue === 'function' ? preFatigue(e.name, s.exercises.slice(0, i)) : false,
       best: Math.max(...e.sets.map(e1rm)), top: Math.max(...e.sets.map(x => x.w || 0)),
       maxReps: Math.max(...e.sets.map(x => x.r || 0)), vol: volumeOf(e.sets),
     });
