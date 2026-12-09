@@ -2635,3 +2635,10 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 :root[data-mode="light"] .hh-chip.ny { color: #8a6100; }
 .fw { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; cursor: pointer; transition: opacity .6s; }
 .fw.out { opacity: 0; }
+/* jours de fête : couleurs propres à chaque fête */
+.day.xmasd[style*="--sp1"] { background: linear-gradient(160deg, var(--sp1), var(--sp2)); box-shadow: 0 0 0 1.5px var(--spb) inset; }
+.day.xmasd[style*="--sp1"] .xd-lbl { color: var(--spb); }
+:root[data-mode="light"] .day.xmasd[style*="--sp1"] b { color: #2b1a3b; text-shadow: 0 0 3px #fff, 0 0 6px #fff; }
+:root[data-mode="light"] .day.xmasd[style*="--sp1"] .xd-lbl { color: #2b1a3b; text-shadow: 0 0 3px #fff; }
+.hh-chip.fete { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
+:root[data-mode="light"] .day.xmasd[style*="--sp1"] .xd-art { filter: drop-shadow(0 0 1px rgba(40,30,60,.55)); }

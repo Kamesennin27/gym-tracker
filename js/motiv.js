@@ -401,13 +401,13 @@ function nyChip() {
   if (k === 'eve') { const h = 23 - new Date().getHours(); return `<span class="hh-chip ny">🥂 ${h ? `Plus que ${plural(h + 1, 'heure')} avant ${y + 1}` : `Dernière heure de ${y} !`}</span>`; }
   return `<span class="hh-chip ny">🥂 Réveillon ce soir</span>`;
 }
-function fireworks(ms = 7000) {
+function fireworks(ms = 7000, pal = null) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.fw')) return;
   const cv = document.createElement('canvas'); cv.className = 'fw'; cv.setAttribute('aria-hidden', 'true');
   const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
   const g = cv.getContext('2d'); g.scale(dpr, dpr);
-  const COL = ['#ff5c8a', '#ffd23f', '#5cc8ff', '#7dff9a', '#c9a7ff', '#ff9f1c', '#ffffff'];
+  const COL = pal || ['#ff5c8a', '#ffd23f', '#5cc8ff', '#7dff9a', '#c9a7ff', '#ff9f1c', '#ffffff'];
   const rockets = [], sparks = []; let t0 = performance.now(), last = 0, raf;
   const launch = () => rockets.push({ x: W * (.15 + Math.random() * .7), y: H, vx: (Math.random() - .5) * 1.2, vy: -(H * .011 + Math.random() * 3), c: COL[Math.random() * COL.length | 0] });
   const burst = r => { const n = 46 + (Math.random() * 30 | 0), c2 = COL[Math.random() * COL.length | 0];
@@ -428,10 +428,12 @@ function fireworks(ms = 7000) {
   })(t0);
 }
 function nyShow() {   // une fois par jour : le soir du 31 et le 1er janvier
-  const k = nyMoment();
-  if (k !== 'eve' && k !== 'ny') return;
+  let k = nyMoment();
+  const now = new Date();
+  if (now.getMonth() === 6 && now.getDate() === 14 && now.getHours() >= 21) k = 'juillet';   // feu d'artifice du 14 juillet
+  if (k !== 'eve' && k !== 'ny' && k !== 'juillet') return;
   const key = 'gt-ny-' + todayISO();
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { /* stockage indisponible */ }
-  setTimeout(() => { fireworks(); toast(k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
+  setTimeout(() => { fireworks(7000, k === 'juillet' ? ['#2350c8', '#ffffff', '#e63946'] : null); toast(k === 'juillet' ? '🎆 Bon 14 juillet ! Le feu d\'artifice est pour toi.' : k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
 }
 setTimeout(nyShow, 0);

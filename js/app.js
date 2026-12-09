@@ -391,7 +391,7 @@ function viewSeanceIdle() {
   const g = goal(), ws = weekStats(), cyc = cycleInfo();
   const weekChips = `<div class="hh-chips"><button class="hh-week" data-action="tab" data-tab="progres">${ringSVG(ws.goal ? ws.now / ws.goal : 0, 34, '', '')}<span><b>${ws.now}/${ws.goal || '–'}</b> cette semaine</span></button>
     ${ws.streak ? `<span class="hh-chip fire">🔥 ${ws.streak} sem.</span>` : ''}
-    ${typeof noelChip === 'function' ? noelChip() + nyChip() : ''}<span class="hh-chip">${g.icon} ${g.label}</span>${cyc ? `<span class="hh-chip">🔄 S${cyc.idx + 1}/${cyc.weeks}</span>` : ''}${ws.cardio ? `<span class="hh-chip">❤️ ${ws.cardio} min</span>` : ''}</div>`;
+    ${typeof noelChip === 'function' ? noelChip() + nyChip() : ''}${feteChip()}<span class="hh-chip">${g.icon} ${g.label}</span>${cyc ? `<span class="hh-chip">🔄 S${cyc.idx + 1}/${cyc.weeks}</span>` : ''}${ws.cardio ? `<span class="hh-chip">❤️ ${ws.cardio} min</span>` : ''}</div>`;
 
   if (!state.programs.length) {
     h += weekChips + `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
@@ -1107,6 +1107,87 @@ function sessionsByDay() {
   return m;
 }
 
+/* ---------- Jours de fête (France) : dessin sur le calendrier + pastille le jour J ---------- */
+function easterOf(y) {   // algorithme de Meeus / Jones / Butcher
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return new Date(Date.UTC(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1));
+}
+const FETES_CACHE = {};
+function fetesOf(y) {
+  if (FETES_CACHE[y]) return FETES_CACHE[y];
+  const md = dt => `${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+  const add = (dt, n) => new Date(dt.getTime() + n * 864e5), E = easterOf(y);
+  const pent = add(E, 49);
+  let mere = new Date(Date.UTC(y, 5, 0)); mere = add(mere, -mere.getUTCDay());           // dernier dimanche de mai
+  if (md(mere) === md(pent)) mere = add(mere, 7);                                        // sauf si Pentecôte → 1er dimanche de juin
+  let pere = new Date(Date.UTC(y, 5, 1)); pere = add(pere, (7 - pere.getUTCDay()) % 7 + 14); // 3e dimanche de juin
+  const F = {
+    '01-01': 'ny', '01-06': 'epi', '02-02': 'chand', '02-14': 'valen', '04-01': 'poisson', '05-01': 'muguet', '05-08': 'armist', '06-21': 'musique',
+    '07-14': 'juillet', '08-15': 'aout', '10-31': 'hallo', '11-01': 'toussaint', '11-11': 'armist', '12-25': 'xmas', '12-31': 'nye',
+  };
+  F[md(add(E, -47))] = 'gras'; F[md(E)] = 'paques'; F[md(add(E, 1))] = 'lpaques'; F[md(add(E, 39))] = 'ascen'; F[md(pent)] = 'pente'; F[md(add(pent, 1))] = 'lpente';
+  F[md(mere)] = F[md(mere)] || 'meres'; F[md(pere)] = F[md(pere)] || 'peres';
+  return (FETES_CACHE[y] = F);
+}
+/* clé → [libellé court du calendrier, nom complet, pastille du jour, couleurs (fond 1, fond 2, liseré)] */
+const FETES = {
+  ny: ['', '1er janvier, Nouvel An', '', ['rgba(139,79,216,.45)', 'rgba(20,24,60,.6)', '#c9a7ff']],
+  epi: ['Galette', 'Épiphanie', '👑 Épiphanie : place à la galette des rois', ['rgba(232,180,80,.4)', 'rgba(120,70,20,.3)', '#e8b450']],
+  chand: ['Crêpes', 'Chandeleur', '🥞 Chandeleur : jour des crêpes !', ['rgba(255,200,120,.4)', 'rgba(180,110,40,.25)', '#f0b060']],
+  valen: ['Valentin', 'Saint-Valentin', '💘 Joyeuse Saint-Valentin', ['rgba(255,90,140,.45)', 'rgba(140,20,60,.35)', '#ff5c8a']],
+  gras: ['Mardi gras', 'Mardi gras', '🎭 Mardi gras : à toi les beignets', ['rgba(150,90,220,.4)', 'rgba(255,190,60,.3)', '#c08cff']],
+  poisson: ['1er avril', 'Poisson d\'avril', '🐟 Poisson d\'avril ! (ta séance, elle, est bien réelle)', ['rgba(80,180,255,.4)', 'rgba(20,80,140,.3)', '#5cc8ff']],
+  paques: ['Pâques', 'Pâques', '🐣 Joyeuses Pâques', ['rgba(255,214,120,.4)', 'rgba(140,220,170,.35)', '#ffd46a']],
+  lpaques: ['Pâques', 'Lundi de Pâques (férié)', '🐣 Lundi de Pâques, jour férié', ['rgba(255,214,120,.35)', 'rgba(140,220,170,.3)', '#ffd46a']],
+  muguet: ['1er mai', 'Fête du travail (férié)', '🌿 1er mai : un brin de muguet pour toi', ['rgba(120,210,140,.4)', 'rgba(255,255,255,.15)', '#8be0a0']],
+  armist: ['Férié', '', '', ['rgba(60,110,220,.4)', 'rgba(220,40,60,.3)', '#7aa2ff']],
+  ascen: ['Ascens.', 'Ascension (férié)', '☁️ Ascension, jour férié', ['rgba(140,190,255,.4)', 'rgba(255,255,255,.12)', '#9cc8ff']],
+  pente: ['Pentec.', 'Pentecôte', '🕊️ Pentecôte', ['rgba(140,190,255,.35)', 'rgba(255,255,255,.12)', '#9cc8ff']],
+  lpente: ['Pentec.', 'Lundi de Pentecôte', '🕊️ Lundi de Pentecôte', ['rgba(140,190,255,.35)', 'rgba(255,255,255,.12)', '#9cc8ff']],
+  meres: ['Mamans', 'Fête des mères', '💐 Bonne fête à toutes les mamans', ['rgba(255,140,190,.4)', 'rgba(200,120,255,.3)', '#ff8fc8']],
+  peres: ['Papas', 'Fête des pères', '👔 Bonne fête à tous les papas', ['rgba(80,140,230,.4)', 'rgba(30,50,110,.35)', '#7aa2ff']],
+  musique: ['Musique', 'Fête de la musique', '🎶 Fête de la musique : mets le son pour ta séance', ['rgba(255,120,200,.35)', 'rgba(90,200,255,.35)', '#ff8fd0']],
+  juillet: ['14 juillet', 'Fête nationale', '🎆 Bon 14 juillet !', ['rgba(40,90,220,.45)', 'rgba(220,40,60,.4)', '#ffffff']],
+  aout: ['15 août', 'Assomption (férié)', '☀️ 15 août, jour férié : profite du soleil', ['rgba(255,200,60,.4)', 'rgba(60,180,230,.3)', '#ffc83c']],
+  hallo: ['Halloween', 'Halloween', '🎃 Joyeux Halloween !', ['rgba(255,130,30,.45)', 'rgba(60,20,80,.5)', '#ff8c1e']],
+  toussaint: ['Toussaint', 'Toussaint (férié)', '🍂 Toussaint, jour férié', ['rgba(220,140,60,.35)', 'rgba(120,60,30,.3)', '#e0a050']],
+  xmas: ['Noël', '25 décembre, Noël', '', ['', '', '']],
+  nye: ['Réveillon', '31 décembre, réveillon du Nouvel An', '', ['', '', '']],
+};
+const FETE_ARMIST = { '05-08': ['8 mai', 'Victoire 1945 (férié)', '🇫🇷 8 mai, jour férié'], '11-11': ['11 nov.', 'Armistice 1918 (férié)', '🇫🇷 11 novembre, jour férié'] };
+function feteInfo(y, m, d) {
+  const key = `${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, k = fetesOf(y)[key];
+  if (!k) return null;
+  const f = FETES[k], a = k === 'armist' ? FETE_ARMIST[key] : null;
+  return { k, short: k === 'ny' ? String(y) : a ? a[0] : f[0], name: a ? a[1] : f[1], chip: a ? a[2] : f[2], col: f[3] };
+}
+function feteChip() {
+  const d = new Date(), f = feteInfo(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  return f && f.chip ? `<span class="hh-chip fete">${f.chip}</span>` : '';
+}
+const FA = (body) => `<svg class="xd-art" viewBox="0 0 40 40" aria-hidden="true">${body}</svg>`;
+const FETE_ART = {
+  epi: FA('<ellipse cx="20" cy="27" rx="15" ry="7" fill="#d9952f"/><ellipse cx="20" cy="25" rx="15" ry="7" fill="#f0bb57"/><path d="M9 25q11-6 22 0M11 22q9 5 18 0M14 28q6-4 12 0" stroke="#c07a20" stroke-width="1" fill="none"/><path d="M12 15l3-6 5 4 5-4 3 6z" fill="#ffd23f" stroke="#c99a10" stroke-width=".8"/><circle cx="15" cy="9" r="1.2" fill="#e63946"/><circle cx="25" cy="9" r="1.2" fill="#3ba7ff"/><circle cx="20" cy="12.6" r="1.2" fill="#2ee66b"/>'),
+  chand: FA('<ellipse cx="20" cy="31" rx="15" ry="4" fill="#c98a3a"/><ellipse cx="20" cy="28" rx="15" ry="4" fill="#f2c27a"/><ellipse cx="20" cy="25" rx="15" ry="4" fill="#f6cf8c"/><ellipse cx="20" cy="22" rx="15" ry="4" fill="#f8d9a0"/><circle cx="14" cy="22" r="1" fill="#d99a4a"/><circle cx="24" cy="21" r="1.2" fill="#d99a4a"/><path d="M18 21c3-8 9-6 6-2-2 3-6 2-6 2z" fill="#7a3f22"/><circle cx="27" cy="12" r="3" fill="#e63946"/><path d="M27 9q1-3 3-3" stroke="#2ee66b" stroke-width="1"/>'),
+  valen: FA('<path d="M20 34C9 26 5 20 5 14a7 7 0 0 1 15-3a7 7 0 0 1 15 3c0 6-4 12-15 20z" fill="#ff3b6b"/><ellipse cx="12" cy="13" rx="2.4" ry="3.6" fill="#fff" opacity=".5" transform="rotate(-25 12 13)"/><path d="M3 30L36 8" stroke="#ffd23f" stroke-width="1.8"/><path d="M36 8l-5 .5 2 3z" fill="#ffd23f"/><path d="M3 30l2-4M3 30l4-1" stroke="#fff" stroke-width="1.4"/>'),
+  gras: FA('<path d="M4 15c5-4 11-4 16 0c5-4 11-4 16 0c0 9-6 14-11 12c-2-1-3-3-5-3s-3 2-5 3C9 29 4 24 4 15z" fill="#9b5de5"/><ellipse cx="12" cy="17" rx="3.4" ry="2.4" fill="#1d1033"/><ellipse cx="28" cy="17" rx="3.4" ry="2.4" fill="#1d1033"/><path d="M4 15c-1-6 3-9 6-7M36 15c1-6-3-9-6-7" stroke="#ffd23f" stroke-width="1.6" fill="none"/><circle cx="20" cy="12" r="1.6" fill="#ffd23f"/><path d="M20 27v9" stroke="#ffd23f" stroke-width="1.6"/>'),
+  poisson: FA('<path d="M6 20c6-9 18-9 24 0c-6 9-18 9-24 0z" fill="#5cc8ff"/><path d="M30 20l7-6v12z" fill="#3b8fe0"/><circle cx="12" cy="18.5" r="1.6" fill="#0b2a4a"/><path d="M16 16q3 4 0 8M21 15q3 5 0 10" stroke="#fff" stroke-width="1" fill="none" opacity=".6"/><path d="M14 9c2-3 6-2 4 1M22 7c2-2 5 0 3 2" stroke="#9cc8ff" stroke-width="1.2" fill="none"/>'),
+  paques: FA('<ellipse cx="20" cy="22" rx="11" ry="14" fill="#ffd46a"/><path d="M9.5 18q5 4 10.5 0t10.5 0M9.2 25q5.4 4 10.8 0t10.8 0" stroke="#ff7aa8" stroke-width="2" fill="none"/><circle cx="15" cy="13" r="1.4" fill="#5cc8ff"/><circle cx="25" cy="13" r="1.4" fill="#5cc8ff"/><circle cx="20" cy="31" r="1.4" fill="#8be0a0"/><ellipse cx="16" cy="12" rx="2" ry="3.5" fill="#fff" opacity=".45" transform="rotate(-20 16 12)"/>'),
+  muguet: FA('<path d="M18 38C17 26 18 16 22 6" stroke="#3d9a50" stroke-width="1.6" fill="none"/><path d="M19 38C10 30 9 18 13 10C16 20 18 28 19 38z" fill="#5cc87a"/><path d="M21 38C30 30 31 20 28 12C24 22 22 28 21 38z" fill="#4db86b"/>' + [[22, 9], [24, 14], [25, 19], [25, 24]].map(([x, y]) => `<path d="M21.5 ${y - 2}Q${x} ${y - 3} ${x} ${y}" stroke="#3d9a50" stroke-width=".8" fill="none"/><path d="M${x - 2.6} ${y}a2.6 2.6 0 0 1 5.2 0l-.6 1.6h-4z" fill="#fff"/>`).join('')),
+  armist: FA('<rect x="6" y="10" width="9.4" height="18" fill="#2350c8"/><rect x="15.4" y="10" width="9.2" height="18" fill="#fff"/><rect x="24.6" y="10" width="9.4" height="18" fill="#e63946"/><path d="M6 10h28v18H6z" fill="none" stroke="rgba(0,0,0,.25)"/>' + Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return `<ellipse cx="${(31 + Math.cos(a) * 3).toFixed(1)}" cy="${(31 + Math.sin(a) * 3).toFixed(1)}" rx="2.6" ry="1.3" fill="#3b6fe0" transform="rotate(${(a * 57.3).toFixed(0)} ${(31 + Math.cos(a) * 3).toFixed(1)} ${(31 + Math.sin(a) * 3).toFixed(1)})"/>`; }).join('') + '<circle cx="31" cy="31" r="1.6" fill="#1d2a6b"/>'),
+  ascen: FA('<path d="M20 2v8M9 6l4 6M31 6l-4 6M4 14l6 3M36 14l-6 3" stroke="#ffd46a" stroke-width="1.6" stroke-linecap="round"/><path d="M8 30a6 6 0 0 1 2-11.5a8 8 0 0 1 15-2a6.5 6.5 0 0 1 6 13.5z" fill="#fff"/>'),
+  pente: FA('<path d="M6 22c6 1 10-1 13-5c2-3 5-5 9-4l5-3-1 5c1 6-4 12-12 13c-5 1-10-1-14-6z" fill="#fff"/><path d="M14 18c2-7 8-10 12-8c-4 1-7 4-8 9z" fill="#e9eef8"/><circle cx="29" cy="14" r=".9" fill="#334"/><path d="M33 10l4-.5-3 2.5" fill="#ffb020"/><path d="M5 30l6-2M8 33l5-3" stroke="#8be0a0" stroke-width="1.4" stroke-linecap="round"/>'),
+  meres: FA('<path d="M14 24l6 14 6-14z" fill="#c9a7ff"/><path d="M14 24l12 0" stroke="#ff5c8a" stroke-width="2"/>' + [[13, 14, '#ff5c8a'], [20, 9, '#ff8fc8'], [27, 14, '#ff5c8a'], [17, 19, '#ffb3d9'], [24, 19, '#ffb3d9']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="4.6" fill="${c}"/><circle cx="${x}" cy="${y}" r="1.6" fill="#ffd23f"/>`).join('') + '<path d="M10 22l-3-3M30 22l3-3" stroke="#5cc87a" stroke-width="2" stroke-linecap="round"/>'),
+  peres: FA('<path d="M12 6h16l-4 5h-8z" fill="#fff"/><path d="M16 11h8l-2 4h-4z" fill="#2350c8"/><path d="M18 15h4l3 17-5 5-5-5z" fill="#2350c8"/><path d="M18.5 19l4 3M17.6 24l5 3.5M17 29l4.5 3" stroke="#7aa2ff" stroke-width="1.2"/>'),
+  musique: FA('<path d="M14 8l14-3v20" stroke="#ff8fd0" stroke-width="2" fill="none"/><path d="M14 8v22" stroke="#ff8fd0" stroke-width="2"/><ellipse cx="11" cy="30" rx="4" ry="3" fill="#ff8fd0" transform="rotate(-20 11 30)"/><ellipse cx="25" cy="25" rx="4" ry="3" fill="#5cc8ff" transform="rotate(-20 25 25)"/><path d="M14 12l14-3" stroke="#ff8fd0" stroke-width="2"/><path d="M33 8v8" stroke="#ffd23f" stroke-width="1.6"/><ellipse cx="31.5" cy="16.5" rx="2.2" ry="1.6" fill="#ffd23f"/>'),
+  juillet: FA([[12, 12, '#2350c8'], [28, 11, '#e63946'], [20, 23, '#ffffff']].map(([x, y, c]) => Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2;
+    return `<path d="M${(x + Math.cos(a) * 2.5).toFixed(1)} ${(y + Math.sin(a) * 2.5).toFixed(1)}L${(x + Math.cos(a) * 7.5).toFixed(1)} ${(y + Math.sin(a) * 7.5).toFixed(1)}" stroke="${c}" stroke-width="1.4" stroke-linecap="round"/>`; }).join('')).join('')),
+  aout: FA('<circle cx="20" cy="16" r="7" fill="#ffc83c"/>' + Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return `<path d="M${(20 + Math.cos(a) * 9.5).toFixed(1)} ${(16 + Math.sin(a) * 9.5).toFixed(1)}L${(20 + Math.cos(a) * 13).toFixed(1)} ${(16 + Math.sin(a) * 13).toFixed(1)}" stroke="#ffc83c" stroke-width="1.8" stroke-linecap="round"/>`; }).join('') + '<path d="M0 34q5-3 10 0t10 0 10 0 10 0V40H0z" fill="#3cb4e6"/>'),
+  hallo: FA('<ellipse cx="20" cy="24" rx="15" ry="12" fill="#ff8c1e"/><path d="M14 13q-2 11 0 22M26 13q2 11 0 22M20 12v24" stroke="#d96a0a" stroke-width="1.2" fill="none"/><path d="M19 13q0-6 4-7" stroke="#4d8a2e" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M11 20l4 3h-5zM29 20l-4 3h5z" fill="#3a1500"/><path d="M11 28q9 7 18 0l-3 1-2-2-2 2-2-2-2 2-2-2-2 2z" fill="#3a1500"/>'),
+  toussaint: FA('<path d="M20 38V20" stroke="#4d8a2e" stroke-width="1.6"/><path d="M20 30c-5 0-8-3-8-6c4 0 7 2 8 6zM20 33c5 0 8-3 8-6c-4 0-7 2-8 6z" fill="#5cb85c"/>' + Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2; return `<ellipse cx="${(20 + Math.cos(a) * 6).toFixed(1)}" cy="${(14 + Math.sin(a) * 6).toFixed(1)}" rx="4.6" ry="1.8" fill="${i % 2 ? '#f0a040' : '#e88a2a'}" transform="rotate(${(a * 57.3).toFixed(0)} ${(20 + Math.cos(a) * 6).toFixed(1)} ${(14 + Math.sin(a) * 6).toFixed(1)})"/>`; }).join('') + '<circle cx="20" cy="14" r="3.4" fill="#ffc83c"/>'),
+};
+FETE_ART.lpaques = FETE_ART.paques; FETE_ART.lpente = FETE_ART.pente;
 /* réveillon : deux coupes qui trinquent ; jour de l'an : feu d'artifice */
 const NYE_DAY_ART = `<svg class="xd-art" viewBox="0 0 40 40" aria-hidden="true">
   <g transform="rotate(-14 14 22)"><path d="M8 8h12l-1.5 9a4.5 4.5 0 0 1-9 0z" fill="#ffe08a" stroke="#e8c45a" stroke-width=".8"/><path d="M8.6 11h10.8l-1 6a4 4 0 0 1-8.8 0z" fill="#f6c343"/><path d="M14 21.5V31M10 32h8" stroke="#e8c45a" stroke-width="1.4" stroke-linecap="round"/></g>
@@ -1137,9 +1218,9 @@ function calendar() {
     const iso = `${m}-${String(d).padStart(2, '0')}`, ss = byDay.get(iso), pj = proj.get(iso);
     const k = ss ? 'done' : pj === 'rest' ? 'rest' : pj ? 'plan' : '';
     const lbl = ss ? ss.map(s => s.name.slice(0, 4)).join('+') : pj === 'rest' ? '😴' : pj ? pname(pj).slice(0, 4) : '';
-    const spd = M === 12 && d === 25 ? 'xmas' : M === 12 && d === 31 ? 'nye' : M === 1 && d === 1 ? 'ny' : '', xmas = !!spd;
-    cells += `<button class="day ${k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}${xmas ? ' xmasd sp-' + spd : ''}" data-action="cal-day" data-iso="${iso}"${xmas ? ` aria-label="${{ xmas: '25 décembre, Noël', nye: '31 décembre, réveillon du Nouvel An', ny: '1er janvier, Nouvel An' }[spd]}"` : ''}>
-      ${spd === 'xmas' ? XMAS_DAY_ART : spd === 'nye' ? NYE_DAY_ART : spd === 'ny' ? NY_DAY_ART(Y) : ''}${ss ? `<span class="day-ok">${ic('tick')}</span>` : ''}<b>${d}</b>${lbl ? `<small${xmas ? ' class="xd-lbl"' : ''}>${esc(lbl)}</small>` : xmas ? `<small class="xd-lbl">${{ xmas: 'Noël', nye: 'Réveillon', ny: String(Y) }[spd]}</small>` : ''}</button>`;
+    const fete = feteInfo(Y, M, d), spd = fete ? fete.k : '', xmas = !!spd;
+    cells += `<button class="day ${k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}${xmas ? ' xmasd sp-' + spd : ''}" data-action="cal-day" data-iso="${iso}"${xmas ? ` aria-label="${d} : ${esc(fete.name)}"${fete.col[0] ? ` style="--sp1:${fete.col[0]};--sp2:${fete.col[1]};--spb:${fete.col[2]}"` : ''}` : ''}>
+      ${spd === 'xmas' ? XMAS_DAY_ART : spd === 'nye' ? NYE_DAY_ART : spd === 'ny' ? NY_DAY_ART(Y) : FETE_ART[spd] || ''}${ss ? `<span class="day-ok">${ic('tick')}</span>` : ''}<b>${d}</b>${lbl ? `<small${xmas ? ' class="xd-lbl"' : ''}>${esc(lbl)}</small>` : xmas ? `<small class="xd-lbl">${esc(fete.short)}</small>` : ''}</button>`;
   }
   const label = new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const count = state.sessions.filter(s => isoOf(s.start).startsWith(m)).length;
