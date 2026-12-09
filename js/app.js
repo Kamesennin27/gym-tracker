@@ -313,7 +313,7 @@ function viewSummary(s) {
   const byEx = new Map();
   s.exercises.forEach(e => e.sets.filter(x => x.pr).forEach(x => { if (!byEx.has(e.name) || e1rm(x) > e1rm(byEx.get(e.name))) byEx.set(e.name, x); }));
   return `<div class="card summary art-card">${art('flex', 'soft')}${typeof mochiStk === 'function' ? mochiStk('cheer', 'sum') : ''}
-      <div class="summary-title">Séance terminée 💪</div>
+      <div class="summary-title">${ui.summaryOld ? 'Résumé de séance' : 'Séance terminée 💪'}</div>
       <div class="muted">${esc(s.name)} · ${fmtDate(s.start)}</div>
       <div class="sum-grid">
         <div><div class="big-num count" data-to="${s.end - s.start}" data-f="dur">${fmtDur(s.end - s.start)}</div><div class="muted">durée</div></div>
@@ -325,8 +325,8 @@ function viewSummary(s) {
       ${summaryCompare(s)}
       ${byEx.size ? `<div class="pr-list">${[...byEx].map(([n, x]) => `<div>🏆 <b>${esc(n)}</b> : ${fmt(x.w)} × ${x.r} <span class="muted">(1RM ≈ ${fmt(round(e1rm(x), 0.5))} kg)</span></div>`).join('')}</div>` : ''}
       ${(ui.summaryBadges || []).length ? `<div class="pr-list" style="background:rgba(96,165,250,.12)">${ui.summaryBadges.map(id => { const b = badgeById(id); return b ? `<div>${b[1]} Badge débloqué : <b>${b[2]}</b> <span class="muted">· ${b[3]}</span></div>` : ''; }).join('')}</div>` : ''}
-      ${state.friends.length ? `<button class="btn primary" data-action="share-profile" style="margin:12px 0 0">📤 Envoyer à mes amis</button>` : ''}
-      <button class="btn" data-action="close-summary" style="margin:10px 0 0">OK</button>
+      ${state.friends.length && !ui.summaryOld ? `<button class="btn primary" data-action="share-profile" style="margin:12px 0 0">📤 Envoyer à mes amis</button>` : ''}
+      <button class="btn" data-action="close-summary" style="margin:10px 0 0">${ui.summaryOld ? '‹ Retour aux séances' : 'OK'}</button>
     </div>`;
 }
 
@@ -334,7 +334,9 @@ function viewSummary(s) {
 function summaryCompare(s) {
   const best = e => Math.max(0, ...e.sets.map(e1rm)), top = sets => sets.reduce((a, x) => (e1rm(x) > e1rm(a) ? x : a), sets[0]);
   const rows = s.exercises.map(e => {
-    const prev = exHistory(e.name).filter(h => h.date < s.start).slice(-1)[0];
+    // dernière fois dans les mêmes conditions (muscle frais ou déjà travaillé avant), sinon la dernière fois tout court
+    const H = exHistory(e.name), me = H.find(h => h.id === s.id), before = H.filter(h => h.date < s.start);
+    const same = me ? before.filter(h => (h.pf || 0) === (me.pf || 0)) : [], prev = (same.length ? same : before).slice(-1)[0];
     if (!prev || !e.sets.length) return { e, d: null };
     const b = best(e), pb = prev.best;
     return { e, d: b && pb ? (b - pb) / pb : null, t: top(e.sets), pt: top(prev.sets) };
@@ -1028,7 +1030,7 @@ function viewOverview() {
   const keyLifts = [...freq.values()].sort((a, b) => b.n - a.n || (isCompound(b.name) - isCompound(a.name))).slice(0, 6);
   if (keyLifts.length) {
     h += `<span class="label">Tes mouvements clés <span class="lbl-note">· max estimé sur 1 rép.</span></span><div class="kl-grid">${keyLifts.map(x => {
-      const H = exHistory(x.name), now = currentE1RM(x.name, H), p = progressSince(H, 30), pl = plateauOf(x.name, H);
+      const H = exHistory(x.name), now = currentE1RM(x.name, H), p = progressSince(sameCtxHistory(H), 30), pl = plateauOf(x.name);
       return `<button class="kl" data-action="open-ex" data-name="${esc(x.name)}">
         <span class="kl-n">${esc(x.name)}</span>
         <b class="kl-v">${fmt(round(now, 0.5))}<i>kg</i></b>
@@ -1100,7 +1102,7 @@ function sessionCard(s, compact) {
       ${compact ? '' : `<span class="muted">${open ? '▴' : '▾'}</span>`}
     </button>
     ${open ? `<div class="hist-body">${s.exercises.map(e => `<div class="hist-ex" data-action="open-ex" data-name="${esc(e.name)}"><div>${esc(e.name)} <span class="muted">›</span></div><div class="muted">${setsStr(e.sets)}</div></div>`).join('')}
-      ${compact ? '' : `<div class="row" style="margin:8px 0 0"><button class="btn small" data-action="se-open" data-id="${s.id}" style="flex:1">Modifier</button><button class="btn small ghost danger" data-action="del-session" data-id="${s.id}" style="flex:1">Supprimer</button></div>`}</div>` : ''}
+      ${compact ? '' : `<div class="row" style="margin:8px 0 0"><button class="btn small primary" data-action="see-summary" data-id="${s.id}" style="flex:1">Résumé</button><button class="btn small" data-action="se-open" data-id="${s.id}" style="flex:1">Modifier</button><button class="btn small ghost danger" data-action="del-session" data-id="${s.id}" style="flex:1">Supprimer</button></div>`}</div>` : ''}
   </div>`;
 }
 
@@ -1359,12 +1361,14 @@ function viewExDetail(name) {
   let topSet = null;
   H.forEach(h => h.sets.forEach(s => { if (!topSet || (s.w || 0) > (topSet.w || 0) || ((s.w || 0) === (topSet.w || 0) && (s.r || 0) > (topSet.r || 0))) topSet = s; }));
   const note = meta(name).note, hasW = H.some(h => h.top > 0);
-  const tm = currentE1RM(name, H), p30 = progressSince(H, 30), p90 = progressSince(H, 90);
+  // l'exercice se fait frais certains jours et après d'autres exercices d'autres jours : tendances calculées au même niveau de fatigue
+  const CL = ctxLevels(H), Hd = CL ? CL.reduce((a, b) => (b.length > a.length ? b : a)) : H;
+  const tm = currentE1RM(name, H), p30 = progressSince(Hd, 30), p90 = progressSince(Hd, 90);
   const { rr, sets } = programRepsFor(name);
   const next = prescribe(name, rr, sets);
   const k = keyEx(name);
 
-  const pl = plateauOf(name, H), pc = v => (v != null ? `<span class="exh-p ${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '▲' : '▼'} ${fmtPct(v).replace(/^[+−-]/, '')}</span>` : '<span class="muted">–</span>');
+  const pl = plateauOf(name), pc = v => (v != null ? `<span class="exh-p ${v >= 0 ? 'pos' : 'neg'}">${v >= 0 ? '▲' : '▼'} ${fmtPct(v).replace(/^[+−-]/, '')}</span>` : '<span class="muted">–</span>');
   const SK = hasW ? standardFor(name) : null, lvlK = SK ? strengthLevel(SK.key, tm * SK.factor, bodyweightNow(), state.profile.sex || 'H') : null;
   let h = back + `<div class="exh">
       <div class="exh-top"><h2>${esc(name)}</h2>
@@ -1380,19 +1384,20 @@ function viewExDetail(name) {
     ${nextBig(next)}`;
 
   if (hasW) {
-    const F = liftForecast(name, H);
+    const F = liftForecast(name, Hd);
     const from = today() - periodDays(), HP = H.filter(x => x.day > from);
-    const series = [
-      { label: 'Moi · max estimé', pts: HP.map(x => ({ x: x.day, y: x.best })), color: COLORS[0] },
-      { label: 'charge max', kind: 'dots', pts: HP.map(x => ({ x: x.day, y: x.top })), color: '#9aa3b2' },
-    ];
+    const CTX = [['Frais', COLORS[0]], ['Un peu fatigué', '#f59e0b'], ['Bien travaillé', '#a78bfa']];
+    const series = CL
+      ? CTX.map(([t, c], l) => ({ label: t, pts: HP.filter(x => (x.pf || 0) === l).map(x => ({ x: x.day, y: x.best })), color: c })).filter(S => S.pts.length)
+      : [{ label: 'Moi · max estimé', pts: HP.map(x => ({ x: x.day, y: x.best })), color: COLORS[0] }];
+    series.push({ label: 'charge max', kind: 'dots', pts: HP.map(x => ({ x: x.day, y: x.top })), color: '#9aa3b2' });
     state.friends.forEach((f, i) => {
       const fh = pHist(f, k).filter(x => x[0] > from);
       if (fh.length) series.push({ label: `${f.emoji} ${f.name}`, pts: fh.map(x => ({ x: x[0], y: x[1] })), color: COLORS[(i + 1) % COLORS.length] });
     });
     h += `<span class="label">Courbe</span><div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}
       ${F ? `<div class="exh-fc"><span class="muted">Au rythme actuel (${F.tr.perWeek >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(F.tr.perWeek * 10) / 10))} kg/sem)</span><div>${forecastLine(F)}</div></div>` : ''}
-      <p class="muted" style="font-size:12px;margin:6px 0 0">Touche la courbe pour lire les valeurs.</p></div>`;
+      <p class="muted" style="font-size:12px;margin:6px 0 0">${CL ? `Une courbe par contexte : ${muscleOf(name).toLowerCase()} frais ou déjà travaillés par les exercices d'avant. Les tendances comparent des séances faites dans les mêmes conditions. ` : ''}Touche la courbe pour lire les valeurs.</p></div>`;
     h += goalsCard(name) || `<button class="btn small goal-add" data-action="goal-new" data-name="${esc(name)}">🎯 Me fixer un objectif daté sur cet exercice</button>`;
     if (lvlK) h += `<div class="card lvl-inline"><span class="lvl-badge${lvlK.idx >= 7 ? ' myth' : ''}" style="background:${LEVEL_COLORS[lvlK.idx]}">${lvlK.name}</span> <span class="muted">${fmt(Math.round(lvlK.ratio * 100) / 100)}× ton poids${lvlK.next ? ` · ${lvlK.nextName} à ${fmt(round(lvlK.next / SK.factor, SK.factor > 1 || SK.st.side ? 1 : 2.5))} kg` : ''}${SK.approx ? ` · ≈ repère ${esc(SK.st.name)}` : ''}</span>
       ${equipOptions(name).length ? `<div class="equip"><span class="muted">Fait à :</span>${equipOptions(name).map(([k, l]) => `<button class="chip${(meta(name).equip || '') === k ? ' on' : ''}" data-action="ex-equip" data-name="${esc(name)}" data-e="${k}">${l}</button>`).join('')}</div>
@@ -1921,10 +1926,21 @@ Object.assign(actions, {
     checkGoals();
     setTimeout(checkStreakTier, 1400);
     pushProfile(); cloudBackup(true);
-    ui.tab = 'seance'; ui.summary = a.id; ui.focusEi = null; ui.nextEi = null; ui.countUp = true; render(); window.scrollTo(0, 0);
+    ui.tab = 'seance'; ui.summary = a.id; ui.summaryOld = false; ui.focusEi = null; ui.nextEi = null; ui.countUp = true; render(); window.scrollTo(0, 0);
     if (ui.summaryBadges.length || exs.some(e => e.sets.some(x => x.pr))) confetti();
   },
-  'close-summary'() { ui.summary = null; render(); },
+  'close-summary'() {
+    const back = ui.summaryOld && ui.summaryBack;
+    ui.summary = null; ui.summaryOld = false; ui.summaryBack = null;
+    if (back) { ui.tab = back.tab; ui.progMode = back.mode; ui.openSession = back.id; render(); requestAnimationFrame(() => document.getElementById('s-' + back.id)?.scrollIntoView({ block: 'center' })); }
+    else render();
+  },
+  /** Revoir le résumé d'une ancienne séance (depuis l'historique). */
+  'see-summary'(d) {
+    ui.summaryBack = { tab: ui.tab, mode: ui.progMode, id: d.id };
+    ui.summaryBadges = []; ui.summary = d.id; ui.summaryOld = true; ui.countUp = false; ui.tab = 'seance';
+    render(); window.scrollTo(0, 0);
+  },
   async cancel() {
     if (!await askConfirm('Abandonner la séance en cours ? Rien ne sera enregistré.')) return;
     state.active = null; stopTimer(); releaseWakeLock(); save(); render();

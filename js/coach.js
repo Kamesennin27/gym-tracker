@@ -418,7 +418,8 @@ function platesStr(w) {
 
 /* ---------- Stagnation ---------- */
 /** Vrai si les 3 dernières séances n'ont pas battu le meilleur 1RM estimé d'avant. */
-function plateauOf(name, H = exHistory(name)) {
+function plateauOf(name, H) {
+  if (!H) H = sameCtxHistory(exHistory(name));
   if (H.length < 4) return false;
   const before = Math.max(...H.slice(0, -3).map(h => h.best));
   const recent = Math.max(...H.slice(-3).map(h => h.best));
@@ -465,6 +466,17 @@ function preFatigueLoad(name, before) {
     const n = Array.isArray(e.sets) ? e.sets.filter(x => x.done !== false && (x.r || x.w)).length : (e.sets || 3);
     return muscleOf(e.name) === m ? n : musclesOfEx(e.name).has(m) ? n * 0.5 : 0;
   }));
+}
+/** Historique au même niveau de fatigue que la dernière séance (comparaisons justes : stagnation, tendance). */
+function sameCtxHistory(H) {
+  if (!H.length) return H;
+  const lv = H[H.length - 1].pf || 0, S = H.filter(h => (h.pf || 0) === lv);
+  return S.length >= 2 ? S : H;
+}
+/** Niveau dominant quand l'exercice se fait dans plusieurs contextes ; null sinon. */
+function ctxLevels(H) {
+  const L = [0, 1, 2].map(l => H.filter(h => (h.pf || 0) === l));
+  return L.filter(a => a.length >= 2).length >= 2 ? L : null;
 }
 /** Niveau de pré-fatigue du muscle principal : 0 frais · 1 un peu (≈ 2 à 5 séries) · 2 bien entamé (5 séries ou plus).
  *  Ex. triceps : après 4 séries de développé militaire → 1 ; après développé couché + incliné + dips → 2. */
