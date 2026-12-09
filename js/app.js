@@ -431,7 +431,7 @@ function viewSeanceIdle() {
         </div>
         ${weekStrip()}
       </div>`;
-    h += recoveryCard();
+    h += (typeof xmGift === 'function' ? xmGift() : '') + recoveryCard();
     h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
     const others = state.programs.filter((p, i) => i !== nextIdx && p.exercises.length);
     if (others.length) h += '<span class="label">Autres séances</span><div class="other-rail">' + others.map(p => {
@@ -1837,6 +1837,7 @@ Object.assign(actions, {
     else if (kind !== 'cardio') startTimer(ex.rest || state.settings.defaultRest);
     if (s.pr) { prFlash('NOUVEAU RECORD', kind === 'time' ? `${ex.name} · ${setStr({ ...s, pr: false })}` : `${ex.name} · ${fmt(s.w)} kg × ${s.r} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); hapticPattern('pr'); }
     else hapticPattern('set');
+    if (typeof hwSetGlow === 'function') hwSetGlow(ei, si);
     const target = nextTarget(ei);
     ui.nextEi = target >= 0 ? target : null;
     if (ui.focus && !state.settings.askRPE && target >= 0) ui.focusEi = target;
@@ -1927,6 +1928,7 @@ Object.assign(actions, {
     setTimeout(checkStreakTier, 1400);
     pushProfile(); cloudBackup(true);
     ui.tab = 'seance'; ui.summary = a.id; ui.summaryOld = false; ui.focusEi = null; ui.nextEi = null; ui.countUp = true; render(); window.scrollTo(0, 0);
+    if (typeof nyCork === 'function' && curTheme() === 'nouvelan') nyCork();
     if (ui.summaryBadges.length || exs.some(e => e.sets.some(x => x.pr))) confetti();
   },
   'close-summary'() {

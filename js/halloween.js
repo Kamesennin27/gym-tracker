@@ -19,6 +19,8 @@ const hwIsOn = () => document.documentElement.dataset.theme === 'halloween';
 const hwStill = () => state.settings.snow === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hwBusy = () => document.hidden || !!state.active;
 const hwR = (a, b) => a + Math.random() * (b - a);
+/** Le soir d'Halloween (31 octobre dès 17 h) : lune géante rouge sang. */
+const hwNight31 = () => { const d = new Date(); return d.getMonth() === 9 && d.getDate() === 31 && d.getHours() >= 17; };
 
 /* ---------- chauve-souris (ailes articulées qui battent vraiment) ---------- */
 const HW_WING = 'M29 11C24 5.6 15.6 3.6 6 5.6 3.2 6.2 1.2 7.8 0 10.2c2.8-.2 4.4.9 5 3.4 1.8-1.5 4.3-1.6 6-.1 1.4-1.8 4-2 5.6.2 1.6-1.6 4.4-1.4 6 .8 2-1.4 4.4-1 6.4 2.2z';
@@ -140,7 +142,12 @@ function hwScene() {
   const tree = `<g stroke="#0d0616" stroke-linecap="round" fill="none">
     <path d="M44 205C46 170 40 140 50 110" stroke-width="11"/><path d="M48 130C30 120 22 104 8 100M50 112C60 90 78 84 92 70M48 150C66 140 76 146 88 132M8 100C4 90 6 82 0 74M92 70C98 62 96 52 104 46M30 108C24 96 28 88 22 80M70 88C66 76 72 70 70 60" stroke-width="4.5"/>
     <path d="M88 132C94 124 102 124 106 116M0 74l-6-4M104 46l6-6M22 80l-6-4M70 60l2-8M106 116l6 2M8 100l-6 4" stroke-width="2.4"/></g>
-    <ellipse cx="47" cy="140" rx="4.4" ry="6" fill="#06030a"/><g class="hw-owl"><circle cx="45.4" cy="139" r="1.5" fill="#ffd23f"/><circle cx="49" cy="139" r="1.5" fill="#ffd23f"/></g>
+    <ellipse cx="47" cy="140" rx="4.4" ry="6" fill="#06030a"/>
+    <g class="hw-owlb"><path d="M17.6 108c-1.4-5-1-11 5.4-13.4 6.4 2.4 6.8 8.4 5.4 13.4z" fill="#140b20"/><path d="M20 106.6c0-4 1.2-7.4 3-8.6 1.8 1.2 3 4.6 3 8.6z" fill="#2a1c3c"/>
+    <path d="M21 101.4l1 1 1-1 1 1 1-1M20.8 104l1 1 1.2-1 1 1 1.2-1" stroke="#4a3866" stroke-width=".5" fill="none"/><path d="M20.4 108.4l.8 1.6M22.4 108.6l.2 1.6M24.4 108.6l-.2 1.6M26 108.2l-.6 1.6" stroke="#8a6a2a" stroke-width=".7" stroke-linecap="round"/>
+    <g class="hw-oh"><path d="M17.8 92.4c0-4 2.4-6.4 5.2-6.4s5.2 2.4 5.2 6.4c0 2.6-2.2 4.4-5.2 4.4s-5.2-1.8-5.2-4.4z" fill="#140b20"/><path d="M18.4 87.8l-1.6-4.2 3.6 2.6zM27.6 87.8l1.6-4.2-3.6 2.6z" fill="#140b20"/>
+    <g class="hw-owl"><circle cx="20.9" cy="91.2" r="2.1" fill="#ffd23f"/><circle cx="25.1" cy="91.2" r="2.1" fill="#ffd23f"/><g class="hw-opu"><circle cx="20.9" cy="91.2" r="1" fill="#120818"/><circle cx="25.1" cy="91.2" r="1" fill="#120818"/></g></g>
+    <path d="M22.4 93.2l.6 1.6.6-1.6z" fill="#c98a2a"/></g></g>
     <path d="M92 70v22" stroke="#6b5f80" stroke-width=".6"/><g transform="translate(86 90)">${hwSpiderSVG(13).replace('<svg ', '<svg class="hw-mini" ')}</g>`;
   const hand = `<g class="hw-hand"><g transform="translate(166 190)" stroke="#e7dfcb" stroke-linecap="round" fill="none">
     <path d="M-1.6 14V-2M1.6 14V-2" stroke-width="2.2"/><path d="M-4 -4q4-3 8 0" stroke-width="3.4"/>
@@ -160,8 +167,9 @@ function hwScene() {
     ${bush(150, .9, 0)}${bush(372, 1, 1)}${bush(232, .7, 2)}
     <ellipse cx="40" cy="212" rx="34" ry="12" fill="url(#hwGlow)" class="hw-halo"/><ellipse cx="318" cy="214" rx="30" ry="11" fill="url(#hwGlow)" class="hw-halo"/>
     ${jack(24, 194, 30, 0)}${jack(54, 204, 20, 1)}${jack(304, 198, 28, 2)}
-    <g class="hw-fog"><ellipse cx="80" cy="214" rx="130" ry="16" fill="#cbb8ff" opacity=".16"/><ellipse cx="300" cy="220" rx="150" ry="16" fill="#cbb8ff" opacity=".13"/></g>
-    <g class="hw-fog f2"><ellipse cx="200" cy="226" rx="170" ry="14" fill="#e6dcff" opacity=".12"/></g>
+    <g class="hw-fog"><ellipse class="hfl" cx="80" cy="214" rx="130" ry="16" fill="#cbb8ff" opacity=".16"/><ellipse class="hfr" cx="300" cy="220" rx="150" ry="16" fill="#cbb8ff" opacity=".13"/></g>
+    <g class="hw-fog f2"><ellipse class="hfl" cx="110" cy="226" rx="120" ry="14" fill="#e6dcff" opacity=".12"/><ellipse class="hfr" cx="290" cy="226" rx="120" ry="14" fill="#e6dcff" opacity=".12"/></g>
+    <g class="hw-fog f3"><ellipse class="hfl" cx="96" cy="206" rx="110" ry="11" fill="#d8ccff" opacity=".1"/><ellipse class="hfc" cx="196" cy="216" rx="70" ry="10" fill="#e6dcff" opacity=".14"/><ellipse class="hfr" cx="300" cy="208" rx="110" ry="11" fill="#d8ccff" opacity=".1"/></g>
   </svg></div>`;
 }
 
@@ -172,11 +180,14 @@ function hwSky(on) {
   if (!on) { if (sky) sky.remove(); return; }
   if (sky || !document.body) return;
   sky = document.createElement('div'); sky.className = 'hwsky'; sky.setAttribute('aria-hidden', 'true');
+  const n31 = hwNight31(); sky.classList.toggle('n31', n31); hwSky.n31 = n31;
   let h = '<div class="hw-moon"><i></i></div>';
   h += `<span class="hw-cloud c1">${HW_CLOUD}</span><span class="hw-cloud c2">${HW_CLOUD}</span><span class="hw-cloud c3">${HW_CLOUD}</span>`;
   for (let i = 0; i < 34; i++) h += `<b style="left:${hwR(0, 100).toFixed(1)}%;top:${hwR(0, 55).toFixed(1)}%;--s:${hwR(1, 2.4).toFixed(1)}px;animation-delay:-${hwR(0, 4).toFixed(1)}s"></b>`;
   for (let i = 0; i < 5; i++) h += `<span class="hw-fly" style="--y:${i ? (10 + i * 9 + hwR(0, 6)).toFixed(0) + 'vh' : 'calc(var(--safe-t, 0px) + 104px)'};--dur:${(15 + i * 5).toFixed(0)}s;animation-delay:-${(i * 4.3).toFixed(1)}s;scale:${hwR(.45, 1).toFixed(2)}">${hwBat(40, '#160a22', true)}</span>`;
   for (let i = 0; i < 6; i++) h += `<span class="hw-eyes" style="left:${hwR(5, 90).toFixed(0)}%;top:${hwR(45, 88).toFixed(0)}%;--dur:${hwR(11, 19).toFixed(1)}s;animation-delay:-${hwR(0, 18).toFixed(1)}s;scale:${hwR(.7, 1.4).toFixed(2)}"><i></i><i></i></span>`;
+  // nuit du 31 : une nuée passe devant la lune géante
+  if (n31) for (let i = 0; i < 12; i++) h += `<span class="hw-fly n31b" style="--y:calc(var(--safe-t, 0px) + ${(70 + hwR(0, 120)).toFixed(0)}px);--dur:${hwR(7, 13).toFixed(1)}s;animation-delay:-${hwR(0, 12).toFixed(1)}s;scale:${hwR(.35, .8).toFixed(2)}">${hwBat(40, '#0d0616', true)}</span>`;
   h += '<div class="hw-mist"></div><div class="hw-mist m2"></div><div class="hw-flash"></div>';
   sky.innerHTML = h; document.body.prepend(sky);
 }
@@ -211,10 +222,11 @@ function hwBlackout() {
 function hwScare() {
   clearTimeout(hwScareTimer);
   if (!hwIsOn() || hwStill()) return;
+  if (hwSky.n31 !== hwNight31()) { hwSky(false); hwSky(true); }
   if (!hwBusy()) {
     // la coupure de courant : une seule fois par lancement de l'app, puis éclairs et spectres
     if (!hwScare.black) { hwScare.black = true; hwBlackout(); setTimeout(hwLightning, 1300); }
-    else if (Math.random() < .55) hwLightning(); else hwApparition();
+    else { const r = Math.random(); if (r < .45) hwLightning(); else if (r < .72) hwApparition(); else hwHandprint(); }
   }
   hwScareTimer = setTimeout(hwScare, hwR(14000, 26000));
 }
@@ -273,7 +285,7 @@ function hwDeco() {
   let top = bar && bar.querySelector('.hw-drips');
   if (!on) {
     if (top) top.remove(); hwSky(false); clearTimeout(hwWitchTimer); clearTimeout(hwScareTimer);
-    document.querySelectorAll('.hwwitch, .hw-swarm, .hw-black, .hw-curse, .hw-candy').forEach(e => e.remove()); return;
+    document.querySelectorAll('.hwwitch, .hw-swarm, .hw-black, .hw-curse, .hw-candy, .hw-hpw, .hw-prg, .hw-pop').forEach(e => e.remove()); return;
   }
   if (bar && !top) bar.insertAdjacentHTML('beforeend', hwDrips());
   hwSky(true);
@@ -325,5 +337,73 @@ function hwTreat(fromWitch) {
   }, 1900);
   setTimeout(() => cu.remove(), 2600);
 }
+/* ---------- main ensanglantée plaquée derrière une carte, comme contre une vitre ---------- */
+function hwHandSVG() {
+  const seed = Math.random() * 99 | 0;
+  return `<svg viewBox="0 0 70 104" width="100%" height="100%"><defs><filter id="hwHP${seed}" x="-20%" y="-20%" width="140%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="${seed}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" result="d"/>
+    <feTurbulence type="fractalNoise" baseFrequency=".12" numOctaves="2" seed="${seed + 7}" result="n2"/><feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.45" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/></filter></defs>
+    <g filter="url(#hwHP${seed})"><g fill="#9e0b10" stroke="#9e0b10" stroke-linecap="round">
+    <path d="M15 52c-3 14 0 30 12 37 11 5 24 3 30-6 6-10 6-22 3-34z" stroke="none"/>
+    <path d="M22 52L19 17M33 49V7M44 50l2-36M54 53l5-26" stroke-width="10.5" fill="none"/><path d="M16 64L4 45" stroke-width="11" fill="none"/></g>
+    <g class="dr" stroke="#7d070b" stroke-linecap="round" fill="none"><path d="M25 87v14" stroke-width="2.4"/><path d="M41 88v11" stroke-width="2"/><path d="M52 80v16" stroke-width="2.6"/><path d="M19 15v10" stroke-width="1.6"/></g></g></svg>`;
+}
+function hwHandprint() {
+  const cards = [...document.querySelectorAll('#view .card')].filter(c => { const r = c.getBoundingClientRect(); return r.height > 110 && r.top > 50 && r.bottom < innerHeight - 70; });
+  if (!cards.length) return;
+  const card = cards[Math.random() * cards.length | 0];
+  if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+  card.style.isolation = 'isolate';
+  const w = document.createElement('div'); w.className = 'hw-hpw'; w.setAttribute('aria-hidden', 'true');
+  const R = card.getBoundingClientRect(), sz = Math.min(hwR(70, 92), R.height / 1.6), hh = sz * 1.48;
+  w.innerHTML = `<div class="hw-hp" style="left:${hwR(8, R.width - sz - 8).toFixed(0)}px;top:${hwR(Math.min(0, R.height - hh), Math.max(0, R.height - hh - 6) + 1).toFixed(0)}px;width:${sz.toFixed(0)}px;height:${(sz * 1.48).toFixed(0)}px;--r:${hwR(-28, 28).toFixed(0)}deg">${hwHandSVG()}</div>`;
+  card.prepend(w);
+  setTimeout(() => { w.remove(); if (!card.querySelector('.hw-hpw')) card.style.isolation = ''; }, 9200);
+}
+
+/* ---------- les citrouilles s'embrasent quand on valide une série ---------- */
+function hwSetGlow(ei, si) {
+  if (!hwIsOn() || hwStill()) return;
+  const root = document.documentElement;
+  root.classList.remove('hw-boo'); void root.offsetWidth; root.classList.add('hw-boo');
+  clearTimeout(hwSetGlow.t); hwSetGlow.t = setTimeout(() => root.classList.remove('hw-boo'), 1600);
+  const b = document.querySelector(`[data-action="toggle-set"][data-ei="${ei}"][data-si="${si}"]`);
+  const r = b && b.getBoundingClientRect(); if (!r || !r.width) return;
+  const el = document.createElement('div'); el.className = 'hw-pop'; el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = `left:${(r.left + r.width / 2).toFixed(0)}px;top:${(r.top + r.height / 2).toFixed(0)}px`;
+  el.innerHTML = hwPumpkin(34); document.body.appendChild(el); setTimeout(() => el.remove(), 1400);
+}
+
+/* ---------- record hanté : un spectre traverse l'écran en riant ---------- */
+function hwLaugh() {
+  if (typeof actx === 'undefined' || !actx || state.settings.fxSound === false || typeof tone !== 'function') return;
+  try {
+    for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) {
+      const at = k * 1.25 + i * .17, f = (k ? 300 : 430) - i * 24, v = k ? .035 : .075;
+      tone(f, at, .14, { type: 'sawtooth', vol: v, lp: 1400, to: f * .72, glide: .12 }); tone(f * 1.52, at, .1, { type: 'triangle', vol: v * .5, to: f });
+    }
+    tone(196, 0, 2.2, { vol: .05, to: 82, glide: 2 });
+  } catch (e) { /* audio indisponible */ }
+}
+function hwPrGhost() {
+  const el = document.createElement('div'); el.className = 'hw-prg'; el.setAttribute('aria-hidden', 'true');
+  const ltr = Math.random() < .5;
+  el.innerHTML = `<div class="hw-prg-in${ltr ? '' : ' rtl'}"><div class="hw-prg-s">${hwSpecter(150)}</div>${['HA', 'HA', 'HA'].map((t, i) => `<span class="hw-ha" style="--i:${i}">${t}</span>`).join('')}</div>`;
+  document.body.appendChild(el); hwLaugh();
+  setTimeout(() => el.remove(), 4300);
+}
+
+/* ---------- défilement : la brume se déchire, la chouette suit des yeux ---------- */
+let hwScrollT = 0, hwLastY = 0;
+addEventListener('scroll', () => {
+  const y = scrollY, dy = y - hwLastY; hwLastY = y;
+  if (!hwIsOn() || hwStill() || !dy) return;
+  const sc = document.querySelector('.xscene.hws'); if (!sc) return;
+  const dir = dy > 0 ? 1 : -1;
+  sc.classList.add('part'); sc.style.setProperty('--oh', (dir * 16) + 'deg'); sc.style.setProperty('--oy', (dir * .9) + 'px');
+  clearTimeout(hwScrollT);
+  hwScrollT = setTimeout(() => { sc.classList.remove('part'); sc.style.setProperty('--oh', '0deg'); sc.style.setProperty('--oy', '0px'); }, 650);
+}, { passive: true });
 Object.assign(actions, { 'hw-treat'() { haptic(); hwTreat(false); } });
 hwDeco();

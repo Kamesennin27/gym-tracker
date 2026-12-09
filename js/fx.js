@@ -41,6 +41,7 @@ const curTheme = () => state.settings.theme || 'vert';
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const th = curTheme(), G = FX_GLYPHS[th], up = th === 'kawaii';
+  if (th === 'halloween' && typeof hwPrGhost === 'function') { hwPrGhost(); return; }   // record hanté : un spectre qui rit à la place des confettis
   const box = document.createElement('div');
   box.className = `confetti fx-${th}${G ? ' glyphs' : ''}${up ? ' up' : ''}`;
   box.setAttribute('aria-hidden', 'true');
