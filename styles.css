@@ -1852,9 +1852,9 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .fr-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; margin-top: 6px; }
 .fr-stats span { display: flex; flex-direction: column; font-size: 10px; color: var(--muted); }
 .fr-stats b { font-size: 17px; color: var(--text); text-transform: none; letter-spacing: 0; }
-.spark { width: 100%; height: 26px; margin: 4px 0 2px; overflow: visible; }
-.spark polyline { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.spark polygon { fill: rgba(var(--accent-rgb), .15); }
+.mspark { width: 100%; height: 26px; margin: 4px 0 2px; overflow: visible; }
+.mspark polyline { fill: none; stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.mspark polygon { fill: rgba(var(--accent-rgb), .15); }
 .fr-foot { font-size: 11px; color: var(--muted); line-height: 1.35; }
 .fr-sync { position: absolute; top: 8px; right: 9px; font-size: 12px; opacity: .8; }
 .fr-old { font-size: 10px; color: var(--warn); }
@@ -2037,7 +2037,7 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .mt-d { font-size: 12px; font-weight: 700; color: var(--muted); }
 .mt-d.good { color: var(--accent); }
 .mt-d.bad { color: var(--warn); }
-.mt .spark { height: 20px; margin: 4px 0 0; }
+.mt .mspark { height: 20px; margin: 4px 0 0; }
 .mt.sel { border-color: var(--accent); background: linear-gradient(180deg, rgba(var(--accent-rgb), .18), var(--card)); box-shadow: 0 0 0 1px var(--accent), 0 6px 16px rgba(var(--accent-rgb), .2); }
 .mt:active { transform: scale(.96); }
 .m-hist b { font-size: 15px; }

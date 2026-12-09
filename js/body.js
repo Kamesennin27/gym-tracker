@@ -27,7 +27,7 @@ function miniSpark(vals, cls = '') {
   if (v.length < 2) return '';
   const mn = Math.min(...v), mx = Math.max(...v), r = mx - mn || 1, W = 100, H = 28;
   const pts = v.map((y, i) => `${(i * W / (v.length - 1)).toFixed(1)},${(H - 3 - (y - mn) / r * (H - 6)).toFixed(1)}`).join(' ');
-  return `<svg class="spark ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" /><polyline points="${pts}" /></svg>`;
+  return `<svg class="mspark ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}" /><polyline points="${pts}" /></svg>`;
 }
 const sgn1 = (d, unit = '') => `${d > 0.05 ? '+' : d < -0.05 ? '−' : '±'}${fmt1(Math.abs(d))}${unit}`;
 const agoTxt = n => (n <= 0 ? "aujourd'hui" : n === 1 ? 'hier' : `il y a ${n} jours`);

@@ -219,7 +219,7 @@ function sparkline(P, weeks = 8) {
   const v = weeklyVolumeSeries(P, weeks).map(x => x.y), mx = Math.max(...v, 0.001), W = 100, H = 26;
   const pts = v.map((y, i) => [(i * W / (v.length - 1)).toFixed(1), (H - 2 - (y / mx) * (H - 4)).toFixed(1)]);
   const line = pts.map(p => p.join(',')).join(' ');
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+  return `<svg class="mspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
     <polygon points="0,${H} ${line} ${W},${H}" /><polyline points="${line}" /></svg>`;
 }
 /** Carrousel des amis : une carte joueur chacun. */
