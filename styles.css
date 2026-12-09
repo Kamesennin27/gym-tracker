@@ -2706,3 +2706,13 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 @keyframes rxIn { from { opacity: 0; transform: translateY(10px) scale(.5); } }
 @media (prefers-reduced-motion: reduce) { .react-bar.open .rx-e, .react.just, .tl-row[class*="rxfx-"], .my-reacts.reveal * { animation: none !important; } }
 .react.on .rx-e { filter: drop-shadow(0 0 1px #fff) drop-shadow(0 1px 3px rgba(0,0,0,.45)); }
+
+/* Série sur la carte d'un ami : pastille lisible sous l'avatar */
+.fr-top .streak-chip { bottom: -10px; gap: 3px; padding: 2px 9px 2px 3px; border-radius: 999px; background: rgba(10,10,14,.88); box-shadow: 0 0 0 1.5px rgba(var(--accent-rgb), .55), 0 3px 10px rgba(0,0,0,.45); backdrop-filter: blur(4px); }
+.fr-top .streak-chip .streak-img { width: 24px; height: 24px; filter: drop-shadow(0 0 4px rgba(255,255,255,.25)); }
+.fr-top .streak-chip b { font-size: 13px; font-weight: 800; color: #fff; }
+.fr-top .streak-chip b::after { content: " d’affilée"; font-size: 10px; font-weight: 600; color: rgba(255,255,255,.7); }
+:root[data-mode="light"] .fr-top .streak-chip { background: rgba(255,255,255,.95); }
+:root[data-mode="light"] .fr-top .streak-chip b { color: #111; }
+:root[data-mode="light"] .fr-top .streak-chip b::after { color: rgba(0,0,0,.55); }
+.fr-card .fr-name { margin-top: 14px; }
