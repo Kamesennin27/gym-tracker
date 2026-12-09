@@ -149,7 +149,7 @@ function viewPhotos() {
     <div id="photo-grid"><p class="muted" style="text-align:center">Chargement…</p></div>`;
 }
 function phSlot(pose, ph) {
-  return `<label class="ph-slot${ph ? ' has' : ''}">${ph ? `<img src="${photoURL(ph)}" alt="">` : `<span class="ph-sil ph-sil-${POSES.indexOf(pose)}"></span>`}
+  return `<label class="ph-slot${ph ? ' has' : ''}">${ph ? `<img src="${photoURL(ph)}" alt="">` : `<span class="ph-cam">${ic('camera')}</span>`}
     <span class="ph-pose">${ph ? '✓ ' : '＋ '}${pose}</span><input type="file" class="ph-slot-file" data-pose="${pose}" accept="image/*"></label>`;
 }
 

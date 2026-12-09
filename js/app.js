@@ -1323,12 +1323,12 @@ function viewPoids() {
   W.forEach(w => { const k = mondayOf(w.date); (weeks.get(k) || weeks.set(k, []).get(k)).push(w.kg); });
   const wk = [...weeks.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 13).map(([k, xs]) => ({ k, avg: sum(xs) / xs.length, n: xs.length }));
   if (wk.length) {
-    const shown = wk.slice(0, ui.wkAll ? 12 : 5), mn = Math.min(...shown.map(w => w.avg)), mx = Math.max(...shown.map(w => w.avg)), r = mx - mn || 1;
-    h += `<span class="label">Semaine par semaine</span><div class="card wk-bars">` + shown.map((w, i) => {
+    const shown = wk.slice(0, ui.wkAll ? 12 : 5);
+    h += `<span class="label">Moyenne par semaine</span><div class="card wk-bars">` + shown.map((w, i) => {
       const prev = wk[i + 1], d = prev ? w.avg - prev.avg : null;
       return `<div class="wkb"><span class="wkb-l">${i === 0 ? 'Cette sem.' : fmtDate(w.k, { day: 'numeric', month: 'short' })}<small>${plural(w.n, 'pesée')}</small></span>
-        <span class="wkb-bar"><i style="width:${(30 + 70 * (w.avg - mn) / r).toFixed(0)}%"></i></span>
-        <span class="wkb-v"><b>${fmt1(w.avg)}</b>${d != null ? `<small class="${d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'muted'}">${sgn1(d)}</small>` : ''}</span></div>`;
+        <b class="wkb-avg">${fmt1(w.avg)} kg</b>
+        ${d != null ? `<span class="wkb-d ${Math.abs(d) < 0.05 ? 'eq' : d > 0 ? 'plus' : 'minus'}">${sgn1(d, ' kg')}</span>` : '<span></span>'}</div>`;
     }).join('') + (wk.length > 5 ? `<button class="btn small ghost more-btn" data-action="wk-all">${ui.wkAll ? 'Voir moins' : 'Voir 12 semaines'}</button>` : '') + `</div>`;
   }
   if (W.length) {
