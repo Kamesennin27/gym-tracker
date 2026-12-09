@@ -62,6 +62,7 @@ const ICONS = {
   columns: '<path d="M3.5 20.5h17M5 9h14M12 3.5L20 8.5H4zM6.5 9v9.5M10 9v9.5M14 9v9.5M17.5 9v9.5M4.5 18.5h15"/>',
   bricks: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 9.7h17M3.5 14.3h17M9 5v4.7M15 5v4.7M12 9.7v4.6M9 14.3V19M15 14.3V19"/>',
   mountain: '<path d="M2.5 19.5l6.5-11 4.5 7 3-4.5 5 8.5z"/><path d="M7.4 11.2l1.6 1.3 1.6-1.3"/>',
+  home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
   rest: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M15 3.5h4l-4 4h4"/>',
 };
 
@@ -75,7 +76,7 @@ const EMOJI_ICON = {
   '📨': 'share', '📲': 'share', '🔘': 'plate', '🧠': 'ai', '🤖': 'ai', '👻': 'ghost', '🚀': 'rocket', '📸': 'camera', '📷': 'camera', '👋': 'hand',
   '😄': 'smile', '😉': 'smile', '😏': 'smile', '😃': 'smile', '🙂': 'smile', '😐': 'meh', '🤏': 'meh', '★': 'star', '📏': 'ruler',
   '📅': 'calendar', '🔒': 'lock', '🐢': 'clock', '🛠': 'wrench', '🛟': 'lifebuoy', '➤': 'send', '🪫': 'batterylow', '🔋': 'battery',
-  '💾': 'save', '❓': 'help', '🧍': 'person', '🌅': 'sunrise', '🦉': 'moon', '💎': 'gem', '🏛': 'columns', '🧱': 'bricks', '🏗': 'bricks',
+  '💾': 'save', '❓': 'help', '🧍': 'person', '🌅': 'sunrise', '🦉': 'moon', '💎': 'gem', '🏛': 'columns', '🧱': 'bricks', '🏗': 'bricks', '🏠': 'home',
 };
 const EMOJI_RE = new RegExp(`(${Object.keys(EMOJI_ICON).sort((a, b) => b.length - a.length).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\uFE0F?`, 'g');
 const ANIMAL_RE = /[\u{1F98D}\u{1F43A}\u{1F981}\u{1F43B}\u{1F977}\u{1F409}]️?/gu;
