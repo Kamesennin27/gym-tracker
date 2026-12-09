@@ -474,23 +474,23 @@ function fireworks(ms = 9000, pal = null, mode = '') {
   const R = (a, b) => a + Math.random() * (b - a), pick = arr => arr[Math.random() * arr.length | 0];
   const GOLD = ['#ffd27a', '#ffc04d', '#fff1c2'], TRI = ['#2f6bff', '#ffffff', '#ff3045'];
   const BASIC = ['peony', 'chrys', 'willow', 'ring', 'ring2', 'heart', 'palm', 'cross', 'crackle', 'star'];
-  const EXTRA = ['kamuro', 'horsetail', 'strobe', 'saturn', 'bouquet', 'spider', 'fish', 'dahlia', 'pistil', 'brocade', 'dragon', 'chg', 'comet', 'smiley'];
+  const EXTRA = ['kamuro', 'horsetail', 'strobe', 'saturn', 'bouquet', 'spider', 'fish', 'dahlia', 'pistil', 'brocade', 'dragon', 'chg', 'comet', 'spinner', 'timerain', 'diadem'];
   const POOL = mode === 'ny' ? BASIC.concat(EXTRA, ['peony', 'chrys', 'kamuro', 'saturn', 'bouquet'])
-    : mode === 'juillet' ? ['peony', 'chrys', 'ring2', 'cocarde', 'cocarde', 'palm', 'crackle', 'willow', 'star', 'saturn', 'strobe', 'bouquet', 'kamuro', 'dahlia', 'pistil', 'horsetail', 'comet']
+    : mode === 'juillet' ? ['peony', 'chrys', 'ring2', 'cocarde', 'cocarde', 'palm', 'crackle', 'willow', 'star', 'saturn', 'strobe', 'bouquet', 'kamuro', 'dahlia', 'pistil', 'horsetail', 'comet', 'tricolor', 'tricolor', 'spinner', 'timerain', 'diadem']
     : BASIC.concat(['peony', 'chrys']);
-  const rockets = [], sparks = [], flashes = [], smoke = []; const MAX = 2600;
+  const rockets = [], sparks = [], flashes = [], smoke = []; const MAX = 3400;
   const t0 = performance.now(); let prev = t0, acc = 0, last = 0, raf, frameN = 0; const did = {};
   const at = (k, t, el) => !did[k] && el >= t && (did[k] = true);
   const snd = fwAudio(W);
   const year = (() => { const n = new Date(); return n.getMonth() === 11 ? n.getFullYear() + 1 : n.getFullYear(); })();
-  const T = mode === 'ny' ? { show: 3000, finale: ms - 5200, stop: ms - 1800 } : mode === 'juillet' ? { show: 3600, finale: ms - 5200, stop: ms - 1800 } : { show: 0, finale: ms - 3600, stop: ms - 3600 };
+  const T = mode === 'ny' ? { show: 3000, finale: ms - 8500 } : mode === 'juillet' ? { show: 3600, finale: ms - 8500 } : { show: 0, finale: ms - 4500 };
 
   const spark = o => { if (sparks.length < MAX) sparks.push(Object.assign({ px: o.x, py: o.y, life: 1, fade: .012, drag: .985, grav: .045, size: 1.8, age: 0, ph: Math.random() * 8 | 0 }, o)); };
   const launch = (x, type) => {
     const ty = type || pick(POOL), hy = H * R(.12, .4);
     const vy = Math.sqrt(2 * .09 * (H - hy)), rx = x ?? W * R(.12, .88);
     rockets.push({ x: rx, y: H + 4, px: rx, py: H + 4, vx: R(-.6, .6), vy: -vy, ty, c: pick(COL), c2: pick(COL) });
-    if (snd) snd.launch(rx, Math.max(.4, vy / .09 / 60), ty === 'comet' ? false : undefined);
+    if (snd) snd.launch(rx, Math.max(.4, vy / (.09 * .85) / 60), ty === 'comet' ? false : undefined);
   };
   const radial = (x, y, n, spd, o, rnd = true) => { for (let i = 0; i < n; i++) { const a = rnd ? R(0, 6.283) : i / n * 6.283, sp = typeof spd === 'function' ? spd() : spd; const ex = typeof o === 'function' ? o(i) : o; spark(Object.assign({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp }, ex)); } };
   const ring = (x, y, n, sp, col, extra = {}, tilt = 0, flat = 1) => { const rot = R(0, 6.3); for (let i = 0; i < n; i++) { const a = rot + i / n * 6.283; let vx = Math.cos(a) * sp, vy = Math.sin(a) * sp * flat;
@@ -517,6 +517,7 @@ function fireworks(ms = 9000, pal = null, mode = '') {
     const { x, y, ty } = r, c = r.c, c2 = r.c2, big = R(.9, 1.25) * sc;
     if (snd && sc > .6) snd.boom(x, ty, big);
     flash(x, y, c, sc < 1 ? .3 : .55);
+    if (sc > .6) smoke.push({ x, y, r: 30 * big, a: .07, c: '#aab0c4', vx: R(-.1, .1), vy: -.02, g: .35, max: 120 * big, d: .0006 });   // nuage de fumée laissé par la bombe
     switch (ty) {
       case 'peony': radial(x, y, 90, () => R(.4, 1) * 4.2 * big, i => ({ c: i % 4 ? c : c2, fade: R(.01, .016) })); break;
       case 'chrys': radial(x, y, 70, 3.9 * big, { c, trail: true, fade: .011, size: 1.5 }, false); break;
@@ -549,6 +550,10 @@ function fireworks(ms = 9000, pal = null, mode = '') {
       case 'smiley': { const col = '#ffd23f'; ring(x, y, 50, 3.6 * big, col, { fade: .012, drag: .975, grav: .015 }); [-1, 1].forEach(s => ring(x, y, 1, 0, col, { vx: s * 1.15 * big, vy: -1.2 * big, fade: .012, drag: .975, grav: .015, size: 3.2 }));
         for (let i = 0; i <= 12; i++) { const a = .5 + i / 12 * 2.14; spark({ x, y, vx: Math.cos(a) * 2.1 * big, vy: Math.sin(a) * 2.1 * big, c: col, fade: .012, drag: .975, grav: .015 }); } break; }
       case 'cocarde': radial(x, y, 40, () => R(.2, 1) * 1.6 * big, { c: '#2f6bff', fade: .014, size: 2 }); ring(x, y, 54, 2.9 * big, '#ffffff', { fade: .013 }); ring(x, y, 70, 4.2 * big, '#ff3045', { fade: .012 }); break;
+      case 'tricolor': radial(x, y, 110, () => R(.55, 1) * 4.2 * big, () => ({ c: '#ffffff', fade: R(.009, .013) })); sparks.slice(-110).forEach(p => { p.c = p.vx < -1.1 ? '#2f6bff' : p.vx > 1.1 ? '#ff3045' : '#ffffff'; }); break;
+      case 'spinner': for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; spark({ x, y, vx: Math.cos(a) * 3.2 * big, vy: Math.sin(a) * 3.2 * big, c: i % 2 ? c : '#fff1c2', spin: .09 * (i % 2 ? 1 : -1), trail: true, tail: true, drag: .985, grav: .02, fade: .009, size: 1.8 }); } break;
+      case 'timerain': radial(x, y, 90, () => R(.4, 1) * 3.6 * big, () => ({ c: pick(GOLD), trail: true, drag: .965, grav: .03, fade: .006, size: 1.3, pop: true })); break;
+      case 'diadem': radial(x, y, 80, () => R(.6, 1) * 4.2 * big, { c, fade: .011 }); ring(x, y, 60, 4.8 * big, '#fff1c2', { fade: .01, size: 1.4 }); radial(x, y, 30, () => R(.2, 1) * 1.4 * big, { c: c2, fade: .016, size: 2.2, glow: true }); break;
       case 'salute': flash(x, y, '#ffffff', 1, 320); radial(x, y, 40, () => R(4, 8), { c: '#ffffff', fade: .05, size: 1.6, trail: true }); break;
     }
     if (ty !== 'salute') radial(x, y, 14, () => R(.3, 1.4), { c: '#fff', strobe: true, fade: .02, size: 1.1 });
@@ -584,54 +589,94 @@ function fireworks(ms = 9000, pal = null, mode = '') {
   box.addEventListener('click', end);
 
   // ---- physique (pas fixe : même vitesse à 60 et 120 images/s) ----
+  // ---- ralenti : vitesse réaliste (les vraies bombes s'ouvrent et retombent en 3-4 s) ----
+  const S = .6, RS = .85;
+  // halo lumineux pré-rendu par couleur (bien plus beau qu'un simple point)
+  const SPR = {};
+  const sprite = c => { if (SPR[c]) return SPR[c]; const key = c; if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3]; const o = document.createElement('canvas'); o.width = o.height = 48; const x = o.getContext('2d'), rg = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    rg.addColorStop(0, '#ffffff'); rg.addColorStop(.18, c); rg.addColorStop(.42, c + '66'); rg.addColorStop(1, c + '00'); x.fillStyle = rg; x.fillRect(0, 0, 48, 48); return (SPR[key] = o); };
+  const candle = (x, cols, n, tilt = 0) => { for (let i = 0; i < n; i++) setTimeout(() => { if (snd) snd.mine(x); spark({ x, y: H, vx: tilt + R(-.25, .25), vy: -R(9.5, 12) * Math.sqrt(H / 844), c: cols[i % cols.length], size: 3, trail: true, grav: .12, drag: .996, fade: .008, glow: true }); }, i * 330); };
+  const heartPt = (t, sc, cx, cy) => [cx + 16 * Math.sin(t) ** 3 * sc, cy - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * sc];
+  const HEART = { t0: 5000, dur: 3600 }, ARROW = { t0: 8300, dur: 1500 }, hs = W * .021, hcx = W / 2, hcy = H * .3;
+  const fallTo = (o) => ({ x: o.x, y: o.y });
+  const flagBurst = (cx, cy) => {   // drapeau tricolore en étincelles, qui ondule
+    const fw = W * .62, fh = fw * .62; flash(cx, cy, '#ffffff', .8, 240); if (snd) snd.boom(cx, 'salute', 1.1);
+    for (let y = -fh / 2; y <= fh / 2; y += 7) for (let x = -fw / 2; x <= fw / 2; x += 7) { const f = (x + fw / 2) / fw;
+      spark({ x: cx + R(-5, 5), y: cy + R(-5, 5), tx: cx + x, ty: cy + y, form: 1, hold: 150, wave: true, c: f < 1 / 3 ? '#2f6bff' : f < 2 / 3 ? '#e8ecff' : '#ff3045', size: 1.5, fade: .01, grav: .03 }); }
+    for (let y = -fh / 2 - 6; y <= fh / 2 + 40; y += 5) spark({ x: cx - fw / 2 - 7, y: cy + y, tx: cx - fw / 2 - 7, ty: cy + y, form: 1, hold: 150, c: '#ffe3a0', size: 1.6, fade: .012, grav: .03 });   // hampe
+  };
+
   const step = el => {
     frameN++;
     if (mode === 'ny') {
       [0, 1000, 2000].forEach((tt, i) => { if (at('cd' + i, tt, el) && snd) snd.tick(false); });
-      if (at('year', 3000, el)) { textBurst(String(year), W / 2, H * .3, f => pick([GOLD[0], GOLD[1], '#ffffff', GOLD[2]])); [.15, .85].forEach(fx => burst({ x: W * fx, y: H * .2, ty: 'kamuro', c: '#ffd27a', c2: '#fff' }, .8)); }
-      if (at('smile', 8200, el)) launch(W * .5, 'smiley');
+      if (at('year', 3000, el)) { textBurst(String(year), W / 2, H * .3, f => pick([GOLD[0], GOLD[1], '#ffffff', GOLD[2]])); [.15, .85].forEach(fx => burst({ x: W * fx, y: H * .2, ty: 'kamuro', c: '#ffd27a', c2: '#ffffff' }, .8)); }
+      if (at('smile', 10500, el)) launch(W * .5, 'smiley');
+      if (at('cand', 7000, el)) { candle(W * .12, COL, 6, .5); candle(W * .88, COL, 6, -.5); }
     }
-    if (mode === 'juillet' && at('txt', 7600, el)) textBurst('14 JUILLET', W / 2, H * .24, f => f < -.33 ? '#2f6bff' : f < .33 ? '#ffffff' : '#ff3045');
+    if (mode === 'juillet') {
+      if (at('txt', 11000, el)) textBurst('14 JUILLET', W / 2, H * .24, f => f < -.33 ? '#2f6bff' : f < .33 ? '#ffffff' : '#ff3045');
+      if (at('flag', 14500, el)) flagBurst(W / 2, H * .3);
+      if (at('cand', 9500, el)) { candle(towerX - TW * .22, TRI, 6, -.6); candle(towerX + TW * .22, TRI, 6, .6); }
+    }
     // tirs courants
-    if (el >= T.show && el < T.finale && el - last > R(260, 600)) { launch(); if (Math.random() < .35) launch(); last = el; }
+    if (el >= T.show && el < T.finale && el - last > R(380, 820) && !(mode === 'juillet' && ((el > 10800 && el < 13600) || (el > 14300 && el < 18300))) && !(mode === 'ny' && el < 5600)) { launch(); if (Math.random() < .3) launch(); last = el; }
     // final
     if (at('fin1', T.finale, el)) {
-      if (mode === 'ny') { for (let i = 0; i < 6; i++) setTimeout(() => mine(W * (.1 + i * .16), pick(COL)), i * 120);
-        for (let i = 0; i < 5; i++) setTimeout(() => launch(W * (.1 + i * .2), 'strobe'), 700 + i * 90);
-        for (let i = 0; i < 5; i++) setTimeout(() => launch(W * (.12 + i * .19), 'kamuro'), 1700 + i * 110);
-        setTimeout(() => { launch(W * .5, 'bouquet'); launch(W * .2, 'chg'); launch(W * .8, 'chg'); }, 2600);
-        for (let i = 0; i < 3; i++) setTimeout(() => burst({ x: W * (.25 + i * .25), y: H * R(.18, .3), ty: 'salute', c: '#fff', c2: '#fff' }), 3500 + i * 220);
-      } else if (mode === 'juillet') { for (let i = 0; i < 3; i++) setTimeout(() => launch(W * (.2 + i * .3), 'cocarde'), i * 150);
-        for (let i = 0; i < 5; i++) setTimeout(() => mine(W * (.08 + i * .21), TRI[i % 3]), 900 + i * 100);
-        for (let i = 0; i < 7; i++) setTimeout(() => launch(W * (.1 + i * .133), i % 2 ? 'chrys' : 'peony'), 1700 + i * 120);
-        setTimeout(() => { launch(W * .5, 'kamuro'); launch(W * .2, 'palm'); launch(W * .8, 'palm'); }, 2700);
-        for (let i = 0; i < 3; i++) setTimeout(() => burst({ x: W * (.25 + i * .25), y: H * R(.15, .25), ty: 'salute', c: '#fff', c2: '#fff' }), 3600 + i * 220);
+      if (mode === 'ny') { for (let i = 0; i < 6; i++) setTimeout(() => mine(W * (.1 + i * .16), pick(COL)), i * 140);
+        for (let i = 0; i < 5; i++) setTimeout(() => launch(W * (.1 + i * .2), 'strobe'), 900 + i * 110);
+        for (let i = 0; i < 4; i++) setTimeout(() => launch(W * (.15 + i * .23), i % 2 ? 'spinner' : 'timerain'), 1900 + i * 140);
+        for (let i = 0; i < 5; i++) setTimeout(() => launch(W * (.12 + i * .19), 'kamuro'), 3000 + i * 120);
+        setTimeout(() => { launch(W * .5, 'bouquet'); launch(W * .2, 'diadem'); launch(W * .8, 'diadem'); }, 4000);
+        for (let i = 0; i < 3; i++) setTimeout(() => burst({ x: W * (.25 + i * .25), y: H * R(.18, .3), ty: 'salute', c: '#ffffff', c2: '#ffffff' }), 5200 + i * 260);
+      } else if (mode === 'juillet') { for (let i = 0; i < 3; i++) setTimeout(() => launch(W * (.2 + i * .3), 'cocarde'), i * 180);
+        for (let i = 0; i < 5; i++) setTimeout(() => mine(W * (.08 + i * .21), TRI[i % 3]), 1100 + i * 120);
+        for (let i = 0; i < 3; i++) setTimeout(() => launch(W * (.2 + i * .3), 'tricolor'), 2000 + i * 160);
+        for (let i = 0; i < 7; i++) setTimeout(() => launch(W * (.1 + i * .133), i % 2 ? 'chrys' : 'peony'), 3000 + i * 120);
+        setTimeout(() => { launch(W * .5, 'kamuro'); launch(W * .2, 'palm'); launch(W * .8, 'palm'); }, 4000);
+        for (let i = 0; i < 3; i++) setTimeout(() => burst({ x: W * (.25 + i * .25), y: H * R(.15, .25), ty: 'salute', c: '#ffffff', c2: '#ffffff' }), 5200 + i * 260);
       } else { for (let i = 0; i < 7; i++) setTimeout(() => launch(W * (.1 + i * .133), i % 2 ? 'chrys' : 'peony'), i * 140); setTimeout(() => { launch(W * .5, 'willow'); launch(W * .25, 'palm'); launch(W * .75, 'palm'); }, 1100); }
     }
+    // chutes du Niagara : rideau d'étincelles qui tombe du haut de l'écran pendant le final
+    if (mode && el > T.finale + 2600 && el < T.finale + 6200) for (let i = 0; i < 4; i++) spark({ x: R(0, W), y: H * .08 + R(-3, 3), vx: R(-.1, .1), vy: R(0, .5), c: mode === 'juillet' ? pick(TRI) : pick(GOLD), grav: .05, drag: .99, fade: .0065, size: 1.2, trail: true });
     // cascade de la tour Eiffel
-    if (towerPath && el > T.finale - 600 && el < T.finale + 4200) for (let i = 0; i < 4; i++) spark({ x: towerX + R(-.165, .165) * TW, y: H - .19 * TW, vx: R(-.15, .15), vy: R(0, .5), c: Math.random() < .5 ? '#ffffff' : '#ffe3a0', grav: .06, drag: .99, fade: .013, size: 1.1 });
+    if (towerPath && el > T.finale - 800 && el < T.finale + 5200) for (let i = 0; i < 3; i++) spark({ x: towerX + R(-.165, .165) * TW, y: H - .19 * TW, vx: R(-.15, .15), vy: R(0, .5), c: Math.random() < .5 ? '#ffffff' : '#ffe3a0', grav: .06, drag: .99, fade: .009, size: 1.1 });
     // fusées
-    for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.px = r.x; r.py = r.y; r.x += r.vx; r.y += r.vy; r.vy += .09;
-      if (Math.random() < (r.ty === 'comet' ? 1 : .7)) spark({ x: r.x, y: r.y + 3, vx: R(-.4, .4), vy: R(.3, 1.2), c: r.ty === 'comet' ? pick(GOLD) : '#ffcf80', fade: r.ty === 'comet' ? .03 : .05, size: r.ty === 'comet' ? 1.6 : 1.1, grav: .02 });
+    for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.px = r.x; r.py = r.y; r.x += r.vx * RS; r.y += r.vy * RS; r.vy += .09 * RS;
+      if (Math.random() < (r.ty === 'comet' ? 1 : .6)) spark({ x: r.x, y: r.y + 3, vx: R(-.4, .4), vy: R(.3, 1.2), c: r.ty === 'comet' ? pick(GOLD) : '#ffcf80', fade: r.ty === 'comet' ? .025 : .04, size: r.ty === 'comet' ? 1.6 : 1.1, grav: .02 });
       if (r.vy >= -.6) { burst(r); rockets.splice(i, 1); } }
     // étincelles
-    for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.age++; p.px = p.x; p.py = p.y;
-      if (p.form) { p.x += (p.tx - p.x) * .14; p.y += (p.ty - p.y) * .14; p.form++; if (p.form > 26 + p.hold) { p.form = 0; p.vx = R(-.3, .3); p.vy = R(-.3, .5); } continue; }
-      p.x += p.vx; p.y += p.vy; p.vy += p.grav; p.vx *= p.drag; p.vy *= p.drag; p.life -= p.fade;
-      if (p.wig) { const s = Math.sin(p.age * .35) * p.wig, n = Math.hypot(p.vx, p.vy) || 1; p.x += -p.vy / n * s; p.y += p.vx / n * s; }
+    const fk = 1 - Math.pow(.86, S);
+    for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.age += S; p.px = p.x; p.py = p.y;
+      if (p.form) { const wy = p.wave ? Math.sin((p.tx - W / 2) * .035 - frameN * .09) * 7 : 0; p.x += (p.tx - p.x) * fk; p.y += (p.ty + wy - p.y) * fk; p.form += S; if (p.form > 26 + p.hold) { p.form = 0; p.vx = R(-.3, .3); p.vy = R(-.3, .5); } continue; }
+      const dg = p.drag === 1 ? 1 : Math.pow(p.drag, S);
+      if (p.spin) { const c = Math.cos(p.spin * S), s = Math.sin(p.spin * S); [p.vx, p.vy] = [p.vx * c - p.vy * s, p.vx * s + p.vy * c]; }
+      p.x += p.vx * S; p.y += p.vy * S; p.vy += p.grav * S; p.vx *= dg; p.vy *= dg; p.life -= p.fade * S;
+      if (p.wig) { const s = Math.sin(p.age * .35) * p.wig * S, n = Math.hypot(p.vx, p.vy) || 1; p.x += -p.vy / n * s; p.y += p.vx / n * s; }
       if (p.chg && p.life < .55) { p.c = p.chg; p.chg = null; }
-      if (p.tail && p.age % 2 === 0) spark({ x: p.x, y: p.y, vx: R(-.3, .3), vy: R(-.1, .4), c: pick(GOLD), fade: .045, size: 1.1, grav: .03 });
-      if (p.glit && Math.random() < .08 && sparks.length < MAX * .85) spark({ x: p.x, y: p.y, vx: 0, vy: .2, c: '#ffffff', fade: .07, size: 1, grav: 0 });
-      if (p.egg && p.age >= p.egg) { radial(p.x, p.y, 6, () => R(.6, 1.4), { c: '#ffffff', fade: .06, size: 1.2, grav: .01 }); sparks.splice(i, 1); continue; }
+      if (p.tail && Math.random() < .55 * S) spark({ x: p.x, y: p.y, vx: R(-.3, .3), vy: R(-.1, .4), c: pick(GOLD), fade: .035, size: 1.1, grav: .03 });
+      if (p.glit && Math.random() < .08 * S && sparks.length < MAX * .85) spark({ x: p.x, y: p.y, vx: 0, vy: .2, c: '#ffffff', fade: .06, size: 1, grav: 0 });
+      if (p.pop && p.life < .45 && Math.random() < .03 * S) { spark({ x: p.x, y: p.y, vx: 0, vy: 0, c: '#ffffff', fade: .09, size: 2.6, grav: 0, glow: true }); p.life -= .2; }
+      if (p.egg && p.age >= p.egg) { radial(p.x, p.y, 6, () => R(.6, 1.4), { c: '#ffffff', fade: .05, size: 1.2, grav: .01 }); sparks.splice(i, 1); continue; }
       if (p.sub && p.life < .72) { burst({ x: p.x, y: p.y, ty: p.sub, c: pick(COL), c2: pick(COL) }, .45); sparks.splice(i, 1); continue; }
-      if (p.split && p.life < .55) { for (let k = 0; k < 4; k++) { const a = k * 1.571 + R(0, .4); spark({ x: p.x, y: p.y, vx: p.vx * .3 + Math.cos(a) * 1.6, vy: p.vy * .3 + Math.sin(a) * 1.6, c: p.split, fade: .025, size: 1.4 }); } sparks.splice(i, 1); continue; }
+      if (p.split && p.life < .55) { for (let k = 0; k < 4; k++) { const a = k * 1.571 + R(0, .4); spark({ x: p.x, y: p.y, vx: p.vx * .3 + Math.cos(a) * 1.6, vy: p.vy * .3 + Math.sin(a) * 1.6, c: p.split, fade: .02, size: 1.4 }); } sparks.splice(i, 1); continue; }
       if (p.life <= 0 || p.y > H + 20) sparks.splice(i, 1); }
-    for (let i = flashes.length - 1; i >= 0; i--) { flashes[i].a -= .08; if (flashes[i].a <= 0) flashes.splice(i, 1); }
+    for (let i = flashes.length - 1; i >= 0; i--) { flashes[i].a -= .07; if (flashes[i].a <= 0) flashes.splice(i, 1); }
     // fumée et avions
-    if (mode === 'juillet' && el < jetDur) { const k = el / jetDur, lx = -100 + k * (W + 260), ly = H * (.3 - .1 * k), ang = -Math.atan2(H * .1, W + 260);
-      if (frameN % 2 === 0) JETS.forEach(([dx, dy, c]) => { const x = lx + dx * Math.cos(ang) - dy * Math.sin(ang), y = ly + dx * Math.sin(ang) + dy * Math.cos(ang);
-        smoke.push({ x: x - 14, y: y + 1, r: 2.5, a: .5, c: TRI[c], vx: R(-.15, .05), vy: R(-.03, .08) }); }); }
-    for (let i = smoke.length - 1; i >= 0; i--) { const s = smoke[i]; s.x += s.vx; s.y += s.vy; s.r = Math.min(17, s.r + .15); s.a -= .0021; if (s.a <= 0) smoke.splice(i, 1); }
+    if (mode === 'juillet' && frameN % 2 === 0) jets(el).forEach(j => smoke.push({ x: j.x - Math.cos(j.a) * 14, y: j.y - Math.sin(j.a) * 14, r: 2.5, a: .5, c: j.c, vx: R(-.12, .05), vy: R(-.03, .08), g: .15, max: 17 }));
+    for (let i = smoke.length - 1; i >= 0; i--) { const s = smoke[i]; s.x += s.vx; s.y += s.vy; s.r = Math.min(s.max, s.r + s.g); s.a -= s.d || .0021; if (s.a <= 0) smoke.splice(i, 1); }
+  };
+  // positions des avions à l'instant el : passage tricolore, puis le cœur, puis la flèche
+  const jets = el => {
+    const out = [];
+    if (el < jetDur) { const k = el / jetDur, lx = -100 + k * (W + 260), ly = H * (.3 - .1 * k), ang = -Math.atan2(H * .1, W + 260);
+      JETS.forEach(([dx, dy, c]) => out.push({ x: lx + dx * Math.cos(ang) - dy * Math.sin(ang), y: ly + dx * Math.sin(ang) + dy * Math.cos(ang), a: ang, c: TRI[c] })); }
+    if (el > HEART.t0 && el < HEART.t0 + HEART.dur) { const k = (el - HEART.t0) / HEART.dur;
+      [1, -1].forEach(sg => { const t = Math.PI + sg * -1 * Math.PI * k, [x, y] = heartPt(t, hs, hcx, hcy), [x2, y2] = heartPt(t - sg * .02, hs, hcx, hcy);
+        out.push({ x, y, a: Math.atan2(y2 - y, x2 - x), c: '#ff3045' }); }); }
+    if (el > ARROW.t0 && el < ARROW.t0 + ARROW.dur) { const k = (el - ARROW.t0) / ARROW.dur, x0 = hcx - hs * 30, y0 = hcy + hs * 20, x1 = hcx + hs * 30, y1 = hcy - hs * 14;
+      out.push({ x: x0 + (x1 - x0) * k, y: y0 + (y1 - y0) * k, a: Math.atan2(y1 - y0, x1 - x0), c: '#ffffff' }); }
+    return out;
   };
 
   const draw = el => {
@@ -639,13 +684,15 @@ function fireworks(ms = 9000, pal = null, mode = '') {
     bg.clearRect(0, 0, W, H);
     for (const s of smoke) { bg.globalAlpha = s.a; bg.fillStyle = s.c; bg.beginPath(); bg.arc(s.x, s.y, s.r, 0, 7); bg.fill(); }
     bg.globalAlpha = 1;
-    if (mode === 'juillet' && el < jetDur) { const k = el / jetDur, lx = -100 + k * (W + 260), ly = H * (.3 - .1 * k), ang = -Math.atan2(H * .1, W + 260);
-      JETS.forEach(([dx, dy]) => drawJet(lx + dx * Math.cos(ang) - dy * Math.sin(ang), ly + dx * Math.sin(ang) + dy * Math.cos(ang), ang)); }
+    if (mode === 'juillet') jets(el).forEach(j => drawJet(j.x, j.y, j.a));
     if (towerPath) {
       const a = Math.min(1, el / 900); bg.globalAlpha = a;
+      const tri = el > T.finale - 800 ? Math.min(1, (el - T.finale + 800) / 1200) : 0;   // la tour s'illumine en bleu-blanc-rouge pour le final
       const gr = bg.createLinearGradient(0, H - TW, 0, H); gr.addColorStop(0, '#ffdc8a'); gr.addColorStop(1, '#c46a14');
       bg.shadowColor = 'rgba(255,190,80,.6)'; bg.shadowBlur = 18; bg.fillStyle = gr; bg.fill(towerPath); bg.shadowBlur = 0;
-      bg.save(); bg.clip(towerPath); bg.strokeStyle = 'rgba(120,60,10,.45)'; bg.lineWidth = .8; bg.beginPath();
+      if (tri) { const tg = bg.createLinearGradient(0, H - TW, 0, H); tg.addColorStop(0, '#ff3045'); tg.addColorStop(.33, '#ff3045'); tg.addColorStop(.36, '#ffffff'); tg.addColorStop(.62, '#ffffff'); tg.addColorStop(.65, '#2f6bff'); tg.addColorStop(1, '#2f6bff');
+        bg.globalAlpha = a * tri; bg.shadowColor = 'rgba(255,255,255,.5)'; bg.shadowBlur = 20; bg.fillStyle = tg; bg.fill(towerPath); bg.shadowBlur = 0; bg.globalAlpha = a; }
+      bg.save(); bg.clip(towerPath); bg.strokeStyle = 'rgba(80,40,10,.4)'; bg.lineWidth = .8; bg.beginPath();
       for (let x = -TW; x < TW; x += 7) { bg.moveTo(towerX + x, H); bg.lineTo(towerX + x + TW, H - TW); bg.moveTo(towerX + x, H); bg.lineTo(towerX + x - TW, H - TW); } bg.stroke(); bg.restore();
       // scintillement : des centaines d'ampoules qui flashent
       if (el > 2400) { bg.fillStyle = '#ffffff'; for (let i = 0; i < 34; i++) { const [tx, ty] = pick(towerTw); const s = R(.8, 2); bg.globalAlpha = a * R(.6, 1); bg.beginPath(); bg.arc(tx, ty, s, 0, 7); bg.fill(); } }
@@ -659,26 +706,29 @@ function fireworks(ms = 9000, pal = null, mode = '') {
       bg.font = `900 ${Math.min(150, W * .4)}px -apple-system, system-ui, sans-serif`; bg.textAlign = 'center'; bg.textBaseline = 'middle';
       bg.shadowColor = '#ffd27a'; bg.shadowBlur = 30; bg.fillStyle = '#fff6d8'; bg.fillText(n, 0, 0); bg.restore();
     }
-    if (mode === 'ny' && el > 3700 && el < 9000) {
-      const a = Math.min(1, (el - 3700) / 600, (9000 - el) / 700);
+    if (mode === 'ny' && el > 3900 && el < 10000) {
+      const a = Math.min(1, (el - 3900) / 600, (10000 - el) / 700);
       bg.save(); bg.globalAlpha = a; bg.font = `italic 800 ${Math.min(34, W * .085)}px Georgia, 'Times New Roman', serif`; bg.textAlign = 'center';
       bg.shadowColor = '#ffb347'; bg.shadowBlur = 16; bg.fillStyle = '#ffe7a8'; bg.fillText('Bonne année !', W / 2, H * .3 + Math.min(130, W * .29) * .75); bg.restore();
     }
     // feu d'artifice (traînées qui s'estompent)
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.26)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
     for (const f of flashes) { const rg = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
       rg.addColorStop(0, f.c); rg.addColorStop(.25, f.c + '55'); rg.addColorStop(1, f.c + '00'); g.globalAlpha = Math.max(0, f.a) * .22; g.fillStyle = rg; g.fillRect(f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); }
     g.globalAlpha = 1;
-    for (const r of rockets) { g.strokeStyle = 'rgba(255,230,180,.75)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(r.px, r.py); g.lineTo(r.x, r.y); g.stroke(); g.fillStyle = '#fff8e0'; g.beginPath(); g.arc(r.x, r.y, r.ty === 'comet' ? 3 : 1.8, 0, 7); g.fill(); }
+    for (const r of rockets) { g.strokeStyle = 'rgba(255,230,180,.75)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(r.px, r.py); g.lineTo(r.x, r.y); g.stroke(); const s = r.ty === 'comet' ? 10 : 6; g.drawImage(sprite('#ffcf80'), r.x - s, r.y - s, s * 2, s * 2); }
     for (const p of sparks) {
       let al = Math.max(0, p.life);
       if (p.strobe || (p.late && p.life < .35)) al *= Math.random() < .45 ? 1 : .08;
       if (p.blink) al *= ((p.age + p.ph) >> 2) % 3 === 0 ? 1 : 0.04;
-      if (p.form) al = Math.random() < .85 ? 1 : .4;
+      if (p.form) al = Math.random() < .88 ? 1 : .45;
       if (p.egg) al = .35;
+      if (!p.form && p.life < .22 && Math.random() < .3) al *= .3;   // les braises vacillent en mourant
+      if (al < .02) continue;
       g.globalAlpha = al;
-      if (p.trail && !p.form) { g.strokeStyle = p.c; g.lineWidth = p.size; g.beginPath(); g.moveTo(p.px - p.vx * 2, p.py - p.vy * 2); g.lineTo(p.x, p.y); g.stroke(); }
-      else { g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.size * (p.life > .85 && !p.form ? 1.3 : 1), 0, 7); g.fill(); }
+      if (p.trail && !p.form) { g.strokeStyle = p.c; g.lineWidth = p.size * .9; g.beginPath(); g.moveTo(p.px - p.vx * 3 * S, p.py - p.vy * 3 * S); g.lineTo(p.x, p.y); g.stroke(); }
+      const s = p.size * (p.form || p.tx ? 2 : p.glow ? 4.5 : 3) * (p.life > .85 && !p.form ? 1.25 : 1);
+      g.drawImage(sprite(p.c), p.x - s, p.y - s, s * 2, s * 2);
     }
     g.globalAlpha = 1;
   };
@@ -697,6 +747,6 @@ function nyShow() {   // une fois par jour : le soir du 31 et le 1er janvier
   if (k !== 'eve' && k !== 'ny' && k !== 'juillet') return;
   const key = 'gt-ny-' + todayISO();
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { /* stockage indisponible */ }
-  setTimeout(() => { k === 'juillet' ? fireworks(16500, ['#2f6bff', '#ffffff', '#ff3045'], 'juillet') : fireworks(17000, null, 'ny'); toast(k === 'juillet' ? '🎆 Bon 14 juillet ! Le feu d\'artifice est pour toi.' : k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
+  setTimeout(() => { k === 'juillet' ? fireworks(28000, ['#2f6bff', '#ffffff', '#ff3045'], 'juillet') : fireworks(23000, null, 'ny'); toast(k === 'juillet' ? '🎆 Bon 14 juillet ! Le feu d\'artifice est pour toi.' : k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
 }
 setTimeout(nyShow, 0);

@@ -151,7 +151,7 @@ Object.assign(actions, {
     document.querySelector('.fw')?.remove();
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { toast('Animations réduites activées sur ton iPhone : pas de feu d\'artifice.'); return; }
     window.scrollTo(0, 0);
-    d.fw === 'juillet' ? fireworks(16500, ['#2f6bff', '#ffffff', '#ff3045'], 'juillet') : fireworks(17000, null, 'ny');
+    d.fw === 'juillet' ? fireworks(28000, ['#2f6bff', '#ffffff', '#ff3045'], 'juillet') : fireworks(23000, null, 'ny');
   },
 });
 
