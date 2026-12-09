@@ -218,7 +218,7 @@ function render() {
     render.key = key; render.tab = ui.tab;
   }
   try {
-  $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]();
+  $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]() + (state.settings.theme === 'noel' && !state.active && typeof xmasScene === 'function' ? xmasScene() : '');
   } catch (err) { console.error(err); crashScreen(err); }
   updateTimerUI();
   $('#timer-next').innerHTML = iconHTML(nextInfo());
@@ -411,7 +411,7 @@ function viewSeanceIdle() {
     h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
     h += `<div class="home-hero hero art-card${resting ? ' rest' : ''}${doneToday ? ' done' : ''}" style="--sc:${sessColor(np.name)}">
         ${art(resting ? 'repos' : programArt(np))}
-        ${state.settings.theme === 'noel' ? xmasLights(7, 'xl-card') : ''}
+        ${state.settings.theme === 'noel' ? xmasLights(7, 'xl-card') + xmasHang(HERO_ORNS) : ''}
         <div class="hh-in">
           ${weekChips}
           <div class="hh-k">${doneToday ? '✅ Séance du jour faite · prochaine ' + nextDayLabel() : resting ? (planMode() === 'auto' ? 'Repos conseillé aujourd\'hui 😴' : 'Repos aujourd\'hui 😴') + ' · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>

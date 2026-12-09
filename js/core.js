@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.63.0';
+const APP_VERSION = '0.64.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -199,6 +199,7 @@ function snow(kind) {
   el.className = H ? 'snow hearts' : 'snow'; el.dataset.kind = kind; el.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < (H ? 16 : 36); i++) {
     const f = document.createElement('i'), s = H ? 8 + Math.random() * 9 : 2 + Math.random() * 4;
+    if (!H && i % 4 === 0) { f.className = 'fk'; f.textContent = '❄❅❆'[i % 3]; f.style.fontSize = (10 + Math.random() * 10).toFixed(0) + 'px'; }
     f.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;opacity:${(0.35 + Math.random() * 0.5).toFixed(2)};animation-duration:${((H ? 14 : 9) + Math.random() * 12).toFixed(1)}s,${(3 + Math.random() * 3).toFixed(1)}s;animation-delay:-${(Math.random() * 20).toFixed(1)}s,-${(Math.random() * 3).toFixed(1)}s`;
     el.appendChild(f);
   }
@@ -248,6 +249,50 @@ const SLEIGH_SVG = (() => {
     <path d="M147 44 Q141 52 152 54 H224 Q236 54 238 46 M162 47 V54 M216 47 V54" stroke="#ffd23f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
   </svg>`;
 })();
+/* boules de Noël variées (SVG, 24×36, crochet en haut) */
+function ornSVG(kind, c, c2 = '#ffd23f') {
+  const cap = '<circle cx="12" cy="2.6" r="1.8" fill="none" stroke="#d9b25a" stroke-width="1.1"/><rect x="9" y="4" width="6" height="4" rx="1" fill="#d9b25a"/><path d="M9.5 5.2h5M9.5 6.8h5" stroke="#a8812f" stroke-width=".5"/>';
+  const shine = '<ellipse cx="8" cy="15.5" rx="2.6" ry="3.8" fill="#fff" opacity=".55" transform="rotate(25 8 15.5)"/>';
+  const shade = '<path d="M3 24a10.5 10.5 0 0 0 18 0a12 12 0 0 1-18 0z" fill="#000" opacity=".22"/>';
+  const body = {
+    ball: `<circle cx="12" cy="19" r="10.5" fill="${c}"/>${shade}${shine}`,
+    stripe: `<circle cx="12" cy="19" r="10.5" fill="${c}"/><path d="M1.6 16.5Q12 20.5 22.4 16.5L22.5 19.8Q12 24 1.5 19.8Z" fill="${c2}"/><path d="M2.6 23.6Q12 27.2 21.4 23.6" stroke="${c2}" stroke-width="1.2" fill="none"/>${shade}${shine}`,
+    glitter: `<circle cx="12" cy="19" r="10.5" fill="${c}"/>${[[7, 21], [15, 14], [17, 22], [11, 26], [9, 13], [14, 19], [5, 18], [19, 17]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="${c2}"/>`).join('')}${shade}${shine}`,
+    flake: `<circle cx="12" cy="19" r="10.5" fill="${c}"/><g stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".9"><path d="M12 12v14M6 15.5l12 7M18 15.5l-12 7"/><path d="M10.5 13.5 12 15l1.5-1.5M10.5 24.5 12 23l1.5 1.5"/></g>${shade}`,
+    drop: `<path d="M12 7.5C20 13 22 22 12 35C2 22 4 13 12 7.5Z" fill="${c}"/><path d="M5.2 17Q12 20 18.8 17M4.4 23Q12 26.5 19.6 23" stroke="${c2}" stroke-width="1.6" fill="none"/><ellipse cx="8.6" cy="16" rx="1.8" ry="4" fill="#fff" opacity=".5"/>`,
+    star: `<path d="M12 7l3.3 7.6 8.2.7-6.2 5.4 1.9 8.1L12 24.5l-7.2 4.3 1.9-8.1L.5 15.3l8.2-.7z" fill="${c2}" stroke="#b8860b" stroke-width=".7"/><path d="M12 11l1.6 4 4 .3" stroke="#fff" stroke-width="1" fill="none" opacity=".7"/>`,
+    bell: `<path d="M12 8c-5 0-7 4-7 9v5l-2.5 4h19L19 22v-5c0-5-2-9-7-9z" fill="${c2}" stroke="#b8860b" stroke-width=".7"/><circle cx="12" cy="28" r="2.4" fill="#b8860b"/><path d="M8 14q2-3 5-3" stroke="#fff" stroke-width="1.2" fill="none" opacity=".7"/><path d="M5 22h14" stroke="${c}" stroke-width="2"/>`,
+    cane: `<path d="M15 34V15a4.5 4.5 0 0 0-9 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M15 34V15a4.5 4.5 0 0 0-9 0" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round" stroke-dasharray="2.6 2.6"/>`,
+  }[kind];
+  return `<svg viewBox="0 0 24 36" aria-hidden="true">${kind === 'cane' ? '<circle cx="10.5" cy="3" r="1.6" fill="none" stroke="#d9b25a" stroke-width="1.1"/>' : cap}${body}</svg>`;
+}
+/** Boules suspendues : [kind, couleur, couleur2, gauche %, longueur du fil px, taille px] */
+function xmasHang(list) {
+  return `<div class="orns" aria-hidden="true">${list.map(([k, c, c2, x, l, sz], i) =>
+    `<span class="orn" style="left:${x}%;--l:${l}px;--z:${sz}px;--t:-${(i * .7).toFixed(1)}s;--a:${(2.6 + (i % 3) * .5).toFixed(1)}s">${ornSVG(k, c, c2)}</span>`).join('')}</div>`;
+}
+const HERO_ORNS = [['stripe', '#e63946', '#fff', 7, 6, 20], ['flake', '#3b6fe0', '', 17, 22, 18], ['bell', '#c1121f', '#ffd23f', 27, 4, 19], ['glitter', '#1f8f4a', '#ffd23f', 37, 18, 21],
+  ['cane', '#e63946', '', 46, 8, 14], ['star', '#e63946', '#ffd23f', 55, 24, 20], ['drop', '#8b4fd8', '#ffd23f', 64, 6, 17], ['ball', '#ffd23f', '', 73, 20, 19],
+  ['stripe', '#1f8f4a', '#e63946', 83, 4, 20], ['glitter', '#e63946', '#fff', 93, 16, 18]];
+/* village enneigé en bas des pages */
+function xmasScene() {
+  const tree = (x, h, c) => `<g transform="translate(${x} ${150 - h})"><path d="M${h * .32} 0L${h * .62} ${h * .42}H${h * .5}L${h * .72} ${h * .78}H-${h * .08}L${h * .14} ${h * .42}H${h * .02}Z" transform="translate(-${h * .32} 0)" fill="${c}"/><path d="M-${h * .3} ${h * .7}Q0 ${h * .62} ${h * .3} ${h * .72}" stroke="#fff" stroke-width="2.4" fill="none" opacity=".85"/>
+    ${[[-.12, .5], [.1, .62], [-.04, .3], [.14, .4], [-.2, .68]].map(([dx, dy], i) => `<circle class="tw" cx="${(dx * h).toFixed(1)}" cy="${(dy * h).toFixed(1)}" r="1.6" fill="${XL_COLORS[(i + Math.round(x)) % 5]}" style="animation-delay:-${(i * .4 + x / 100).toFixed(1)}s"/>`).join('')}</g>`;
+  return `<div class="xscene" aria-hidden="true"><svg viewBox="0 0 390 160" preserveAspectRatio="xMidYMax slice">
+    <path d="M0 118Q70 92 150 112T300 104T390 110V160H0Z" class="xs-hill2"/>
+    ${tree(30, 62, '#1d6b3a')}${tree(352, 70, '#1d6b3a')}${tree(300, 48, '#2a7d47')}
+    <g transform="translate(150 86)"><path d="M0 26L26 6L52 26V60H0Z" fill="#7a3f22"/><path d="M-6 28L26 2L58 28" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
+      <rect x="8" y="34" width="12" height="11" rx="1.5" class="xs-win"/><rect x="32" y="34" width="12" height="11" rx="1.5" class="xs-win"/><rect x="21" y="44" width="10" height="16" rx="1.5" fill="#4a2414"/>
+      <rect x="38" y="-2" width="7" height="14" fill="#5b2d18"/><circle class="xs-smoke" cx="41" cy="-8" r="4"/><circle class="xs-smoke s2" cx="44" cy="-14" r="5"/></g>
+    <path d="M0 134Q90 112 190 130T390 126V160H0Z" class="xs-hill1"/>
+    <g transform="translate(86 104)"><circle cx="12" cy="36" r="13" fill="#f6f9ff"/><circle cx="12" cy="17" r="9" fill="#f6f9ff"/><circle cx="9" cy="15" r="1.2" fill="#222"/><circle cx="15" cy="15" r="1.2" fill="#222"/>
+      <path d="M12 18l6 1.5-6 1z" fill="#f28c28"/><path d="M4 24q8 4 16 0v3q-8 4-16 0z" fill="#e63946"/><path d="M17 26l3 9h-3.5l-1.5-8z" fill="#e63946"/>
+      <rect x="5" y="4" width="14" height="3" rx="1" fill="#222"/><rect x="7.5" y="-5" width="9" height="10" rx="1" fill="#222"/><circle cx="12" cy="32" r="1.1" fill="#222"/><circle cx="12" cy="37" r="1.1" fill="#222"/>
+      <path d="M1 30L-9 22M23 30l9-8" stroke="#6b3d1f" stroke-width="1.8" stroke-linecap="round"/></g>
+    <g transform="translate(228 122)"><rect x="0" y="10" width="22" height="18" rx="2" fill="#e63946"/><rect x="9.5" y="10" width="3" height="18" fill="#ffd23f"/><path d="M11 10c-4-6-9-3-5 0M11 10c4-6 9-3 5 0" stroke="#ffd23f" stroke-width="1.8" fill="none"/>
+      <rect x="20" y="16" width="16" height="12" rx="2" fill="#1f8f4a"/><rect x="26.5" y="16" width="3" height="12" fill="#fff"/><rect x="-12" y="18" width="14" height="10" rx="2" fill="#3b6fe0"/><rect x="-6" y="18" width="2.4" height="10" fill="#ffd23f"/></g>
+  </svg></div>`;
+}
 let sleighTimer = 0;
 function sleighFly() {
   clearTimeout(sleighTimer);
@@ -269,8 +314,14 @@ function xmasDeco(on) {
   document.documentElement.classList.toggle('xl-still', state.settings.snow === false);
   const bar = document.querySelector('.topbar');
   let xl = bar && bar.querySelector('.xl');
-  if (!on) { if (xl) xl.remove(); const sl = document.querySelector('.sleigh'); if (sl) sl.remove(); clearTimeout(sleighTimer); return; }
+  if (!on) { if (xl) xl.remove(); document.querySelectorAll('.sleigh, .xsky').forEach(e => e.remove()); clearTimeout(sleighTimer); return; }
   if (bar && !xl) bar.insertAdjacentHTML('beforeend', xmasLights(Math.max(6, Math.round(innerWidth / 52)), 'xl-top'));
+  if (!document.querySelector('.xsky') && document.body) {
+    const sky = document.createElement('div'); sky.className = 'xsky'; sky.setAttribute('aria-hidden', 'true');
+    let h = '<div class="xs-moon"></div><i class="shoot"></i><i class="shoot s2"></i>';
+    for (let i = 0; i < 46; i++) h += `<b style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--s:${(1 + Math.random() * 1.8).toFixed(1)}px;animation-delay:-${(Math.random() * 4).toFixed(1)}s;animation-duration:${(2.5 + Math.random() * 3).toFixed(1)}s"></b>`;
+    sky.innerHTML = h; document.body.prepend(sky);
+  }
   clearTimeout(sleighTimer); sleighTimer = setTimeout(sleighFly, 3500);
   if (state.settings.snow === false) { const sl = document.querySelector('.sleigh'); if (sl) sl.remove(); }
 }

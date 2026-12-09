@@ -2396,3 +2396,56 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .xl i, .sleigh, :root[data-theme="noel"] .home-hero, :root[data-theme="noel"] #title::after { animation: none !important; } .sleigh { display: none; } }
 .home-hero > .xl-card { position: absolute; top: 4px; z-index: 5; }
 .sleigh { width: 260px; height: 52px; }
+
+/* ---------- Noël v3 : on pousse le délire ---------- */
+/* boules suspendues qui se balancent */
+.orns { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 6; pointer-events: none; }
+.orn { position: absolute; top: 10px; width: var(--z); margin-left: calc(var(--z) / -2); transform-origin: 50% 0; animation: ornSwing var(--a) var(--t) ease-in-out infinite alternate; }
+.orn::before { content: ''; display: block; width: 1px; height: var(--l); margin: 0 auto; background: linear-gradient(#d9b25a, #a8812f); }
+.orn svg { display: block; width: 100%; height: auto; margin-top: -2px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .4)); }
+@keyframes ornSwing { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+:root.xl-still .orn { animation: none; }
+:root[data-theme="noel"] .home-hero .hh-in::after { display: none; }
+:root[data-theme="noel"] .home-hero .hh-chips { padding-right: 0; }
+:root[data-theme="noel"] .home-hero .xl-card ~ .hh-in { padding-top: 76px; }
+/* ciel de nuit étoilé + lune + étoiles filantes (mode sombre) */
+.xsky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; background: radial-gradient(140% 70% at 50% 0%, #0d1b3a 0%, #070b18 45%, #050607 80%); }
+.xsky b { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 4px #fff; animation: skyTw ease-in-out infinite alternate; }
+@keyframes skyTw { from { opacity: .15; } to { opacity: .9; } }
+.xs-moon { position: absolute; top: calc(var(--safe-t) + 74px); right: 26px; width: 46px; height: 46px; border-radius: 50%; box-shadow: -10px 6px 0 0 #fff4d6; transform: rotate(-20deg); filter: drop-shadow(0 0 14px rgba(255, 240, 200, .6)); opacity: .9; }
+.shoot { position: absolute; top: 18%; left: 105%; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff, transparent); transform: rotate(-24deg); opacity: 0; animation: shoot 11s 3s ease-in infinite; }
+.shoot.s2 { top: 42%; animation-duration: 17s; animation-delay: 9s; }
+@keyframes shoot { 0% { opacity: 0; translate: 0 0; } 1% { opacity: 1; } 7% { opacity: 0; translate: -70vw 30vh; } 100% { opacity: 0; translate: -70vw 30vh; } }
+:root[data-mode="light"] .xsky { background: linear-gradient(#eaf2ff, #f6f3ee 55%); }
+:root[data-mode="light"] .xsky b, :root[data-mode="light"] .shoot { display: none; }
+:root[data-mode="light"] .xs-moon { box-shadow: -10px 6px 0 0 #c9d6ee; filter: none; opacity: .7; }
+:root[data-theme="noel"] body { background: transparent; }
+:root.xl-still .xsky b, :root.xl-still .shoot { animation: none; } :root.xl-still .shoot { display: none; }
+/* flocons en cristaux */
+.snow i.fk { background: none; box-shadow: none; border-radius: 0; width: auto !important; height: auto !important; color: #fff; line-height: 1; text-shadow: 0 0 6px rgba(200, 230, 255, .9); }
+:root[data-mode="light"] .snow i.fk { color: #9cc3ee; text-shadow: none; }
+/* stalactites de glace sous la barre du haut */
+:root[data-theme="noel"] .topbar::before { content: ''; position: absolute; left: 0; right: 0; bottom: -8px; height: 9px; pointer-events: none; z-index: 2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='9'%3E%3Cpath d='M0 0H64L62 3 60 8 58 2 52 3 50 7 48 1 40 2 38 9 36 1 28 1 26 5 24 0 17 1 15 6 13 1 6 1 4 8 2 1Z' fill='%23dff2ff' opacity='.75'/%3E%3C/svg%3E") repeat-x 0 0 / 64px 9px; }
+/* neige sur la barre d'onglets + bonnet de père Noël sur l'onglet actif */
+:root[data-theme="noel"] .tabbar::before { content: ''; position: absolute; left: 0; right: 0; top: -7px; height: 9px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='9' preserveAspectRatio='none'%3E%3Cpath d='M0 9V5C10 1 18 6 28 3S46 0 56 4 74 6 84 2 104 1 120 5V9Z' fill='%23f4f8ff'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 9px; filter: drop-shadow(0 -1px 2px rgba(0, 0, 0, .25)); }
+:root[data-theme="noel"] .tabbar button.active::after { top: 1px; left: calc(50% + 4px); width: 22px; height: 18px; transform: translateX(-50%) rotate(16deg); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .4)); animation: hatWiggle 2.8s ease-in-out infinite;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 18'%3E%3Cpath d='M3 14C4 6 9 1 15 2C18 3 20 7 20 10L17 9C16 7 14 6 12 7C10 9 10 12 10 14Z' fill='%23e63946'/%3E%3Crect x='1.5' y='12.5' width='11' height='4.5' rx='2.2' fill='%23fff'/%3E%3Ccircle cx='19.5' cy='10.5' r='2.4' fill='%23fff'/%3E%3C/svg%3E") no-repeat center / contain; }
+@keyframes hatWiggle { 50% { transform: translateX(-50%) rotate(6deg); } }
+/* village enneigé en bas des pages */
+.xscene { margin: 18px -16px calc(-1 * (var(--tabbar-h) + var(--safe-b) + 24px)); height: 160px; pointer-events: none; position: relative; z-index: 0; }
+.xscene svg { width: 100%; height: 100%; display: block; }
+.xs-hill1 { fill: #f4f8ff; } .xs-hill2 { fill: #dbe7f7; }
+:root[data-mode="dark"] .xs-hill2 { fill: #b9c8de; }
+.xs-win { fill: #ffcf5c; filter: drop-shadow(0 0 4px #ffb020); animation: winGlow 3s ease-in-out infinite alternate; }
+@keyframes winGlow { to { fill: #ffe39a; } }
+.xs-smoke { fill: #fff; opacity: .5; animation: smoke 3.5s ease-out infinite; }
+.xs-smoke.s2 { animation-delay: -1.7s; }
+@keyframes smoke { from { transform: translate(0, 0) scale(.6); opacity: .6; } to { transform: translate(6px, -22px) scale(1.4); opacity: 0; } }
+.xscene .tw { animation: skyTw 1.2s ease-in-out infinite alternate; }
+:root.xl-still .xscene * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .orn, .xsky b, .shoot, .xscene *, :root[data-theme="noel"] .tabbar button.active::after { animation: none !important; } .shoot { display: none; } }
+:root[data-mode="light"][data-theme="noel"] body { background: transparent; }
+html.deco-ok .xscene { margin-bottom: calc(-1 * (var(--tabbar-h) + var(--safe-b) + 88px)); }
+.xscene { height: calc(160px + var(--tabbar-h)); } .xscene svg { height: 160px; } .xscene::after { content: ""; display: block; height: var(--tabbar-h); background: #f4f8ff; }
