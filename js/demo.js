@@ -165,6 +165,15 @@ Object.assign(actions, {
     if (!DEMO) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { toast('Animations réduites activées sur ton iPhone : effets coupés.'); return; }
     const k = d.ev;
+    if (k === 'pet') {   // fait venir le compagnon tout de suite, avec le comportement suivant à chaque appui
+      const st = invS(); let id = st.deco.compagnon;
+      if (!id) { id = st.inv.chat ? 'chat' : 'renne'; st.inv[id] = st.inv[id] || Date.now(); st.deco.compagnon = id; save(); invDeco(); }
+      const L = PET_ACTS[id]; ui.petAct = ((ui.petAct ?? -1) + 1) % L.length;
+      ui.tab = 'seance'; render(); window.scrollTo(0, 0);
+      const names = { sit: 's\'assoit', nap: 'fait la sieste (touche-le pour le réveiller)', stretch: 's\'étire', groom: 'fait sa toilette', bfly: 'joue avec un papillon', graze: 'broute', jump: 'saute de joie', sniff: 'renifle', shake: 's\'ébroue', lie: 's\'allonge' };
+      setTimeout(() => { invWalk(L[ui.petAct]); toast(`${invItem(id).name} arrive… et ${names[L[ui.petAct]]}`, 3200); }, 300);
+      return;
+    }
     if (k === 'jan1') { const it = invGive('nouvelan'); if (it) invUnlockFx(it); else toast('Tu as déjà tous les objets du Nouvel An', 2600); return; }
     const th = { lune: 'halloween', main: 'halloween', spectre: 'halloween', cadeau: 'noel', givre: 'noel', bouchon: 'nouvelan' }[k];
     if (state.settings.snow === false && k !== 'spectre' && k !== 'bouchon') { state.settings.snow = true; save(); }
@@ -183,7 +192,7 @@ Object.assign(actions, {
   },
 });
 
-const DEMO_EVENTS = [['lune', '🌕 Pleine lune du 31'], ['cadeau', '🎁 Cadeau du 25'], ['jan1', '🥂 1er janvier'], ['givre', '❄️ Givre'], ['bouchon', '🍾 Bouchon'], ['spectre', '👻 Spectre du record'], ['main', '🩸 Main sanglante']];
+const DEMO_EVENTS = [['lune', '🌕 Pleine lune du 31'], ['cadeau', '🎁 Cadeau du 25'], ['jan1', '🥂 1er janvier'], ['givre', '❄️ Givre'], ['bouchon', '🍾 Bouchon'], ['spectre', '👻 Spectre du record'], ['main', '🩸 Main sanglante'], ['pet', '🐾 Compagnon']];
 function demoCard() {
   return DEMO
     ? `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Tu es dans la démo : un an de fausses données. Rien n'est envoyé au serveur.</p><span class="muted" style="display:block;font-size:13px;margin:0 0 6px">Essayer le feu d'artifice (touche-le pour l'arrêter) :</span><div class="demo-fw"><button class="btn" data-action="demo-fw" data-fw="ny">🎆 Nouvel An</button><button class="btn" data-action="demo-fw" data-fw="juillet">🇫🇷 14 juillet</button></div><span class="muted" style="display:block;font-size:13px;margin:0 0 6px">Essayer les surprises qui n'arrivent qu'un jour (le thème change tout seul) :</span><div class="demo-ev">${DEMO_EVENTS.map(([k, l]) => `<button class="btn small" data-action="demo-ev" data-ev="${k}">${l}</button>`).join('')}</div><button class="btn primary" data-action="demo-off" style="margin:0">Quitter la démo et retrouver mes données</button></div>`

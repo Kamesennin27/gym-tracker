@@ -164,34 +164,62 @@ function invDeco() {
   if (invPetTimer && invDeco.pet === pet) return;
   invDeco.pet = pet; clearTimeout(invPetTimer); invPetTimer = setTimeout(invWalk, 4000);
 }
-/* Le compagnon arrive sur la barre du bas, s'arrête un moment (le chat s'assoit, le renne broute), puis repart. */
+/* Le compagnon arrive sur la barre du bas, s'arrête faire quelque chose (tiré au hasard, jamais deux fois de suite), puis repart.
+   Chat : s'assoit, sieste, s'étire, toilette, papillon. Renne : broute, saute de joie, renifle, s'ébroue, s'allonge. Parfois il arrive en courant. */
 const invGround = () => { const t = document.querySelector('.tabbar'); const r = t && t.getBoundingClientRect(); return r && r.height ? Math.max(0, innerHeight - r.top) : 0; };
-function invWalk() {
+const PET_ACTS = { chat: ['sit', 'nap', 'stretch', 'groom', 'bfly'], renne: ['graze', 'jump', 'sniff', 'shake', 'lie'] };
+const PET_SIT = { sit: 1, nap: 1, groom: 1, bfly: 1 };   // poses du chat assis
+const PET_BF = '<svg viewBox="0 0 20 16"><g class="w"><path d="M10 8C7 1 1 0 1 4s5 5 9 4zM10 8c-3 3-7 6-5 7s4-3 5-7z" fill="#ffb35a"/><path d="M10 8c3-7 9-8 9-4s-5 5-9 4zM10 8c3 3 7 6 5 7s-4-3-5-7z" fill="#ff7a1a"/></g><path d="M10 4v9" stroke="#3a2412" stroke-width="1.4" stroke-linecap="round"/></svg>';
+function petFx(el, cls, txt, n, life) {   // petites particules (z de sieste, étoiles, poussière)
+  for (let i = 0; i < n; i++) setTimeout(() => {
+    if (!el.isConnected) return;
+    const f = document.createElement('i'); f.className = cls; f.textContent = txt; f.style.setProperty('--dx', (Math.random() * 40 - 20).toFixed(0) + 'px'); f.style.setProperty('--dy', (-(14 + Math.random() * 22)).toFixed(0) + 'px');
+    el.appendChild(f); setTimeout(() => f.remove(), life);
+  }, i * (cls === 'pet-z' ? 1100 : 40));
+}
+function invWalk(force) {
   clearTimeout(invPetTimer);
   const id = invS().deco.compagnon; if (!id) { invPetTimer = 0; return; }
-  invPetTimer = setTimeout(invWalk, 45000 + Math.random() * 40000);
-  if (document.hidden || state.active || matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.inv-pet')) return;
-  const cat = id === 'chat', W = innerWidth, w = cat ? 66 : 78, speed = cat ? 46 : 62;
-  const el = document.createElement('button'); el.className = `inv-pet iv-${id}`; el.setAttribute('aria-label', invItem(id).name);
+  invPetTimer = setTimeout(invWalk, 25000 + Math.random() * 20000);
+  if (document.hidden || state.active || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const old = document.querySelector('.inv-pet'); if (old) { if (!force) return; clearTimeout(old._t); old.remove(); }
+  const cat = id === 'chat', W = innerWidth, w = cat ? 66 : 78;
+  const pool = PET_ACTS[cat ? 'chat' : 'renne'].filter(a => a !== invWalk.last);
+  const act = PET_ACTS[cat ? 'chat' : 'renne'].includes(force) ? force : pool[Math.random() * pool.length | 0]; invWalk.last = act;
+  const run = force ? false : Math.random() < .25;
+  const el = document.createElement('button'); el.className = `inv-pet iv-${id}${run ? ' run' : ''}`; el.setAttribute('aria-label', invItem(id).name);
   el.style.bottom = invGround() + 'px';
   el.innerHTML = `<span class="pet-sh"></span><span class="pet-in"><span class="pet-w">${INV_SVG[id]}</span>${cat ? `<span class="pet-s">${INV_SVG.chatAssis}</span>` : ''}</span>`;
   document.body.appendChild(el);
-  const go = (x, then) => {
-    const from = parseFloat(el.dataset.x), d = Math.abs(from - x) / speed;
-    el.classList.add('walk'); el.style.transition = `translate ${d.toFixed(2)}s linear`; el.style.translate = x + 'px 0'; el.dataset.x = x;
-    el._t = setTimeout(() => { el.classList.remove('walk'); then(); }, d * 1000 + 30);
+  const go = (x, fast, then) => {
+    const from = parseFloat(el.dataset.x), d = Math.abs(from - x) / ((cat ? 46 : 62) * (fast ? 2.6 : 1));
+    el.classList.add('walk'); el.classList.toggle('run', !!fast); el.style.transition = `translate ${d.toFixed(2)}s linear`; el.style.translate = x + 'px 0'; el.dataset.x = x;
+    el._t = setTimeout(() => { el.classList.remove('walk', 'run'); then(); }, d * 1000 + 30);
   };
-  const start = W + 8, stop = Math.round(W * (.25 + Math.random() * .4));
+  const start = W + 8, stop = Math.round(W * (.25 + Math.random() * .4)), stay = 9000 + Math.random() * 6000;
   el.dataset.x = start; el.style.translate = start + 'px 0'; void el.offsetWidth;
-  go(stop, () => {
-    el.classList.add(cat ? 'sit' : 'graze');
+  const leave = () => go(-w - 10, Math.random() < .3, () => el.remove());
+  go(stop, run, () => {
+    el.classList.add('a-' + act); if (cat && PET_SIT[act]) el.classList.add('sit');
+    let zz = 0;
+    if (act === 'nap') { petFx(el, 'pet-z', 'z', 3, 2600); zz = setInterval(() => { if (el.classList.contains('a-nap')) petFx(el, 'pet-z', 'z', 3, 2600); }, 3300); }
+    if (act === 'bfly') { const bf = document.createElement('span'); bf.className = 'pet-bf'; bf.innerHTML = PET_BF; el.appendChild(bf); }
+    if (act === 'jump') zz = setInterval(() => petFx(el, 'pet-st', '✦', 3, 900), 1100);
+    if (act === 'shake') {
+      const ring = () => { petFx(el, 'pet-du', '•', 8, 800); if (typeof jingle === 'function' && typeof actx !== 'undefined' && actx && state.settings.fxSound !== false) { try { jingle(0, .07); jingle(.1, .06); jingle(.2, .05); } catch (e) { /* audio */ } } };
+      setTimeout(ring, 300); zz = setInterval(ring, 2600);
+    }
     el._t = setTimeout(() => {
-      el.classList.remove('sit', 'graze'); if (!cat) el.classList.add('lift');
-      el._t = setTimeout(() => { el.classList.remove('lift'); go(-w - 10, () => el.remove()); }, cat ? 450 : 520);
-    }, 6000 + Math.random() * 4000);
+      clearInterval(zz);
+      const out = { graze: 'lift', sniff: 'lift2', lie: 'getup', nap: 'wake', bfly: 'pounce' }[act] || '';
+      el.classList.remove('a-' + act); if (out) el.classList.add(out);
+      if (act === 'bfly') el.querySelector('.pet-bf')?.classList.add('away');
+      el._t = setTimeout(() => { el.classList.remove(out, 'sit'); el._t = setTimeout(leave, cat ? 250 : 0); }, out ? (act === 'lie' ? 700 : act === 'nap' ? 900 : 520) : 200);
+    }, stay);
   });
   el.onclick = () => {
     if (typeof haptic === 'function') haptic();
+    if (el.classList.contains('a-nap')) { el.classList.remove('a-nap'); el.querySelectorAll('.pet-z').forEach(z => z.remove()); petFx(el, 'pet-st', '!', 1, 900); return; }
     el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
     const hrt = document.createElement('i'); hrt.className = 'inv-heart'; hrt.textContent = cat ? '♥' : '★'; el.appendChild(hrt); setTimeout(() => hrt.remove(), 1100);
     if (!cat) { el.classList.add('glow'); setTimeout(() => el.classList.remove('glow'), 1200); if (typeof jingle === 'function' && typeof actx !== 'undefined' && actx && state.settings.fxSound !== false) { try { jingle(0, .1); jingle(.14, .08); } catch (e) { /* audio */ } } }
