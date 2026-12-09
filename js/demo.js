@@ -97,12 +97,13 @@ function buildDemoState() {
   }
 
   // amis : profils au format partagé (voir buildProfile)
-  const friend = (id, name, emoji, goal, bw, perWeek, lifts) => {
+  const friend = (id, name, emoji, goal, bw, perWeek, lifts, o = {}) => {
+    const span = o.days || DAYS;   // durée de l'historique : fixe la longueur de la série
     const s = [], ex = {};
     lifts.forEach(([n]) => { ex[keyEx(n)] = { n, h: [] }; });
-    for (let d = td - DAYS; d < td; d++) {
+    for (let d = td - span; d < td; d++) {
       if (R() > perWeek / 7) continue;
-      const x = (d - (td - DAYS)) / DAYS, two = lifts.filter(() => R() < 0.4);
+      const x = (d - (td - span)) / span, two = lifts.filter(() => R() < 0.4);
       let vol = 0, sets = 0, prs = 0;
       two.forEach(([n, a, b]) => {
         const e = r1(a + (b - a) * curve(x) + rnd(-2, 2)), top = round(e / 1.25, 2.5), v = Math.round(top * 6 * 4);
@@ -114,11 +115,18 @@ function buildDemoState() {
     }
     const w = [];
     for (let d = dayN(mondayOf(isoFromDayN(td - 180))); d <= td; d += 7) w.push([d, r1(bw - 1 + 2 * (d - td + 180) / 180)]);
-    return { v: 1, id, name, emoji, av: id === 'demo-f1' ? 'a4' : 'a11', goal, at: Date.now() - 3 * 36e5, bw, ex, s, w, syncCode: null };
+    return { v: 1, id, name, emoji, av: o.av || (id === 'demo-f1' ? 'a4' : 'a11'), sx: o.sx || 'H', goal, at: Date.now() - 3 * 36e5, bw, ex, s, w, syncCode: null };
   };
   const friends = [
     friend('demo-f1', 'Lucas', '🐺', 'force', 83, 4.2, [['Squat', 125, 160], ['Développé couché', 95, 112.5], ['Soulevé de terre', 160, 195], ['Développé militaire', 55, 67.5], ['Rowing barre', 80, 95]]),
     friend('demo-f2', 'Mehdi', '🦁', 'hypertrophie', 76, 5, [['Squat', 95, 120], ['Développé couché', 80, 97.5], ['Soulevé de terre', 130, 160], ['Tractions', 85, 100], ['Développé militaire', 47.5, 57.5]]),
+    // d'autres amis, chacun à un niveau de série différent (de la pierre à la série ultime)
+    friend('demo-f3', 'Sarah', '🦊', 'mixte', 61, 3.5, [['Squat', 60, 75], ['Développé couché', 37.5, 45], ['Hip thrust', 90, 120]], { days: 12, av: 'a6', sx: 'F' }),
+    friend('demo-f4', 'Yanis', '🐯', 'force', 80, 4, [['Squat', 110, 135], ['Développé couché', 85, 100], ['Soulevé de terre', 150, 175]], { days: 45, av: 'a19' }),
+    friend('demo-f5', 'Inès', '🐆', 'hypertrophie', 58, 4.5, [['Squat', 70, 90], ['Développé couché', 40, 50], ['Tractions', 60, 70]], { days: 95, av: 'a20', sx: 'F' }),
+    friend('demo-f6', 'Karim', '🐻', 'force', 95, 5, [['Squat', 160, 190], ['Développé couché', 120, 140], ['Soulevé de terre', 200, 235]], { days: 520, av: 'a26' }),
+    friend('demo-f7', 'Léa', '🦅', 'mixte', 64, 5.5, [['Squat', 85, 105], ['Développé couché', 50, 62.5], ['Soulevé de terre', 110, 135]], { days: 760, av: 'a29', sx: 'F' }),
+    friend('demo-f8', 'Tom', '🐉', 'force', 102, 6, [['Squat', 200, 230], ['Développé couché', 150, 170], ['Soulevé de terre', 250, 290]], { days: 1250, av: 'a30' }),
   ];
 
   return hydrate({
@@ -133,7 +141,7 @@ function buildDemoState() {
 /* ---------- Entrée / sortie ---------- */
 Object.assign(actions, {
   async 'demo-on'() {
-    if (!await askConfirm('Ouvrir le mode démo ?\n\nUn profil séparé avec un an de fausses séances, records, pesées et deux amis. Tes vraies données ne sont pas touchées : tu les retrouves en quittant la démo.', { okText: 'Ouvrir la démo' })) return;
+    if (!await askConfirm('Ouvrir le mode démo ?\n\nUn profil séparé avec un an de fausses séances, records, pesées et une bande d\'amis. Tes vraies données ne sont pas touchées : tu les retrouves en quittant la démo.', { okText: 'Ouvrir la démo' })) return;
     try {
       localStorage.setItem('gymtracker:demo', JSON.stringify(buildDemoState()));
       localStorage.setItem('gymtracker:mode', 'demo');
@@ -158,7 +166,7 @@ Object.assign(actions, {
 function demoCard() {
   return DEMO
     ? `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Tu es dans la démo : un an de fausses données. Rien n'est envoyé au serveur.</p><span class="muted" style="display:block;font-size:13px;margin:0 0 6px">Essayer le feu d'artifice (touche-le pour l'arrêter) :</span><div class="demo-fw"><button class="btn" data-action="demo-fw" data-fw="ny">🎆 Nouvel An</button><button class="btn" data-action="demo-fw" data-fw="juillet">🇫🇷 14 juillet</button></div><button class="btn primary" data-action="demo-off" style="margin:0">Quitter la démo et retrouver mes données</button></div>`
-    : `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Explore toute l'app avec un an de fausses séances, records, pesées et deux amis. Tes vraies données restent intactes.</p><button class="btn" data-action="demo-on" style="margin:0">${ic('sparkles')} Ouvrir la démo</button></div>`;
+    : `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Explore toute l'app avec un an de fausses séances, records, pesées et une bande d'amis. Tes vraies données restent intactes.</p><button class="btn" data-action="demo-on" style="margin:0">${ic('sparkles')} Ouvrir la démo</button></div>`;
 }
 
 // Pastille permanente en mode démo

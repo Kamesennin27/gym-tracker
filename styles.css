@@ -2729,3 +2729,44 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .streak-chip.t7 { --sg: #38bdf8; } .streak-chip.t8 { --sg: #fde68a; } .streak-chip.t9 { --sg: #a855f7; }
 :root[data-mode="light"] .fr-top .streak-chip b { color: color-mix(in srgb, var(--sg) 55%, #000); text-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .fr-top .streak-chip .streak-img, .fr-top .streak-chip::after { animation: none; } }
+
+/* Paliers de série 10 à 17 */
+.streak-card.t10 { border-color: rgba(196,181,253,.55); box-shadow: 0 0 24px rgba(196,181,253,.2); } .streak-card.t10 .hero-k { color: #c4b5fd; }
+.streak-card.t11 { border-color: rgba(74,222,128,.55); box-shadow: 0 0 24px rgba(74,222,128,.2); } .streak-card.t11 .hero-k { color: #4ade80; }
+.streak-card.t12 { border-color: rgba(96,165,250,.6); box-shadow: 0 0 26px rgba(96,165,250,.22); } .streak-card.t12 .hero-k { color: #7dd3fc; }
+.streak-card.t13 { border-color: rgba(239,68,68,.6); box-shadow: 0 0 26px rgba(239,68,68,.22); } .streak-card.t13 .hero-k { color: #f87171; }
+.streak-card.t14 { border-color: rgba(139,92,246,.6); box-shadow: 0 0 28px rgba(139,92,246,.25); } .streak-card.t14 .hero-k { color: #a78bfa; }
+.streak-card.t15 { border-color: rgba(245,158,11,.6); box-shadow: 0 0 28px rgba(245,158,11,.25); } .streak-card.t15 .hero-k { color: #fbbf24; }
+.streak-card.t16 { border-color: rgba(251,146,60,.65); box-shadow: 0 0 30px rgba(251,146,60,.28); } .streak-card.t16 .hero-k { color: #fb923c; }
+.streak-card.t17 { border-color: rgba(240,171,252,.7); box-shadow: 0 0 32px rgba(240,171,252,.3), 0 0 60px rgba(96,165,250,.15); } .streak-card.t17 .hero-k { background: linear-gradient(90deg, #f87171, #fbbf24, #4ade80, #60a5fa, #c084fc); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.streak-chip.t10 { --sg: #c4b5fd; } .streak-chip.t11 { --sg: #4ade80; } .streak-chip.t12 { --sg: #60a5fa; } .streak-chip.t13 { --sg: #ef4444; }
+.streak-chip.t14 { --sg: #8b5cf6; } .streak-chip.t15 { --sg: #f59e0b; } .streak-chip.t16 { --sg: #fb923c; } .streak-chip.t17 { --sg: #f0abfc; }
+
+/* Réactions dessinées */
+.rx-img { display: block; width: 22px; height: 22px; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
+.react .rx-e { line-height: 0; }
+.feed.tl .react .rx-img { width: 20px; height: 20px; }
+.react-bar.open { display: grid; grid-template-columns: repeat(4, 1fr); position: relative; border-radius: 20px; width: 100%; max-width: 300px; padding: 6px 6px 4px; }
+.react-bar.open .react.pick { min-width: 0; }
+.react-bar.open .rx-img { width: 34px; height: 34px; }
+.react-bar.open .react.close { position: absolute; top: -10px; right: -10px; min-width: 26px; min-height: 26px; width: 26px; height: 26px; padding: 0; border-radius: 50%; background: var(--card2); border: 1px solid var(--line); font-size: 11px; }
+.react-bar.open .react.pick:nth-child(5) { animation-delay: .16s; } .react-bar.open .react.pick:nth-child(6) { animation-delay: .2s; }
+.react-bar.open .react.pick:nth-child(7) { animation-delay: .24s; } .react-bar.open .react.pick:nth-child(8) { animation-delay: .28s; }
+.react-bar.open .rx-cent .rx-e { animation: rxIdleStamp 1.8s ease-in-out .2s infinite; }
+.react-bar.open .rx-fusee .rx-e { animation: rxIdleRocket .25s linear infinite; }
+.react-bar.open .rx-champion .rx-e { animation: rxIdleShine 2s ease-in-out .6s infinite; }
+.react-bar.open .rx-monstre .rx-e { animation: rxIdleRoar 2.2s ease-in-out .9s infinite; }
+@keyframes rxIdleStamp { 0%, 70%, 100% { transform: none; } 78% { transform: scale(1.35) rotate(-8deg); } 86% { transform: scale(.92) rotate(-8deg); } 94% { transform: rotate(-4deg); } }
+@keyframes rxIdleRocket { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(.6px, -.8px); } 75% { transform: translate(-.6px, .5px); } }
+@keyframes rxIdleShine { 0%, 100% { transform: none; filter: drop-shadow(0 0 2px #facc15); } 50% { transform: translateY(-2px) scale(1.08); filter: drop-shadow(0 0 9px #facc15); } }
+@keyframes rxIdleRoar { 0%, 65%, 100% { transform: none; } 70% { transform: scale(1.2) rotate(-5deg); } 75% { transform: scale(1.2) rotate(5deg); } 80% { transform: scale(1.2) rotate(-5deg); } 85% { transform: scale(1.2) rotate(4deg); } 92% { transform: none; } }
+.rw-av em .rx-img { width: 13px; height: 13px; }
+.rw-av em { right: -5px; bottom: -5px; }
+.mr-burst { display: inline-flex; letter-spacing: 0; padding-right: 10px; }
+.mr-burst .rx-img { width: 34px; height: 34px; margin-right: -10px; }
+.mr-p em .rx-img { width: 18px; height: 18px; }
+.sess-reacts span { display: inline-flex; align-items: center; gap: 4px; }
+.sess-reacts .rx-img { width: 16px; height: 16px; }
+.react-bar.open .react .rx-img, .feed.tl .react-bar.open .react .rx-img { width: 36px; height: 36px; }
+.react.has .rx-img, .react.on .rx-img { filter: drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.rx-cry { padding: 6px 4px 2px; line-height: 1.1; }

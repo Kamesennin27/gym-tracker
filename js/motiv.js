@@ -322,9 +322,17 @@ const STREAK_TIERS = [
   { at: 65, img: 't7', name: 'Série céleste', title: 'Inarrêtable' },
   { at: 100, img: 't8', name: 'Série divine', title: 'Légende' },
   { at: 150, img: 't9', name: 'Série du dragon', title: 'Mythique' },
+  { at: 200, img: 't10', name: 'Série de cristal', title: 'Cristallin' },
+  { at: 250, img: 't11', name: 'Série venimeuse', title: 'Toxique' },
+  { at: 300, img: 't12', name: 'Série du dragon de glace', title: 'Glacial' },
+  { at: 365, img: 't13', name: 'Série infernale', title: 'Infernal' },
+  { at: 450, img: 't14', name: 'Série cosmique', title: 'Cosmique' },
+  { at: 550, img: 't15', name: 'Série du roi lion', title: 'Roi' },
+  { at: 700, img: 't16', name: 'Série du phénix', title: 'Phénix' },
+  { at: 1000, img: 't17', name: 'Série ultime', title: 'Immortel' },
 ];
-// Thème Kawaii : 5 badges mignons répartis sur les 9 paliers
-const STREAK_KAWAII = ['k1', 'k1', 'k2', 'k2', 'k3', 'k3', 'k4', 'k4', 'k5'];
+// Thème Kawaii : 5 badges mignons répartis sur les 17 paliers
+const STREAK_KAWAII = ['k1', 'k1', 'k2', 'k2', 'k3', 'k3', 'k4', 'k4', 'k5', 'k5', 'k5', 'k5', 'k5', 'k5', 'k5', 'k5', 'k5'];
 function streakOfDays(days) {
   const ds = [...new Set(days)].sort((a, b) => a - b);
   if (!ds.length) return { n: 0, best: 0 };
