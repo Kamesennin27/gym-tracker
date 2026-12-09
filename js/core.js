@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.70.0';
+const APP_VERSION = '0.70.1';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -581,6 +581,9 @@ function sleighFly() {
     document.body.appendChild(el);
   }
   el.style.setProperty('--y', (th === 'kawaii' ? 120 + Math.random() * 160 : 70 + Math.random() * 110).toFixed(0) + 'px');
+  // 1er passage au premier plan, ensuite il vole au loin, derrière les cartes
+  sleighFly.n = (sleighFly.n || 0) + 1;
+  el.classList.toggle('far', sleighFly.n > 1);
   el.classList.remove('fly'); void el.offsetWidth; el.classList.add('fly');
   sleighTimer = setTimeout(sleighFly, 45000 + Math.random() * 30000);
 }

@@ -2608,3 +2608,7 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 :root[data-theme="kawaii"] .home-hero .xl-card ~ .hh-in { padding-top: 70px; }
 :root[data-theme="kawaii"] .home-hero .hh-in::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .kcloud, .sleigh.balloon .sl-in, :root[data-theme="kawaii"] .home-hero, :root[data-theme="kawaii"] .btn.primary.big { animation: none !important; } }
+/* après le premier passage : le traîneau / la montgolfière volent au loin, derrière les cartes */
+.sleigh.far { z-index: -1; pointer-events: none; }
+.sleigh.far .sl-in { scale: .55; opacity: .8; filter: drop-shadow(0 0 8px rgba(255, 224, 138, .35)); }
+.sleigh.balloon.far .sl-in { scale: .6; filter: drop-shadow(0 0 8px rgba(255, 143, 200, .4)); }
