@@ -57,18 +57,28 @@ const INV_SVG = {
     <circle cx="15" cy="56" r="1.5" fill="#e63946"/><circle cx="30" cy="51" r="1.4" fill="#3b82f6"/><circle cx="22" cy="44" r="1.3" fill="#e63946"/><rect x="21" y="26" width="6" height="6" fill="#b8860b"/>
     <circle cx="24" cy="18" r="19" fill="url(#ivSg)" class="iv-halo"/><path d="M24 1l5 10.6 11.6 1.4-8.5 8 2.2 11.4L24 26.8l-10.3 5.6 2.2-11.4-8.5-8 11.6-1.4z" fill="url(#ivS)" stroke="#b8860b" stroke-width="1" stroke-linejoin="round"/>
     <path d="M24 6l2.6 5.8M16.4 13.6h5.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg>`,
-  renne: `<svg viewBox="0 0 74 60"><defs><linearGradient id="ivR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8692f"/><stop offset="1" stop-color="#7d4a1c"/></linearGradient></defs>
-    <g class="lg b"><path d="M51 34l1 12-1 11" stroke="#6b3e17" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M49 57h4.4" stroke="#2a1a0c" stroke-width="3" stroke-linecap="round"/></g>
-    <g class="lg a"><path d="M27 35l-1 11 1 11" stroke="#6b3e17" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M25 57h4.4" stroke="#2a1a0c" stroke-width="3" stroke-linecap="round"/></g>
-    <g class="tl"><path d="M57 25c4-3 7-2 7 1-2 1-4 1-6 1z" fill="#fff4e0"/></g>
-    <path d="M22 30c0-9 8-12 18-12s19 2 19 11c0 7-7 9-18 9s-19-2-19-8z" fill="url(#ivR)"/><path d="M27 35c4 2 18 2 24 0" stroke="#e0b07a" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-    <g class="lg a"><path d="M47 35l1 11-1 11" stroke="#8b5524" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M45 57h4.4" stroke="#2a1a0c" stroke-width="3" stroke-linecap="round"/></g>
-    <g class="lg b"><path d="M31 35l-1 11 1 11" stroke="#8b5524" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M29 57h4.4" stroke="#2a1a0c" stroke-width="3" stroke-linecap="round"/></g>
-    <g class="hd"><path d="M28 25c-3-4-6-8-8-12l-6 3c2 5 5 9 9 12z" fill="#a8692f"/><path d="M21 21.4l4.6 4" stroke="#c0392b" stroke-width="3.2" stroke-linecap="round"/><circle cx="23.4" cy="26" r="2.2" fill="#f5c451" stroke="#b8860b" stroke-width=".6"/>
-    <g stroke="#5a3414" stroke-width="2" stroke-linecap="round" fill="none"><path d="M17 11c-1-5 0-8 3-10M18.4 6.4l3-1.6M17 11c-4-3-8-4-11-3M10 8.6L8.4 5.2"/></g>
-    <ellipse cx="14" cy="16" rx="7.8" ry="5.6" fill="#b5763a"/><path class="ear" d="M17.6 12l5-3-1.4 5z" fill="#8b5524"/><ellipse cx="8.6" cy="18.6" rx="4" ry="3" fill="#dcae78"/>
-    <g class="ey"><circle cx="14.4" cy="14.6" r="1.3" fill="#1b0f08"/><circle cx="14.8" cy="14.2" r=".45" fill="#fff"/></g>
-    <circle class="iv-nose" cx="5" cy="18.4" r="3" fill="#ff2a3a"/><circle cx="4.2" cy="17.4" r=".9" fill="#fff" opacity=".7"/></g></svg>`,
+  renne: `<svg viewBox="0 0 76 60"><defs><linearGradient id="ivR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08445"/><stop offset=".7" stop-color="#9a6130"/><stop offset="1" stop-color="#7d4a22"/></linearGradient>
+    <radialGradient id="ivRh" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#d0975a"/><stop offset="1" stop-color="#9f6532"/></radialGradient><radialGradient id="ivRn" cx=".35" cy=".3"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#ff2a3a"/><stop offset="1" stop-color="#c0101e"/></radialGradient></defs>
+    <g class="lg b"><path d="M53 38v15" stroke="#7d4a22" stroke-width="3.6" stroke-linecap="round"/><path d="M53 49v5" stroke="#e8c79a" stroke-width="3.2" stroke-linecap="round"/><path d="M51 56.6h4.4" stroke="#3a2412" stroke-width="2.8" stroke-linecap="round"/></g>
+    <g class="lg a"><path d="M31 38v15" stroke="#7d4a22" stroke-width="3.6" stroke-linecap="round"/><path d="M31 49v5" stroke="#e8c79a" stroke-width="3.2" stroke-linecap="round"/><path d="M29 56.6h4.4" stroke="#3a2412" stroke-width="2.8" stroke-linecap="round"/></g>
+    <g class="tl"><circle cx="60.6" cy="27" r="3.2" fill="#fff8ec"/><circle cx="62.6" cy="25.4" r="2.2" fill="#fff8ec"/><circle cx="59" cy="25" r="1.8" fill="#f3e3cc"/></g>
+    <ellipse cx="44" cy="32" rx="17.4" ry="10.6" fill="url(#ivR)"/><path d="M33 38c6 3.4 16 3.4 22 0" stroke="#e8c79a" stroke-width="3.4" stroke-linecap="round" fill="none" opacity=".75"/>
+    <path d="M36 25c5-2 13-2 18 1" stroke="#d9a366" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".55"/>
+    <g class="lg a"><path d="M49 38v15" stroke="#9a6130" stroke-width="3.8" stroke-linecap="round"/><path d="M49 49v5" stroke="#f0d4ac" stroke-width="3.4" stroke-linecap="round"/><path d="M47 56.6h4.4" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="lg b"><path d="M35 38v15" stroke="#9a6130" stroke-width="3.8" stroke-linecap="round"/><path d="M35 49v5" stroke="#f0d4ac" stroke-width="3.4" stroke-linecap="round"/><path d="M33 56.6h4.4" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/></g>
+    <path d="M33 29c-3-4-5-8-6-12l-7 3c1 5 4 9 8 12z" fill="#a86a34"/>
+    <g fill="#fff8ec"><circle cx="30" cy="31" r="4"/><circle cx="27.4" cy="27.6" r="3.2"/><circle cx="31.6" cy="34.6" r="3"/><circle cx="33.6" cy="30" r="2.6"/></g>
+    <g class="scarf"><path d="M33.6 25.6c3 3 4 8 3 13l-4.4-.6c.8-4 0-8-2.4-10.4z" fill="#d61f2c"/><path d="M34.6 31l3.4.4M34.4 35l3 .4" stroke="#fff" stroke-width="1.4"/></g>
+    <path d="M22.4 22.6c3.6 3 8 4 12 3.4l-.6 3.4c-4.6.6-9.6-.8-13.4-4.2z" fill="#e63946"/><path d="M26 25l-.4 3M29.6 26.2l-.2 3" stroke="#fff" stroke-width="1.3"/>
+    <g class="hd">
+    <g stroke="#6b4423" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M19 7c-2-4-1-7 1-9M19.6 3.4l-3.4-1.6M19.4 1l2.6-2.4"/><path d="M23 7.4c1-4 4-6 7-6.4M26.4 2.6l.6-3.4M28.6 1.4l3 1"/></g>
+    <path class="ear" d="M24.6 10.4c3-2.6 6.4-2.8 8.4-1.6-1.4 2.6-4.6 4.4-8 4.2z" fill="#a86a34"/><path d="M26 10.8c2-1.4 4-1.6 5.4-1-1 1.4-3 2.4-5.2 2.4z" fill="#f2a7b5"/>
+    <circle cx="17" cy="14" r="9.4" fill="url(#ivRh)"/><ellipse cx="9.4" cy="18.6" rx="6" ry="4.6" fill="#ecc596"/>
+    <g class="ey"><ellipse cx="15.4" cy="12.6" rx="2.5" ry="3" fill="#24140a"/><circle cx="14.6" cy="11.4" r="1" fill="#fff"/><circle cx="16.2" cy="14" r=".5" fill="#fff"/></g>
+    <path d="M13 9.6c1-1 2.6-1.4 4-.8" stroke="#5a3418" stroke-width=".8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="13.4" cy="18" rx="2.4" ry="1.4" fill="#ff8fa3" opacity=".55"/>
+    <path d="M7 21.4c1.4 1.2 3.2 1.2 4.4 0" stroke="#5a3418" stroke-width=".9" fill="none" stroke-linecap="round"/>
+    <circle class="iv-nose" cx="4.4" cy="18.2" r="3.4" fill="url(#ivRn)"/><ellipse cx="3.4" cy="16.9" rx="1.2" ry=".8" fill="#fff" opacity=".8"/></g></svg>`,
   chat: `<svg viewBox="0 0 66 46"><g class="tl"><path d="M50 22c7-2 11-8 10-15-.4-3 2.6-3.6 3.4-.6 2 9-3 17-12 19z" fill="#12091a"/></g>
     <g class="lg b"><path d="M45 29l1 8-1 7" stroke="#1d1128" stroke-width="3.6" fill="none" stroke-linecap="round"/></g><g class="lg a"><path d="M20 30v14" stroke="#1d1128" stroke-width="3.6" stroke-linecap="round"/></g>
     <path d="M14 22c2-7 13-9 24-8 9 1 15 5 14 11-1 6-8 7-16 7H22c-5 0-9-4-8-10z" fill="#12091a"/>
@@ -161,7 +171,7 @@ function invWalk() {
   const id = invS().deco.compagnon; if (!id) { invPetTimer = 0; return; }
   invPetTimer = setTimeout(invWalk, 45000 + Math.random() * 40000);
   if (document.hidden || state.active || matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.inv-pet')) return;
-  const cat = id === 'chat', W = innerWidth, w = cat ? 66 : 74, speed = cat ? 46 : 62;
+  const cat = id === 'chat', W = innerWidth, w = cat ? 66 : 78, speed = cat ? 46 : 62;
   const el = document.createElement('button'); el.className = `inv-pet iv-${id}`; el.setAttribute('aria-label', invItem(id).name);
   el.style.bottom = invGround() + 'px';
   el.innerHTML = `<span class="pet-sh"></span><span class="pet-in"><span class="pet-w">${INV_SVG[id]}</span>${cat ? `<span class="pet-s">${INV_SVG.chatAssis}</span>` : ''}</span>`;

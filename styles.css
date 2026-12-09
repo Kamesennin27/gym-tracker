@@ -3508,7 +3508,7 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .inv-un-ic .av-fr .avatar { width: 72px; height: 72px; font-size: 38px; }
 /* compagnon : il marche sur la barre du bas, s'arrête, puis repart */
 .inv-pet { position: fixed; left: 0; bottom: 0; z-index: 45; display: block; width: 66px; height: auto; min-height: 0; min-width: 0; padding: 0; margin: 0; border: 0; background: none; line-height: 0; cursor: pointer; will-change: translate; }
-.inv-pet.iv-renne { width: 74px; }
+.inv-pet.iv-renne { width: 78px; }
 .pet-in { position: relative; display: block; }
 .pet-in svg { display: block; width: 100%; height: auto; overflow: visible; }
 .pet-sh { position: absolute; left: 14%; right: 14%; bottom: -3px; height: 6px; border-radius: 50%; background: radial-gradient(rgba(0, 0, 0, .5), transparent 70%); }
@@ -3590,3 +3590,6 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 :root[data-mode="light"] .inv-pet .pet-in svg { filter: none; }
 .pet-sh { bottom: -2px; height: 5px; background: radial-gradient(rgba(0, 0, 0, .6), transparent 70%); }
 .fr-top .streak-chip, .pod .streak-chip { z-index: 3; }
+.inv-pet .scarf { transform-box: fill-box; transform-origin: 30% 0; animation: petScarf 1.1s ease-in-out infinite alternate; }
+.inv-pet.walk .scarf { animation-duration: .4s; }
+@keyframes petScarf { from { transform: rotate(-4deg); } to { transform: rotate(10deg) skewX(-6deg); } }
