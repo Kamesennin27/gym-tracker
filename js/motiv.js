@@ -386,3 +386,52 @@ function noelChip() {
   if (!n) return '';
   return n < 25 ? `<span class="hh-chip noel">🎄 Noël dans ${plural(25 - n, 'jour')}</span>` : n === 25 ? `<span class="hh-chip noel">🎄 Joyeux Noël !</span>` : '';
 }
+
+/* ---------- Nouvel An : pastille + feu d'artifice (31 déc. au soir et 1er janv.) ---------- */
+function nyMoment() {
+  const d = new Date(), m = d.getMonth(), day = d.getDate();
+  if (m === 11 && day === 31) return d.getHours() >= 18 ? 'eve' : 'day31';
+  if (m === 0 && day === 1) return 'ny';
+  return '';
+}
+function nyChip() {
+  const k = nyMoment(), y = new Date().getFullYear();
+  if (!k) return '';
+  if (k === 'ny') return `<span class="hh-chip ny">🎆 Bonne année ${y} !</span>`;
+  if (k === 'eve') { const h = 23 - new Date().getHours(); return `<span class="hh-chip ny">🥂 ${h ? `Plus que ${plural(h + 1, 'heure')} avant ${y + 1}` : `Dernière heure de ${y} !`}</span>`; }
+  return `<span class="hh-chip ny">🥂 Réveillon ce soir</span>`;
+}
+function fireworks(ms = 7000) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.fw')) return;
+  const cv = document.createElement('canvas'); cv.className = 'fw'; cv.setAttribute('aria-hidden', 'true');
+  const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+  cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const COL = ['#ff5c8a', '#ffd23f', '#5cc8ff', '#7dff9a', '#c9a7ff', '#ff9f1c', '#ffffff'];
+  const rockets = [], sparks = []; let t0 = performance.now(), last = 0, raf;
+  const launch = () => rockets.push({ x: W * (.15 + Math.random() * .7), y: H, vx: (Math.random() - .5) * 1.2, vy: -(H * .011 + Math.random() * 3), c: COL[Math.random() * COL.length | 0] });
+  const burst = r => { const n = 46 + (Math.random() * 30 | 0), c2 = COL[Math.random() * COL.length | 0];
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, sp = 2 + Math.random() * 3.2; sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: i % 3 ? r.c : c2 }); } };
+  const end = () => { cancelAnimationFrame(raf); cv.classList.add('out'); setTimeout(() => cv.remove(), 600); };
+  cv.addEventListener('click', end);
+  (function frame(now) {
+    const el = now - t0;
+    if (el < ms - 1500 && now - last > 380 + Math.random() * 300) { launch(); last = now; }
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.x += r.vx; r.y += r.vy; r.vy += .09;
+      g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(r.x, r.y, 2, 0, 7); g.fill();
+      if (r.vy >= -1.2) { burst(r); rockets.splice(i, 1); } }
+    for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vy += .045; p.vx *= .985; p.vy *= .985; p.life -= .013;
+      if (p.life <= 0) { sparks.splice(i, 1); continue; }
+      g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 7); g.fill(); g.globalAlpha = 1; }
+    if (el < ms || sparks.length) raf = requestAnimationFrame(frame); else end();
+  })(t0);
+}
+function nyShow() {   // une fois par jour : le soir du 31 et le 1er janvier
+  const k = nyMoment();
+  if (k !== 'eve' && k !== 'ny') return;
+  const key = 'gt-ny-' + todayISO();
+  try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { /* stockage indisponible */ }
+  setTimeout(() => { fireworks(); toast(k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
+}
+setTimeout(nyShow, 0);

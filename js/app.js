@@ -391,7 +391,7 @@ function viewSeanceIdle() {
   const g = goal(), ws = weekStats(), cyc = cycleInfo();
   const weekChips = `<div class="hh-chips"><button class="hh-week" data-action="tab" data-tab="progres">${ringSVG(ws.goal ? ws.now / ws.goal : 0, 34, '', '')}<span><b>${ws.now}/${ws.goal || '–'}</b> cette semaine</span></button>
     ${ws.streak ? `<span class="hh-chip fire">🔥 ${ws.streak} sem.</span>` : ''}
-    ${typeof noelChip === 'function' ? noelChip() : ''}<span class="hh-chip">${g.icon} ${g.label}</span>${cyc ? `<span class="hh-chip">🔄 S${cyc.idx + 1}/${cyc.weeks}</span>` : ''}${ws.cardio ? `<span class="hh-chip">❤️ ${ws.cardio} min</span>` : ''}</div>`;
+    ${typeof noelChip === 'function' ? noelChip() + nyChip() : ''}<span class="hh-chip">${g.icon} ${g.label}</span>${cyc ? `<span class="hh-chip">🔄 S${cyc.idx + 1}/${cyc.weeks}</span>` : ''}${ws.cardio ? `<span class="hh-chip">❤️ ${ws.cardio} min</span>` : ''}</div>`;
 
   if (!state.programs.length) {
     h += weekChips + `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
@@ -1107,6 +1107,16 @@ function sessionsByDay() {
   return m;
 }
 
+/* réveillon : deux coupes qui trinquent ; jour de l'an : feu d'artifice */
+const NYE_DAY_ART = `<svg class="xd-art" viewBox="0 0 40 40" aria-hidden="true">
+  <g transform="rotate(-14 14 22)"><path d="M8 8h12l-1.5 9a4.5 4.5 0 0 1-9 0z" fill="#ffe08a" stroke="#e8c45a" stroke-width=".8"/><path d="M8.6 11h10.8l-1 6a4 4 0 0 1-8.8 0z" fill="#f6c343"/><path d="M14 21.5V31M10 32h8" stroke="#e8c45a" stroke-width="1.4" stroke-linecap="round"/></g>
+  <g transform="rotate(14 26 22)"><path d="M20 8h12l-1.5 9a4.5 4.5 0 0 1-9 0z" fill="#ffe08a" stroke="#e8c45a" stroke-width=".8"/><path d="M20.6 11h10.8l-1 6a4 4 0 0 1-8.8 0z" fill="#f6c343"/><path d="M26 21.5V31M22 32h8" stroke="#e8c45a" stroke-width="1.4" stroke-linecap="round"/></g>
+  <circle cx="13" cy="15" r=".9" fill="#fff"/><circle cx="16" cy="12.5" r=".7" fill="#fff"/><circle cx="25" cy="14" r=".8" fill="#fff"/><circle cx="27" cy="16.5" r=".6" fill="#fff"/>
+  <path d="M20 2l.9 2.2 2.2.9-2.2.9L20 8.2l-.9-2.2-2.2-.9 2.2-.9z" fill="#fff"/><path d="M6 4l.6 1.4 1.4.6-1.4.6L6 8l-.6-1.4L4 6l1.4-.6z" fill="#ffd23f"/><path d="M34 3l.6 1.4 1.4.6-1.4.6L34 7l-.6-1.4L32 5l1.4-.6z" fill="#ffd23f"/></svg>`;
+const NY_DAY_ART = Y => `<svg class="xd-art" viewBox="0 0 40 40" aria-hidden="true">
+  ${[[12, 12, '#ff5c8a'], [28, 10, '#ffd23f'], [21, 22, '#5cc8ff']].map(([x, y, c]) => Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2;
+    return `<path d="M${(x + Math.cos(a) * 2.5).toFixed(1)} ${(y + Math.sin(a) * 2.5).toFixed(1)}L${(x + Math.cos(a) * 7.5).toFixed(1)} ${(y + Math.sin(a) * 7.5).toFixed(1)}" stroke="${c}" stroke-width="1.3" stroke-linecap="round"/><circle cx="${(x + Math.cos(a) * 8.6).toFixed(1)}" cy="${(y + Math.sin(a) * 8.6).toFixed(1)}" r=".8" fill="${c}"/>`; }).join('') + `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('')}
+</svg>`;
 /* petit dessin de Noël pour le 25 décembre du calendrier */
 const XMAS_DAY_ART = `<svg class="xd-art" viewBox="0 0 40 40" aria-hidden="true">
   <path d="M20 6l11 16h-5l7 10H7l7-10H9z" fill="#1f8f4a"/><path d="M12 22q8 4 16-1M10 31q10 4 20-1" stroke="#ffd23f" stroke-width="1.3" fill="none" stroke-dasharray="1 2"/>
@@ -1127,9 +1137,9 @@ function calendar() {
     const iso = `${m}-${String(d).padStart(2, '0')}`, ss = byDay.get(iso), pj = proj.get(iso);
     const k = ss ? 'done' : pj === 'rest' ? 'rest' : pj ? 'plan' : '';
     const lbl = ss ? ss.map(s => s.name.slice(0, 4)).join('+') : pj === 'rest' ? '😴' : pj ? pname(pj).slice(0, 4) : '';
-    const xmas = M === 12 && d === 25;
-    cells += `<button class="day ${k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}${xmas ? ' xmasd' : ''}" data-action="cal-day" data-iso="${iso}"${xmas ? ' aria-label="25 décembre, Noël"' : ''}>
-      ${xmas ? XMAS_DAY_ART : ''}${ss ? `<span class="day-ok">${ic('tick')}</span>` : ''}<b>${d}</b>${lbl ? `<small${xmas ? ' class="xd-lbl"' : ''}>${esc(lbl)}</small>` : xmas ? '<small class="xd-lbl">Noël</small>' : ''}</button>`;
+    const spd = M === 12 && d === 25 ? 'xmas' : M === 12 && d === 31 ? 'nye' : M === 1 && d === 1 ? 'ny' : '', xmas = !!spd;
+    cells += `<button class="day ${k}${iso === td ? ' today' : ''}${ui.calDay === iso ? ' sel' : ''}${xmas ? ' xmasd sp-' + spd : ''}" data-action="cal-day" data-iso="${iso}"${xmas ? ` aria-label="${{ xmas: '25 décembre, Noël', nye: '31 décembre, réveillon du Nouvel An', ny: '1er janvier, Nouvel An' }[spd]}"` : ''}>
+      ${spd === 'xmas' ? XMAS_DAY_ART : spd === 'nye' ? NYE_DAY_ART : spd === 'ny' ? NY_DAY_ART(Y) : ''}${ss ? `<span class="day-ok">${ic('tick')}</span>` : ''}<b>${d}</b>${lbl ? `<small${xmas ? ' class="xd-lbl"' : ''}>${esc(lbl)}</small>` : xmas ? `<small class="xd-lbl">${{ xmas: 'Noël', nye: 'Réveillon', ny: String(Y) }[spd]}</small>` : ''}</button>`;
   }
   const label = new Date(first).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const count = state.sessions.filter(s => isoOf(s.start).startsWith(m)).length;
