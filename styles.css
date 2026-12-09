@@ -3228,3 +3228,37 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 @keyframes hwWEye { 0%, 45%, 100% { transform: translateX(0); } 55%, 85% { transform: translate(-.6px, .4px); } }
 .xscene.hws.lit svg { animation: hwLit .9s ease-out; }
 @keyframes hwLit { 0% { filter: brightness(1); } 6% { filter: brightness(2.4) saturate(.6); } 12% { filter: brightness(1.1); } 18% { filter: brightness(2) saturate(.7); } 100% { filter: brightness(1); } }
+/* v0.90 — sang qui coule vraiment : la goutte se forme, se détache et tombe */
+.hw-drips i { height: calc(var(--h) * .45); transform: none; animation: hwStem var(--s) var(--d) infinite; }
+@keyframes hwStem {
+  0% { height: calc(var(--h) * .45); animation-timing-function: cubic-bezier(.35, 0, .85, .6); }
+  70% { height: var(--h); animation-timing-function: cubic-bezier(.2, .9, .3, 1.3); }
+  78% { height: calc(var(--h) * .55); animation-timing-function: ease-in-out; }
+  100% { height: calc(var(--h) * .45); } }
+.hw-drips i::after { transform-origin: 50% 0; animation: hwBulb var(--s) var(--d) infinite; }
+@keyframes hwBulb {
+  0% { transform: translateX(-50%) scale(.75, .7); }
+  66% { transform: translateX(-50%) scale(1.15, 1.45); }
+  70% { transform: translateX(-50%) scale(1.05, 1.7); }
+  71% { transform: translateX(-50%) scale(.45, .4); }
+  100% { transform: translateX(-50%) scale(.75, .7); } }
+.hw-drips i b { top: calc(var(--h) - 1px); width: calc(var(--w) * 1.15); height: calc(var(--w) * 1.5); margin-left: calc(var(--w) * -.575);
+  border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%; background: radial-gradient(circle at 35% 35%, #e0303f, #8e0d18 65%); opacity: 0; animation: hwFall var(--s) var(--d) infinite; }
+@keyframes hwFall {
+  0%, 69.9% { opacity: 0; transform: translateY(0) scale(1, 1.2); }
+  70% { opacity: 1; transform: translateY(0) scale(1, 1.3); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  96% { opacity: .95; transform: translateY(78vh) scale(.8, 2.2); }
+  100% { opacity: 0; transform: translateY(82vh) scale(.8, 2.2); } }
+/* coulures du compte à rebours */
+.hwc-drip i { height: calc(var(--h) * .45); animation: hwStem var(--s, 6s) var(--d) infinite; }
+.hwc-drip i::after { transform-origin: 50% 0; animation: hwBulb var(--s, 6s) var(--d) infinite; }
+.hwc-drip i b { position: absolute; left: 50%; top: calc(var(--h) - 1px); width: 7px; height: 9px; margin-left: -3.5px; border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+  background: radial-gradient(circle at 35% 35%, #ff4a55, #a5121f 65%); opacity: 0; animation: hwFallS var(--s, 6s) var(--d) infinite; }
+@keyframes hwFallS {
+  0%, 69.9% { opacity: 0; transform: translateY(0); }
+  70% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(.55, 0, 1, .45); }
+  90% { opacity: .9; transform: translateY(46px) scaleY(1.5); }
+  100% { opacity: 0; transform: translateY(54px) scale(1.6, .4); } }
+:root.xl-still :is(.hw-drips i, .hw-drips i::after, .hwc-drip i, .hwc-drip i::after) { animation: none; height: var(--h); }
+:root.xl-still :is(.hw-drips b, .hwc-drip b) { display: none; }
+@media (prefers-reduced-motion: reduce) { .hw-drips i, .hw-drips i::after, .hwc-drip i, .hwc-drip i::after { animation: none !important; height: var(--h); } .hw-drips b, .hwc-drip b { display: none; } }

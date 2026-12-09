@@ -111,8 +111,9 @@ function hwDrips() {
   const n = Math.max(9, Math.round(innerWidth / 34));
   let h = '';
   for (let i = 0; i < n; i++) {
-    const x = (i + .3 + Math.random() * .4) / n * 100, w = 3 + Math.random() * 4, len = 6 + Math.random() * (i % 3 ? 14 : 30);
-    h += `<i style="left:${x.toFixed(1)}%;--w:${w.toFixed(1)}px;--h:${len.toFixed(0)}px;--d:-${hwR(0, 9).toFixed(1)}s;--s:${hwR(7, 13).toFixed(1)}s">${i % 3 === 0 ? `<b style="--fd:-${hwR(0, 6).toFixed(1)}s;--fs:${hwR(5, 9).toFixed(1)}s"></b>` : ''}</i>`;
+    // chaque coulure s'allonge, sa goutte grossit, se détache et tombe, puis la coulure se reforme
+    const x = (i + .3 + Math.random() * .4) / n * 100, w = 3 + Math.random() * 3.6, len = 10 + Math.random() * (i % 3 ? 14 : 26);
+    h += `<i style="left:${x.toFixed(1)}%;--w:${w.toFixed(1)}px;--h:${len.toFixed(0)}px;--s:${hwR(4.5, 10).toFixed(1)}s;--d:-${hwR(0, 10).toFixed(1)}s"><b></b></i>`;
   }
   return `<div class="hw-drips" aria-hidden="true">${h}</div>`;
 }
@@ -282,7 +283,7 @@ function hwCard() {
   if (!hwIsOn()) return '';
   const d = new Date(), y = d.getMonth() > 9 ? d.getFullYear() + 1 : d.getFullYear();
   const days = Math.round((new Date(y, 9, 31) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
-  const drips = '<span class="hwc-drip"><i style="--h:14px;--d:0s"></i><i style="--h:24px;--d:-1.2s"></i><i style="--h:10px;--d:-2.1s"></i><i style="--h:19px;--d:-.6s"></i></span>';
+  const drips = '<span class="hwc-drip"><i style="--h:14px;--s:5.2s;--d:0s"><b></b></i><i style="--h:24px;--s:7s;--d:-2.4s"><b></b></i><i style="--h:11px;--s:6.1s;--d:-4.1s"><b></b></i><i style="--h:19px;--s:4.6s;--d:-1.3s"><b></b></i></span>';
   const head = days === 0 ? `<div class="hwc-k">C'est ce soir</div><div class="hwc-big">Joyeux Halloween${drips}</div>`
     : `<div class="hwc-k">Halloween dans</div><div class="hwc-n"><b>${days}${drips}</b><span>${days > 1 ? 'nuits' : 'nuit'}</span></div>`;
   return `<div class="card hw-card">${hwWebs()}<span class="hwc-bat">${hwBat(34, '#120818', true)}</span>${head}
