@@ -3493,3 +3493,38 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .iv-renne .inv-heart { color: #ffd23f; text-shadow: 0 0 6px rgba(255, 210, 63, .8); }
 @keyframes invHeart { from { transform: translateY(0) scale(.6); opacity: 1; } to { transform: translateY(-34px) scale(1.3); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .inv-hero, .xmg-item, .inv-un-ic, .inv-un-rays, .iv-sn circle, .xmg-steps i { animation: none !important; } .xmg-steps i { opacity: .7; } }
+
+/* ===== v0.95 : pile de cadeaux du 25 décembre ===== */
+.xm-gift { display: block; padding-bottom: 14px; }
+.xm-gift:not(.done) { padding-bottom: 38px; }
+.xm-gift .xmg-t { text-align: center; margin-bottom: 8px; }
+.xmg-pile { display: flex; justify-content: space-around; align-items: flex-end; gap: 4px; min-height: 104px; }
+.xmg-one { position: relative; flex: none; display: grid; justify-items: center; padding: 0; border: 0; background: none; color: var(--text); cursor: pointer; }
+.xmg-one svg { display: block; overflow: visible; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .35)); }
+.xmg-one:not(.opened):not(.opening) > svg { animation: xmgShake 3.2s ease-in-out infinite; transform-origin: 50% 95%; animation-delay: inherit; }
+.xmg-one .xmg-lid, .xmg-one .xmg-bow { transform-box: fill-box; transform-origin: 30% 100%; }
+.xmg-one .xmg-bow { transform-origin: 50% 80%; }
+.xmg-one .xmg-rays { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; }
+/* ouverture : il tremble fort, le nœud saute, le couvercle s'envole, la lumière jaillit, l'objet sort */
+.xmg-one.opening > svg { animation: xmgOpen .62s ease-in-out; }
+@keyframes xmgOpen { 0%, 100% { transform: none; } 15% { transform: rotate(-9deg) scale(1.04, .96); } 30% { transform: rotate(8deg) translateY(-4px); } 45% { transform: rotate(-7deg) scale(.96, 1.05); } 60% { transform: rotate(6deg) translateY(-6px); } 80% { transform: rotate(-3deg) scale(1.06, .94); } }
+.xmg-one.opening .xmg-bow { animation: xmgBow .6s ease-out .6s forwards; }
+@keyframes xmgBow { 0% { transform: none; } 40% { transform: translateY(-14px) scale(1.4); opacity: 1; } 100% { transform: translate(18px, -40px) scale(.6) rotate(140deg); opacity: 0; } }
+.xmg-one.opening .xmg-lid { animation: xmgLid2 1.1s cubic-bezier(.2, .8, .4, 1) .66s forwards; }
+@keyframes xmgLid2 { 0% { transform: none; } 30% { transform: translate(-10px, -56px) rotate(-50deg); } 100% { transform: translate(-22px, -4px) rotate(-30deg); } }
+.xmg-one.opened .xmg-lid { transform: translate(-22px, -4px) rotate(-30deg); }
+.xmg-one.opened .xmg-bow { opacity: 0; }
+.xmg-one.opening .xmg-rays { animation: xmgRays 1.4s ease-out .7s forwards; }
+.xmg-one.opened .xmg-rays { animation: xmgGlow 2.4s ease-in-out infinite alternate; opacity: .6; }
+.xmg-one .xmg-spark { left: 50%; top: 48%; }
+.xmg-one .xmg-spark i { background: var(--c, #ffe27a); }
+.xmg-rise { position: absolute; left: 50%; top: 8px; width: 54px; translate: -50% 0; z-index: 3; pointer-events: none; opacity: 0; filter: drop-shadow(0 0 12px rgba(255, 230, 140, .9));
+  animation: xmgRise 1.3s cubic-bezier(.3, 1.4, .5, 1) .8s forwards; }
+.xmg-rise svg { width: 100%; height: auto; }
+@keyframes xmgRise { 0% { opacity: 0; transform: translateY(30px) scale(.2); } 30% { opacity: 1; } 100% { opacity: 1; transform: translateY(-34px) scale(1.15) rotate(-6deg); } }
+.xmg-in { position: absolute; left: 50%; top: 2px; width: 40px; translate: -50% 0; pointer-events: none; animation: invFloat 3s ease-in-out infinite alternate; filter: drop-shadow(0 0 8px rgba(255, 230, 140, .8)); }
+.xmg-in.note { width: 28px; top: 14px; }
+.xmg-in svg { width: 100%; height: auto; }
+.xmg-one small { margin-top: 2px; font-size: 10.5px; line-height: 1.15; max-width: 78px; text-align: center; color: var(--muted); font-weight: 700; }
+.xm-gift.done .xmg-one { cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .xmg-one *, .xmg-one > svg, .xmg-rise { animation: none !important; } .xmg-rise { opacity: 1; } }

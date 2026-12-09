@@ -170,7 +170,7 @@ Object.assign(actions, {
     if (state.settings.snow === false && k !== 'spectre' && k !== 'bouchon') { state.settings.snow = true; save(); }
     if (state.settings.theme !== th) actions['set-theme']({ t: th });
     if (k === 'lune') { ui.demo31 = !ui.demo31; hwSky(false); hwSky(true); }
-    if (k === 'cadeau') { ui.demoGift = true; ui.xmGift = null; }
+    if (k === 'cadeau') { ui.demoGift = true; ui.xmGift = null; const st = invS(); INV.filter(x => x.src === 'noel').forEach(x => { delete st.inv[x.id]; if (st.deco[x.slot] === x.id) delete st.deco[x.slot]; }); save(); invDeco(); }   // pile neuve, objets de Noël à redécouvrir
     ui.tab = 'seance'; render(); window.scrollTo(0, 0);
     setTimeout(() => {
       if (k === 'lune') toast(ui.demo31 ? 'Nuit du 31 octobre : la lune de sang se lève (descends en bas de la page). « Un bonbon ou un sort ? » cache un objet ce soir…' : 'Retour à une nuit normale', 3600);
