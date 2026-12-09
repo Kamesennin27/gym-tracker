@@ -86,6 +86,7 @@ function notifyNewReactions() {
   const fresh = sigs.filter(s => !seen.includes(s));
   if (fresh.length) {
     if (ui.tab !== 'amis') state.reactUnread = (state.reactUnread || 0) + fresh.length;
+    else setTimeout(() => reactReveal(fresh.length), 700);   // déjà sur Amis : les effets se jouent tout de suite
     const [k, e, n] = fresh[0].split('|').slice(1), who = fresh.length > 1 ? `${n} et ${fresh.length - 1} autre${fresh.length > 2 ? 's' : ''}` : n;
     toast(`${e} ${who} ${fresh.length > 1 ? 'ont' : 'a'} réagi à ta séance ${fresh[0].split('|')[1]}`, 3500);
     hapticPattern('set');
