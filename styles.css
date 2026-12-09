@@ -2636,6 +2636,7 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .fw { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; cursor: pointer; transition: opacity .6s;
   background: radial-gradient(120% 80% at 50% 30%, rgba(12,16,40,.55), rgba(2,4,14,.72)); animation: fwIn .8s ease both; }
 @keyframes fwIn { from { opacity: 0; } }
+.fw canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fw.out { opacity: 0; }
 /* jours de fête : couleurs propres à chaque fête */
 .day.xmasd[style*="--sp1"] { background: linear-gradient(160deg, var(--sp1), var(--sp2)); box-shadow: 0 0 0 1.5px var(--spb) inset; }
