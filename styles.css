@@ -2314,3 +2314,6 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 :root[data-mode="light"] .home-hero .hero-ex span { background: color-mix(in srgb, var(--sc) 12%, #fff); }
 .home-hero.rest .hh-go, .home-hero.done .hh-go { background: color-mix(in srgb, var(--text) 9%, transparent); color: var(--text); }
 :root[data-mode="light"] .hh-chip.fire { color: #c2410c; background: rgba(251, 146, 60, .2); }
+.home-hero > .art { bottom: auto; height: 360px; width: 70%; opacity: .5;
+  -webkit-mask-image: linear-gradient(to left, #000 30%, transparent 95%), linear-gradient(to top, transparent 0, #000 30%); mask-image: linear-gradient(to left, #000 30%, transparent 95%); }
+.home-hero { padding: 0; border: 0; }

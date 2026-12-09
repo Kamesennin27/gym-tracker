@@ -409,8 +409,8 @@ function viewSeanceIdle() {
     const resting = restToday && !doneToday;
     h += streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
     h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
-    h += `<div class="home-hero${resting ? ' rest' : ''}${doneToday ? ' done' : ''}" style="--sc:${sessColor(np.name)}">
-        <div class="hh-bg">${art(resting ? 'repos' : programArt(np))}</div>
+    h += `<div class="home-hero hero art-card${resting ? ' rest' : ''}${doneToday ? ' done' : ''}" style="--sc:${sessColor(np.name)}">
+        ${art(resting ? 'repos' : programArt(np))}
         <div class="hh-in">
           ${weekChips}
           <div class="hh-k">${doneToday ? '✅ Séance du jour faite · prochaine ' + nextDayLabel() : resting ? (planMode() === 'auto' ? 'Repos conseillé aujourd\'hui 😴' : 'Repos aujourd\'hui 😴') + ' · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
