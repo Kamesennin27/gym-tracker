@@ -2716,3 +2716,16 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 :root[data-mode="light"] .fr-top .streak-chip b { color: #111; }
 :root[data-mode="light"] .fr-top .streak-chip b::after { color: rgba(0,0,0,.55); }
 .fr-card .fr-name { margin-top: 14px; }
+
+/* Badge de série plus visible sur la carte d'un ami : couleur du palier, halo, reflet */
+.fr-top .streak-chip { --sg: #a8a29e; padding: 2px 10px 2px 30px; box-shadow: 0 0 0 1.5px var(--sg), 0 0 14px color-mix(in srgb, var(--sg) 45%, transparent), 0 3px 10px rgba(0,0,0,.5); }
+.fr-top .streak-chip .streak-img { position: absolute; left: -12px; top: 50%; width: 40px; height: 40px; transform: translateY(-50%); filter: drop-shadow(0 0 6px var(--sg)) drop-shadow(0 2px 3px rgba(0,0,0,.6)); animation: stkGlow 2.6s ease-in-out infinite; }
+.fr-top .streak-chip b { color: color-mix(in srgb, var(--sg) 35%, #fff); text-shadow: 0 0 8px color-mix(in srgb, var(--sg) 60%, transparent); }
+.fr-top .streak-chip::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.22) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat; animation: stkShine 3.5s ease-in-out infinite; pointer-events: none; }
+@keyframes stkGlow { 50% { filter: drop-shadow(0 0 11px var(--sg)) drop-shadow(0 2px 3px rgba(0,0,0,.6)); transform: translateY(-50%) scale(1.07); } }
+@keyframes stkShine { 0%, 55% { background-position: 150% 0; } 100% { background-position: -150% 0; } }
+.streak-chip.t1 { --sg: #a8a29e; } .streak-chip.t2 { --sg: #d97706; } .streak-chip.t3 { --sg: #cbd5e1; }
+.streak-chip.t4 { --sg: #facc15; } .streak-chip.t5 { --sg: #c084fc; } .streak-chip.t6 { --sg: #f97316; }
+.streak-chip.t7 { --sg: #38bdf8; } .streak-chip.t8 { --sg: #fde68a; } .streak-chip.t9 { --sg: #a855f7; }
+:root[data-mode="light"] .fr-top .streak-chip b { color: color-mix(in srgb, var(--sg) 55%, #000); text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .fr-top .streak-chip .streak-img, .fr-top .streak-chip::after { animation: none; } }

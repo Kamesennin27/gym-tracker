@@ -342,7 +342,7 @@ const streakImg = (t, cls = '') => `<img class="streak-img ${cls}" src="img/stre
 /** Petit logo de série à côté d'un nom (rien sous le 1er palier). */
 function streakChip(P) {
   const S = peerStreak(P), t = streakTier(S.n);
-  return t ? `<span class="streak-chip" title="${t.name} : ${S.n} séances">${streakImg(t)}<b>${S.n}</b></span>` : '';
+  return t ? `<span class="streak-chip t${t.i + 1}" title="${t.name} : ${S.n} séances">${streakImg(t)}<b>${S.n}</b></span>` : '';
 }
 function streakCard() {
   const S = myStreak();
