@@ -20,7 +20,7 @@ const hwStill = () => state.settings.snow === false || matchMedia('(prefers-redu
 const hwBusy = () => document.hidden || !!state.active;
 const hwR = (a, b) => a + Math.random() * (b - a);
 /** Le soir d'Halloween (31 octobre dès 17 h) : lune géante rouge sang. */
-const hwNight31 = () => { const d = new Date(); return d.getMonth() === 9 && d.getDate() === 31 && d.getHours() >= 17; };
+const hwNight31 = () => { const d = new Date(); if (DEMO && ui.demo31) return true; return d.getMonth() === 9 && d.getDate() === 31 && d.getHours() >= 17; };
 
 /* ---------- chauve-souris (ailes articulées qui battent vraiment) ---------- */
 const HW_WING = 'M29 11C24 5.6 15.6 3.6 6 5.6 3.2 6.2 1.2 7.8 0 10.2c2.8-.2 4.4.9 5 3.4 1.8-1.5 4.3-1.6 6-.1 1.4-1.8 4-2 5.6.2 1.6-1.6 4.4-1.4 6 .8 2-1.4 4.4-1 6.4 2.2z';
@@ -157,6 +157,9 @@ function hwScene() {
   const bats = [[322, 26, 0], [290, 40, 1.6], [350, 46, 3.1]].map(([x, y, d]) => `<g class="hw-circ" style="animation-delay:-${d}s"><g transform="translate(${x} ${y})">${hwBat(20, '#0d0616', false)}</g></g>`).join('');
   return `<div class="xscene hws" aria-hidden="true"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice">
     <defs><radialGradient id="hwGlow"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient></defs>
+    ${hwNight31() ? `<defs><radialGradient id="hwM31" cx=".4" cy=".36"><stop offset="0" stop-color="#ff9a7a"/><stop offset=".45" stop-color="#d81e1e"/><stop offset="1" stop-color="#6e0410"/></radialGradient><radialGradient id="hwM31h"><stop offset=".55" stop-color="#ff2a2a" stop-opacity=".45"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="190" cy="96" r="96" fill="url(#hwM31h)" class="hw-m31g"/><circle cx="190" cy="96" r="54" fill="url(#hwM31)"/><circle cx="176" cy="80" r="10" fill="#46000a" opacity=".3"/><circle cx="210" cy="110" r="7" fill="#46000a" opacity=".3"/><circle cx="186" cy="118" r="5" fill="#46000a" opacity=".3"/>
+    ${[[150, 70, 0], [214, 92, 1.1], [182, 116, 2.3], [236, 64, 3.2]].map(([x, y, d]) => `<g class="hw-circ" style="animation-delay:-${d}s"><g transform="translate(${x} ${y})">${hwBat(22, '#0d0616', false)}</g></g>`).join('')}` : ''}
     ${bats}
     <path d="M0 176Q80 150 170 168T390 150V230H0z" fill="#170d24"/>
     ${house}${tree}${hand}
@@ -298,7 +301,7 @@ const HW_LINES = ['Quelque chose rôde entre les racks…', 'Ne regarde pas derr
 function hwCard() {
   if (!hwIsOn()) return '';
   const d = new Date(), y = d.getMonth() > 9 ? d.getFullYear() + 1 : d.getFullYear();
-  const days = Math.round((new Date(y, 9, 31) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  const days = DEMO && ui.demo31 ? 0 : Math.round((new Date(y, 9, 31) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
   const head = days === 0 ? `<div class="hwc-k">C'est ce soir</div><div class="hwc-big">Joyeux Halloween</div>`
     : `<div class="hwc-k">Halloween dans</div><div class="hwc-n"><b>${days}</b><span>${days > 1 ? 'nuits' : 'nuit'}</span></div>`;
   return `<div class="card hw-card">${hwWebs()}<span class="hwc-bat">${hwBat(34, '#120818', true)}</span>${head}

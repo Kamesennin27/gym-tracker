@@ -3410,3 +3410,6 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 @keyframes frGrow { to { stroke-dashoffset: 0; } }
 :root[data-mode="light"] .frost .fr-c { stroke: rgba(120, 170, 220, .75); }
 :root[data-mode="light"] .frost::before { background: radial-gradient(ellipse at center, transparent 52%, rgba(160, 200, 240, .2) 74%, rgba(180, 215, 245, .5) 100%); }
+.demo-ev { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; } .demo-ev .btn { margin: 0; }
+.frost.on.fast { transition-duration: 3s; } .frost.fast .fr-c { animation-duration: 5s !important; animation-delay: 0s !important; }
+.hw-m31g { animation: hwHalo 2.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }

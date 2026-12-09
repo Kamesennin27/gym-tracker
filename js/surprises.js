@@ -67,7 +67,7 @@ function xmGiftSVG() {
     <defs><pattern id="xmgDots" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#fff" opacity=".28"/><circle cx="8" cy="8" r="1" fill="#ffd23f" opacity=".35"/></pattern></defs></svg>`;
 }
 function xmGift() {
-  if (state.settings.theme !== 'noel' || !(xmGiftDay() || DEMO)) return '';
+  if (state.settings.theme !== 'noel' || !(xmGiftDay() || (DEMO && ui.demoGift))) return '';
   const y = new Date().getFullYear(), g = DEMO ? ui.xmGift : state.settings.xmGift;
   const steps = Array.from({ length: 6 }, (_, i) => `<i style="left:${8 + i * 9}%;top:${i % 2 ? 6 : 0}px;animation-delay:${(i * .15).toFixed(2)}s"></i>`).join('');
   if (g && g.y === y) return `<div class="card xm-gift opened"><div class="xmg-wrap">${xmGiftSVG()}</div><div class="xmg-t"><b>Ton cadeau du père Noël</b><span>${esc(g.msg)}</span></div></div>`;
@@ -122,13 +122,13 @@ function frSVG() {
 }
 function frGrow() {
   if (!frEl) { frEl = document.createElement('div'); frEl.className = 'frost'; frEl.setAttribute('aria-hidden', 'true'); document.body.appendChild(frEl); }
-  frEl.classList.remove('melt'); frEl.innerHTML = frSVG(); void frEl.offsetWidth; frEl.classList.add('on');
+  frEl.classList.remove('melt', 'fast'); frEl.innerHTML = frSVG(); void frEl.offsetWidth; frEl.classList.add('on');
 }
 function frWake() {
   frLast = Date.now();
   if (frEl && frEl.classList.contains('on')) {
     frEl.classList.remove('on'); frEl.classList.add('melt');
-    clearTimeout(frWake.t); frWake.t = setTimeout(() => { if (frEl && !frEl.classList.contains('on')) { frEl.classList.remove('melt'); frEl.innerHTML = ''; } }, 1600);
+    clearTimeout(frWake.t); frWake.t = setTimeout(() => { if (frEl && !frEl.classList.contains('on')) { frEl.classList.remove('melt', 'fast'); frEl.innerHTML = ''; } }, 1600);
   }
 }
 ['pointerdown', 'touchstart', 'keydown', 'wheel', 'scroll'].forEach(e => addEventListener(e, frWake, { passive: true, capture: true }));
