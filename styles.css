@@ -2544,9 +2544,9 @@ html.deco-ok .xscene { margin-bottom: calc(-1 * (var(--tabbar-h) + var(--safe-b)
 .xscene .fl { animation: fairy 2.2s ease-in-out infinite; }
 @keyframes fairy { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
 /* village : s'arrête juste au-dessus des onglets, le bonhomme en pain d'épices vit dans le village */
-.xscene { height: 230px !important; margin-bottom: -24px !important; }
+.xscene { height: 230px !important; margin-bottom: -36px !important; }
 .xscene::after { display: none; }
 html.deco-ok .xscene { margin-bottom: -88px !important; }
-:root[data-theme="noel"] body::after { display: none !important; }
 :root[data-theme="noel"].deco-ok body:not(.has-timer):not(.has-pill) { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 24px); }
-html.deco-ok .xscene { margin-bottom: -24px !important; }
+html.deco-ok .xscene { margin-bottom: -36px !important; }
+:root[data-theme="noel"] body::after { bottom: calc(var(--tabbar-h) + var(--safe-b) - 4px); }

@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.69.1';
+const APP_VERSION = '0.69.2';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -403,9 +403,6 @@ function xmasScene() {
       <rect x="4.5" y="7.6" width="15" height="2.8" rx="1" fill="#222"/><rect x="7" y="-2" width="10" height="10" rx="1" fill="#222"/><rect x="7" y="4.6" width="10" height="2" fill="#e63946"/><circle cx="12" cy="31" r="1.2" fill="#222"/><circle cx="12" cy="36" r="1.2" fill="#222"/>
       <path d="M1 30L-9 21M-6 24l-3 0M23 30l10-8M30 24l3-1" stroke="#6b3d1f" stroke-width="1.8" stroke-linecap="round"/></g>
     <g transform="translate(0 50)">${glints}</g>
-    <g transform="translate(346 186)"><g fill="#b06a32" stroke="#8a4f22" stroke-width=".8"><circle cx="9" cy="5" r="5"/><path d="M5 10h8l6 4-2 3-4-2v6l4 8-3 2-5-7-5 7-3-2 4-8v-6l-4 2-2-3z"/></g>
-      <circle cx="7.3" cy="4.4" r=".8" fill="#2b1a0c"/><circle cx="10.7" cy="4.4" r=".8" fill="#2b1a0c"/><path d="M7 6.8q2 1.4 4 0" stroke="#fff" stroke-width=".7" fill="none"/>
-      <path d="M2 13.6l2-1M16 13.6l-2-1M5.6 27.2l1.6.8M12.4 27.2l-1.6.8" stroke="#fff" stroke-width=".8" stroke-linecap="round"/><circle cx="9" cy="13" r=".9" fill="#e63946"/><circle cx="9" cy="16" r=".9" fill="#1f8f4a"/><path d="M7.6 10.6l1.4 1 1.4-1-1.4-.9z" fill="#e63946"/></g>
   </svg></div>`;
 }
 /* programmes de la guirlande : changent toutes les 7 s, comme une vraie guirlande électrique */
