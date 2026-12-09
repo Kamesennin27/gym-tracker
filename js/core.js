@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.69.0';
+const APP_VERSION = '0.69.1';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -352,10 +352,10 @@ function xmasScene() {
       <path d="M4-2.5L8-1.5 4-.5Z" fill="#f2a71b"/><path d="M2.5-3 5.5-1.5 4.5.5 2.5 0Z" fill="#1d1d1d"/><circle cx="3.6" cy="-1.8" r=".6" fill="#fff"/><path d="M-6 2L-11 0-8 4Z" fill="#a50e18"/><path d="M-1 5v2M1 5v2" stroke="#5b3416" stroke-width=".8"/></g>`;
     const decos = [
       orn('ball', RED, '', -8, 30, 8), orn('glitter', GOLD, IVORY, 9, 34, 7.5), orn('drop', IVORY, GOLD, -16, 50, 7), orn('stripe', IVORY, RED, 6, 54, 8.5), orn('bell', RED, GOLD, 22, 58, 7.5),
-      orn('ball', GOLD, '', -28, 72, 9), orn('flake', RED, '', -6, 76, 9), orn('glitter', SILVER, '#fff', 16, 80, 8.5), orn('drop', RED, GOLD, 34, 84, 7.5),
+      orn('ball', GOLD, '', -20, 74, 9), orn('flake', RED, '', -6, 76, 9), orn('glitter', SILVER, '#fff', 16, 80, 8.5), orn('drop', RED, GOLD, 34, 84, 7.5),
       orn('stripe', RED, GOLD, -40, 98, 9.5), orn('ball', IVORY, '', -16, 104, 9), orn('star', '', GOLD, 4, 98, 9), orn('glitter', RED, GOLD, 26, 106, 9.5), orn('ball', SILVER, '', 46, 112, 8.5),
       orn('drop', GOLD, RED, -52, 126, 8), orn('glitter', GOLD, IVORY, -28, 130, 10), orn('ball', RED, '', -4, 132, 10.5), orn('stripe', IVORY, GOLD, 22, 128, 9.5), orn('bell', RED, GOLD, 44, 134, 8.5), orn('flake', DEEP, '', 58, 142, 8),
-      cone(-36, 112), cone(38, 64), cone(-12, 142), cone(12, 18), bow(-30, 46, .8), bow(30, 96, .9), bow(-50, 138, .9), bow(54, 122, .8), bird(-44, 86)].join('');
+      cone(-30, 116), cone(36, 96), cone(10, 140), bow(-34, 92, .72), bow(10, 118, .68), bow(-20, 64, .66), bow(30, 72, .6), bird(-38, 68)].join('');
     return `<g transform="translate(195 38)">
       <circle cx="0" cy="-6" r="26" fill="url(#vsStarGlow)" class="xs-halo"/>
       <rect x="-6" y="148" width="12" height="16" fill="#5b2d18"/>
@@ -403,6 +403,9 @@ function xmasScene() {
       <rect x="4.5" y="7.6" width="15" height="2.8" rx="1" fill="#222"/><rect x="7" y="-2" width="10" height="10" rx="1" fill="#222"/><rect x="7" y="4.6" width="10" height="2" fill="#e63946"/><circle cx="12" cy="31" r="1.2" fill="#222"/><circle cx="12" cy="36" r="1.2" fill="#222"/>
       <path d="M1 30L-9 21M-6 24l-3 0M23 30l10-8M30 24l3-1" stroke="#6b3d1f" stroke-width="1.8" stroke-linecap="round"/></g>
     <g transform="translate(0 50)">${glints}</g>
+    <g transform="translate(346 186)"><g fill="#b06a32" stroke="#8a4f22" stroke-width=".8"><circle cx="9" cy="5" r="5"/><path d="M5 10h8l6 4-2 3-4-2v6l4 8-3 2-5-7-5 7-3-2 4-8v-6l-4 2-2-3z"/></g>
+      <circle cx="7.3" cy="4.4" r=".8" fill="#2b1a0c"/><circle cx="10.7" cy="4.4" r=".8" fill="#2b1a0c"/><path d="M7 6.8q2 1.4 4 0" stroke="#fff" stroke-width=".7" fill="none"/>
+      <path d="M2 13.6l2-1M16 13.6l-2-1M5.6 27.2l1.6.8M12.4 27.2l-1.6.8" stroke="#fff" stroke-width=".8" stroke-linecap="round"/><circle cx="9" cy="13" r=".9" fill="#e63946"/><circle cx="9" cy="16" r=".9" fill="#1f8f4a"/><path d="M7.6 10.6l1.4 1 1.4-1-1.4-.9z" fill="#e63946"/></g>
   </svg></div>`;
 }
 /* programmes de la guirlande : changent toutes les 7 s, comme une vraie guirlande électrique */
