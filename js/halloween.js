@@ -314,6 +314,9 @@ const HW_TREATS = ['Bonbon ! Ta prochaine série sera la plus légère de ta vie
 const HW_SPELLS = ['Sort ! 10 squats de sorcière avant ta prochaine séance.', 'Sort ! Ta prochaine série d\'échauffement sera hantée.', 'Sort ! Les chauves-souris ont caché tes disques de 20.', 'Sort ! Tu entendras « encore une rep » toute la nuit.'];
 const HW_CANDY = c => `<svg viewBox="0 0 34 16" width="30"><path d="M9 8L1 2v12zM25 8l8-6v12z" fill="${c[1]}"/><circle cx="17" cy="8" r="7.6" fill="${c[0]}"/><path d="M11 4q6 4 12 0M10.5 9q6.5 4 13 0" stroke="#fff3e0" stroke-width="1.6" fill="none"/><circle cx="14" cy="5" r="1.6" fill="#fff" opacity=".45"/></svg>`;
 function hwTreat(fromWitch) {
+  // le soir du 31 : le chat de la sorcière rejoint l'inventaire
+  const gift = hwNight31() && typeof invGive === 'function' ? invGive('halloween') : null;
+  if (gift) setTimeout(() => invUnlockFx(gift), 2400);
   const treat = Math.random() < .5, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (treat) {
     toast((fromWitch ? 'Abracadabra… ' : '') + HW_TREATS[Math.random() * HW_TREATS.length | 0], 3600);

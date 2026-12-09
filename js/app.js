@@ -421,7 +421,7 @@ function viewSeanceIdle() {
         <div class="hh-in">
           ${weekChips}
           <div class="hh-k">${doneToday ? '✅ Séance du jour faite · prochaine ' + nextDayLabel() : resting ? (planMode() === 'auto' ? 'Repos conseillé aujourd\'hui 😴' : 'Repos aujourd\'hui 😴') + ' · prochaine ' + nextDayLabel() : "Aujourd'hui"}</div>
-          <div class="hh-name">${esc(np.name)}</div>
+          ${typeof invHero === 'function' && invHero() ? `<div class="inv-hero-row">${invHero()}</div>` : ''}<div class="hh-name">${esc(np.name)}</div>
           ${resting ? `<div class="hero-why">${esc(pr.why.get(td0) || '')}. Tu peux quand même lancer la séance si tu te sens prêt.</div>` : ''}
           <div class="hh-meta"><span>${ic('dumbbell')} ${plural(np.exercises.length, 'exercice')}</span><span>⏱ ~${estMinutes(np)} min</span><span>${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</span></div>
           <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}${np.exercises.length > 6 ? `<span>+${np.exercises.length - 6}</span>` : ''}</div>
@@ -1609,6 +1609,7 @@ function viewReglages() {
     ${true ? `<div class="card theme-link"><b>Lien pour l'icône ${esc((THEMES.find(x => x[0] === st.theme) || THEMES[0])[1].toLowerCase())}</b>
       <p class="muted" style="font-size:13px;margin:4px 0 8px">Après avoir supprimé l'app : ouvre ce lien dans Safari, puis Partager → « Sur l'écran d'accueil ». L'icône sera de la bonne couleur.</p>
       <code>${esc(themeLink())}</code><button class="btn small" data-action="theme-link-copy" style="margin:8px 0 0;width:100%">${ic('clipboard')} Copier le lien</button></div>` : ''}
+    ${typeof invCard === 'function' ? invCard() : ''}
     <span class="label">Profil</span>
     <div class="card"><div class="setting"><span>Je suis <small class="muted" style="display:block">pour les niveaux de force et les classements relatifs</small></span>
       <div class="sex-pick" style="margin:0"><button class="${(state.profile.sex || 'H') === 'H' ? 'on' : ''}" data-action="set-sex" data-s="H">Homme</button><button class="${state.profile.sex === 'F' ? 'on' : ''}" data-action="set-sex" data-s="F">Femme</button></div></div>

@@ -164,14 +164,16 @@ Object.assign(actions, {
   'demo-ev'(d) {   // démo uniquement : déclencher les surprises qui n'arrivent qu'un jour précis
     if (!DEMO) return;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { toast('Animations réduites activées sur ton iPhone : effets coupés.'); return; }
-    const k = d.ev, th = { lune: 'halloween', main: 'halloween', spectre: 'halloween', cadeau: 'noel', givre: 'noel', bouchon: 'nouvelan' }[k];
+    const k = d.ev;
+    if (k === 'jan1') { const it = invGive('nouvelan'); if (it) invUnlockFx(it); else toast('Tu as déjà tous les objets du Nouvel An', 2600); return; }
+    const th = { lune: 'halloween', main: 'halloween', spectre: 'halloween', cadeau: 'noel', givre: 'noel', bouchon: 'nouvelan' }[k];
     if (state.settings.snow === false && k !== 'spectre' && k !== 'bouchon') { state.settings.snow = true; save(); }
     if (state.settings.theme !== th) actions['set-theme']({ t: th });
     if (k === 'lune') { ui.demo31 = !ui.demo31; hwSky(false); hwSky(true); }
     if (k === 'cadeau') { ui.demoGift = true; ui.xmGift = null; }
     ui.tab = 'seance'; render(); window.scrollTo(0, 0);
     setTimeout(() => {
-      if (k === 'lune') toast(ui.demo31 ? 'Nuit du 31 octobre : la lune de sang se lève (descends en bas de la page)' : 'Retour à une nuit normale', 3000);
+      if (k === 'lune') toast(ui.demo31 ? 'Nuit du 31 octobre : la lune de sang se lève (descends en bas de la page). « Un bonbon ou un sort ? » cache un objet ce soir…' : 'Retour à une nuit normale', 3600);
       else if (k === 'main') hwHandprint();
       else if (k === 'spectre') hwPrGhost();
       else if (k === 'bouchon') nyCork();
@@ -181,7 +183,7 @@ Object.assign(actions, {
   },
 });
 
-const DEMO_EVENTS = [['lune', '🌕 Pleine lune du 31'], ['cadeau', '🎁 Cadeau du 25'], ['givre', '❄️ Givre'], ['bouchon', '🍾 Bouchon'], ['spectre', '👻 Spectre du record'], ['main', '🩸 Main sanglante']];
+const DEMO_EVENTS = [['lune', '🌕 Pleine lune du 31'], ['cadeau', '🎁 Cadeau du 25'], ['jan1', '🥂 1er janvier'], ['givre', '❄️ Givre'], ['bouchon', '🍾 Bouchon'], ['spectre', '👻 Spectre du record'], ['main', '🩸 Main sanglante']];
 function demoCard() {
   return DEMO
     ? `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Tu es dans la démo : un an de fausses données. Rien n'est envoyé au serveur.</p><span class="muted" style="display:block;font-size:13px;margin:0 0 6px">Essayer le feu d'artifice (touche-le pour l'arrêter) :</span><div class="demo-fw"><button class="btn" data-action="demo-fw" data-fw="ny">🎆 Nouvel An</button><button class="btn" data-action="demo-fw" data-fw="juillet">🇫🇷 14 juillet</button></div><span class="muted" style="display:block;font-size:13px;margin:0 0 6px">Essayer les surprises qui n'arrivent qu'un jour (le thème change tout seul) :</span><div class="demo-ev">${DEMO_EVENTS.map(([k, l]) => `<button class="btn small" data-action="demo-ev" data-ev="${k}">${l}</button>`).join('')}</div><button class="btn primary" data-action="demo-off" style="margin:0">Quitter la démo et retrouver mes données</button></div>`

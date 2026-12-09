@@ -69,11 +69,19 @@ function xmGiftSVG() {
 function xmGift() {
   if (state.settings.theme !== 'noel' || !(xmGiftDay() || (DEMO && ui.demoGift))) return '';
   const y = new Date().getFullYear(), g = DEMO ? ui.xmGift : state.settings.xmGift;
-  const steps = Array.from({ length: 6 }, (_, i) => `<i style="left:${8 + i * 9}%;top:${i % 2 ? 6 : 0}px;animation-delay:${(i * .15).toFixed(2)}s"></i>`).join('');
-  if (g && g.y === y) return `<div class="card xm-gift opened"><div class="xmg-wrap">${xmGiftSVG()}</div><div class="xmg-t"><b>Ton cadeau du père Noël</b><span>${esc(g.msg)}</span></div></div>`;
+  // traces de bottes du père Noël : il arrive par la droite jusqu'au paquet
+  const boot = '<svg viewBox="0 0 12 20"><path d="M6 1c3.4 0 5 2.8 5 6.2S9.4 13 6 13 1 10.6 1 7.2 2.6 1 6 1z"/><path d="M2.4 15.6c0-1.6 1.6-2.4 3.6-2.4s3.6.8 3.6 2.4-1.6 3.4-3.6 3.4-3.6-1.8-3.6-3.4z"/></svg>';
+  const steps = Array.from({ length: 9 }, (_, i) => `<i style="right:${(4 + i * 7.4).toFixed(1)}%;bottom:${i % 2 ? 6 : 15}px;animation-delay:${(i * .32).toFixed(2)}s">${boot}</i>`).join('');
+  if (g && g.y === y) {
+    const it = g.item && typeof invItem === 'function' ? invItem(g.item) : null;
+    if (!it) return `<div class="card xm-gift opened"><div class="xmg-wrap">${xmGiftSVG()}</div><div class="xmg-t"><b>Ton cadeau du père Noël</b><span>${esc(g.msg)}</span></div></div>`;
+    const on = invS().deco[it.slot] === it.id;
+    return `<div class="card xm-gift opened"><div class="xmg-wrap">${xmGiftSVG()}<span class="xmg-item iv-${it.id}">${INV_SVG[it.id]}</span></div><div class="xmg-t"><b>Dans le paquet : ${it.name}</b><span>${it.d}</span>
+      <div class="xmg-b"><button class="btn small${on ? '' : ' primary'}" data-action="inv-wear" data-id="${it.id}">${on ? 'Porté ✓' : 'Le porter'}</button><button class="btn small ghost" data-action="inv-open">Inventaire</button></div></div></div>`;
+  }
   return `<div class="card xm-gift"><div class="xmg-steps" aria-hidden="true">${steps}</div>
     <button class="xmg-wrap" data-action="xm-gift" aria-label="Ouvrir le cadeau du père Noël">${xmGiftSVG()}</button>
-    <div class="xmg-t"><b>Le père Noël est passé cette nuit…</b><span>Il a laissé un paquet pour toi sous la carte du jour. Touche-le pour l'ouvrir.</span></div></div>`;
+    <div class="xmg-t"><b>Le père Noël est passé cette nuit…</b><span>Ses traces de bottes mènent à un paquet, juste sous la carte du jour. Touche-le pour l'ouvrir.</span></div></div>`;
 }
 Object.assign(actions, {
   'xm-gift'(d, el) {
@@ -87,10 +95,13 @@ Object.assign(actions, {
     const sp = document.createElement('div'); sp.className = 'xmg-spark'; sp.setAttribute('aria-hidden', 'true');
     sp.innerHTML = Array.from({ length: 20 }, (_, i) => `<i style="--a:${(i * 18).toFixed(0)}deg;--d:${spR(50, 110).toFixed(0)}px;--s:${spR(4, 9).toFixed(0)}px;animation-delay:${spR(.15, .4).toFixed(2)}s"></i>`).join('');
     card.querySelector('.xmg-wrap').appendChild(sp);
-    const msg = XM_GIFTS[Math.random() * XM_GIFTS.length | 0], g = { y: new Date().getFullYear(), msg };
+    // un objet de décoration unique pour l'inventaire (sinon, une petite blague si tout est déjà débloqué)
+    const it = typeof invGive === 'function' ? invGive('noel') : null;
+    const msg = XM_GIFTS[Math.random() * XM_GIFTS.length | 0], g = { y: new Date().getFullYear(), msg, ...(it ? { item: it.id } : {}) };
     setTimeout(() => {
       if (DEMO) ui.xmGift = g; else { state.settings.xmGift = g; save(); }
-      toast('🎁 ' + msg, 4200); render();
+      render();
+      if (it) invUnlockFx(it); else toast('🎁 ' + msg, 4200);
     }, 1700);
   },
 });
