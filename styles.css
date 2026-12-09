@@ -3213,3 +3213,18 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .hw-card .btn { position: relative; margin: 0 auto; width: auto; padding: 8px 18px; background: rgba(179, 18, 31, .2); border: 1px solid rgba(255, 90, 60, .55); color: #ffb08a; }
 :root.xl-still .hw-card :is(*, ::after), :root.xl-still .hw-card::after { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .hwsky *, .hw-drips *, .hw-spider, .hwwitch, .hw-card *, .xscene.hws *, .hbat .bw, .orns.hw * { animation: none !important; } .hw-eyes, .hw-fly { display: none; } }
+/* v0.89 — sorcière redessinée, l'éclair illumine la scène */
+.hwwitch .hww-in::before { left: -30px; top: 98px; }
+.hw-hair path { animation: hwHair .5s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 102px 18px; }
+.hw-hair path:nth-child(2n) { animation-delay: -.25s; }
+@keyframes hwHair { to { transform: rotate(-5deg) translateY(1px); } }
+.hw-cape { animation: hwCape2 .45s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 98px 30px; }
+@keyframes hwCape2 { to { transform: skewY(-5deg) scaleX(1.06); } }
+.hw-bristle { animation: hwBristle .3s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 33px 68px; }
+@keyframes hwBristle { to { transform: rotate(3deg) scaleX(1.04); } }
+.hw-tail { animation: hwTail 1.2s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 147px 50px; }
+@keyframes hwTail { to { transform: rotate(14deg); } }
+.hw-weye { animation: hwWEye 4s ease-in-out infinite; }
+@keyframes hwWEye { 0%, 45%, 100% { transform: translateX(0); } 55%, 85% { transform: translate(-.6px, .4px); } }
+.xscene.hws.lit svg { animation: hwLit .9s ease-out; }
+@keyframes hwLit { 0% { filter: brightness(1); } 6% { filter: brightness(2.4) saturate(.6); } 12% { filter: brightness(1.1); } 18% { filter: brightness(2) saturate(.7); } 100% { filter: brightness(1); } }

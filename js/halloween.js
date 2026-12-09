@@ -170,7 +170,7 @@ function hwSky(on) {
   let h = '<div class="hw-moon"><i></i></div>';
   h += `<span class="hw-cloud c1">${HW_CLOUD}</span><span class="hw-cloud c2">${HW_CLOUD}</span><span class="hw-cloud c3">${HW_CLOUD}</span>`;
   for (let i = 0; i < 34; i++) h += `<b style="left:${hwR(0, 100).toFixed(1)}%;top:${hwR(0, 55).toFixed(1)}%;--s:${hwR(1, 2.4).toFixed(1)}px;animation-delay:-${hwR(0, 4).toFixed(1)}s"></b>`;
-  for (let i = 0; i < 5; i++) h += `<span class="hw-fly" style="--y:${(10 + i * 9 + hwR(0, 6)).toFixed(0)}vh;--dur:${(15 + i * 5).toFixed(0)}s;animation-delay:-${(i * 4.3).toFixed(1)}s;scale:${hwR(.45, 1).toFixed(2)}">${hwBat(40, '#160a22', true)}</span>`;
+  for (let i = 0; i < 5; i++) h += `<span class="hw-fly" style="--y:${i ? (10 + i * 9 + hwR(0, 6)).toFixed(0) + 'vh' : 'calc(var(--safe-t, 0px) + 104px)'};--dur:${(15 + i * 5).toFixed(0)}s;animation-delay:-${(i * 4.3).toFixed(1)}s;scale:${hwR(.45, 1).toFixed(2)}">${hwBat(40, '#160a22', true)}</span>`;
   for (let i = 0; i < 6; i++) h += `<span class="hw-eyes" style="left:${hwR(5, 90).toFixed(0)}%;top:${hwR(45, 88).toFixed(0)}%;--dur:${hwR(11, 19).toFixed(1)}s;animation-delay:-${hwR(0, 18).toFixed(1)}s;scale:${hwR(.7, 1.4).toFixed(2)}"><i></i><i></i></span>`;
   h += '<div class="hw-mist"></div><div class="hw-mist m2"></div><div class="hw-flash"></div>';
   sky.innerHTML = h; document.body.prepend(sky);
@@ -188,6 +188,7 @@ function hwLightning() {
   el.innerHTML = `<svg width="${W}" height="${innerHeight}" viewBox="0 0 ${W} ${innerHeight}"><g fill="none" stroke="#efe6ff" stroke-linejoin="round" stroke-linecap="round"><path d="${d}" stroke-width="3.4"/>${br}</g></svg>`;
   sky.appendChild(el); setTimeout(() => el.remove(), 900);
   const fl = sky.querySelector('.hw-flash'); if (fl) { fl.classList.remove('on'); void fl.offsetWidth; fl.classList.add('on'); }
+  document.querySelectorAll('.xscene.hws').forEach(sc => { sc.classList.remove('lit'); void sc.offsetWidth; sc.classList.add('lit'); });
 }
 function hwApparition() {
   const sky = document.querySelector('.hwsky'); if (!sky) return;
@@ -206,22 +207,40 @@ function hwScare() {
   clearTimeout(hwScareTimer);
   if (!hwIsOn() || hwStill()) return;
   if (!hwBusy()) {
-    const r = Math.random();
-    if (r < .42) hwLightning(); else if (r < .78) hwApparition(); else { hwBlackout(); setTimeout(hwLightning, 1300); }
+    // la coupure de courant : une seule fois par lancement de l'app, puis éclairs et spectres
+    if (!hwScare.black) { hwScare.black = true; hwBlackout(); setTimeout(hwLightning, 1300); }
+    else if (Math.random() < .55) hwLightning(); else hwApparition();
   }
   hwScareTimer = setTimeout(hwScare, hwR(14000, 26000));
 }
 
 /* ---------- sorcière sur son balai ---------- */
-const HW_WITCH = `<svg viewBox="0 0 124 70" width="124" height="70">
-  <path d="M10 50L106 38" stroke="#3a2412" stroke-width="3" stroke-linecap="round"/>
-  <path d="M2 41L21 46l2 6L4 60z" fill="#8f6424"/><path d="M3 44l18 3M3 51l19 0M5 57l17-5" stroke="#5a3a12" stroke-width="1"/>
-  <g fill="#0d0616"><path d="M30 50Q38 42 50 44L44 52z" class="hw-cape"/><path d="M44 47Q48 26 62 22L72 28Q68 38 74 45z"/>
-  <circle cx="68" cy="20" r="5.4"/><path d="M57 16L85 13.6 80 17z"/><path d="M63 15L68 0Q72 7 78 14z"/>
-  <path d="M63 19Q57 24 59 31M64 21Q60 27 61 33" stroke="#0d0616" stroke-width="1.6" fill="none"/>
-  <path d="M72 29L88 37" stroke="#0d0616" stroke-width="3.6" stroke-linecap="round"/><path d="M62 45L66 55H74" stroke="#0d0616" stroke-width="3" fill="none" stroke-linejoin="round"/>
-  <path d="M73 21l4 1.4-4 1z"/></g><circle cx="70.4" cy="19.4" r=".9" fill="#3ddc84"/>
-  <g fill="#0d0616"><ellipse cx="96" cy="35" rx="5" ry="3.4"/><circle cx="101" cy="31" r="2.8"/><path d="M99.4 29.4l.4-3 1.6 2zM101.6 29l1.4-2.6.6 3z"/><path d="M91 35q-4-1-5-6" stroke="#0d0616" stroke-width="1.4" fill="none" stroke-linecap="round"/></g><circle cx="102" cy="31" r=".6" fill="#3ddc84"/>
+const HW_WITCH = `<svg viewBox="0 -30 172 124" width="172" height="124">
+  <defs><pattern id="hwStr" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-70)"><rect width="6" height="3" fill="#ff7a1a"/><rect y="3" width="6" height="3" fill="#120818"/></pattern>
+  <linearGradient id="hwSkin" x1="0" x2="1"><stop offset="0" stop-color="#5f9a52"/><stop offset="1" stop-color="#8fc47a"/></linearGradient></defs>
+  <g class="hw-bristle"><path d="M33 63C21 59 9 56 0 51c5 8 4 17-1 28 9-3 21-3 34-4z" fill="#8f6424"/>
+  <path d="M32 65L2 56M32 68L1 64M32 71L1 72M32 74L3 78M32 66L8 53M32 73L6 82" stroke="#5a3a12" stroke-width=".9"/></g>
+  <path d="M29 62l6-1 1 14-6 1z" fill="#ff7a1a"/><path d="M29.6 66.4l6-.8M30 70.4l6-.8" stroke="#8a3306" stroke-width=".8"/>
+  <path d="M34 68C72 65 118 59 168 50" stroke="#3a2412" stroke-width="3.4" stroke-linecap="round" fill="none"/><path d="M70 65.4l1.4-2M126 57.6l1.6 2.2" stroke="#3a2412" stroke-width="1.6" stroke-linecap="round"/>
+  <g class="hw-cape"><path d="M98 28C82 30 62 40 42 58l7-1-3 8 9-6-1 8 9-8 2 7 8-9 3 5 6-8C90 46 96 42 100 40z" fill="#0d0616"/></g>
+  <g class="hw-hair" stroke="#4b3a66" stroke-width="2.4" fill="none" stroke-linecap="round"><path d="M103 14C95 15 87 21 78 22"/><path d="M102 18C94 22 87 28 79 31"/><path d="M102 22C96 28 90 33 83 38"/><path d="M103 25C99 31 95 36 90 42"/></g>
+  <path d="M84 64C83 50 90 36 101 29l11 5c-2 10-6 20-4 30z" fill="#2a1240"/>
+  <path d="M80 64c4 9 17 13 30 6l-4-8z" fill="#2a1240"/>
+  <path d="M104 66l14-6 7 20-7 2-5-13z" fill="url(#hwStr)"/>
+  <path d="M117 79l9-1c4 0 8 2 12-2 2 4-1 10-11 10h-11z" fill="#0d0616"/><path d="M136 77c3-2 4-5 2-8" stroke="#0d0616" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <path d="M105 36c11 7 21 15 33 19" stroke="#2a1240" stroke-width="5.4" stroke-linecap="round" fill="none"/>
+  <path d="M137 53.6c2-1.4 4.6-1 5.4 1l-.4 3.2c-1.8 1.4-4.4 1.2-5.4-.6z" fill="url(#hwSkin)"/><path d="M140 53l1.6 4.4M142 53.4l1 3.6" stroke="#3d6b33" stroke-width=".7"/>
+  <path d="M103 26c-2-8 2-14 8-14 4 0 6 3 7 6l8 5-8 .6c1 3 0 6-3 8l2 4c-4-1-8-2-11-4z" fill="url(#hwSkin)"/>
+  <path d="M117.6 18.4l8.4 5.2-8 .6" fill="#6fae62"/><circle cx="122.4" cy="22.2" r=".9" fill="#3d6b33"/>
+  <ellipse cx="112.6" cy="18.2" rx="1.8" ry="1.3" fill="#fff6b0"/><circle class="hw-weye" cx="113.2" cy="18.3" r=".8" fill="#120818"/>
+  <path d="M113 27.6c1.4 1.2 3 1 4-.6" stroke="#2c4a26" stroke-width=".9" fill="none" stroke-linecap="round"/><path d="M114.4 28.2l.3 1.2M115.8 28.2l-.2 1.1" stroke="#fff" stroke-width=".6"/>
+  <path d="M90 14c8-6 30-9 39-4-9 4-26 6-39 4z" fill="#0d0616"/>
+  <path d="M98 11l20-2c-2-11-8-21-18-27-6-4-12-4-16-.4 8 2 14 8 16 16 1 5 0 9-2 13z" fill="#0d0616"/>
+  <path d="M98.4 6l18.8-1.8.8 4.8-20 2z" fill="#ff7a1a"/><rect x="104.4" y="4.6" width="4.4" height="4.6" rx=".6" fill="none" stroke="#ffd45a" stroke-width="1.1" transform="rotate(-5 106.6 6.9)"/>
+  <path d="M84 -18l-3 1.4 2.4 1.6" fill="#0d0616"/>
+  <g class="hw-wcat"><path d="M146 52c-2-8 2-14 8-14 4 0 6 4 6 9v6z" fill="#0d0616"/><circle cx="155.4" cy="35" r="4.8" fill="#0d0616"/>
+  <path d="M151.8 32.4l-.4-5 3 3zM157.6 31.4l2-4.4.6 4.6z" fill="#0d0616"/><path d="M147 50c-8-1-10-9-5-12" stroke="#0d0616" stroke-width="2" fill="none" stroke-linecap="round" class="hw-tail"/>
+  <ellipse cx="154.4" cy="34.6" rx="1" ry=".7" fill="#7dff9a"/><ellipse cx="158" cy="34.4" rx="1" ry=".7" fill="#7dff9a"/></g>
 </svg>`;
 function hwWitch() {
   clearTimeout(hwWitchTimer);
