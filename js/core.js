@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.64.0';
+const APP_VERSION = '0.65.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -216,7 +216,7 @@ function xmasLights(n, cls = '') {
     for (const t of [0.3, 0.7]) {   // deux ampoules par feston, posées sur la courbe
       const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * xm + t * t * x1, y = 2 * (1 - t) * t * 14 + 2;
       const k = i * 2 + (t > .5 ? 1 : 0);
-      bulbs += `<i style="left:${x.toFixed(2)}%;top:${(y / 18 * 100).toFixed(1)}%;--c:${XL_COLORS[k % XL_COLORS.length]};--d:${(k * 0.12).toFixed(2)}s;--r:${t < .5 ? -14 : 14}deg"></i>`;
+      bulbs += `<i style="left:${x.toFixed(2)}%;top:${(y / 18 * 100).toFixed(1)}%;--c:${XL_COLORS[k % XL_COLORS.length]};--d:${(k * 0.12).toFixed(2)}s;--k:${k};--q:${(Math.random() * 1.6).toFixed(2)}s;--r:${t < .5 ? -14 : 14}deg"></i>`;
     }
   }
   return `<div class="xl ${cls}" aria-hidden="true"><svg viewBox="0 0 100 18" preserveAspectRatio="none"><path d="${d}"/></svg>${bulbs}</div>`;
@@ -293,6 +293,16 @@ function xmasScene() {
       <rect x="20" y="16" width="16" height="12" rx="2" fill="#1f8f4a"/><rect x="26.5" y="16" width="3" height="12" fill="#fff"/><rect x="-12" y="18" width="14" height="10" rx="2" fill="#3b6fe0"/><rect x="-6" y="18" width="2.4" height="10" fill="#ffd23f"/></g>
   </svg></div>`;
 }
+/* programmes de la guirlande : changent toutes les 7 s, comme une vraie guirlande électrique */
+const XL_MODES = ['chase', 'alt', 'wave', 'twinkle', 'rainbow', 'pulse', 'sparkle', 'steady', 'bounce'];
+let xlTimer = 0, xlIdx = 0;
+function xlCycle() {
+  clearInterval(xlTimer);
+  const root = document.documentElement;
+  if (root.dataset.theme !== 'noel') { delete root.dataset.xl; return; }
+  root.dataset.xl = XL_MODES[xlIdx % XL_MODES.length];
+  xlTimer = setInterval(() => { if (!document.hidden) root.dataset.xl = XL_MODES[++xlIdx % XL_MODES.length]; }, 7000);
+}
 let sleighTimer = 0;
 function sleighFly() {
   clearTimeout(sleighTimer);
@@ -314,15 +324,19 @@ function xmasDeco(on) {
   document.documentElement.classList.toggle('xl-still', state.settings.snow === false);
   const bar = document.querySelector('.topbar');
   let xl = bar && bar.querySelector('.xl');
-  if (!on) { if (xl) xl.remove(); document.querySelectorAll('.sleigh, .xsky').forEach(e => e.remove()); clearTimeout(sleighTimer); return; }
+  if (!on) { if (xl) xl.remove(); document.querySelectorAll('.sleigh, .xsky').forEach(e => e.remove()); clearTimeout(sleighTimer); xlCycle(); return; }
   if (bar && !xl) bar.insertAdjacentHTML('beforeend', xmasLights(Math.max(6, Math.round(innerWidth / 52)), 'xl-top'));
   if (!document.querySelector('.xsky') && document.body) {
     const sky = document.createElement('div'); sky.className = 'xsky'; sky.setAttribute('aria-hidden', 'true');
     let h = '<div class="xs-moon"></div><i class="shoot"></i><i class="shoot s2"></i>';
+    const BK = ['#ff3b4e', '#ffd23f', '#2ee66b', '#ff3b4e', '#ffb020', '#3ba7ff', '#2ee66b'];
+    BK.forEach((c, i) => { h += `<u style="--c:${c};left:${(i * 15 + Math.random() * 8).toFixed(0)}%;top:${(10 + Math.random() * 80).toFixed(0)}%;--z:${(90 + Math.random() * 120).toFixed(0)}px;animation-delay:-${(i * 3.1).toFixed(1)}s;animation-duration:${(18 + i * 3)}s"></u>`; });
+    for (let i = 0; i < 18; i++) h += `<em style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;animation-delay:-${(Math.random() * 6).toFixed(1)}s"></em>`;
     for (let i = 0; i < 46; i++) h += `<b style="left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--s:${(1 + Math.random() * 1.8).toFixed(1)}px;animation-delay:-${(Math.random() * 4).toFixed(1)}s;animation-duration:${(2.5 + Math.random() * 3).toFixed(1)}s"></b>`;
     sky.innerHTML = h; document.body.prepend(sky);
   }
   clearTimeout(sleighTimer); sleighTimer = setTimeout(sleighFly, 3500);
+  xlCycle();
   if (state.settings.snow === false) { const sl = document.querySelector('.sleigh'); if (sl) sl.remove(); }
 }
 function applyTheme() {
