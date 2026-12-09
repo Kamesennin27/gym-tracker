@@ -2546,4 +2546,4 @@ html.deco-ok .xscene { margin-bottom: calc(-1 * (var(--tabbar-h) + var(--safe-b)
 html.deco-ok .xscene { margin-bottom: -88px !important; }
 :root[data-theme="noel"].deco-ok body:not(.has-timer):not(.has-pill) { padding-bottom: calc(var(--tabbar-h) + var(--safe-b) + 24px); }
 html.deco-ok .xscene { margin-bottom: -36px !important; }
-:root[data-theme="noel"] body::after { bottom: calc(var(--tabbar-h) + var(--safe-b) - 4px); }
+
