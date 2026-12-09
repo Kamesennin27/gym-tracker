@@ -313,23 +313,23 @@ function ghostCard() {
 // La série compte les jours de séance d'affilée ; elle tombe si plus de STREAK_GAP jours séparent deux séances.
 const STREAK_GAP = 14;
 const STREAK_TIERS = [
-  { at: 3, img: 't1', name: 'Série de pierre', title: 'Lancé' },
-  { at: 7, img: 't2', name: 'Série de bronze', title: 'Motivé' },
-  { at: 12, img: 't3', name: 'Série d\'argent', title: 'Régulier' },
-  { at: 20, img: 't4', name: 'Série en or', title: 'Solide' },
-  { at: 30, img: 't5', name: 'Série améthyste', title: 'Acharné' },
-  { at: 45, img: 't6', name: 'Série de feu', title: 'En feu' },
-  { at: 65, img: 't7', name: 'Série céleste', title: 'Inarrêtable' },
-  { at: 100, img: 't8', name: 'Série divine', title: 'Légende' },
-  { at: 150, img: 't9', name: 'Série du dragon', title: 'Mythique' },
-  { at: 200, img: 't10', name: 'Série de cristal', title: 'Cristallin' },
-  { at: 250, img: 't11', name: 'Série venimeuse', title: 'Toxique' },
-  { at: 300, img: 't12', name: 'Série du dragon de glace', title: 'Glacial' },
-  { at: 365, img: 't13', name: 'Série infernale', title: 'Infernal' },
-  { at: 450, img: 't14', name: 'Série cosmique', title: 'Cosmique' },
-  { at: 550, img: 't15', name: 'Série du roi lion', title: 'Roi' },
-  { at: 700, img: 't16', name: 'Série du phénix', title: 'Phénix' },
-  { at: 1000, img: 't17', name: 'Série ultime', title: 'Immortel' },
+  { at: 3, img: 't1', name: 'Blason de pierre', title: 'Lancé' },
+  { at: 7, img: 't2', name: 'Blason de bronze', title: 'Motivé' },
+  { at: 12, img: 't3', name: 'Blason d\'argent', title: 'Régulier' },
+  { at: 20, img: 't4', name: 'Blason en or', title: 'Solide' },
+  { at: 30, img: 't5', name: 'Blason améthyste', title: 'Acharné' },
+  { at: 45, img: 't6', name: 'Blason de feu', title: 'En feu' },
+  { at: 65, img: 't7', name: 'Blason céleste', title: 'Inarrêtable' },
+  { at: 100, img: 't8', name: 'Blason divin', title: 'Légende' },
+  { at: 150, img: 't9', name: 'Blason du dragon', title: 'Mythique' },
+  { at: 200, img: 't10', name: 'Blason de cristal', title: 'Cristallin' },
+  { at: 250, img: 't11', name: 'Blason venimeux', title: 'Toxique' },
+  { at: 300, img: 't12', name: 'Blason du dragon de glace', title: 'Glacial' },
+  { at: 365, img: 't13', name: 'Blason infernal', title: 'Infernal' },
+  { at: 450, img: 't14', name: 'Blason cosmique', title: 'Cosmique' },
+  { at: 550, img: 't15', name: 'Blason du roi lion', title: 'Roi' },
+  { at: 700, img: 't16', name: 'Blason du phénix', title: 'Phénix' },
+  { at: 1000, img: 't17', name: 'Blason ultime', title: 'Immortel' },
 ];
 // Thème Kawaii : 5 badges mignons répartis sur les 17 paliers
 const STREAK_KAWAII = ['k1', 'k1', 'k2', 'k2', 'k3', 'k3', 'k4', 'k4', 'k5', 'k5', 'k5', 'k5', 'k5', 'k5', 'k5', 'k5', 'k5'];
@@ -343,46 +343,53 @@ function streakOfDays(days) {
   return { n: run, best, last, left: STREAK_GAP - since };
 }
 const myStreak = () => streakOfDays(state.sessions.map(s => dayN(isoOf(s.start))));
+/** Historique d'avant l'app : années × séances par semaine, compté à moitié (non enregistré). */
+const HIST_RATE = 0.5;
+function histRaw(h = state.profile.hist) { return h && h.y > 0 && h.pw > 0 ? Math.round(h.y * 52.18 * h.pw) : 0; }
+const histBonus = h => Math.round(histRaw(h) * HIST_RATE);
+/** Blasons : total de jours de séance (ne se perd jamais) + historique déclaré. */
+const myTotal = () => new Set(state.sessions.map(s => dayN(isoOf(s.start)))).size + histBonus();
+const peerTotal = P => (P.me ? myTotal() : P.td != null ? P.td : new Set((P.s || []).map(x => x[0])).size);
 const peerStreak = P => (P.me ? myStreak() : streakOfDays((P.s || []).map(x => x[0])));
 const streakTier = n => { let t = null; STREAK_TIERS.forEach((x, i) => { if (n >= x.at) t = { ...x, i }; }); return t; };
 const streakImgSrc = t => { const i = t ? STREAK_TIERS.findIndex(x => x.img === t.img) : 0; return state.settings.theme === 'kawaii' ? STREAK_KAWAII[Math.max(0, i)] : (t ? t.img : 't1'); };
 const streakImg = (t, cls = '') => `<img class="streak-img ${cls}" src="img/streak/${streakImgSrc(t)}.webp" alt="${t ? t.name : ''}" loading="lazy">`;
 /** Petit logo de série à côté d'un nom (rien sous le 1er palier). */
 function streakChip(P) {
-  const S = peerStreak(P), t = streakTier(S.n);
-  return t ? `<span class="streak-chip t${t.i + 1}" title="${t.name} : ${S.n} séances">${streakImg(t)}<b>${S.n}</b></span>` : '';
+  const n = peerTotal(P), t = streakTier(n);
+  return t ? `<span class="streak-chip t${t.i + 1}" title="${t.name} : ${n} jours de séance">${streakImg(t)}<b>${n}</b></span>` : '';
 }
 function streakCard() {
-  const S = myStreak();
-  if (!state.sessions.length) return '';
-  const t = streakTier(S.n), next = STREAK_TIERS.find(x => x.at > S.n);
-  const prevAt = t ? t.at : 0, pct = next ? (S.n - prevAt) / (next.at - prevAt) : 1;
+  const S = myStreak(), N = myTotal();
+  if (!state.sessions.length && !N) return '';
+  const t = streakTier(N), next = STREAK_TIERS.find(x => x.at > N);
+  const prevAt = t ? t.at : 0, pct = next ? (N - prevAt) / (next.at - prevAt) : 1;
   const warn = S.n && S.left <= 4;
-  return `<div class="card streak-card${t ? ' t' + (t.i + 1) : ''}${S.n ? '' : ' off'}">
+  return `<div class="card streak-card${t ? ' t' + (t.i + 1) : ''}${N ? '' : ' off'}">
     <div class="streak-badge">${streakImg(t || STREAK_TIERS[0], t ? '' : 'locked')}</div>
     <div style="flex:1;min-width:0">
-      ${S.n ? `<div class="hero-k">${t ? esc(t.name) + ' · ' + esc(t.title) : 'Série en cours'}</div>
-        <b class="streak-n">${plural(S.n, 'séance')} d'affilée</b>`
-      : `<div class="hero-k">Série perdue</div><b class="streak-n">Relance-la aujourd'hui</b>`}
+      <div class="hero-k">${t ? esc(t.name) + ' · ' + esc(t.title) : 'Premier blason à 3 séances'}</div>
+      <b class="streak-n">${plural(N, 'jour')} de séance</b>
       ${next ? `<div class="streak-bar"><span style="width:${(Math.max(0, Math.min(1, pct)) * 100).toFixed(0)}%"></span></div>
-        <div class="muted" style="font-size:12px">${S.n ? `Encore ${plural(next.at - S.n, 'séance')} pour la ${next.name.toLowerCase()}` : `${plural(next.at, 'séance')} pour débloquer la ${next.name.toLowerCase()}`}${S.best > S.n ? ` · record ${S.best}` : ''}</div>`
-      : `<div class="muted" style="font-size:12px">Palier maximum atteint 👑 · record ${S.best}</div>`}
+        <div class="muted" style="font-size:12px">Encore ${plural(next.at - N, 'séance')} pour le ${esc(next.name.toLowerCase())}</div>`
+      : `<div class="muted" style="font-size:12px">Dernier blason atteint 👑</div>`}
+      <div class="muted" style="font-size:12px">${S.n ? `🔥 Série : ${S.n} d'affilée` : 'Série à relancer'}${S.best > S.n ? ` · record ${S.best}` : ''}</div>
       <button class="stk-link" data-action="help" data-s="serie">Voir tous les blasons ›</button>
       ${warn ? `<div class="streak-warn">${ic('warn')} Plus que ${plural(S.left, 'jour')} pour garder ta série</div>` : ''}
     </div></div>`;
 }
 /** À la fin d'une séance : animation si un nouveau palier est atteint. */
 function checkStreakTier() {
-  const S = myStreak(), t = streakTier(S.n), seen = state.streakSeen ?? -1, cur = t ? t.i : -1;
+  const N = myTotal(), t = streakTier(N), seen = state.streakSeen ?? -1, cur = t ? t.i : -1;
   if (cur > seen) {
     state.streakSeen = cur; save();
     const el = document.createElement('div');
     el.className = 'pr-flash st-flash';
-    el.innerHTML = `<div class="st-box">${streakImg(t, 'big')}<div class="st-k">Nouveau palier</div><div class="st-t">${esc(t.name)}</div><div class="st-d">${esc(t.title)} · ${plural(S.n, 'séance')} d'affilée</div></div>`;
+    el.innerHTML = `<div class="st-box">${streakImg(t, 'big')}<div class="st-k">Nouveau blason</div><div class="st-t">${esc(t.name)}</div><div class="st-d">${esc(t.title)} · ${plural(N, 'jour')} de séance</div></div>`;
     el.addEventListener('click', () => el.remove());
     document.body.appendChild(el); haptic(); confetti();
     setTimeout(() => el.classList.add('out'), 2600); setTimeout(() => el.remove(), 3100);
-  } else if (cur < seen) { state.streakSeen = cur; save(); }   // série perdue : on pourra refêter les paliers
+  } else if (cur < seen) { state.streakSeen = cur; save(); }   // historique réduit : on pourra refêter les blasons
 }
 
 /* ---------- Thème Noël : compte à rebours ---------- */

@@ -8,13 +8,13 @@
 /** Tous les paliers de série avec leur blason ; ton palier actuel est mis en avant. */
 function streakGallery() {
   if (typeof STREAK_TIERS === 'undefined') return '';
-  const S = myStreak(), cur = streakTier(S.n);
+  const N = myTotal(), cur = streakTier(N), nx = STREAK_TIERS.find(x => x.at > N);
   return `<div class="stk-gal">${STREAK_TIERS.map((t, i) => {
-    const got = S.n >= t.at, me = cur && cur.i === i;
+    const got = N >= t.at, me = cur && cur.i === i;
     return `<div class="stk-t t${i + 1}${got ? ' got' : ''}${me ? ' me' : ''}">${me ? '<span class="stk-me">Toi</span>' : ''}${streakImg({ ...t, i }, got ? '' : 'locked')}
-      <b>${esc(t.name.replace(/^Série (de la |du |de |d'|en )?/, '').replace(/^./, c => c.toUpperCase()))}</b><small>${t.at} séances</small><em>${esc(t.title)}</em></div>`;
+      <b>${esc(t.name.replace(/^Blason (de la |du |de |d'|en )?/, '').replace(/^./, c => c.toUpperCase()))}</b><small>${t.at} séances</small><em>${esc(t.title)}</em></div>`;
   }).join('')}</div>
-  <p class="muted" style="font-size:13px">${S.n ? `Ta série : <b>${S.n}</b> séance${S.n > 1 ? 's' : ''} d'affilée.` : 'Pas encore de série en cours.'}${(() => { const nx = STREAK_TIERS.find(x => x.at > S.n); return nx ? ` Prochain blason : <b>${esc(nx.name)}</b> dans ${nx.at - S.n} séance${nx.at - S.n > 1 ? 's' : ''}.` : ' Tu as tous les blasons !'; })()}</p>`;
+  <p class="muted" style="font-size:13px">Ton total : <b>${plural(N, 'jour')} de séance</b>${histBonus() ? ` (dont ${histBonus()} d'avant l'app)` : ''}.${nx ? ` Prochain blason : <b>${esc(nx.name)}</b> dans ${plural(nx.at - N, 'séance')}.` : ' Tu as tous les blasons !'}</p>`;
 }
 
 function guideSections() {
@@ -215,7 +215,7 @@ function guideSections() {
         <li><b>Planning de la semaine</b> : les 7 prochains jours de chacun (séances faites, prévues, repos). Les jours où vous vous entraînez tous sont mis en avant pour y aller ensemble.</li>
         <li><b>Classements</b> : pour chaque exercice que vous faites à plusieurs, qui soulève le plus lourd (max estimé sur 1 répétition, calculé depuis vos meilleures séries ; le % = progression sur 3 mois). <i>Absolu</i> (kg) ou <i>Relatif</i> : niveau de force selon le poids de corps et le sexe, avec la charge réelle affichée.</li>
         <li><b>Fiche d'un ami</b> (touche son nom) : comparaison exercice par exercice, et <b>ses programmes</b> que tu peux copier en une touche.</li>
-        <li><b>Profil</b> : pseudo, avatar illustré (touche ton avatar), homme ou femme. Ta série de séances s'affiche à côté de ton nom chez tes amis.</li>
+        <li><b>Profil</b> : pseudo, avatar illustré (touche ton avatar), homme ou femme. Ton blason (total de jours de séance) s'affiche sur ta carte chez tes amis.</li>
         <li><b>Sans synchro</b> : « Envoyer mes progrès » génère un message à coller dans « Ajouter un ami avec un message ».</li>
       </ul>
       <p class="tip">💡 L'étiquette « app pas à jour » à côté d'un ami signifie qu'il doit mettre son app à jour pour profiter des nouveautés.</p>
@@ -248,10 +248,12 @@ function guideSections() {
         <li>Astuce : ajoute le raccourci à l'écran d'accueil ou dans le widget Raccourcis pour le lancer en un geste. Tu peux aussi l'automatiser (onglet Automatisation → chaque matin).</li>
       </ul>`],
 
-    ['serie', '🔥 Série de séances et blasons', `
-      <p>La série compte tes <b>jours de séance d'affilée</b>. Elle tombe à zéro s'il se passe plus de <b>14 jours</b> sans séance ; l'app te prévient dès 10 jours.</p>
+    ['serie', '🏅 Blasons et série', `
+      <p>Les <b>blasons</b> comptent ton <b>nombre total de jours de séance</b> (deux séances le même jour comptent pour un). Ce total ne baisse jamais : une pause, une blessure ou des vacances ne te font rien perdre.</p>
       ${streakGallery()}
-      <p>Chaque palier a son logo et une animation à la fin de la séance qui le débloque. Ton record est gardé. Ta série est visible par tes amis.</p>
+      <p><b>Tu t'entraînais avant l'app ?</b> Dans ⚙︎ Réglages → Profil → « Historique avant l'app », indique depuis combien de temps et combien de séances par semaine. Ces séances comptent <b>pour moitié</b>, car elles ne sont pas enregistrées : 3 ans à 4,5 séances par semaine ≈ 700 séances, soit 350 ajoutées.</p>
+      <p>La <b>série</b> 🔥 compte à part tes jours de séance d'affilée. Elle retombe à zéro s'il se passe plus de <b>14 jours</b> sans séance ; l'app te prévient dès 10 jours.</p>
+      <p>Chaque nouveau blason a son animation à la fin de la séance qui le débloque. Ton blason est visible par tes amis.</p>
 `],
     ['genes', '🛟 Gênes, douleurs et équilibre', `
       <p>Sur la carte Récupération (accueil), touche <b>Signaler une gêne ou une douleur</b>, puis le muscle (ou touche-le sur le personnage).</p>

@@ -1610,6 +1610,15 @@ function viewReglages() {
       ${state.profile.sex === 'F' ? `<div class="setting"><span>Suivi du cycle menstruel <small class="muted" style="display:block">phase du jour et conseils sur l'accueil, données gardées sur ton téléphone</small></span><input type="checkbox" data-action="mc-toggle" data-k="on" ${(state.mcycle || {}).on ? 'checked' : ''}></div>
       ${(state.mcycle || {}).on ? `<div class="setting"><span>Contraception hormonale <small class="muted" style="display:block">suit seulement les règles, sans phases</small></span><input type="checkbox" data-action="mc-toggle" data-k="hormonal" ${(state.mcycle || {}).hormonal ? 'checked' : ''}></div>
       <div class="setting"><span>Partager la phase avec le Coach IA <small class="muted" style="display:block">désactivé par défaut</small></span><input type="checkbox" data-action="mc-toggle" data-k="ai" ${(state.mcycle || {}).ai ? 'checked' : ''}></div>` : ''}` : ''}</div>
+    <span class="label">Historique avant l'app ${helpLink('serie')}</span>
+    <div class="card">${(() => {
+      const h = state.profile.hist || {}, ys = [0, .5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 10, 12, 15, 20], pws = [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 7];
+      const yl = y => (y === 0 ? 'Non' : y === .5 ? '6 mois' : `${fmt(y)} an${y >= 2 ? 's' : ''}`);
+      return `<div class="setting"><span>Je m'entraînais déjà depuis <small class="muted" style="display:block">avant de noter mes séances ici</small></span>
+        <select data-hist="y" style="width:auto">${ys.map(y => `<option value="${y}" ${(h.y || 0) === y ? 'selected' : ''}>${yl(y)}</option>`).join('')}</select></div>
+      ${h.y ? `<div class="setting"><span>Séances par semaine</span><select data-hist="pw" style="width:auto">${pws.map(v => `<option value="${v}" ${(h.pw || 4) === v ? 'selected' : ''}>${fmt(v)}</option>`).join('')}</select></div>
+      <p class="muted" style="font-size:13px;margin:6px 0 0">≈ ${histRaw()} séances, comptées pour moitié : <b>+${histBonus()}</b> jours de séance pour tes blasons.</p>` : ''}`;
+    })()}</div>
     <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
     <span class="label">Séance</span>
@@ -2173,6 +2182,12 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
+  if (d.hist) {
+    const h = { y: 0, pw: 4, ...(state.profile.hist || {}) }; h[d.hist] = parseFloat(t.value) || 0;
+    state.profile.hist = h.y ? h : null; save(); render();
+    if (typeof checkStreakTier === 'function') checkStreakTier();
+    if (typeof syncOn === 'function' && syncOn() && typeof pushProfile === 'function') pushProfile().catch(() => {});
+  }
   if (d.sbool) {
     state.settings[d.sbool] = t.checked; save();
     if (d.sbool === 'keepAwake') t.checked ? requestWakeLock() : releaseWakeLock();
