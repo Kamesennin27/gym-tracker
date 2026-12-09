@@ -234,7 +234,7 @@ function invWalk(force) {
       const out = { graze: 'lift', sniff: 'lift2', lie: 'getup', nap: 'wake', bfly: 'pounce' }[act] || '';
       el.classList.remove('a-' + act); if (out) el.classList.add(out);
       if (act === 'bfly') el.querySelector('.pet-bf')?.classList.add('away');
-      el._t = setTimeout(() => { el.classList.remove(out, 'sit'); el._t = setTimeout(leave, cat ? 250 : 0); }, out ? (act === 'lie' ? 700 : act === 'nap' ? 900 : 520) : 200);
+      el._t = setTimeout(() => { el.classList.remove('sit'); if (out) el.classList.remove(out); el._t = setTimeout(leave, cat ? 250 : 0); }, out ? (act === 'lie' ? 700 : act === 'nap' ? 900 : 520) : 200);
     }, stay);
   });
   el.onclick = () => {
