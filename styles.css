@@ -3337,7 +3337,27 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 .hw-owl { animation-duration: 7s; }
 /* nuit du 31 octobre : lune géante rouge sang */
 .hwsky.n31 { background: radial-gradient(85% 55% at 72% 12%, #5a0a14 0%, transparent 62%), radial-gradient(130% 70% at 50% 0%, #2a0a1e 0%, #14060f 50%, #07040c 85%), #07040c; }
-.hwsky.n31 .hw-moon { display: none; }   /* le soir du 31, la lune se lève dans le décor du bas */
+.hwsky.n31 .hw-moon, .hw-mrise .hw-moon { width: 156px; height: 156px; right: -18px; top: calc(var(--safe-t, 0px) + 58px);
+  background: radial-gradient(circle at 40% 36%, #ff9a7a, #d81e1e 45%, #6e0410 94%); animation: hwMoon31 6s ease-in-out infinite alternate; transition: opacity 1.4s; }
+:is(.hwsky.n31, .hw-mrise) .hw-moon::before { width: 32px; height: 32px; left: 30px; top: 40px; background: rgba(70, 0, 10, .32); }
+:is(.hwsky.n31, .hw-mrise) .hw-moon::after { width: 22px; height: 22px; left: 92px; top: 90px; background: rgba(70, 0, 10, .32); }
+:is(.hwsky.n31, .hw-mrise) .hw-moon > i { width: 15px; height: 15px; left: 56px; top: 104px; background: rgba(70, 0, 10, .32); }
+@keyframes hwMoon31 { from { box-shadow: 0 0 60px 20px rgba(220, 20, 30, .5), 0 0 200px 90px rgba(150, 0, 20, .35); } to { box-shadow: 0 0 80px 28px rgba(240, 30, 30, .65), 0 0 260px 120px rgba(170, 0, 20, .45); } }
+.hw-fly.n31b svg { filter: drop-shadow(0 0 3px rgba(255, 60, 60, .5)); }
+.hwsky.n31.rising .hw-moon, .hwsky.n31.rising .n31b { opacity: 0; }
+.hwsky.n31 .n31b { transition: opacity 1.5s; }
+/* le lever : devant l'écran, pâle et petite en bas, grande et rouge sang en haut, puis elle passe derrière les cartes */
+.hw-mrise { position: fixed; inset: 0; z-index: 150; pointer-events: none; animation: hwMriseOut 1.2s ease-in 8s forwards; }
+.hw-mrise .hw-moon { position: absolute; background: radial-gradient(circle at 40% 36%, #fff6e0, #ffd9a0 55%, #e8a060 94%); box-shadow: 0 0 40px 10px rgba(255, 220, 170, .35);
+  animation: hwMrise 8s cubic-bezier(.35, .05, .25, 1) forwards; }
+.hw-mrise .hw-moon::before, .hw-mrise .hw-moon::after, .hw-mrise .hw-moon > i { background: rgba(150, 90, 40, .25); }
+.hw-mrise .m-red { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 40% 36%, #ff9a7a, #d81e1e 45%, #6e0410 94%); opacity: 0; animation: hwMred 8s ease-in forwards; }
+.hw-mrise .m-red i { position: absolute; width: 32px; height: 32px; left: 30px; top: 40px; border-radius: 50%; background: rgba(70, 0, 10, .32); box-shadow: 62px 50px 0 -5px rgba(70, 0, 10, .32), 26px 66px 0 -8px rgba(70, 0, 10, .32); }
+@keyframes hwMrise { 0% { transform: translate(calc(-50vw + 96px), calc(100vh - 120px)) scale(.3); }
+  50% { transform: translate(calc(-30vw + 40px), 34vh) scale(.6); box-shadow: 0 0 50px 14px rgba(255, 170, 130, .4); }
+  100% { transform: none; box-shadow: 0 0 80px 28px rgba(240, 30, 30, .65), 0 0 260px 120px rgba(170, 0, 20, .45); } }
+@keyframes hwMred { 0%, 25% { opacity: 0; } 85%, 100% { opacity: 1; } }
+@keyframes hwMriseOut { to { opacity: 0; } }
 /* lune du 31 : elle se lève petite et pâle, puis grossit et vire au rouge sang */
 .hw-m31 { transform-box: view-box; transform-origin: 190px 168px; }
 .hw-m31 .m-pale { opacity: 1; } .hw-m31 .m-red, .hw-m31 .m-cr, .hw-m31 .hw-m31g, .hw-m31b { opacity: 0; }

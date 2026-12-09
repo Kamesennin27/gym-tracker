@@ -157,10 +157,6 @@ function hwScene() {
   const bats = [[322, 26, 0], [290, 40, 1.6], [350, 46, 3.1]].map(([x, y, d]) => `<g class="hw-circ" style="animation-delay:-${d}s"><g transform="translate(${x} ${y})">${hwBat(20, '#0d0616', false)}</g></g>`).join('');
   return `<div class="xscene hws" aria-hidden="true"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice">
     <defs><radialGradient id="hwGlow"><stop offset="0" stop-color="#ff8a2a" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a2a" stop-opacity="0"/></radialGradient></defs>
-    ${hwNight31() ? `<defs><radialGradient id="hwM31" cx=".4" cy=".36"><stop offset="0" stop-color="#ff9a7a"/><stop offset=".45" stop-color="#d81e1e"/><stop offset="1" stop-color="#6e0410"/></radialGradient><radialGradient id="hwM31p" cx=".4" cy=".36"><stop offset="0" stop-color="#fff4dc"/><stop offset=".6" stop-color="#ffd9a0"/><stop offset="1" stop-color="#e8a060"/></radialGradient><radialGradient id="hwM31h"><stop offset=".55" stop-color="#ff2a2a" stop-opacity=".45"/><stop offset="1" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient></defs>
-    <g class="hw-m31"><circle cx="190" cy="96" r="96" fill="url(#hwM31h)" class="hw-m31g"/><circle cx="190" cy="96" r="54" fill="url(#hwM31p)" class="m-pale"/><circle cx="190" cy="96" r="54" fill="url(#hwM31)" class="m-red"/>
-    <g class="m-cr" fill="#46000a" opacity=".3"><circle cx="176" cy="80" r="10"/><circle cx="210" cy="110" r="7"/><circle cx="186" cy="118" r="5"/></g></g>
-    <g class="hw-m31b">${[[150, 70, 0], [214, 92, 1.1], [182, 116, 2.3], [236, 64, 3.2], [128, 104, 1.7], [250, 108, 2.8]].map(([x, y, d]) => `<g class="hw-circ" style="animation-delay:-${d}s"><g transform="translate(${x} ${y})">${hwBat(22, '#0d0616', false)}</g></g>`).join('')}</g>` : ''}
     ${bats}
     <path d="M0 176Q80 150 170 168T390 150V230H0z" fill="#170d24"/>
     ${house}${tree}${hand}
@@ -190,8 +186,24 @@ function hwSky(on) {
   for (let i = 0; i < 34; i++) h += `<b style="left:${hwR(0, 100).toFixed(1)}%;top:${hwR(0, 55).toFixed(1)}%;--s:${hwR(1, 2.4).toFixed(1)}px;animation-delay:-${hwR(0, 4).toFixed(1)}s"></b>`;
   for (let i = 0; i < 5; i++) h += `<span class="hw-fly" style="--y:${i ? (10 + i * 9 + hwR(0, 6)).toFixed(0) + 'vh' : 'calc(var(--safe-t, 0px) + 104px)'};--dur:${(15 + i * 5).toFixed(0)}s;animation-delay:-${(i * 4.3).toFixed(1)}s;scale:${hwR(.45, 1).toFixed(2)}">${hwBat(40, '#160a22', true)}</span>`;
   for (let i = 0; i < 6; i++) h += `<span class="hw-eyes" style="left:${hwR(5, 90).toFixed(0)}%;top:${hwR(45, 88).toFixed(0)}%;--dur:${hwR(11, 19).toFixed(1)}s;animation-delay:-${hwR(0, 18).toFixed(1)}s;scale:${hwR(.7, 1.4).toFixed(2)}"><i></i><i></i></span>`;
+  // soir du 31 : une nuée de chauves-souris passe devant la lune de sang
+  if (n31) for (let i = 0; i < 12; i++) h += `<span class="hw-fly n31b" style="--y:calc(var(--safe-t, 0px) + ${(50 + hwR(0, 150)).toFixed(0)}px);--dur:${hwR(7, 13).toFixed(1)}s;animation-delay:-${hwR(0, 12).toFixed(1)}s;scale:${hwR(.35, .8).toFixed(2)}">${hwBat(40, '#0d0616', true)}</span>`;
   h += '<div class="hw-mist"></div><div class="hw-mist m2"></div><div class="hw-flash"></div>';
   sky.innerHTML = h; document.body.prepend(sky);
+  if (n31) hwMoonRise();
+}
+
+/* ---------- soir du 31 : la lune se lève devant l'écran, du bas jusqu'en haut, et vire au rouge sang ---------- */
+function hwMoonRise() {
+  const sky = document.querySelector('.hwsky');
+  if (!sky || hwMoonRise.done || hwStill()) return;
+  hwMoonRise.done = true;
+  sky.classList.add('rising');
+  const el = document.createElement('div'); el.className = 'hw-mrise'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = '<div class="hw-moon"><i></i><b class="m-red"><i></i></b></div>';
+  document.body.appendChild(el);
+  setTimeout(() => sky.classList.remove('rising'), 8200);
+  setTimeout(() => el.remove(), 9400);
 }
 
 /* ---------- frissons aléatoires : éclair, spectre, coupure de courant ---------- */
@@ -398,16 +410,6 @@ function hwPrGhost() {
   document.body.appendChild(el); hwLaugh();
   setTimeout(() => el.remove(), 4300);
 }
-
-/* ---------- lune du 31 : se lève quand le décor du bas devient visible ---------- */
-// elle se lève une seule fois par lancement de l'app ; ensuite elle reste grande et rouge
-const hwM31Obs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add(hwM31Obs.done ? 'm31done' : 'm31go'); hwM31Obs.done = true; hwM31Obs.unobserve(e.target); } }), { threshold: .35 }) : null;
-new MutationObserver(() => {
-  const sc = document.querySelector('.xscene.hws');
-  if (!sc || sc.dataset.m31 || !sc.querySelector('.hw-m31')) return;
-  sc.dataset.m31 = '1';
-  if (hwM31Obs && hwM31Obs.done) sc.classList.add('m31done'); else if (hwM31Obs) hwM31Obs.observe(sc); else sc.classList.add('m31done');
-}).observe(document.getElementById('view') || document.body, { childList: true });
 
 /* ---------- défilement : la brume se déchire, la chouette suit des yeux ---------- */
 let hwScrollT = 0, hwLastY = 0;
