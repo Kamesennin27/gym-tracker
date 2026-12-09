@@ -830,7 +830,7 @@ function viewEditor(p) {
       : `<label class="check-line" style="color:var(--muted)">Je fais cette séance <select data-pfreq style="width:auto;margin:0 6px"><option value="">auto</option>${[1, 2, 3, 4].map(n => `<option value="${n}" ${p.perWeek === n ? 'selected' : ''}>${n}×</option>`).join('')}</select> par semaine</label>`}
     <div class="label-row"><span class="label">Exercices · ${p.exercises.length} · ≈ ${progMinutes(p)} min</span>${p.exercises.length > 1 ? '<button class="btn small ghost" data-action="prog-reorder">↕ Réorganiser</button>' : ''}</div>
     ${p.exercises.map((x, xi) => { const kd = x.name.trim() ? exKind(x.name) : 'reps';
-      if (x.name.trim() && ui.peOpen !== xi) return `<button class="card pe-row${x.superset ? ' ss' : ''}" data-action="pe-open" data-xi="${xi}" style="--sc:${sessColor(muscleOf(x.name))}">
+      if (x.name.trim() && ui.peOpen !== xi) return `<button class="card pe-row${x.superset ? ' ss' : ''}" data-action="pe-open" data-xi="${xi}" style="--sc:${MUSCLE_COLORS[muscleOf(x.name)] || '#94a3b8'}">
         <span class="pe-n">${xi + 1}</span><span class="pe-t"><b>${esc(x.name)}</b><small>${muscleOf(x.name)} · ${x.sets || '?'} × ${esc(x.reps || '?')}${kd === 'cardio' ? ' min' : kd === 'time' ? ' s' : ''} · repos ${fmtSec(+x.rest || state.settings.defaultRest)}${x.superset ? ' · ⇄ superset' : ''}</small></span><i class="as-chev">›</i></button>`;
       return `
       <div class="card pe-open${x.superset ? ' ss' : ''}">
@@ -1169,7 +1169,16 @@ function weekStrip() {
 }
 
 /** Couleur stable pour un nom de séance (Push, Jambes…). */
-const sessColor = n => { let x = 0; for (const c of String(n || '')) x = (x * 31 + c.charCodeAt(0)) >>> 0; return COLORS[x % COLORS.length]; };
+const SESS_COLORS = ['#4ade80', '#60a5fa', '#fb923c', '#f472b6', '#facc15', '#a78bfa', '#2dd4bf', '#f87171', '#c084fc', '#94a3b8'];
+/** Couleur d'une séance : chaque programme a la sienne (dans l'ordre de la liste) ; sinon une couleur stable tirée du nom. */
+const sessColor = n => {
+  const i = state.programs.findIndex(p => p.name === n);
+  if (i >= 0) return SESS_COLORS[i % SESS_COLORS.length];
+  let x = 0; for (const c of String(n || '')) x = (x * 31 + c.charCodeAt(0)) >>> 0;
+  return SESS_COLORS[x % SESS_COLORS.length];
+};
+/** Couleur fixe par muscle (pour l'éditeur). */
+const MUSCLE_COLORS = { Pectoraux: '#60a5fa', Dos: '#4ade80', Épaules: '#fb923c', Biceps: '#f472b6', Triceps: '#facc15', Quadriceps: '#a78bfa', Ischios: '#2dd4bf', Fessiers: '#f87171', Mollets: '#c084fc', Abdos: '#94a3b8' };
 function viewSeances() {
   if (!state.sessions.length) return calendar() + `<div class="card empty"><p>Aucune séance enregistrée pour l'instant.</p></div>`;
   const t = today(), in30 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 30);
