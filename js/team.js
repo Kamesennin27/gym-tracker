@@ -300,8 +300,10 @@ function reactFx(e, r, rid, quiet) {
   } else if (k === 'monstre') {
     const dir = x > innerWidth / 2 ? -1 : 1;
     add({ kind: 'emoji', ch: e, x, y: y - 18, r: 32, life: 1500, fade: .7, sc: RXSC.roar, rot: 0, flip: dir > 0, glow: '#ef4444' });
-    for (let i = 0; i < 60; i++) add({ kind: 'flame', x: x + dir * 22, y: y - 26, vx: dir * rxRnd(4, 8), vy: rxRnd(-1.4, 1), drag: .975, r: rxRnd(10, 20), wig: .6, life: rxRnd(500, 900), wait: 200 + i * 11 });
-    for (let i = 0; i < 16; i++) add({ kind: 'smoke', x: x + dir * rxRnd(60, 160), y: y - 26 + rxRnd(-20, 20), vx: dir * rxRnd(.5, 1.5), vy: rxRnd(-.8, -.2), r: rxRnd(9, 15), col: '#57534e', life: rxRnd(800, 1200), wait: 500 + i * 30 });
+    // gueule du dragon dans le dessin : 22 % depuis le bord, 53 % de la hauteur ; dessin de 32 × 1,45 × 2,3 px
+    const W = 32 * 1.45 * 2.3, mx = x + dir * W * .28, my = y - 18 + W * .03;
+    for (let i = 0; i < 60; i++) add({ kind: 'flame', x: mx + dir * rxRnd(0, 4), y: my + rxRnd(-3, 3), vx: dir * rxRnd(4, 8), vy: rxRnd(-.5, 1.2), drag: .975, r: rxRnd(8, 18), wig: .5, life: rxRnd(500, 900), wait: 220 + i * 11 });
+    for (let i = 0; i < 16; i++) add({ kind: 'smoke', x: mx + dir * rxRnd(50, 150), y: my + rxRnd(-15, 25), vx: dir * rxRnd(.5, 1.5), vy: rxRnd(-.8, -.2), r: rxRnd(14, 22), col: '#a8a29e', life: rxRnd(800, 1200), wait: 500 + i * 30 });
   }
   rxCry(e, x, y);
   // la carte de la séance réagit aussi
