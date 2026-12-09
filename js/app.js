@@ -1490,7 +1490,7 @@ function viewReglages() {
   const st = state.settings;
   return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button><button class="btn ghost" data-action="tour-replay">Revoir la visite guidée</button>
     <span class="label">Apparence</span>
-    <div class="seg seg3 mode-seg">${[['sombre', '🌙 Sombre'], ['clair', '☀️ Clair'], ['auto', 'Auto']].map(([k, l]) => `<button class="${(st.mode || 'sombre') === k ? 'on' : ''}" data-action="set-mode" data-m="${k}">${l}</button>`).join('')}</div>
+    <div class="seg seg3 mode-seg">${[['sombre', ic('moon') + ' Sombre'], ['clair', ic('sun') + ' Clair'], ['auto', ic('halfmoon') + ' Auto']].map(([k, l]) => `<button class="${(st.mode || 'sombre') === k ? 'on' : ''}" data-action="set-mode" data-m="${k}">${l}</button>`).join('')}</div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">Le thème clair se lit mieux dans les salles très éclairées. « Auto » suit le réglage de l'iPhone.</p>
     <span class="label">Couleur de l'app</span>
     <div class="themes">${THEMES.map(([k, l, c, bg]) => `<button class="theme-sw${(st.theme || 'vert') === k ? ' on' : ''}" data-action="set-theme" data-t="${k}" style="--c:${c}${bg ? `;--bg-sw:${bg}` : ''}"><i></i>${l}</button>`).join('')}</div>

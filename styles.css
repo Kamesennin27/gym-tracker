@@ -2318,3 +2318,5 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
   -webkit-mask-image: linear-gradient(to left, #000 30%, transparent 95%), linear-gradient(to top, transparent 0, #000 30%); mask-image: linear-gradient(to left, #000 30%, transparent 95%); }
 .home-hero { padding: 0; border: 0; }
 .guide summary .g-t { flex: 1; text-align: center; padding: 0 8px; line-height: 1.25; }
+.mode-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; } .mode-seg .ic { width: 17px; height: 17px; }
+.ic-sun { color: #fbbf24; }

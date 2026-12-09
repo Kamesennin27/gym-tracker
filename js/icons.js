@@ -11,6 +11,8 @@ const ICONS = {
   muscle: '<path d="M21.5 20.5H10.4c-3.8 0-6.6-3-6-6.7l.7-4.3-.6-2C4 5.2 5.7 3 8.2 3c2 0 3.5 1.4 3.5 3.3 0 1.1-.6 2-1.5 2.5l-.4 3.9c1.3-3.3 4.7-5 8-4 2.2.7 3.6 2.5 3.7 4.7z" fill="currentColor" fill-opacity=".22"/><path d="M10 12.7c.6 2.2 2.6 3.6 5 3.5"/><path d="M7.2 6.2c1-.5 2.2-.1 2.8.8"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/>',
   sleep: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M15 3.5h4l-4 4h4"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  halfmoon: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
   moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/>',
   tick: '<path d="M5 12.5l4.5 4.5L19 7"/>',
