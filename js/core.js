@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.68.0';
+const APP_VERSION = '0.69.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -322,30 +322,55 @@ function xmasScene() {
     const tiers = [[102, 152, 66], [76, 128, 58], [50, 102, 48], [24, 74, 36], [0, 44, 23]];
     const tier = ([t, b, w], i) => `<path d="M0 ${t}L${w} ${b}Q${w * .5} ${b + 7} 0 ${b - 2}Q-${w * .5} ${b + 7} -${w} ${b}Z" fill="url(#vsBig${i % 2})"/>
       <path d="M${w * .55} ${b - 1}Q${w * .8} ${b + 2} ${w} ${b}M-${w} ${b}Q-${w * .8} ${b + 2} -${w * .55} ${b - 1}" stroke="#f4f8ff" stroke-width="2.4" stroke-linecap="round" fill="none"/>`;
-    const swag = (d, c, w, dash) => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
-    const balls = [[-10, 34, 4, '#e63946'], [12, 30, 3.5, '#ffd23f'], [-22, 58, 4.4, '#3b6fe0'], [6, 60, 4.6, '#e63946'], [26, 56, 4, '#c0c6d0'], [-34, 88, 5, '#ffd23f'],
-      [-8, 90, 5, '#8b4fd8'], [20, 86, 5, '#e63946'], [40, 92, 4.4, '#1fb5c9'], [-46, 118, 5.4, '#e63946'], [-20, 116, 5, '#ffd23f'], [6, 120, 5.4, '#3b6fe0'],
-      [32, 114, 5, '#c0c6d0'], [52, 124, 4.6, '#ffd23f'], [-54, 144, 5, '#8b4fd8'], [-28, 142, 5.6, '#1f8f4a'], [0, 146, 5.6, '#e63946'], [28, 140, 5.2, '#ffd23f'], [54, 146, 5, '#3b6fe0']]
-      .map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x}" cy="${y - r}" r="1.2" fill="#d9b25a"/><circle cx="${x - r * .35}" cy="${y - r * .35}" r="${r * .32}" fill="#fff" opacity=".65"/>`).join('');
-    const lights = [[-4, 20], [8, 44], [-16, 46], [-28, 72], [14, 74], [32, 70], [-40, 100], [-14, 102], [28, 100], [46, 106], [-58, 130], [-36, 128], [16, 132], [40, 128], [60, 134]]
-      .map(([x, y], i) => `<circle class="tw" cx="${x}" cy="${y}" r="1.9" fill="${L(i)}" style="animation-delay:-${(i * .27).toFixed(2)}s"/>`).join('');
-    const cane = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 12V2a3 3 0 0 0-6 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M0 12V2a3 3 0 0 0-6 0" fill="none" stroke="#e63946" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="1.6 1.6"/></g>`;
     const gift = (x, y, w, h, c, rc, bow = 1) => `<g transform="translate(${x} ${y})"><rect x="0" y="0" width="${w}" height="${h}" rx="1.6" fill="${c}"/><rect x="0" y="0" width="${w}" height="${h}" rx="1.6" fill="url(#vsGiftShade)"/>
       <rect x="${w / 2 - 1.5}" y="0" width="3" height="${h}" fill="${rc}"/><rect x="0" y="${h * .38}" width="${w}" height="2.6" fill="${rc}" opacity="${bow ? 0 : 1}"/>
       <rect x="-1" y="-2.6" width="${w + 2}" height="4" rx="1" fill="${c}"/><rect x="${w / 2 - 1.5}" y="-2.6" width="3" height="4" fill="${rc}"/>
       ${bow ? `<path d="M${w / 2} -2c-5-7-11-3-5 0M${w / 2} -2c5-7 11-3 5 0" stroke="${rc}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="${w / 2}" cy="-2.4" r="1.6" fill="${rc}"/>` : ''}</g>`;
+    const W = y => Math.min(66, y * .44);   // demi-largeur du sapin à la hauteur y
+    const RED = '#c8102e', GOLD = '#e8b931', IVORY = '#f6efdf', SILVER = '#cfd5de', DEEP = '#8e0e1f';
+    const qpt = (x0, y0, cx, cy, x1, y1, t) => [(1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1];
+    // guirlande lumineuse : fil qui s'enroule + ampoules chaudes
+    const arcs = [[18, 30], [42, 58], [68, 86], [96, 114], [122, 142]];
+    let wire = '', bulbs = '', bi = 0;
+    arcs.forEach(([y0, y1], j) => {
+      const dir = j % 2 ? -1 : 1, x0 = -dir * (W(y0) - 1), x1 = dir * (W(y1) - 1), cy = (y0 + y1) / 2 + 9;
+      wire += `M${x0.toFixed(1)} ${y0}Q0 ${cy} ${x1.toFixed(1)} ${y1}`;
+      const n = 3 + j;
+      for (let k = 1; k <= n; k++) { const [x, y] = qpt(x0, y0, 0, cy, x1, y1, k / (n + 1));
+        bulbs += `<g class="fl" style="animation-delay:-${(bi++ * .19).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${(y + 1.6).toFixed(1)}" r="4.2" fill="url(#vsFairy)"/><circle cx="${x.toFixed(1)}" cy="${(y + 1.6).toFixed(1)}" r="1.5" fill="#fff6d6"/></g>`; }
+    });
+    // ruban de velours rouge drapé + perles dorées
+    const rib = [[30, 40], [56, 70], [84, 100], [110, 128], [136, 152]].map(([y0, y1], j) => { const dir = j % 2 ? 1 : -1, x0 = dir * (W(y0) - 2), x1 = -dir * (W(y1) - 2);
+      return `M${x0.toFixed(1)} ${y0}Q0 ${(y0 + y1) / 2 + 10} ${x1.toFixed(1)} ${y1}`; });
+    const beads = [[36, 50], [62, 78], [90, 106], [116, 134]].map(([y0, y1], j) => { const x0 = -(W(y0) - 3), x1 = W(y1) - 3;
+      return `M${x0.toFixed(1)} ${y0}Q0 ${(y0 + y1) / 2 + 7} ${x1.toFixed(1)} ${y1}`; });
+    const orn = (k, c, c2, x, y, sz) => ornSVG(k, c, c2).replace('<svg ', `<svg x="${(x - sz / 2).toFixed(1)}" y="${(y - 1).toFixed(1)}" width="${sz}" height="${(sz * 1.5).toFixed(1)}" `);
+    const bow = (x, y, sc = 1) => `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M0 0C-6-6-11-2-8 2C-6 4-2 2 0 0ZM0 0C6-6 11-2 8 2C6 4 2 2 0 0Z" fill="${RED}" stroke="${DEEP}" stroke-width=".6"/><path d="M0 0L-4 9M0 0L4 9" stroke="${RED}" stroke-width="2.2" stroke-linecap="round"/><circle r="1.8" fill="${DEEP}"/></g>`;
+    const cone = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0-1v3" stroke="#5b3416" stroke-width="1"/><ellipse cx="0" cy="7" rx="3.6" ry="5.4" fill="#7a4a22"/>
+      <path d="M-3 4.5h6M-3.4 7h6.8M-3 9.5h6M-1.8 11.6h3.6" stroke="#4d2c10" stroke-width=".8"/><path d="M-2.8 3.6h5.6M-3 6.2h6" stroke="#fff" stroke-width=".9" opacity=".8"/></g>`;
+    const bird = (x, y) => `<g transform="translate(${x} ${y})"><path d="M-6 2C-6-3-1-5 3-3L7-6 6-1C7 2 4 5-1 5C-4 5-6 4-6 2Z" fill="#d1121f"/><path d="M3-3L7-6 6-1Z" fill="#a50e18"/>
+      <path d="M4-2.5L8-1.5 4-.5Z" fill="#f2a71b"/><path d="M2.5-3 5.5-1.5 4.5.5 2.5 0Z" fill="#1d1d1d"/><circle cx="3.6" cy="-1.8" r=".6" fill="#fff"/><path d="M-6 2L-11 0-8 4Z" fill="#a50e18"/><path d="M-1 5v2M1 5v2" stroke="#5b3416" stroke-width=".8"/></g>`;
+    const decos = [
+      orn('ball', RED, '', -8, 30, 8), orn('glitter', GOLD, IVORY, 9, 34, 7.5), orn('drop', IVORY, GOLD, -16, 50, 7), orn('stripe', IVORY, RED, 6, 54, 8.5), orn('bell', RED, GOLD, 22, 58, 7.5),
+      orn('ball', GOLD, '', -28, 72, 9), orn('flake', RED, '', -6, 76, 9), orn('glitter', SILVER, '#fff', 16, 80, 8.5), orn('drop', RED, GOLD, 34, 84, 7.5),
+      orn('stripe', RED, GOLD, -40, 98, 9.5), orn('ball', IVORY, '', -16, 104, 9), orn('star', '', GOLD, 4, 98, 9), orn('glitter', RED, GOLD, 26, 106, 9.5), orn('ball', SILVER, '', 46, 112, 8.5),
+      orn('drop', GOLD, RED, -52, 126, 8), orn('glitter', GOLD, IVORY, -28, 130, 10), orn('ball', RED, '', -4, 132, 10.5), orn('stripe', IVORY, GOLD, 22, 128, 9.5), orn('bell', RED, GOLD, 44, 134, 8.5), orn('flake', DEEP, '', 58, 142, 8),
+      cone(-36, 112), cone(38, 64), cone(-12, 142), cone(12, 18), bow(-30, 46, .8), bow(30, 96, .9), bow(-50, 138, .9), bow(54, 122, .8), bird(-44, 86)].join('');
     return `<g transform="translate(195 38)">
       <circle cx="0" cy="-6" r="26" fill="url(#vsStarGlow)" class="xs-halo"/>
       <rect x="-6" y="148" width="12" height="16" fill="#5b2d18"/>
       ${tiers.map(tier).join('')}
-      ${swag('M-28 52Q0 66 36 48', '#ffd23f', 2.2, '0.1 3.2')}${swag('M-28 52Q0 66 36 48', '#ffd23f', 1, '')}
-      ${swag('M-46 82Q2 98 48 78', '#e8eef6', 1.8, '')}${swag('M-56 110Q0 128 58 106', '#ffd23f', 2.2, '0.1 3.2')}${swag('M-56 110Q0 128 58 106', '#ffd23f', 1, '')}
-      ${swag('M-62 136Q4 152 64 132', '#e8eef6', 1.8, '')}${swag('M-18 26Q2 34 20 22', '#e8eef6', 1.4, '')}
-      ${balls}${lights}${cane(-40, 96, -10)}${cane(46, 118, 14)}${cane(-14, 64, 6)}
+      <path d="M-2-2C-20 20-14 60-30 100C-36 118-34 134-44 150" stroke="${RED}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".95"/><path d="M-2-2C-20 20-14 60-30 100C-36 118-34 134-44 150" stroke="${GOLD}" stroke-width=".8" fill="none" transform="translate(1.2 0)"/>
+      <path d="M2-2C20 22 12 62 28 104C34 120 32 134 42 148" stroke="${RED}" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".95"/><path d="M2-2C20 22 12 62 28 104C34 120 32 134 42 148" stroke="${GOLD}" stroke-width=".8" fill="none" transform="translate(-1.2 0)"/>
+      ${rib.map(d => `<path d="${d}" stroke="${RED}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="${d}" stroke="#ff6b7d" stroke-width=".9" fill="none" stroke-linecap="round" transform="translate(0 -.9)" opacity=".7"/>`).join('')}
+      ${beads.map(d => `<path d="${d}" stroke="${GOLD}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-dasharray=".1 3"/>`).join('')}
+      ${decos}
+      <path d="${wire}" stroke="#1d3a26" stroke-width=".9" fill="none"/>${bulbs}
+      ${bow(0, 2, 1.1)}
       <g class="vs-bigstar"><path d="M0.0 -21.0L3.3 -12.5L12.4 -12.0L5.3 -6.3L7.6 2.5L0.0 -2.4L-7.6 2.5L-5.3 -6.3L-12.4 -12.0L-3.3 -12.5Z" fill="#ffd23f" stroke="#e0a800" stroke-width="1" stroke-linejoin="round"/><path d="M0-18l2 5" stroke="#fff" stroke-width="1.4" opacity=".8" stroke-linecap="round"/></g>
-      <ellipse cx="0" cy="164" rx="60" ry="8" fill="#b8102b"/><ellipse cx="0" cy="164" rx="60" ry="8" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 2.4"/>
-      ${gift(-62, 146, 22, 18, '#e63946', '#ffd23f')}${gift(-38, 152, 18, 13, '#1f8f4a', '#fff')}${gift(-20, 156, 14, 10, '#ffd23f', '#e63946', 0)}
-      ${gift(14, 150, 20, 15, '#3b6fe0', '#ffd23f')}${gift(36, 146, 24, 19, '#8b4fd8', '#fff')}${gift(-4, 158, 16, 9, '#fff', '#e63946', 0)}${gift(56, 156, 14, 10, '#e63946', '#fff')}
+      <ellipse cx="0" cy="164" rx="60" ry="8" fill="${DEEP}"/><ellipse cx="0" cy="164" rx="60" ry="8" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 2.4"/>
+      ${gift(-62, 146, 22, 18, RED, GOLD)}${gift(-38, 152, 18, 13, '#1f6b3f', GOLD)}${gift(-20, 156, 14, 10, GOLD, RED, 0)}
+      ${gift(14, 150, 20, 15, IVORY, RED)}${gift(36, 146, 24, 19, DEEP, GOLD)}${gift(-4, 158, 16, 9, SILVER, RED, 0)}${gift(56, 156, 14, 10, '#1f6b3f', IVORY)}
     </g>`;
   };
   return `<div class="xscene" aria-hidden="true"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice">
@@ -353,6 +378,7 @@ function xmasScene() {
       <linearGradient id="vsBig0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fa35a"/><stop offset="1" stop-color="#0f4a27"/></linearGradient>
       <linearGradient id="vsBig1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#37ad62"/><stop offset="1" stop-color="#135a30"/></linearGradient>
       <linearGradient id="vsGiftShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>
+      <radialGradient id="vsFairy"><stop offset="0" stop-color="#fff3b0"/><stop offset=".35" stop-color="#ffd25e" stop-opacity=".8"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient>
       <radialGradient id="vsStarGlow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient>
       <linearGradient id="vsMnt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb4d6"/><stop offset="1" stop-color="#5d7398"/></linearGradient>
       <linearGradient id="vsSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dbe7f7"/></linearGradient>
