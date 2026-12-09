@@ -401,30 +401,71 @@ function nyChip() {
   if (k === 'eve') { const h = 23 - new Date().getHours(); return `<span class="hh-chip ny">🥂 ${h ? `Plus que ${plural(h + 1, 'heure')} avant ${y + 1}` : `Dernière heure de ${y} !`}</span>`; }
   return `<span class="hh-chip ny">🥂 Réveillon ce soir</span>`;
 }
-function fireworks(ms = 7000, pal = null) {
+function fireworks(ms = 9000, pal = null) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.querySelector('.fw')) return;
   const cv = document.createElement('canvas'); cv.className = 'fw'; cv.setAttribute('aria-hidden', 'true');
   const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
   cv.width = W * dpr; cv.height = H * dpr; document.body.appendChild(cv);
-  const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = 'round';
   const COL = pal || ['#ff5c8a', '#ffd23f', '#5cc8ff', '#7dff9a', '#c9a7ff', '#ff9f1c', '#ffffff'];
-  const rockets = [], sparks = []; let t0 = performance.now(), last = 0, raf;
-  const launch = () => rockets.push({ x: W * (.15 + Math.random() * .7), y: H, vx: (Math.random() - .5) * 1.2, vy: -(H * .011 + Math.random() * 3), c: COL[Math.random() * COL.length | 0] });
-  const burst = r => { const n = 46 + (Math.random() * 30 | 0), c2 = COL[Math.random() * COL.length | 0];
-    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, sp = 2 + Math.random() * 3.2; sparks.push({ x: r.x, y: r.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, c: i % 3 ? r.c : c2 }); } };
+  const R = (a, b) => a + Math.random() * (b - a), pick = arr => arr[Math.random() * arr.length | 0];
+  const GOLD = ['#ffd27a', '#ffc04d', '#fff1c2'];
+  // types de bombes : pivoine, chrysanthème (traînées), saule doré (pluie qui tombe), anneau, double anneau,
+  // cœur, palmier, crossette (qui se redivise), crépitante (paillettes qui clignotent), étoile
+  const TYPES = ['peony', 'chrys', 'willow', 'ring', 'ring2', 'heart', 'palm', 'cross', 'crackle', 'star', 'peony', 'chrys'];
+  const rockets = [], sparks = [], flashes = []; const MAX = 1400;
+  let t0 = performance.now(), last = 0, raf, finale = false;
+  const launch = (x, type) => {
+    const ty = type || pick(TYPES), hy = H * R(.14, .42);
+    rockets.push({ x: x ?? W * R(.12, .88), y: H + 4, px: 0, py: 0, vx: R(-.6, .6), vy: -Math.sqrt(2 * .09 * (H - hy)), ty, c: pick(COL), c2: pick(COL) });
+  };
+  const spark = o => { if (sparks.length < MAX) sparks.push(Object.assign({ px: o.x, py: o.y, life: 1, fade: .012, drag: .985, grav: .045, size: 1.8, trail: false, strobe: false }, o)); };
+  const burst = r => {
+    const { x, y, ty, c, c2 } = r, big = R(.9, 1.25);
+    flashes.push({ x, y, c, a: .55 });
+    const ring = (n, sp, col, extra = {}) => { const rot = R(0, 6.3); for (let i = 0; i < n; i++) { const a = rot + i / n * Math.PI * 2; spark(Object.assign({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: col }, extra)); } };
+    if (ty === 'peony') { for (let i = 0; i < 90; i++) { const a = R(0, 6.3), sp = R(.4, 1) * 4.2 * big; spark({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: i % 4 ? c : c2, fade: R(.01, .016) }); } }
+    else if (ty === 'chrys') { for (let i = 0; i < 70; i++) { const a = i / 70 * 6.283, sp = R(3.4, 4.4) * big; spark({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c, trail: true, fade: .011, size: 1.5 }); } }
+    else if (ty === 'willow') { for (let i = 0; i < 80; i++) { const a = R(0, 6.3), sp = R(.5, 1) * 3.4 * big; spark({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: pick(GOLD), trail: true, drag: .965, grav: .03, fade: .0065, size: 1.3 }); } }
+    else if (ty === 'ring') { ring(60, 3.6 * big, c, { fade: .014 }); ring(14, 1, c2, { fade: .02 }); }
+    else if (ty === 'ring2') { ring(56, 4 * big, c, { fade: .013 }); ring(40, 2.4 * big, c2, { fade: .015 }); }
+    else if (ty === 'heart') { const col = pal ? c : '#ff5c8a'; for (let i = 0; i < 70; i++) { const t = i / 70 * 6.283, hx = 16 * Math.sin(t) ** 3, hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+      spark({ x, y, vx: hx * .22 * big, vy: hy * .22 * big, c: col, drag: .975, grav: .02, fade: .012, size: 2 }); } }
+    else if (ty === 'palm') { const n = 9; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R(-.1, .1); for (let k = 0; k < 7; k++) { const sp = (3 + k * .35) * big;
+      spark({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - .6, c: k < 2 ? '#fff6d8' : pick(GOLD), trail: true, drag: .975, grav: .05, fade: .0085, size: 2.2 - k * .15 }); } } }
+    else if (ty === 'cross') { for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, sp = 3.3 * big; spark({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c, fade: .022, split: c2, size: 2.2 }); } }
+    else if (ty === 'crackle') { for (let i = 0; i < 70; i++) { const a = R(0, 6.3), sp = R(.3, 1) * 3.8 * big; spark({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: i % 2 ? '#ffffff' : c, strobe: true, fade: R(.009, .014), size: 1.7 }); } }
+    else if (ty === 'star') { const pts = 5; for (let i = 0; i < 75; i++) { const t = i / 75, seg = t * pts * 2, k = seg | 0, f = seg - k, r1 = k % 2 ? 1.5 : 4, r2 = k % 2 ? 4 : 1.5,
+      rr = (r1 + (r2 - r1) * f) * big, a = t * 6.283 - Math.PI / 2; spark({ x, y, vx: Math.cos(a) * rr, vy: Math.sin(a) * rr, c, drag: .97, grav: .02, fade: .013, size: 2 }); } }
+    // petites braises scintillantes autour de chaque bombe
+    for (let i = 0; i < 14; i++) { const a = R(0, 6.3), sp = R(.3, 1.4); spark({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, c: '#fff', strobe: true, fade: .02, size: 1.1 }); }
+  };
   const end = () => { cancelAnimationFrame(raf); cv.classList.add('out'); setTimeout(() => cv.remove(), 600); };
   cv.addEventListener('click', end);
   (function frame(now) {
     const el = now - t0;
-    if (el < ms - 1500 && now - last > 380 + Math.random() * 300) { launch(); last = now; }
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
-    for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.x += r.vx; r.y += r.vy; r.vy += .09;
-      g.fillStyle = '#fff3c4'; g.beginPath(); g.arc(r.x, r.y, 2, 0, 7); g.fill();
-      if (r.vy >= -1.2) { burst(r); rockets.splice(i, 1); } }
-    for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.x += p.vx; p.y += p.vy; p.vy += .045; p.vx *= .985; p.vy *= .985; p.life -= .013;
-      if (p.life <= 0) { sparks.splice(i, 1); continue; }
-      g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 1.9, 0, 7); g.fill(); g.globalAlpha = 1; }
-    if (el < ms || sparks.length) raf = requestAnimationFrame(frame); else end();
+    // final : une salve serrée dans les 2 dernières secondes de tirs
+    if (!finale && el > ms - 3600) { finale = true; for (let i = 0; i < 7; i++) setTimeout(() => launch(W * (.1 + i * .133), i % 2 ? 'chrys' : 'peony'), i * 140); setTimeout(() => { launch(W * .5, 'willow'); launch(W * .25, 'palm'); launch(W * .75, 'palm'); }, 1100); }
+    if (el < ms - 3600 && now - last > R(300, 650)) { launch(); if (Math.random() < .3) launch(); last = now; }
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,.26)'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter';
+    // éclair dans le ciel à chaque explosion
+    for (let i = flashes.length - 1; i >= 0; i--) { const f = flashes[i], rg = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, 160);
+      rg.addColorStop(0, f.c); rg.addColorStop(.25, f.c + '55'); rg.addColorStop(1, f.c + '00'); g.globalAlpha = f.a * .22; g.fillStyle = rg; g.fillRect(f.x - 160, f.y - 160, 320, 320); g.globalAlpha = 1;
+      f.a -= .08; if (f.a <= 0) flashes.splice(i, 1); }
+    // fusées avec leur traînée d'étincelles
+    for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.px = r.x; r.py = r.y; r.x += r.vx; r.y += r.vy; r.vy += .09;
+      g.strokeStyle = 'rgba(255,230,180,.75)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(r.px, r.py); g.lineTo(r.x, r.y); g.stroke(); g.fillStyle = '#fff8e0'; g.beginPath(); g.arc(r.x, r.y, 1.8, 0, 7); g.fill();
+      if (Math.random() < .7) spark({ x: r.x, y: r.y + 3, vx: R(-.4, .4), vy: R(.3, 1.2), c: '#ffcf80', fade: .05, size: 1.1, grav: .02 });
+      if (r.vy >= -.6) { burst(r); rockets.splice(i, 1); } }
+    for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.px = p.x; p.py = p.y; p.x += p.vx; p.y += p.vy; p.vy += p.grav; p.vx *= p.drag; p.vy *= p.drag; p.life -= p.fade;
+      if (p.split && p.life < .55) { for (let k = 0; k < 4; k++) { const a = k * 1.571 + R(0, .4); spark({ x: p.x, y: p.y, vx: p.vx * .3 + Math.cos(a) * 1.6, vy: p.vy * .3 + Math.sin(a) * 1.6, c: p.split, fade: .025, size: 1.4 }); } sparks.splice(i, 1); continue; }
+      if (p.life <= 0 || p.y > H + 20) { sparks.splice(i, 1); continue; }
+      let al = Math.max(0, p.life); if (p.strobe) al *= Math.random() < .45 ? 1 : .08;
+      g.globalAlpha = al;
+      if (p.trail) { g.strokeStyle = p.c; g.lineWidth = p.size; g.beginPath(); g.moveTo(p.px - p.vx * 2, p.py - p.vy * 2); g.lineTo(p.x, p.y); g.stroke(); }
+      else { g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.size * (p.life > .85 ? 1.3 : 1), 0, 7); g.fill(); }
+      g.globalAlpha = 1; }
+    if (el < ms || sparks.length || rockets.length) raf = requestAnimationFrame(frame); else end();
   })(t0);
 }
 function nyShow() {   // une fois par jour : le soir du 31 et le 1er janvier
@@ -434,6 +475,6 @@ function nyShow() {   // une fois par jour : le soir du 31 et le 1er janvier
   if (k !== 'eve' && k !== 'ny' && k !== 'juillet') return;
   const key = 'gt-ny-' + todayISO();
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1'); } catch (e) { /* stockage indisponible */ }
-  setTimeout(() => { fireworks(7000, k === 'juillet' ? ['#2350c8', '#ffffff', '#e63946'] : null); toast(k === 'juillet' ? '🎆 Bon 14 juillet ! Le feu d\'artifice est pour toi.' : k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
+  setTimeout(() => { fireworks(9000, k === 'juillet' ? ['#2350c8', '#ffffff', '#e63946'] : null); toast(k === 'juillet' ? '🎆 Bon 14 juillet ! Le feu d\'artifice est pour toi.' : k === 'ny' ? `🎆 Bonne année ${new Date().getFullYear()} ! Nouvelle année, nouveaux records.` : '🥂 Bon réveillon ! Finis l\'année en beauté.', 4200); }, 1500);
 }
 setTimeout(nyShow, 0);
