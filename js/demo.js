@@ -167,17 +167,18 @@ Object.assign(actions, {
     const k = d.ev;
     if (k === 'pet') {   // fait venir le compagnon tout de suite, avec le comportement suivant à chaque appui
       const st = invS(); let id = st.deco.compagnon;
-      if (!id) { id = st.inv.chat ? 'chat' : 'renne'; st.inv[id] = st.inv[id] || Date.now(); st.deco.compagnon = id; save(); invDeco(); }
+      if (!id) { id = st.inv.chat ? 'chat' : st.inv.lapin ? 'lapin' : 'renne'; st.inv[id] = st.inv[id] || Date.now(); st.deco.compagnon = id; save(); invDeco(); }
       const L = PET_ACTS[id]; ui.petAct = ((ui.petAct ?? -1) + 1) % L.length;
       ui.tab = 'seance'; render(); window.scrollTo(0, 0);
-      const names = { sit: 's\'assoit', nap: 'fait la sieste (touche-le pour le réveiller)', stretch: 's\'étire', groom: 'fait sa toilette', bfly: 'joue avec un papillon', graze: 'broute', jump: 'saute de joie', sniff: 'renifle', shake: 's\'ébroue', lie: 's\'allonge' };
+      const names = { sit: 's\'assoit', nap: 'fait la sieste (touche-le pour le réveiller)', stretch: 's\'étire', groom: 'fait sa toilette', bfly: 'joue avec un papillon', graze: 'broute', jump: 'saute de joie', sniff: 'renifle', shake: 's\'ébroue', lie: 's\'allonge', nibble: 'grignote une carotte', wash: 'se lave les oreilles', binky: 'fait des bonds de joie', snif: 'renifle partout', loaf: 'fait la sieste en boule (touche-le pour le réveiller)' };
       setTimeout(() => { invWalk(L[ui.petAct]); toast(`${invItem(id).name} arrive… et ${names[L[ui.petAct]]}`, 3200); }, 300);
       return;
     }
     if (k === 'fete') {   // fait défiler les 14 fêtes du calendrier, objet à redécouvrir
       ui.feteI = ((ui.feteI ?? -1) + 1) % FETE_KEYS.length;
       const t = FETE_KEYS[ui.feteI], st = invS(), it = FT[t].item.id;
-      delete st.inv[it]; if (st.deco.carte === it) delete st.deco.carte; if (ui.ftDay) delete ui.ftDay[t];
+      delete st.inv[it]; if (st.deco.carte === it) delete st.deco.carte;
+      if (FT[t].item2) { const i2 = FT[t].item2; delete st.inv[i2.id]; if (st.deco[i2.slot] === i2.id) delete st.deco[i2.slot]; } if (ui.ftDay) delete ui.ftDay[t];
       if (state.settings.snow === false) state.settings.snow = true;
       save(); invDeco(); actions['set-theme']({ t }); ui.tab = 'seance'; render(); window.scrollTo(0, 0);
       setTimeout(() => toast(`${THEMES.find(x => x[0] === t)[1]} (${ui.feteI + 1}/${FETE_KEYS.length}) · touche encore pour la fête suivante`, 3000), 400);

@@ -316,7 +316,8 @@ ftDef('paques', {
       <g class="fa-egg"><g class="fa-top" transform="translate(41 4) scale(1.7)"><path d="M20 3C28 3 32 15 32 22l-4 -3-4 3-4-3-4 3-4-3-4 3C8 15 12 3 20 3z" fill="#ffcf5a"/><path d="M8.6 16q5.7 4 11.4 0t11.4 0" stroke="#ff7aa8" stroke-width="2.4" fill="none"/>${[[14, 11], [20, 9], [26, 11]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#8fe0b0"/>`).join('')}<ellipse cx="14" cy="11" rx="2.2" ry="4" fill="#fff" opacity=".35" transform="rotate(20 14 11)"/></g>
       <g transform="translate(41 4) scale(1.7)"><path d="M8 22l4 -3 4 3 4-3 4 3 4-3 4 3A12 12 0 0 1 8 22z" fill="#ffcf5a"/><path d="M8.2 24q5.9 4 11.8 0t11.8 0" stroke="#5cc8ff" stroke-width="2.4" fill="none"/>${[[13, 30], [20, 32], [27, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#c06bff"/>`).join('')}</g></g>`),
   },
-  item: { id: 'oeuf', name: 'Œuf de Pâques décoré', src: 'Pâques (la semaine de Pâques)', d: 'Un bel œuf peint avec son nœud rose, posé au bas de ta carte du jour.', svg: ftItem(pqEggG) },
+  item2: { id: 'lapin', slot: 'compagnon', at: 3, name: 'Lapin de Pâques', d: 'Il vient sautiller sur la barre du bas, grignote une carotte, se lave les oreilles, fait des bonds de joie et la sieste en boule. Touche-le !' },
+  item: { id: 'oeuf', name: 'Œuf de Pâques décoré', src: 'Pâques (la semaine de Pâques : 1er œuf trouvé = l\'œuf, 3e œuf = le lapin)', d: 'Un bel œuf peint avec son nœud rose, posé au bas de ta carte du jour.', svg: ftItem(pqEggG) },
   fx: ['🥚', '🐣', '🌷', '🍫', '🐰', '🌸'], notes: [784, 988, 1175, 1568], amb: 'Pétales, cloches volantes et œufs cachés', snd: ['cloches de Pâques', 'des œufs et des fleurs'],
   css: `.pq-bell{position:absolute;top:calc(var(--safe-t,0px) + 120px);left:-80px;line-height:0;animation:pqFly 38s linear infinite;filter:drop-shadow(0 0 8px rgba(255,230,160,.5))}
 .pq-bell.b2{top:calc(var(--safe-t,0px) + 220px);animation-duration:52s;animation-delay:-26s;scale:.7}

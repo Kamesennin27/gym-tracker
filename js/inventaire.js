@@ -72,6 +72,15 @@ const INV_SVG = {
     <circle cx="15" cy="56" r="1.5" fill="#e63946"/><circle cx="30" cy="51" r="1.4" fill="#3b82f6"/><circle cx="22" cy="44" r="1.3" fill="#e63946"/><rect x="21" y="26" width="6" height="6" fill="#b8860b"/>
     <circle cx="24" cy="18" r="19" fill="url(#ivSg)" class="iv-halo"/><path d="M24 1l5 10.6 11.6 1.4-8.5 8 2.2 11.4L24 26.8l-10.3 5.6 2.2-11.4-8.5-8 11.6-1.4z" fill="url(#ivS)" stroke="#b8860b" stroke-width="1" stroke-linejoin="round"/>
     <path d="M24 6l2.6 5.8M16.4 13.6h5.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".75"/></svg>`,
+  lapin: `<svg viewBox="0 -12 60 60"><defs><radialGradient id="ivLp" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fffaf3"/><stop offset=".7" stop-color="#efe3d4"/><stop offset="1" stop-color="#d9c6b0"/></radialGradient></defs>
+    <g class="lp-hl"><ellipse cx="43" cy="38" rx="9.4" ry="8" fill="#e6d6c2"/><ellipse cx="40" cy="45.4" rx="9.6" ry="2.6" fill="#f2e8dc"/><ellipse cx="34" cy="45.6" rx="2" ry="1.2" fill="#ffc2d2" opacity=".7"/></g>
+    <ellipse cx="36" cy="32" rx="16.5" ry="12.5" fill="url(#ivLp)"/><circle cx="52.6" cy="27" r="5.4" fill="#fff" class="lp-tl"/><circle cx="51.6" cy="26" r="2.4" fill="#fff" opacity=".9"/>
+    <g class="lp-fp"><path d="M23 33v9.6" stroke="#efe3d4" stroke-width="5.4" stroke-linecap="round"/><ellipse cx="21.6" cy="44.6" rx="4.4" ry="2.2" fill="#f7efe4"/></g>
+    <g class="hd"><g class="ear lp-e2"><path d="M24 13C23 3 25 -6 29 -8 32 -7 31 3 27.6 13z" fill="#e6d6c2"/></g><g class="ear lp-e1"><path d="M17 13C14 3 15 -7 19.6 -9.6 24 -8 23.6 3 22 13z" fill="#f4ebdf"/><path d="M18.2 11C16.6 4 17.2 -4 19.6 -6.4 22 -4.6 21.4 4 20.6 11z" fill="#ffb3c8"/></g>
+      <circle cx="18" cy="22" r="10.6" fill="url(#ivLp)"/><circle cx="12.6" cy="25.6" r="2.6" fill="#ffb3c8" opacity=".55"/>
+      <g class="ey"><ellipse cx="14.4" cy="19.6" rx="2.1" ry="2.5" fill="#2a1f2a"/><circle cx="13.6" cy="18.6" r=".8" fill="#fff"/></g>
+      <path class="lp-ns" d="M8 23.2l2.2-1 .6 2z" fill="#ff8fab"/><path d="M9.4 24.6q.6 1.8 2.4 1.6M9.4 24.6q-.4 1.8 -2 2" stroke="#b89a8a" stroke-width=".6" fill="none"/>
+      <path d="M8 24l-6-1.4M8.4 25l-5.6 1.2" stroke="#c9b8aa" stroke-width=".4"/></g></svg>`,
   renne: `<svg viewBox="0 0 76 60"><defs><linearGradient id="ivR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c08445"/><stop offset=".7" stop-color="#9a6130"/><stop offset="1" stop-color="#7d4a22"/></linearGradient>
     <radialGradient id="ivRh" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#d0975a"/><stop offset="1" stop-color="#9f6532"/></radialGradient><radialGradient id="ivRn" cx=".35" cy=".3"><stop offset="0" stop-color="#ff8a8a"/><stop offset=".5" stop-color="#ff2a3a"/><stop offset="1" stop-color="#c0101e"/></radialGradient></defs>
     <g class="lg b r"><path d="M53 38v15" stroke="#7d4a22" stroke-width="3.6" stroke-linecap="round"/><path d="M53 49v5" stroke="#e8c79a" stroke-width="3.2" stroke-linecap="round"/><path d="M51 56.6h4.4" stroke="#3a2412" stroke-width="2.8" stroke-linecap="round"/></g>
@@ -189,7 +198,7 @@ function invUnlockFx(it) {
   const worn = invS().deco[it.slot] === it.id;
   const el = document.createElement('div'); el.className = 'inv-un';
   el.innerHTML = `<div class="inv-un-c" role="dialog" aria-label="Nouvel objet débloqué"><div class="inv-un-rays"></div><div class="inv-un-k">Nouvel objet !</div>
-    <div class="inv-un-ic iv-${it.id}">${it.slot === 'profil' && typeof avatar === 'function' ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: it.id }, 'big') : INV_SVG[it.id]}</div><b>${it.name}</b><p>${it.d}</p><small>${INV_SLOTS[it.slot]} · objet unique${worn ? ' · déjà porté' : ''} · à retrouver dans Réglages → Inventaire</small>
+    <div class="inv-un-ic iv-${it.id}">${it.slot === 'profil' && typeof avatar === 'function' ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: it.id }, 'big') : INV_SVG[it.id]}</div><b>${it.name}</b><p>${it.d}</p><small>${INV_SLOTS[it.slot]} · objet unique${worn ? ' · déjà porté' : ''} </small><button class="inv-un-col" data-action="inv-open">Voir ma collection ›</button>
     <div class="inv-un-b"><button class="btn ghost" data-action="inv-wear" data-id="${it.id}">${worn ? 'Le ranger' : 'Le porter'}</button><button class="btn primary" data-action="inv-close">${worn ? 'Super, je le garde !' : 'Super !'}</button></div></div>`;
   document.body.appendChild(el);
   if (typeof hapticPattern === 'function') hapticPattern('pr');
@@ -197,17 +206,90 @@ function invUnlockFx(it) {
   if (typeof bell === 'function' && typeof actx !== 'undefined' && actx && state.settings.fxSound !== false) { try { [[1046.5, 0], [1318.5, .12], [1568, .24], [2093, .4]].forEach(([f, t]) => bell(f, t, .8, .16)); } catch (e) { /* audio indisponible */ } }
 }
 
-/* ---------- carte « Inventaire » dans Réglages ---------- */
-function invCard() {
-  const st = invS(), n = INV.filter(x => st.inv[x.id]).length;
-  return `<span class="label" id="inventaire">Inventaire · ${n}/${INV.length}</span><div class="card inv-card">
-    <p class="muted" style="margin:0 0 10px;font-size:13px">Des objets uniques se débloquent pendant les fêtes. Touche un objet pour le porter ou le ranger. Il reste affiché quel que soit le thème. Les cadres de profil sont visibles par tes amis.</p>
-    <div class="inv-grid">${INV.map(it => {
-      if (!st.inv[it.id]) return `<div class="inv-t lock"><span class="inv-ic">${INV_SVG[it.id]}</span><b>???</b><small>${INV_SRC[it.src]}</small></div>`;
-      const on = st.deco[it.slot] === it.id;
-      return `<button class="inv-t${on ? ' on' : ''}" data-action="inv-wear" data-id="${it.id}"><span class="inv-ic iv-${it.id}">${it.slot === 'profil' && typeof avatar === 'function' ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: it.id }) : INV_SVG[it.id]}</span><b>${it.name}</b><small>${INV_SLOTS[it.slot]} · ${on ? 'porté' : 'rangé'}</small></button>`;
-    }).join('')}</div></div>`;
+/* ---------- v1.2 : la collection ----------
+   Réglages → résumé (progression, objets portés, nouveautés) → page « Ma collection » :
+   les 4 emplacements, des filtres, les objets rangés par fête dans l'ordre du calendrier
+   (avec « en ce moment » ou « dans 12 jours »), et une fiche pour chaque objet. */
+const INV_ORDER = ['nouvelan', 'galette', 'chandeleur', 'valentin', 'carnaval', 'poisson', 'paques', 'muguet', 'memoire', 'ciel', 'mamans', 'papas', 'musique', 'juillet', 'ete', 'halloween', 'toussaint', 'noel'];
+const INV_SLOT_IC = { tete: '👑', carte: '🃏', compagnon: '🐾', profil: '🖼️' };
+const invSrcKey = src => src === 'veillee' ? 'toussaint' : src;
+const invNameOf = k => (THEMES.find(x => x[0] === k) || [k, k])[1].replace(/ \(.*\)$/, '');
+const invColOf = k => (THEMES.find(x => x[0] === k) || [0, 0, '#888'])[2];
+/** Jours avant la prochaine fenêtre du thème k (0 = en ce moment), et sa date. */
+function invNext(k) {
+  const cs = typeof curSeason === 'function' ? curSeason() : null; if (cs && cs.k === k) return { d: 0 };
+  if (typeof seasonWins !== 'function') return null;
+  const now = new Date(), t = dayNum(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const W = [...seasonWins(now.getFullYear()), ...seasonWins(now.getFullYear() + 1)].filter(w => w[0] === k && w[1] > t).sort((a, b) => a[1] - b[1])[0];
+  return W ? { d: W[1] - t, date: new Date(W[1] * 864e5) } : null;
 }
+const invWhen = nx => !nx ? '' : nx.d === 0 ? 'En ce moment' : nx.d === 1 ? 'Demain' : nx.d <= 45 ? `Dans ${nx.d} jours` : 'À partir du ' + nx.date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const invIsNew = id => { const st = invS(); return st.inv[id] && !(st.invSeen || {})[id]; };
+function invPic(it, big) {   // aperçu d'un objet (cadre : sur ta photo)
+  return it.slot === 'profil' && typeof avatar === 'function' ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: it.id }, big ? 'big' : '') : INV_SVG[it.id];
+}
+/* --- résumé dans Réglages --- */
+function invCard() {
+  const st = invS(), n = INV.filter(x => st.inv[x.id]).length, N = INV.length, nw = INV.filter(x => invIsNew(x.id)).length;
+  const worn = Object.keys(INV_SLOTS).map(sl => { const it = invItem(st.deco[sl]); return `<span class="inv-mini${it ? '' : ' empty'}" title="${INV_SLOTS[sl]}">${it ? `<span class="iv-${it.id}">${invPic(it)}</span>` : INV_SLOT_IC[sl]}</span>`; }).join('');
+  const nx = INV_ORDER.map(k => ({ k, nx: invNext(k), left: INV.filter(x => invSrcKey(x.src) === k && !st.inv[x.id]).length })).filter(x => x.nx && x.left).sort((a, b) => a.nx.d - b.nx.d)[0];
+  return `<span class="label" id="inventaire">Inventaire</span><button class="card inv-sum" data-action="inv-open">
+    <div class="inv-sum-top"><div><b>Ma collection</b><small>${n} objet${n > 1 ? 's' : ''} sur ${N}${nw ? ` · <em class="inv-new">${nw} nouveau${nw > 1 ? 'x' : ''}</em>` : ''}</small></div><span class="inv-sum-go">›</span></div>
+    <div class="inv-bar"><i style="width:${(n / N * 100).toFixed(1)}%"></i></div>
+    <div class="inv-sum-row">${worn}</div>
+    ${nx ? `<small class="muted inv-sum-nx">${nx.nx.d === 0 ? `🎉 ${invNameOf(nx.k)} en ce moment : un objet est à gagner !` : `Prochain objet à gagner : ${invNameOf(nx.k)} · ${invWhen(nx.nx).toLowerCase()}`}</small>` : ''}</button>`;
+}
+/* --- page « Ma collection » --- */
+function invView() {
+  const st = invS(), n = INV.filter(x => st.inv[x.id]).length, N = INV.length, f = ui.invF || 'tout';
+  const R = 30, C = 2 * Math.PI * R, pct = n / N;
+  const slots = Object.keys(INV_SLOTS).map(sl => { const it = invItem(st.deco[sl]), own = INV.filter(x => x.slot === sl && st.inv[x.id]).length, all = INV.filter(x => x.slot === sl).length;
+    return `<button class="inv-slot${f === sl ? ' on' : ''}${it ? '' : ' empty'}" data-action="inv-filter" data-f="${sl}"><span class="inv-slot-ic${it ? ' iv-' + it.id : ''}">${it ? invPic(it) : INV_SLOT_IC[sl]}</span><b>${INV_SLOTS[sl].replace(' · vu par tes amis', '')}</b><small>${it ? esc(it.name) : 'Vide'} · ${own}/${all}</small></button>`; }).join('');
+  const chips = [['tout', 'Tout'], ['owned', 'Obtenus'], ['lock', 'À trouver'], ['new', 'Nouveaux']].map(([k, l]) => `<button class="chip${f === k ? ' on' : ''}" data-action="inv-filter" data-f="${k}">${l}</button>`).join('');
+  const keep = it => f === 'tout' || (f === 'owned' && st.inv[it.id]) || (f === 'lock' && !st.inv[it.id]) || (f === 'new' && invIsNew(it.id)) || f === it.slot;
+  const order = INV_ORDER.map((k, i) => ({ k, i, nx: invNext(k) })).sort((a, b) => (a.nx ? a.nx.d : 999) - (b.nx ? b.nx.d : 999) || a.i - b.i).map(x => x.k);
+  const groups = order.map(k => {
+    const all = INV.filter(x => invSrcKey(x.src) === k), items = all.filter(keep); if (!items.length) return '';
+    const got = all.filter(x => st.inv[x.id]).length, nx = invNext(k), live = nx && nx.d === 0;
+    return `<section class="inv-g${live ? ' live' : ''}" style="--gc:${invColOf(k)}"><header><i></i><b>${invNameOf(k)}</b><span class="inv-g-n${got === all.length ? ' full' : ''}">${got === all.length ? '✓ ' : ''}${got}/${all.length}</span>${nx && got < all.length ? `<em>${invWhen(nx)}</em>` : ''}</header>
+      <div class="inv-grid">${items.map(it => { const own = st.inv[it.id], on = st.deco[it.slot] === it.id;
+        return `<button class="inv-t${own ? '' : ' lock'}${on ? ' on' : ''}" data-action="inv-det" data-id="${it.id}">${invIsNew(it.id) ? '<span class="inv-nw">Nouveau</span>' : ''}${on ? '<span class="inv-on">Porté</span>' : ''}<span class="inv-ic iv-${it.id}">${own ? invPic(it) : INV_SVG[it.id]}</span><b>${own ? esc(it.name) : '???'}</b><small>${INV_SLOT_IC[it.slot]} ${INV_SLOTS[it.slot].replace(' · vu par tes amis', '')}</small></button>`; }).join('')}</div></section>`;
+  }).join('');
+  return `<div class="inv-head-c card"><svg class="inv-ring" viewBox="0 0 72 72"><circle cx="36" cy="36" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle cx="36" cy="36" r="${R}" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${Math.round(pct * 100)}%</text></svg>
+    <div><b>Ma collection</b><small>${n} objet${n > 1 ? 's' : ''} sur ${N} · un ou plusieurs à gagner à chaque fête du calendrier</small></div></div>
+    <span class="label">Équipé</span><div class="inv-slots">${slots}</div>
+    <div class="inv-chips">${chips}${['tout', 'owned', 'lock', 'new'].includes(f) ? '' : `<button class="chip on" data-action="inv-filter" data-f="tout">${INV_SLOT_IC[f]} ${INV_SLOTS[f].replace(' · vu par tes amis', '')} ✕</button>`}</div>
+    ${groups || '<div class="card empty"><p class="muted">Aucun objet ici pour l\'instant.</p></div>'}`;
+}
+VIEWS.inventaire = invView;
+/* --- fiche d'un objet --- */
+function invMock(it) {   // l'objet en situation
+  const pic = INV_SVG[it.id];
+  if (it.slot === 'profil') return `<div class="inv-mock pf">${invPic(it, true)}<small>${esc(state.profile.name || 'Toi')}</small></div>`;
+  if (it.slot === 'tete') { const src = document.querySelector('.top-logo')?.src || 'icons/icon-192.png'; return `<div class="inv-mock tt"><span class="inv-mock-logo"><span class="inv-head iv-${it.id}">${pic}</span><img src="${src}" alt=""></span><b>Séance</b></div>`; }
+  if (it.slot === 'compagnon') return `<div class="inv-mock cp"><span class="iv-${it.id}">${pic}</span><i></i></div>`;
+  return `<div class="inv-mock cd"><div class="inv-mock-l"><i></i><i></i><i class="s"></i></div><div class="inv-shelf"><span class="inv-hero iv-${it.id}">${pic}</span></div></div>`;
+}
+function invDet(id) {
+  const it = invItem(id); if (!it) return;
+  const st = invS(), own = st.inv[id], on = st.deco[it.slot] === id, k = invSrcKey(it.src), nx = invNext(k);
+  if (own) { st.invSeen = st.invSeen || {}; if (!st.invSeen[id]) { st.invSeen[id] = 1; save(); } }
+  document.querySelector('.inv-det')?.remove();
+  const el = document.createElement('div'); el.className = 'inv-det'; el.dataset.id = id;
+  const date = own ? new Date(own).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  el.innerHTML = `<div class="inv-det-c" role="dialog" aria-label="${esc(own ? it.name : 'Objet à trouver')}" style="--gc:${invColOf(k)}">
+    <button class="inv-det-x" data-action="inv-det-close" aria-label="Fermer">✕</button>
+    <div class="inv-det-k">${invNameOf(k)} · ${INV_SLOT_IC[it.slot]} ${INV_SLOTS[it.slot].replace(' · vu par tes amis', '')}</div>
+    ${own ? invMock(it) : `<div class="inv-det-lock"><span class="inv-ic">${INV_SVG[id]}</span></div>`}
+    <b class="inv-det-n">${own ? esc(it.name) : 'Objet mystère'}</b>
+    <p>${own ? esc(it.d) : 'Pour l\'obtenir : ' + esc(INV_SRC[it.src] || '') + '.'}</p>
+    <small class="muted">${own ? `Obtenu le ${date}${it.slot === 'profil' ? ' · tes amis le voient quand tu le portes' : ''}` : nx ? (nx.d === 0 ? '🎉 C\'est en ce moment : va voir l\'accueil !' : invWhen(nx)) : ''}</small>
+    <div class="inv-det-b">${own ? `${it.slot === 'compagnon' && on ? '<button class="btn ghost" data-action="inv-call">Le faire venir</button>' : ''}<button class="btn ${on ? 'ghost' : 'primary'}" data-action="inv-wear" data-id="${id}">${on ? 'Le ranger' : 'Le porter'}</button>` : '<button class="btn ghost" data-action="inv-det-close">Fermer</button>'}</div></div>`;
+  el.addEventListener('click', e => { if (e.target === el) actions['inv-det-close'](); });
+  document.body.appendChild(el);
+  if (typeof haptic === 'function') haptic();
+}
+
 /** Objet posé sur la carte du jour (appelé dans le rendu de l'accueil). */
 function invHero() {
   const id = invS().deco.carte;
@@ -231,7 +313,8 @@ function invDeco() {
 /* Le compagnon arrive sur la barre du bas, s'arrête faire quelque chose (tiré au hasard, jamais deux fois de suite), puis repart.
    Chat : s'assoit, sieste, s'étire, toilette, papillon. Renne : broute, saute de joie, renifle, s'ébroue, s'allonge. Parfois il arrive en courant. */
 const invGround = () => { const t = document.querySelector('.tabbar'); const r = t && t.getBoundingClientRect(); return r && r.height ? Math.max(0, innerHeight - r.top) : 0; };
-const PET_ACTS = { chat: ['sit', 'nap', 'stretch', 'groom', 'bfly'], renne: ['graze', 'jump', 'sniff', 'shake', 'lie'] };
+const PET_ACTS = { chat: ['sit', 'nap', 'stretch', 'groom', 'bfly'], renne: ['graze', 'jump', 'sniff', 'shake', 'lie'], lapin: ['nibble', 'wash', 'binky', 'snif', 'loaf'] };
+const PET_CARROT = '<svg viewBox="0 0 30 12"><path d="M2 6C6 2 18 2 24 4.6v2.8C18 10 6 10 2 6z" fill="#ff8a2a"/><path d="M8 4.4l1 2.6M13 3.8l1 3M18 4l.8 2.6" stroke="#d9661a" stroke-width=".8"/><path d="M24 6l5-4M24 6l6 0M24 6l5 4" stroke="#3d9a50" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const PET_POSES = { s: 'chatAssis', b: 'chatBoule', e: 'chatEtire', g: 'chatToilette' };   // poses du chat, en fondu
 const PET_BF = '<svg viewBox="0 0 20 16"><g class="w"><path d="M10 8C7 1 1 0 1 4s5 5 9 4zM10 8c-3 3-7 6-5 7s4-3 5-7z" fill="#ffb35a"/><path d="M10 8c3-7 9-8 9-4s-5 5-9 4zM10 8c3 3 7 6 5 7s-4-3-5-7z" fill="#ff7a1a"/></g><path d="M10 4v9" stroke="#3a2412" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const PET_GRASS = '<svg viewBox="0 0 26 10"><g stroke-linecap="round" fill="none"><path d="M3 10q-1-5 2-9M6 10q1-4-1-7M9 10q0-4 3-6" stroke="#4caf50" stroke-width="1.4"/><path d="M15 10q-2-5 1-8M18 10q1-5 4-7M21 10q0-3-2-5" stroke="#66bb6a" stroke-width="1.3"/></g></svg>';
@@ -248,9 +331,9 @@ function invWalk(force) {
   invPetTimer = setTimeout(invWalk, 25000 + Math.random() * 20000);
   if (document.hidden || state.active || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const old = document.querySelector('.inv-pet'); if (old) { if (!force) return; clearTimeout(old._t); clearInterval(old._i); old.remove(); }
-  const cat = id === 'chat', W = innerWidth, w = cat ? 66 : 78;
-  const pool = PET_ACTS[cat ? 'chat' : 'renne'].filter(a => a !== invWalk.last);
-  const act = PET_ACTS[cat ? 'chat' : 'renne'].includes(force) ? force : pool[Math.random() * pool.length | 0]; invWalk.last = act;
+  const cat = id === 'chat', ren = id === 'renne', W = innerWidth, w = cat ? 66 : ren ? 78 : 60, PA = PET_ACTS[id] || PET_ACTS.renne;
+  const pool = PA.filter(a => a !== invWalk.last);
+  const act = PA.includes(force) ? force : pool[Math.random() * pool.length | 0]; invWalk.last = act;
   const run = force ? false : Math.random() < .25;
   const el = document.createElement('button'); el.className = `inv-pet iv-${id}${run ? ' run' : ''}`; el.setAttribute('aria-label', invItem(id).name);
   el.style.bottom = invGround() + 'px';
@@ -259,7 +342,7 @@ function invWalk(force) {
   const on = (...c) => el.classList.add(...c), off = (...c) => el.classList.remove(...c);
   const pose = k => { if (k) el.dataset.pose = k; else delete el.dataset.pose; };
   const go = (x, fast, then) => {
-    const from = parseFloat(el.dataset.x), d = Math.abs(from - x) / ((cat ? 46 : 62) * (fast ? 2.6 : 1));
+    const from = parseFloat(el.dataset.x), d = Math.abs(from - x) / ((cat ? 46 : ren ? 62 : 56) * (fast ? 2.6 : 1));
     on('walk'); el.classList.toggle('run', !!fast); el.style.transition = `translate ${d.toFixed(2)}s linear`; el.style.translate = x + 'px 0'; el.dataset.x = x;
     el._t = setTimeout(() => { off('walk', 'run'); then(); }, d * 1000 + 30);
   };
@@ -287,6 +370,12 @@ function invWalk(force) {
     jump: [[() => { on('a-jump'); every(() => petFx(el, 'pet-st', '✦', 3, 900), 1100); }, 3300], [() => { stop(); off('a-jump'); on('pant'); }, 2000], [() => off('pant'), 0]],
     sniff: [[() => { on('a-sniff'); every(() => petFx(el, 'pet-pf', '·', 3, 700), 900); }, 2400], [creep, 2600], [creep, 2600], [() => { stop(); off('a-sniff'); on('lift2'); }, 550], [() => off('lift2'), 0]],
     shake: [[() => { on('a-shake'); every(() => { setTimeout(() => petFx(el, 'pet-du', '•', 10, 800), 700); sound(() => { jingle(.7, .07); jingle(.82, .06); jingle(.95, .05); }); }, 2600); }, 5200], [() => { stop(); off('a-shake'); }, 500]],
+    // lapin
+    nibble: [[() => { el.insertAdjacentHTML('beforeend', `<span class="pet-carrot" style="animation-duration:${(S * .8 / 1000).toFixed(1)}s">${PET_CARROT}</span>`); on('lp-nib'); }, S * .8], [() => { off('lp-nib'); on('lp-up'); }, 1600], [() => { off('lp-up'); el.querySelector('.pet-carrot')?.remove(); }, 200]],
+    wash: [[() => on('lp-sit'), 700], [() => on('lp-wash'), 3400], [() => { off('lp-wash'); on('lp-ears'); }, 2600], [() => { off('lp-ears'); on('lp-wash'); }, 2400], [() => off('lp-wash'), 600], [() => off('lp-sit'), 400]],
+    binky: [[() => { on('lp-binky'); every(() => petFx(el, 'pet-st', '✦', 3, 900), 1200); }, 3600], [() => { stop(); off('lp-binky'); on('lp-sit'); }, 2200], [() => off('lp-sit'), 300]],
+    snif: [[() => on('lp-snif'), 2400], [creep, 1800], [creep, 1800], [() => on('lp-sit'), 2000], [() => off('lp-snif', 'lp-sit'), 300]],
+    loaf: [[() => on('lp-loaf'), 1200], [() => { on('lp-zz'); every(() => petFx(el, 'pet-z', 'z', 3, 2600), 3300); }, S], [() => { stop(); off('lp-zz'); el.querySelectorAll('.pet-z').forEach(z => z.remove()); }, 900], [() => off('lp-loaf'), 800]],
     lie: [[() => on('lie1'), 900], [() => on('lie2'), 900], [() => on('doze'), S - 900], [() => off('doze'), 700], [() => off('lie2'), 900], [() => off('lie1'), 800]],
   };
   go(stopX, run, () => seq(ACTS[act], leave));
@@ -294,9 +383,10 @@ function invWalk(force) {
     if (typeof haptic === 'function') haptic();
     if (el.classList.contains('a-nap')) { el.classList.remove('a-nap'); el.dataset.pose = 's'; el.querySelectorAll('.pet-z').forEach(z => z.remove()); petFx(el, 'pet-st', '!', 1, 900); return; }   // réveillé en sursaut
     if (el.classList.contains('doze')) { el.classList.remove('doze'); }
+    if (el.classList.contains('lp-zz')) { el.classList.remove('lp-zz'); el.querySelectorAll('.pet-z').forEach(z => z.remove()); petFx(el, 'pet-st', '!', 1, 900); }
     el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
-    const hrt = document.createElement('i'); hrt.className = 'inv-heart'; hrt.textContent = cat ? '♥' : '★'; el.appendChild(hrt); setTimeout(() => hrt.remove(), 1100);
-    if (!cat) { el.classList.add('glow'); setTimeout(() => el.classList.remove('glow'), 1200); if (typeof jingle === 'function' && typeof actx !== 'undefined' && actx && state.settings.fxSound !== false) { try { jingle(0, .1); jingle(.14, .08); } catch (e) { /* audio */ } } }
+    const hrt = document.createElement('i'); hrt.className = 'inv-heart'; hrt.textContent = ren ? '★' : '♥'; el.appendChild(hrt); setTimeout(() => hrt.remove(), 1100);
+    if (ren) { el.classList.add('glow'); setTimeout(() => el.classList.remove('glow'), 1200); if (typeof jingle === 'function' && typeof actx !== 'undefined' && actx && state.settings.fxSound !== false) { try { jingle(0, .1); jingle(.14, .08); } catch (e) { /* audio */ } } }
   };
 }
 
@@ -309,9 +399,14 @@ Object.assign(actions, {
     const un = document.querySelector('.inv-un');
     if (un) { const b = un.querySelector('[data-action="inv-wear"]'); if (b) b.textContent = st.deco[it.slot] === it.id ? 'Le ranger' : 'Le porter'; const c = un.querySelector('[data-action="inv-close"]'); if (c) c.textContent = st.deco[it.slot] === it.id ? 'Super, je le garde !' : 'Super !'; }
     render();
+    if (document.querySelector('.inv-det')) invDet(it.id);
   },
+  'inv-det'(d) { invDet(d.id); },
+  'inv-det-close'() { const el = document.querySelector('.inv-det'); if (!el) return; el.classList.add('out'); setTimeout(() => el.remove(), 250); if (ui.tab === 'inventaire') render(); },
+  'inv-filter'(d) { ui.invF = ui.invF === d.f ? 'tout' : d.f; if (typeof haptic === 'function') haptic(); render(); },
+  'inv-call'() { actions['inv-det-close'](); setTimeout(() => invWalk('x'), 300); },
   'inv-close'() { const un = document.querySelector('.inv-un'); if (un) { un.classList.add('out'); setTimeout(() => un.remove(), 300); } setTimeout(invNewYear, 700); },
-  'inv-open'() { ui.tab = 'reglages'; render(); setTimeout(() => document.getElementById('inventaire')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60); },
+  'inv-open'() { document.querySelector('.inv-un')?.remove(); ui.prevTab = ui.tab !== 'inventaire' ? ui.tab : ui.prevTab; ui.tab = 'inventaire'; ui.invF = 'tout'; render(); window.scrollTo(0, 0); },
 });
 
 /* 1er janvier : la couronne (ou un autre objet du Nouvel An) arrive à l'ouverture de l'app */

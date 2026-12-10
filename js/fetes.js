@@ -145,7 +145,8 @@ function ftCard() {
   const today = ftDoneToday(k), got = typeof invS === 'function' && invS().inv[c.item.id];
   const val = v => typeof v === 'function' ? v(isDay, tag) : v;
   const d = new Date(), line = C.lines[(d.getDate() + d.getMonth()) % C.lines.length];
-  const hint = got ? (C.hintGot || 'Objet débloqué. Reviens chaque jour pour le geste du jour.') : `Ton premier geste débloque : <b>${c.item.name}</b>.`;
+  const I2 = c.item2, got2 = I2 && invS().inv[I2.id];
+  const hint = !got ? `Ton premier geste débloque : <b>${c.item.name}</b>.${I2 ? ` Et au ${I2.at}e jour : <b>${I2.name}</b> !` : ''}` : I2 && !got2 ? `Encore ${I2.at - st.d.length} jour${I2.at - st.d.length > 1 ? 's' : ''} pour débloquer : <b>${I2.name}</b>.` : (C.hintGot || 'Objet débloqué. Reviens chaque jour pour le geste du jour.');
   const corners = c.corner ? `<span class="ftc-co l">${c.corner}</span><span class="ftc-co r">${c.corner}</span>` : '';
   return `<div class="card ft-card ftc-${k}">${corners}
     <div class="ftc-k">${val(C.k)}</div><div class="ftc-t">${val(C.t)}</div>
@@ -153,6 +154,13 @@ function ftCard() {
     <p>${line}</p>
     <small class="muted ftc-h">${hint}${st.d.length ? ` · ${st.d.length} jour${st.d.length > 1 ? 's' : ''} cette saison` : ''}</small>
     ${today ? `<div class="ftc-done">${C.done}</div>` : `<button class="btn small" data-action="ft-act">${C.btn}</button>`}</div>`;
+}
+/** Donne un objet précis (et le porte si l'emplacement est libre). */
+function ftGive(id) {
+  if (typeof invS !== 'function') return null;
+  const st = invS(), it = invItem(id); if (!it || st.inv[id]) return null;
+  st.inv[id] = Date.now(); if (!st.deco[it.slot]) st.deco[it.slot] = id;
+  save(); invDeco(); return it;
 }
 function ftBurst(x, y, items, n = 16) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -166,7 +174,7 @@ Object.assign(actions, {
     const c = FT[k], st = ftState(k), card = btn && btn.closest('.ft-card'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (typeof haptic === 'function') haptic();
     st.d.push(DEMO ? 'demo-' + st.d.length : todayISO()); if (!DEMO) save();
-    const it = typeof invS === 'function' && !invS().inv[c.item.id] && typeof invGive === 'function' ? invGive(k) : null;
+    const it = ftGive(c.item.id) || (c.item2 && st.d.length >= c.item2.at ? ftGive(c.item2.id) : null);
     if (btn) btn.disabled = true;
     if (card && !calm) {
       card.classList.add('go');
@@ -201,6 +209,7 @@ function ftInstall() {
       INV.push({ id: c.item.id, slot: 'carte', src: k, name: c.item.name, d: c.item.d });
       INV_SVG[c.item.id] = c.item.svg; INV_SRC[k] = c.item.src;
     }
+    if (c.item2 && typeof INV !== 'undefined' && !INV.some(x => x.id === c.item2.id)) INV.push({ id: c.item2.id, slot: c.item2.slot, src: k, name: c.item2.name, d: c.item2.d });
   }
   ftDeco();
 }

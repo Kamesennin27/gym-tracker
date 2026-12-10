@@ -194,7 +194,7 @@ function releaseWakeLock() { try { if (wakeLock) wakeLock.release(); } catch (e)
 /* =========================================================
    Rendu
    ========================================================= */
-const TITLES = { seance: 'Séance', programmes: 'Programmes', progres: 'Progrès', amis: 'Amis', poids: 'Corps', reglages: 'Réglages', guide: 'Mode d\'emploi', coachia: 'Coach IA' };
+const TITLES = { seance: 'Séance', programmes: 'Programmes', progres: 'Progrès', amis: 'Amis', poids: 'Corps', reglages: 'Réglages', guide: 'Mode d\'emploi', coachia: 'Coach IA', inventaire: 'Inventaire' };
 
 // Rotation : iOS peut garder un décalage ou une mise en page « paysage » au retour en portrait.
 let _rotT = null;
@@ -221,7 +221,7 @@ function render() {
     render.key = key; render.tab = ui.tab;
   }
   try {
-  $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]() + (!state.active && typeof xmasScene === 'function' ? (state.settings.theme === 'noel' ? xmasScene() : state.settings.theme === 'kawaii' ? kawaiiScene() : state.settings.theme === 'nouvelan' && typeof nyScene === 'function' ? nyScene() : state.settings.theme === 'halloween' && typeof hwScene === 'function' ? hwScene() : state.settings.theme === 'toussaint' && typeof tsScene === 'function' ? tsScene() : typeof ftScene === 'function' ? ftScene() : '') : '');
+  $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' || ui.tab === 'inventaire' ? `<button class="back" data-action="tab" data-tab="${ui.tab === 'inventaire' ? 'reglages' : ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]() + (!state.active && typeof xmasScene === 'function' ? (state.settings.theme === 'noel' ? xmasScene() : state.settings.theme === 'kawaii' ? kawaiiScene() : state.settings.theme === 'nouvelan' && typeof nyScene === 'function' ? nyScene() : state.settings.theme === 'halloween' && typeof hwScene === 'function' ? hwScene() : state.settings.theme === 'toussaint' && typeof tsScene === 'function' ? tsScene() : typeof ftScene === 'function' ? ftScene() : '') : '');
   } catch (err) { console.error(err); crashScreen(err); }
   updateTimerUI();
   $('#timer-next').innerHTML = iconHTML(nextInfo());
