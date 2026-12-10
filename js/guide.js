@@ -220,7 +220,7 @@ function guideSections() {
         <li><b>Profil</b> : pseudo, avatar illustré (touche ton avatar), homme ou femme. Ton blason (total de jours de séance) s'affiche sur ta carte chez tes amis.</li>
         <li><b>Sans synchro</b> : « Envoyer mes progrès » génère un message à coller dans « Ajouter un ami avec un message ».</li>
       </ul>
-      <p class="tip">💡 « Actif » en vert sur la carte d'un ami : il s'est entraîné ces 2 derniers jours. En haut, dans ta team, les actifs flottent doucement et les autres sont un peu ternes.</p>
+      <p class="tip">💡 « Actif » en vert sur la carte d'un ami : il s'est entraîné ces 2 derniers jours. En haut, dans ta team, les actifs ont un halo vert qui respire doucement derrière leur photo.</p>
       <p class="tip">💡 L'étiquette « app pas à jour » à côté d'un ami signifie qu'il doit mettre son app à jour pour profiter des nouveautés.</p>
 `],
     ['corps', '🧍 Corps : poids, mensurations, photos', `
