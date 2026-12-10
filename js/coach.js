@@ -89,6 +89,12 @@ function weeklyZone() {
   return volKey() === 'faible' ? [6, 12] : volKey() === 'eleve' ? [lo + 4, hi + 5] : [lo, hi];
 }
 
+/** Mouvement « principal » (traité en force) : seulement les grands mouvements de force à la barre.
+ *  Rowing, tirages, tractions, presse… restent en volume, même placés en premier. */
+const BIG_RE = /squat|soulev[ée] de terre|deadlift|d[ée]velopp[ée] (couch|militaire)|bench|militaire|overhead press/i;
+const BIG_NOT = /bulgare|goblet|hack|roumain|rdl|jambes? tendues|smith|halt[eè]re|machine|presse/i;
+const isBigLift = name => BIG_RE.test(name) && !BIG_NOT.test(name);
+const mainIndex = names => names.findIndex(isBigLift);
 function presetFor(name, isMain) {
   const g = goal(), p = isMain ? g.main : isCompound(name) ? g.compound : g.isolation;
   const v = volKey();
@@ -646,7 +652,7 @@ const TEMPLATES = {
 };
 
 function buildProgram(name, exNames) {
-  const firstComp = exNames.findIndex(isCompound);
+  const firstComp = mainIndex(exNames);
   return {
     id: uid(), name,
     exercises: exNames.map((n, i) => { const p = presetFor(n, i === firstComp); return { id: uid(), name: n, sets: p.sets, reps: p.reps, rest: p.rest, superset: false }; }),
@@ -674,7 +680,7 @@ function applyGoalToPrograms() {
   const { freq } = muscleFrequency();
   const [lo, hi] = weeklyZone(), target = (lo + hi) / 2, [cmin, cmax] = vol().clamp;
   state.programs.forEach(p => {
-    const firstComp = p.exercises.findIndex(x => isCompound(x.name));
+    const firstComp = mainIndex(p.exercises.map(x => x.name));
     const byM = {};
     p.exercises.forEach(x => { const m = muscleOf(x.name); byM[m] = (byM[m] || 0) + 1; });
     p.exercises.forEach((x, i) => {
@@ -795,3 +801,18 @@ function alternatives(name, exclude = []) {
     .filter(x => !fam || !x.fam || x.fam === fam || !comp)   // un rowing ne propose pas un soulevé de terre
     .sort((a, b) => score(b) - score(a));
 }
+
+/* v1.6.4 : un exercice qui n'est pas un grand mouvement de force (rowing, tirage…) mais qui avait
+   reçu les réglages « principal » repasse en volume. Séries conservées ; reps et repos réglés à la main : on ne touche pas. */
+(function fixMainLifts() {
+  if (state.settings.mainFix) return;
+  try {
+    const g = goal(), mains = Object.values(GOALS).map(x => x.main);
+    state.programs.forEach(p => p.exercises.forEach(x => {
+      if (isBigLift(x.name) || !isCompound(x.name)) return;
+      if (!mains.some(m => m.reps === x.reps && m.rest === x.rest)) return;
+      x.reps = g.compound.reps; x.rest = g.compound.rest;
+    }));
+  } catch (e) { /* rien */ }
+  state.settings.mainFix = 1; save();
+})();

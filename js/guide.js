@@ -39,7 +39,7 @@ function guideSections() {
         <tr><th></th><th>Principal</th><th>Poly.</th><th>Isolation</th><th>RPE</th></tr>${goalRows}
       </table></div>
       <ul>
-        <li><b>Principal</b> = le premier gros mouvement de la séance (squat, développé couché…).</li>
+        <li><b>Principal</b> = le premier grand mouvement de force de la séance : squat, développé couché, soulevé de terre ou développé militaire. Les exercices de dos (rowing, tirage, tractions) n'en font jamais partie : ils restent en volume pour bien prendre du muscle.</li>
         <li><b>Poly.</b> = polyarticulaires (plusieurs articulations : rowing, presse, tractions…).</li>
         <li><b>Isolation</b> = un seul muscle (curl, élévations, leg curl…).</li>
       </ul>
