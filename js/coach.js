@@ -527,9 +527,13 @@ function backoffSets(r, H, rr, nSets, name) {
   for (let i = 0; i < n; i++) {
     const ls = L[i] || L[L.length - 1];
     if (i && ls.w < last.top - 0.01) {
-      const hard = ls.rpe && ls.rpe >= 9.5;
+      const hard = ls.rpe && ls.rpe >= 9.5, sb = stepFor(name, ls.w), e = ls.w * (1 + ls.r / 30);
       let w = ls.w + shift, reps = Math.min(rr.max, ls.r + (hard || shift > 0 ? 0 : 1));
-      if (!shift && ls.r >= rr.max && !hard) { w = round(ls.w + stepFor(name, ls.w), stepFor(name, ls.w)); reps = Math.max(rr.min, Math.min(rr.max, Math.floor((ls.r + 30) * ls.w / w - 30))); }
+      if (CO.boProg && ls.r >= rr.max + (hard ? 0 : 0)) {          // au-dessus de la fourchette : on charge
+        w = Math.max(ls.w + sb, floorTo(e / (1 + (rr.max - 1) / 30), sb)); reps = Math.max(rr.min, Math.min(rr.max, Math.floor(30 * (e / w - 1))));
+      } else if (CO.boProg && ls.r <= rr.min - 2) {                // trop lourde : on allège
+        w = Math.min(ls.w - sb, floorTo(e / (1 + (rr.min + 1) / 30), sb)); reps = Math.max(rr.min, Math.min(rr.max, Math.floor(30 * (e / w - 1))));
+      } else if (!shift && ls.r >= rr.max && !hard) { w = round(ls.w + sb, sb); reps = Math.max(rr.min, Math.min(rr.max, Math.floor((ls.r + 30) * ls.w / w - 30))); }
       wPer.push(round(w, stepFor(name, w))); rPer.push(reps);
       txt.push(`${fmt(wPer[i])}×${reps}`);
     } else { wPer.push(r.w); rPer.push((r.repsPer && r.repsPer[i]) || r.reps); }
@@ -538,6 +542,8 @@ function backoffSets(r, H, rr, nSets, name) {
   r.why = r.why.replace(/ \(puis [^)]*\)/, '');
   r.why += ` · Ensuite, comme la dernière fois, séries allégées : ${txt.join(', ')}.`;
 }
+/** Réglages du coach (optimisés par simulation, voir le mode d'emploi). */
+const CO = { jumpFloor: 1, calcPatience: 2, win: 3, bias: 0.25, upSlack: 0, maxExtra: 4, failBump: 0, hardMargin: 0.25, easyMult: 2, catchOver: 3, failAutoreg: true, jump: false, boProg: true };
 function prescribeH(name, rr, nSets, H, g, rir, step) {
   if (!H.length) {
     const est = startEstimate(name);
@@ -565,7 +571,7 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
   const allDone = work.every(s => (s.r || 0) >= rr.min);
   const rpes = work.filter(s => s.rpe).map(s => s.rpe);
   const veryEasy = rpes.length === work.length && rpes.length && Math.max(...rpes) <= Math.min(7, g.rpe - 1);
-  const repsOver = avgR >= rr.max + 3;
+  const repsOver = avgR >= rr.max + CO.catchOver;
   if (allDone && (veryEasy || repsOver)) {
     const cap = isCompound(name) ? 1.15 : 1.2, st = stepFor(name, last.top);
     const target = loadFor(tm, rr.min + rir);
@@ -588,40 +594,61 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
   const per = t1 => Array.from({ length: n }, (_, i) => Math.max(1, Math.min(t1, Math.round(t1 * (q[i] ?? q[q.length - 1])))));
   const perTxt = a => a.length > 1 && a.some(x => x !== a[0]) ? ` (puis ${a.slice(1).join(', ')} : tes reps baissent normalement d'une série à l'autre)` : '';
   // Style « échec » : RPE ≥ 9,5 noté, ou reps qui chutent d'une série à l'autre sans RPE noté.
-  const atFail = work.some(s => s.rpe >= 9.5) || (!work.some(s => s.rpe) && q.length > 1 && q[q.length - 1] <= 0.92);
+  // Reps pile égales aux objectifs (champ p) : tu as suivi le coach — ce n'est pas un signe d'échec, on propose +1.
+  const metAll = work.every(s => s.p != null && s.r === s.p);
+  const atFail = work.some(s => s.rpe >= 9.5) || (!metAll && !work.some(s => s.rpe) && q.length > 1 && q[q.length - 1] <= 0.92);
   // Tendance : reps possibles à cette charge sur la 1re série, d'après la médiane des 3 dernières séances
   // (une très bonne ou très mauvaise journée ne fausse pas l'objectif).
-  const med3 = (() => { const b = H.slice(-3).map(h => firstE1(h)).filter(Boolean).sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; })();
-  const trend = med3 ? Math.floor(30 * (med3 / last.top - 1) + 0.25) : r1;
+  const med3 = (() => { const b = H.slice(-CO.win).map(h => firstE1(h)).filter(Boolean).sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; })();
+  const trend = med3 ? Math.floor(30 * (med3 / last.top - 1) + CO.bias) : r1;
   const lvl = atFail ? trend : r1;   // niveau de référence sur la 1re série
-  if (lvl >= rr.max && r1 >= rr.max - 1 && wr.every(r => r >= rr.min - 1)) {
+  // Seuil de montée : le haut de la fourchette… ou plus si le saut de charge est gros (petits haltères :
+  // +2 kg sur 16 kg = +12 %). On attend alors assez de reps pour retomber DANS la fourchette après le saut.
+  const st = stepFor(name, last.top), e1lvl = last.top * (1 + lvl / 30);
+  const needFor = inc => Math.min(rr.max + CO.maxExtra, Math.max(rr.max - CO.upSlack, Math.ceil((rr.min - CO.jumpFloor + 30) * (last.top + inc) / last.top - 30)));
+  const need = needFor(st);
+  if (lvl >= need && r1 >= need - 1 && wr.every(r => r >= rr.min - 1)) {
     const easy = work.every(s => s.rpe && s.rpe <= g.rpe - 1.5);
-    const st = stepFor(name, last.top), inc = easy ? st * 2 : st, w = round(last.top + inc, st);
-    // reps atteignables à la nouvelle charge (Epley), d'après ton niveau sur la 1re série
-    const t1 = Math.max(rr.min, Math.min(rr.max, Math.floor((lvl + 30) * last.top / w - 30)));
-    const a = per(t1);
+    let inc = easy ? st * CO.easyMult : st;
+    if (CO.jump && lvl > need) { const wj = floorTo(e1lvl / (1 + Math.round((rr.min + rr.max) / 2) / 30), st); inc = Math.max(inc, wj - last.top); }
+    // jamais au-delà de la charge où ton niveau actuel ne donnerait plus que (min − 1) reps
+    const wCap = floorTo(e1lvl / (1 + (rr.min - 1) / 30), st);
+    const w = round(Math.max(last.top + st, Math.min(last.top + inc, wCap)), st);
+    const t1 = Math.max(rr.min - 1, Math.min(rr.max, Math.floor((lvl + 30) * last.top / w - 30)));
+    const a = per(t1), pct = Math.round((w / last.top - 1) * 100);
     return { kind: 'up', w, reps: t1, repsPer: a,
-      why: `${atFail ? `Tu tiens ${lvl} reps à la 1re série` : `${r1} reps à ta 1re série`}${easy ? ' et RPE bas' : ''} → +${fmt(inc)} kg. Vise ${t1}${perTxt(a)}.` };
+      why: `${atFail ? `Tu tiens ${lvl} reps à la 1re série` : `${r1} reps à ta 1re série`}${easy ? ' et RPE bas' : ''} → +${fmt(w - last.top)} kg${need > rr.max ? ` (+${pct} % : saut important, d'où ${need} reps avant de monter)` : ''}. Vise ${t1}${perTxt(a)}.` };
+  }
+  // Nettement sous la fourchette (≥ 2 reps en dessous, en tendance) : la charge est trop lourde → recalculée
+  // séances d'affilée à cette charge : juste après une montée, on laisse le temps de s'adapter
+  let atTop = 0; for (let i = H.length - 1; i >= 0 && H[i].top === last.top; i--) atTop++;
+  if (lvl <= rr.min - 2 && r1 <= rr.min - 1 && (atTop >= CO.calcPatience || lvl <= rr.min - 3)) {
+    const e = med3 || e1lvl, w = Math.min(last.top - st, floorTo(e / (1 + (rr.min + 1) / 30), st));
+    if (w > 0) {
+      const t1 = Math.max(rr.min, Math.min(rr.max, Math.floor(30 * (e / w - 1)))), a = per(t1);
+      return { kind: 'calc', w, reps: t1, repsPer: a,
+        why: `${fmt(last.top)} kg te donne ${lvl} reps, sous ta fourchette (${repsLabel(rr)}) : ${fmt(w)} kg pour retomber dedans. Vise ${t1}${perTxt(a)}.` };
+    }
   }
   const failed = r1 < rr.min && lvl < rr.min;
-  if (failed && plateauOf(name, H)) {
+  if (failed && atTop >= 3 && plateauOf(name, H)) {
     const w = floorTo(last.top * 0.9, step);
     return { kind: 'deload', w, reps: rr.max, repsPer: per(rr.max),
       why: `Stagnation depuis 3 séances : deload à −10 % (${fmt(w)} kg × ${rr.max}) pour récupérer et repartir plus fort.` };
   }
   if (failed) {
     return { kind: 'keep', w: last.top, reps: rr.min, repsPer: per(rr.min),
-      why: `Pas encore ${rr.min} reps à la 1re série : garde ${fmt(last.top)} kg, objectif ${rr.min} sur la 1re.` };
+      why: `Il te manque 1 rep pour ${rr.min} à la 1re série : garde ${fmt(last.top)} kg, objectif ${rr.min}.` };
   }
   if (atFail) {
     // À l'échec, chaque séance est déjà au max : l'objectif est ton niveau du moment, pas +1 à chaque fois.
-    const t1 = Math.max(rr.min, Math.min(rr.max, lvl)), a = per(t1);
+    const t1 = Math.max(rr.min, Math.min(rr.max, lvl + CO.failBump)), a = per(t1);
     return { kind: 'keep', w: last.top, reps: t1, repsPer: a,
       why: `Tu vas à l'échec : objectif ${t1} à la 1re série, ton niveau actuel${perTxt(a)}. Chaque rep en plus est un bonus ; à ${rr.max} en tendance, on monte.` };
   }
   // Séries gardées en réserve : +1 rep sur la 1re série, au moins autant que la dernière fois sur les suivantes
   // (si la 1re série était déjà dure — RPE noté au-dessus de l'objectif — on la refait d'abord sans +1)
-  const hard = work[0].rpe && work[0].rpe > g.rpe + 0.25;
+  const hard = work[0].rpe && work[0].rpe > g.rpe + CO.hardMargin;
   const t1 = Math.min(rr.max, r1 + (hard ? 0 : 1));
   const a = per(t1).map((x, i) => i && wr[i] != null ? Math.min(t1, Math.max(Math.min(x, wr[i] + (hard ? 0 : 1)), wr[i])) : x);
   return { kind: 'keep', w: last.top, reps: t1, repsPer: a,
@@ -635,7 +662,7 @@ function dropProfile(H) {
   const R = [];
   H.slice(-4).forEach(h => {
     const top = h.top, w = h.sets.filter(s => s.w === top && s.r > 0);
-    if (w.length < 2) return;
+    if (w.length < 2 || w.every(s => s.p != null && s.r === s.p)) return;   // objectifs suivis à la lettre : pas une vraie baisse
     w.forEach((s, i) => { if (i) (R[i] = R[i] || []).push(Math.min(1, s.r / w[0].r)); });
   });
   const med = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor((b.length - 1) / 2)]; };
@@ -672,9 +699,16 @@ function warmupPlan(ex, ei, exercises) {
 
 /* ---------- Autorégulation ---------- */
 /** Après un RPE trop haut/bas, ajuste les séries restantes (≈ 3 % par point d'écart). */
+/** Vrai si l'exercice est fait à l'échec d'habitude (RPE ≥ 9,5 sur la plupart des séries récentes). */
+function failStyle(name) {
+  const S = exHistory(name).slice(-3).flatMap(h => h.sets.filter(x => x.rpe));
+  return S.length >= 3 && S.filter(x => x.rpe >= 9.5).length >= S.length / 2;
+}
 function autoregulate(ex, s) {
   const c = cycleInfo();
   if (c && c.deload) return null;
+  // à l'échec voulu, un RPE 10 est normal : pas de baisse automatique des séries suivantes
+  if (!CO.failAutoreg && s.rpe >= 9.5 && failStyle(ex.name)) return null;
   const diff = s.rpe - targetRPE();
   if (Math.abs(diff) < 1 || !s.w) return null;
   // trop facile : grands sauts pour trouver vite la bonne charge (+20 % à RPE ≤ 5, +10 % à RPE 6)

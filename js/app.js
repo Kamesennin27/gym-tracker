@@ -61,7 +61,8 @@ function makeActiveEx(px, ready, before) {
   n = applyPain(presc, px.name, n);
   const sets = Array.from({ length: n }, (_, i) => {
     const ls = last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null;
-    return { w: presc.wPer && presc.wPer[i] != null && presc.kind !== 'deload' ? presc.wPer[i] : presc.w != null ? presc.w : (ls ? ls.w : null), r: presc.repsPer && presc.repsPer[i] != null && presc.kind !== 'deload' ? presc.repsPer[i] : presc.reps != null ? presc.reps : (ls ? ls.r : rr.max), done: false };
+    const r = presc.repsPer && presc.repsPer[i] != null && presc.kind !== 'deload' ? presc.repsPer[i] : presc.reps != null ? presc.reps : (ls ? ls.r : rr.max);
+    return { w: presc.wPer && presc.wPer[i] != null && presc.kind !== 'deload' ? presc.wPer[i] : presc.w != null ? presc.w : (ls ? ls.w : null), r, p: r, done: false };
   });
   return {
     name: px.name, targetSets: px.sets || null, reps: rr, rest: px.rest || null, superset: !!px.superset,
@@ -1909,7 +1910,7 @@ Object.assign(actions, {
   async finish() {
     const a = state.active;
     const exs = a.exercises
-      .map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(({ w, r, rpe, pr, t, u, km, kcal }) => ({ w, r, ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}) })) }))
+      .map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(({ w, r, p, rpe, pr, t, u, km, kcal }) => ({ w, r, ...(p != null && !u ? { p } : {}), ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}) })) }))
       .filter(e => e.sets.length);
     if (!exs.length) {
       if (await askConfirm('Aucune série validée. Abandonner la séance ?')) { state.active = null; stopTimer(); releaseWakeLock(); save(); render(); }
