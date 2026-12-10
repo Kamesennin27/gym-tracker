@@ -520,7 +520,7 @@ function prescribe(name, rr, nSets, before) {
  *  le coach garde cette structure au lieu de réclamer la charge lourde partout. */
 function backoffSets(r, H, rr, nSets, name) {
   if (!H.length || r.w == null || !['keep', 'up'].includes(r.kind)) return;
-  const last = H[H.length - 1], L = last.sets.filter(s => s.w && s.r);
+  const last = H[H.length - 1], L = last.sets.filter(s => s.w && s.r && !s.t);
   const n = Math.max(1, nSets || L.length);
   if (!L.some((s, i) => i && s.w < last.top - 0.01)) return;
   const shift = r.w - last.top, wPer = [], rPer = [], txt = [];
@@ -556,7 +556,8 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
     return { kind: 'new', w: null, reps: rr.max,
       why: `Première fois : prends une charge pour ${rr.max} reps en gardant ${rirTxt(rir)} en réserve (RPE ${fmt(g.rpe)}). Note le RPE, le coach calibrera la suite.` };
   }
-  const last = H[H.length - 1], sets = last.sets;
+  // séries dégressives et rest-pause (champ t) : des bonus, pas des séries de travail → ignorées pour les calculs
+  const last = H[H.length - 1], sets = last.sets.filter(s => !s.t).length ? last.sets.filter(s => !s.t) : last.sets;
   if (!last.top) {
     const minR = Math.min(...sets.map(s => s.r || 0));
     const all = sets.every(s => (s.r || 0) >= rr.max);
@@ -592,7 +593,7 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
   // d'une série à l'autre (≈ 10-20 % avec 2-3 min de repos) : chaque série a donc son propre objectif,
   // calé sur la baisse que TU fais d'habitude, et la montée de charge se juge sur la 1re série.
   const wr = work.map(s => s.r || 0), r1 = wr[0] || 0, q = dropProfile(H), n = Math.max(1, nSets || wr.length);
-  const per = t1 => Array.from({ length: n }, (_, i) => Math.max(1, Math.min(t1, Math.round(t1 * (q[i] ?? q[q.length - 1])))));
+  const per = t1 => Array.from({ length: n }, (_, i) => Math.max(Math.ceil(t1 * 0.6), Math.min(t1, Math.round(t1 * (q[i] ?? q[q.length - 1])))));
   const perTxt = a => a.length > 1 && a.some(x => x !== a[0]) ? ` (puis ${a.slice(1).join(', ')} : tes reps baissent normalement d'une série à l'autre)` : '';
   // Style « échec » : RPE ≥ 9,5 noté, ou reps qui chutent d'une série à l'autre sans RPE noté.
   // Reps pile égales aux objectifs (champ p) : tu as suivi le coach — ce n'est pas un signe d'échec, on propose +1.
@@ -643,7 +644,8 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
   }
   if (atFail) {
     // À l'échec, chaque séance est déjà au max : l'objectif est ton niveau du moment, pas +1 à chaque fois.
-    const t1 = Math.max(rr.min, Math.min(rr.max, lvl + CO.failBump)), a = per(t1);
+    // jamais plus d'1 rep au-dessus de ta dernière 1re série (la tendance peut être tirée par de vieilles bonnes séances)
+    const t1 = Math.max(rr.min, Math.min(rr.max, lvl + CO.failBump, r1 + 1)), a = per(t1);
     return { kind: 'keep', w: last.top, reps: t1, repsPer: a,
       why: `Tu vas à l'échec : objectif ${t1} à la 1re série, ton niveau actuel${perTxt(a)}. Chaque rep en plus est un bonus ; à ${rr.max} en tendance, on monte.` };
   }
@@ -657,12 +659,12 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
       : `Même charge : vise ${t1} à la 1re série (+1)${perTxt(a)}. À ${rr.max} sur la 1re, on monte.` };
 }
 /** 1RM estimé sur la 1re série de travail d'une séance (la moins faussée par la fatigue des séries). */
-function firstE1(h) { const s = h.sets.find(x => x.w === h.top && x.r > 0); return s ? e1rm(s) : 0; }
+function firstE1(h) { const s = h.sets.find(x => x.w === h.top && x.r > 0 && !x.t); return s ? e1rm(s) : 0; }
 /** Baisse habituelle des reps d'une série de travail à l'autre (ratio par rapport à la 1re), d'après les 4 dernières séances. */
 function dropProfile(H) {
   const R = [];
   H.slice(-4).forEach(h => {
-    const top = h.top, w = h.sets.filter(s => s.w === top && s.r > 0);
+    const top = h.top, w = h.sets.filter(s => s.w === top && s.r > 0 && !s.t);
     if (w.length < 2 || w.every(s => s.p != null && s.r === s.p)) return;   // objectifs suivis à la lettre : pas une vraie baisse
     w.forEach((s, i) => { if (i) (R[i] = R[i] || []).push(Math.min(1, s.r / w[0].r)); });
   });
