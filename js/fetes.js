@@ -208,10 +208,11 @@ function ftInstall() {
     if (typeof FX_EMOJI !== 'undefined') FX_EMOJI[k] = c.fx[0];
     if (typeof PR_SOUNDS !== 'undefined' && typeof bell === 'function') PR_SOUNDS[k] = () => c.notes.forEach((f, i) => bell(f, i * .14, 1.2, .11));
     if (typeof INV !== 'undefined' && !INV.some(x => x.id === c.item.id)) {
-      INV.push({ id: c.item.id, slot: 'charme', src: k, name: c.item.name, d: c.item.d });
+      INV.push({ id: c.item.id, slot: 'profil', src: k, name: c.item.name, d: c.item.d });
       INV_SVG[c.item.id] = c.item.svg; INV_SRC[k] = c.item.src;
     }
     if (c.item2 && typeof INV !== 'undefined' && !INV.some(x => x.id === c.item2.id)) INV.push({ id: c.item2.id, slot: c.item2.slot, src: k, name: c.item2.name, d: c.item2.d });
   }
+  if (typeof invMakeFrames === 'function') invMakeFrames();
   ftDeco();
 }

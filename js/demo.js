@@ -177,7 +177,7 @@ Object.assign(actions, {
     if (k === 'fete') {   // fait défiler les 14 fêtes du calendrier, objet à redécouvrir
       ui.feteI = ((ui.feteI ?? -1) + 1) % FETE_KEYS.length;
       const t = FETE_KEYS[ui.feteI], st = invS(), it = FT[t].item.id;
-      delete st.inv[it]; if (st.deco.charme === it) delete st.deco.charme;
+      delete st.inv[it]; if (st.deco.profil === it) delete st.deco.profil;
       if (FT[t].item2) { const i2 = FT[t].item2; delete st.inv[i2.id]; if (st.deco[i2.slot] === i2.id) delete st.deco[i2.slot]; } if (ui.ftDay) delete ui.ftDay[t];
       if (state.settings.snow === false) state.settings.snow = true;
       save(); invDeco(); actions['set-theme']({ t }); ui.tab = 'seance'; render(); window.scrollTo(0, 0);

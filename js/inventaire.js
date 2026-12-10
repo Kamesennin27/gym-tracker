@@ -1,12 +1,12 @@
 /* ==========================================================================
    Inventaire : objets de décoration uniques, débloqués pendant les fêtes,
    qu'on peut porter quand on veut (tous thèmes, toute l'année).
-   - « charme » : le porte-bonheur, accroché au chrono de repos ; les records se fêtent à sa façon
-     (anciens emplacements « tete » et « carte », migrés automatiquement) ;
+   - « profil » : un cadre autour de ta photo, vu par tes amis (un par objet de fête) ;
+     les anciens emplacements « tete », « carte » et « charme » sont migrés automatiquement ;
    - « compagnon » : passe de temps en temps en bas de l'écran.
    Stockage : state.settings.inv = { id: date }, state.settings.deco = { slot: id }.
    ========================================================================== */
-const INV_SLOTS = { charme: 'Porte-bonheur', compagnon: 'Compagnon', profil: 'Profil · vu par tes amis' };
+const INV_SLOTS = { compagnon: 'Compagnon', profil: 'Profil · vu par tes amis' };
 const INV_SRC = { noel: 'Cadeaux du père Noël, le 25 décembre', halloween: '« Un bonbon ou un sort ? » le soir du 31 octobre', nouvelan: 'Le 1er janvier, en ouvrant l\'app', toussaint: 'Les bougies de la Toussaint (1re et 7e bougie, du 1er au 14 novembre)', veillee: 'La grande veillée : allumer les 14 bougies de la Toussaint' };
 const ivFur = (pts, r) => pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${(r * (i % 2 ? .86 : 1)).toFixed(2)}"/>`).join('');
 /* cadres de profil : dessinés autour d'un avatar de 100 × 100 (centre 50, 50) */
@@ -167,27 +167,25 @@ const INV_SVG = {
 Object.keys(INV_FRAMES).forEach(k => { INV_SVG[k] = INV_FRAMES[k]; });
 if (typeof tsLantern === 'function') INV_SVG.lanterne = tsLantern(40).replace('viewBox="0 0 20 28"', 'viewBox="-5 -4 30 36"').replace(/ width="[^"]+" height="[^"]+"/, '').replace('<path d="M3 2', '<circle cx="10" cy="14" r="14" fill="#ffb24a" opacity=".18" class="iv-lh"/><path d="M3 2');
 const INV = [
-  { id: 'bonnet', slot: 'charme', src: 'noel', name: 'Bonnet du père Noël', d: 'Le bonnet rouge du père Noël et son pompon tout doux.' },
-  { id: 'globe', slot: 'charme', src: 'noel', name: 'Boule à neige', d: 'Une boule à neige : la neige tombe sur un petit sapin et une haltère.' },
-  { id: 'etoile', slot: 'charme', src: 'noel', name: 'Étoile du sommet', d: 'Un petit sapin décoré et son étoile dorée.' },
+  { id: 'bonnet', slot: 'profil', src: 'noel', name: 'Bonnet du père Noël', d: 'Le bonnet rouge du père Noël et son pompon tout doux.' },
+  { id: 'globe', slot: 'profil', src: 'noel', name: 'Boule à neige', d: 'Une boule à neige : la neige tombe sur un petit sapin et une haltère.' },
+  { id: 'etoile', slot: 'profil', src: 'noel', name: 'Étoile du sommet', d: 'Un petit sapin décoré et son étoile dorée.' },
   { id: 'renne', slot: 'compagnon', src: 'noel', name: 'Petit renne', d: 'Il vient trotter sur la barre du bas, s\'arrête brouter et fait briller son nez. Touche-le !' },
   { id: 'houx', slot: 'profil', src: 'noel', name: 'Couronne de houx', d: 'Une couronne de houx et son nœud rouge autour de ta photo de profil. Tes amis la voient.' },
   { id: 'chat', slot: 'compagnon', src: 'halloween', name: 'Chat de la sorcière', d: 'Il se balade sur la barre du bas, s\'assoit, cligne des yeux et remue la queue. Touche-le !' },
   { id: 'toile', slot: 'profil', src: 'halloween', name: 'Cadre d\'Halloween', d: 'Toile, araignée, chauve-souris et citrouille autour de ta photo de profil. Tes amis le voient.' },
-  { id: 'couronne', slot: 'charme', src: 'nouvelan', name: 'Couronne de la nouvelle année', d: 'Une couronne dorée pour régner sur la salle toute l\'année.' },
-  { id: 'lumignon', slot: 'charme', src: 'toussaint', name: 'Lumignon de la Toussaint', d: 'Une petite bougie qui veille, avec son chrysanthème.' },
-  { id: 'lanterne', slot: 'charme', src: 'veillee', name: 'Lanterne de la veillée', d: 'Une lanterne de papier qui flotte doucement. Pour celles et ceux qui ont allumé les 14 bougies.' },
+  { id: 'couronne', slot: 'profil', src: 'nouvelan', name: 'Couronne de la nouvelle année', d: 'Une couronne dorée pour régner sur la salle toute l\'année.' },
+  { id: 'lumignon', slot: 'profil', src: 'toussaint', name: 'Lumignon de la Toussaint', d: 'Une petite bougie qui veille, avec son chrysanthème.' },
+  { id: 'lanterne', slot: 'profil', src: 'veillee', name: 'Lanterne de la veillée', d: 'Une lanterne de papier qui flotte doucement. Pour celles et ceux qui ont allumé les 14 bougies.' },
   { id: 'chrys', slot: 'profil', src: 'toussaint', name: 'Couronne de chrysanthèmes', d: 'Chrysanthèmes et feuilles d\'automne autour de ta photo de profil. Tes amis la voient.' },
   { id: 'dore', slot: 'profil', src: 'nouvelan', name: 'Cadre doré scintillant', d: 'Un cadre en or qui scintille autour de ta photo de profil. Tes amis le voient.' },
 ];
 const invS = () => {
   const st = state.settings; st.inv = st.inv || {}; st.deco = st.deco || {};
-  const D = st.deco;   // v1.3 : logo et carte du jour deviennent un seul porte-bonheur
-  if (D.tete || D.carte) { if (!D.charme) D.charme = D.carte || D.tete; delete D.tete; delete D.carte; }
+  const D = st.deco;   // v1.4 : logo, carte du jour et porte-bonheur deviennent des cadres de profil
+  if (D.tete || D.carte || D.charme) { if (!D.profil) D.profil = D.charme || D.carte || D.tete; delete D.tete; delete D.carte; delete D.charme; }
   return st;
 };
-/** Porte-bonheur porté : son id et la fête dont il vient (pour les effets de record). */
-const invCharm = () => { const id = invS().deco.charme, it = id && INV.find(x => x.id === id); return it ? { id, k: invSrcKey(it.src) } : null; };
 const invItem = id => INV.find(x => x.id === id);
 /** Donne un objet pas encore possédé de cette source (au hasard). Le porte tout de suite si l'emplacement est libre. */
 function invGive(src) {
@@ -218,7 +216,7 @@ function invUnlockFx(it) {
    les 4 emplacements, des filtres, les objets rangés par fête dans l'ordre du calendrier
    (avec « en ce moment » ou « dans 12 jours »), et une fiche pour chaque objet. */
 const INV_ORDER = ['nouvelan', 'galette', 'chandeleur', 'valentin', 'carnaval', 'poisson', 'paques', 'muguet', 'memoire', 'ciel', 'mamans', 'papas', 'musique', 'juillet', 'ete', 'halloween', 'toussaint', 'noel'];
-const INV_SLOT_IC = { charme: '🍀', compagnon: '🐾', profil: '🖼️' };
+const INV_SLOT_IC = { compagnon: '🐾', profil: '🖼️' };
 const invSrcKey = src => src === 'veillee' ? 'toussaint' : src;
 const invNameOf = k => (THEMES.find(x => x[0] === k) || [k, k])[1].replace(/ \(.*\)$/, '');
 const invColOf = k => (THEMES.find(x => x[0] === k) || [0, 0, '#888'])[2];
@@ -274,7 +272,6 @@ function invMock(it) {   // l'objet en situation
   const pic = INV_SVG[it.id];
   if (it.slot === 'profil') return `<div class="inv-mock pf">${invPic(it, true)}<small>${esc(state.profile.name || 'Toi')}</small></div>`;
   if (it.slot === 'compagnon') return `<div class="inv-mock cp"><span class="iv-${it.id}">${pic}</span><i></i></div>`;
-  return `<div class="inv-mock ch"><div class="ring"><svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg" cx="40" cy="40" r="34" style="stroke-dashoffset:70"/></svg><div class="timer-time">1:30</div><span class="tm-charm iv-${it.id}">${pic}</span></div><div class="inv-mock-tx"><b>Repos</b><small>Il t'accompagne pendant tes pauses</small></div></div>`;
 }
 function invDet(id) {
   const it = invItem(id); if (!it) return;
@@ -289,9 +286,8 @@ function invDet(id) {
     ${own ? invMock(it) : `<div class="inv-det-lock"><span class="inv-ic">${INV_SVG[id]}</span></div>`}
     <b class="inv-det-n">${own ? esc(it.name) : 'Objet mystère'}</b>
     <p>${own ? esc(it.d) : 'Pour l\'obtenir : ' + esc(INV_SRC[it.src] || '') + '.'}</p>
-    ${it.slot === 'charme' ? `<ul class="inv-pw"><li>⏱️ <span>Il s'accroche à ton <b>chrono de repos</b> et saute de joie quand c'est reparti.</span></li><li>🏆 <span>Tes <b>records</b> se fêtent à sa façon : son dessin, ses confettis ${FX_EMOJI[k] || ''}, sa mélodie.</span></li></ul>` : ''}
     <small class="muted">${own ? `Obtenu le ${date}${it.slot === 'profil' ? ' · tes amis le voient quand tu le portes' : ''}` : nx ? (nx.d === 0 ? '🎉 C\'est en ce moment : va voir l\'accueil !' : invWhen(nx)) : ''}</small>
-    <div class="inv-det-b">${own ? `${it.slot === 'compagnon' && on ? '<button class="btn ghost" data-action="inv-call">Le faire venir</button>' : ''}${it.slot === 'charme' ? `<button class="btn ghost" data-action="inv-try" data-id="${id}">Voir son record</button>` : ''}<button class="btn ${on ? 'ghost' : 'primary'}" data-action="inv-wear" data-id="${id}">${on ? 'Le ranger' : 'Le porter'}</button>` : '<button class="btn ghost" data-action="inv-det-close">Fermer</button>'}</div></div>`;
+    <div class="inv-det-b">${own ? `${it.slot === 'compagnon' && on ? '<button class="btn ghost" data-action="inv-call">Le faire venir</button>' : ''}<button class="btn ${on ? 'ghost' : 'primary'}" data-action="inv-wear" data-id="${id}">${on ? 'Le ranger' : 'Le porter'}</button>` : '<button class="btn ghost" data-action="inv-det-close">Fermer</button>'}</div></div>`;
   el.addEventListener('click', e => { if (e.target === el) actions['inv-det-close'](); });
   document.body.appendChild(el);
   if (typeof haptic === 'function') haptic();
@@ -301,12 +297,7 @@ function invDet(id) {
 /* ---------- logo et compagnon ---------- */
 let invPetTimer = 0;
 function invDeco() {
-  const st = invS(), ring = document.querySelector('#timer .ring');
-  if (ring) {   // porte-bonheur accroché au chrono de repos
-    let h = ring.querySelector('.tm-charm'); const id = st.deco.charme;
-    if (!id || !INV_SVG[id]) { if (h) h.remove(); }
-    else if (!h || h.dataset.id !== id) { if (h) h.remove(); ring.insertAdjacentHTML('beforeend', `<span class="tm-charm iv-${id}" data-id="${id}" aria-hidden="true">${INV_SVG[id]}</span>`); }
-  }
+  const st = invS();
   const pet = st.deco.compagnon;
   if (!pet) { clearTimeout(invPetTimer); invPetTimer = 0; document.querySelector('.inv-pet')?.remove(); return; }
   if (invPetTimer && invDeco.pet === pet) return;
@@ -406,11 +397,6 @@ Object.assign(actions, {
   'inv-det'(d) { invDet(d.id); },
   'inv-det-close'() { const el = document.querySelector('.inv-det'); if (!el) return; el.classList.add('out'); setTimeout(() => el.remove(), 250); if (ui.tab === 'inventaire') render(); },
   'inv-filter'(d) { ui.invF = ui.invF === d.f ? 'tout' : d.f; if (typeof haptic === 'function') haptic(); render(); },
-  'inv-try'(d) {   // aperçu de l'effet de record du porte-bonheur
-    const st = invS(), was = st.deco.charme; st.deco.charme = d.id;
-    actions['inv-det-close'](); if (typeof unlockAudio === 'function') unlockAudio();
-    try { confetti(); prFlash('NOUVEAU RECORD', 'Aperçu · ' + invItem(d.id).name); } finally { st.deco.charme = was; }
-  },
   'inv-call'() { actions['inv-det-close'](); setTimeout(() => invWalk('x'), 300); },
   'inv-close'() { const un = document.querySelector('.inv-un'); if (un) { un.classList.add('out'); setTimeout(() => un.remove(), 300); } setTimeout(invNewYear, 700); },
   'inv-open'() { document.querySelector('.inv-un')?.remove(); ui.prevTab = ui.tab !== 'inventaire' ? ui.tab : ui.prevTab; ui.tab = 'inventaire'; ui.invF = 'tout'; render(); window.scrollTo(0, 0); },
@@ -425,3 +411,53 @@ function invNewYear() {
 }
 setTimeout(() => { invDeco(); invNewYear(); }, 0);
 setInterval(invNewYear, 60000);
+
+/* ---------- v1.4 : un cadre de profil pour chaque objet de fête ----------
+   Chaque cadre : anneau aux couleurs de la fête, petits motifs tout autour, et l'objet dessiné
+   en médaillon (en bas, ou posé sur la photo pour le bonnet, la couronne, le masque, les lunettes). */
+const ivInner = svg => svg.replace(/^\s*<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
+/** Place un dessin <svg viewBox> centré en (x, y), largeur w, tourné de rot degrés. */
+function ivPut(svg, x, y, w, rot = 0) {
+  const m = svg.match(/viewBox="([^"]+)"/), vb = m ? m[1].trim().split(/[\s,]+/).map(Number) : [0, 0, 40, 40], h = w * vb[3] / vb[2];
+  return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${rot.toFixed(0)})"><svg x="${(-w / 2).toFixed(1)}" y="${(-h / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" viewBox="${vb.join(' ')}" overflow="visible">${ivInner(svg)}</svg></g>`;
+}
+function ivFrame(o, item) {
+  const ring = o.tri
+    ? `<circle cx="50" cy="50" r="53" fill="none" stroke="#e63946" stroke-width="5.4"/><circle cx="50" cy="50" r="53" fill="none" stroke="#2f5bff" stroke-width="5.4" stroke-dasharray="166.5 166.5" transform="rotate(90 50 50)"/><circle cx="50" cy="50" r="53" fill="none" stroke="#ffffff" stroke-width="5.4" stroke-dasharray="26 140.5" stroke-dashoffset="13" transform="rotate(90 50 50)"/>`
+    : `<circle cx="50" cy="50" r="53" fill="none" stroke="${o.c[0]}" stroke-width="5.4"/>`;
+  const glow = `<circle cx="50" cy="50" r="53" fill="none" stroke="${o.c[1]}" stroke-width="1.3" stroke-dasharray="${o.dash || '3 5'}" opacity=".85"/>`;
+  const skip = o.skip || (o.b[1] > 80 ? [150, 210] : o.b[1] < 20 ? [-30, 30] : null);   // pas de motifs sous le médaillon
+  const deco = ivRing(o.n || 12, 56, (x, y, a, i) => { const ang = ((a % 360) + 360) % 360, A = ang > 180 ? ang - 360 : ang;
+    if (skip && ((A >= skip[0] && A <= skip[1]) || (ang >= skip[0] && ang <= skip[1]))) return ''; return ivPut(o.d(i), x, y, o.s || 11, o.rot === false ? 0 : a + (o.r || 0)); });
+  const [bx, by, bw, br = 0] = o.b;
+  return `<svg viewBox="-14 -14 128 128">${ring}${glow}${o.extra || ''}${deco}<g filter="drop-shadow(0 2px 2px rgba(0,0,0,.45))">${ivPut(item, bx, by, bw, br)}</g></svg>`;
+}
+function invMakeFrames() {
+  if (typeof ftHeart !== 'function') return;
+  const pick = (arr) => i => arr[i % arr.length];
+  const egg = (a, b, c) => typeof pqEgg === 'function' ? pqEgg(a, b, c) : ftDot(a);
+  const flower = (c, c2) => `<svg viewBox="-10 -10 20 20">${ftFlower(0, 0, 6, c, c2)}</svg>`;
+  const S = {
+    bonnet: { c: ['#c81d2c', '#ffffff'], dash: '6 4', d: () => ftFlake('#e8f4ff'), b: [24, 4, 58, -26], skip: [-80, -10] },
+    globe: { c: ['#3a86c8', '#e0f4ff'], d: i => ftFlake(i % 2 ? '#e0f4ff' : '#9fd4ff'), b: [50, 103, 40] },
+    etoile: { c: ['#1f7a3f', '#ffd23f'], d: pick([ftDot('#e63946'), ftDot('#ffd23f'), ftDot('#4d9fff'), ftDot('#ff8ad8')]), s: 9, b: [50, 101, 40] },
+    couronne: { c: ['#b8860b', '#fff1b8'], d: () => ftStarS('#ffe08a'), s: 10, b: [50, -7, 50] },
+    lumignon: { c: ['#7a3a1a', '#ffb35a'], d: pick([ftPetal('#e08a2e'), ftPetal('#c8501e'), ftPetal('#d9a93a')]), r: 90, b: [50, 102, 44] },
+    lanterne: { c: ['#3a2a5a', '#ffb24a'], d: pick([ftDot('#ffb24a'), ftDot('#ffd98a', 6)]), s: 9, b: [86, 86, 40], skip: [100, 170] },
+    feve: { c: ['#26307a', '#f2c14e'], d: pick([ftCrown('#f2c14e'), ftStarS('#ffe08a')]), s: 12, rot: false, b: [50, 103, 44] },
+    poele: { c: ['#7a3e0e', '#f4c46a'], d: pick([ftDot('#f4d58a'), ftDot('#e8b45a')]), s: 10, b: [50, 102, 54] },
+    haltcoeur: { c: ['#c2185b', '#ff9ac0'], d: pick([ftHeart('#ff4f7b'), ftHeart('#ffc8dc'), ftHeart('#e63946')]), s: 12, b: [50, 103, 42] },
+    masque: { c: ['#5a1a9a', '#f2c14e'], d: pick([ftConf('#ff4f7b'), ftConf('#ffd23f'), ftConf('#5ce0ff'), ftConf('#7fe0a0'), ftConf('#c06bff')]), s: 10, b: [50, -6, 50] },
+    poisson: { c: ['#1a6a9a', '#7fd8ff'], d: pick([ftFish('#ffb03b', '#ff7a3a'), ftFish('#ff7aa8', '#c2185b'), ftFish('#7fe0a0', '#2e8a4e')]), s: 15, r: -90, b: [50, 103, 42] },
+    oeuf: { c: ['#3a8a6a', '#ffcf5a'], d: pick([egg('#ffcf5a', '#ff7aa8', '#5cc8ff'), egg('#8fe0b0', '#fff', '#ff7aa8'), egg('#ff9ac0', '#ffcf5a', '#fff'), egg('#9fd8ff', '#c06bff', '#ffcf5a')]), s: 10, b: [50, 101, 38] },
+    muguet: { c: ['#2e7a44', '#f4fff6'], d: () => `<svg viewBox="0 0 24 36">${typeof muSprig === 'function' ? muSprig() : ''}</svg>`, s: 12, b: [50, 101, 40] },
+    bleuet: { tri: 1, c: ['#1a2a6a', '#ffffff'], d: () => flower('#4a6cff', '#1a2a8a'), s: 11, b: [50, 101, 40] },
+    cerfvolant: { c: ['#3a7ac8', '#ffffff'], d: () => `<svg viewBox="-24 -16 44 24">${ftCloud(0, 0, 1, '#ffffff')}</svg>`, s: 15, rot: false, b: [90, 6, 42, 20], skip: [20, 70] },
+    bouquet: { c: ['#c2407a', '#ffc8dc'], d: pick([flower('#ff8ab8', '#ffe08a'), flower('#c8a0ff', '#fff'), flower('#ffb3cf', '#ff4f7b')]), s: 11, b: [50, 101, 42] },
+    trophee: { c: ['#1a2a6a', '#f2c14e'], d: pick([ftStarS('#f2c14e'), ftStarS('#ffffff')]), s: 10, b: [50, 101, 40] },
+    guitare: { c: ['#8a1aa8', '#5ce0ff'], d: pick([ftNote('#ff4fd8'), ftNote('#5ce0ff'), ftNote('#ffe14f')]), s: 11, rot: false, b: [92, 90, 46, -24], skip: [110, 160] },
+    cocarde: { tri: 1, c: ['#1a2a6a', '#ffffff'], d: () => ftStarS('#ffffff'), s: 9, b: [50, 101, 38] },
+    lunettes: { c: ['#e0702a', '#23b5d3'], d: pick([ftStarS('#ffd590'), ftDot('#ff6a5a'), ftDot('#23b5d3')]), s: 9, b: [50, 4, 54] },
+  };
+  for (const id in S) if (INV_SVG[id] && !INV_FRAMES[id]) { INV_FRAMES[id] = ivFrame(S[id], INV_SVG[id]); INV_SVG[id] = INV_FRAMES[id]; }
+}

@@ -169,7 +169,7 @@ function updateTimerUI() {
     if (!timerFired) countdownTick(0);
     $('#ring-fg').style.strokeDashoffset = RING_C;
     el.classList.remove('ending');
-    if (!timerFired) { timerFired = true; beep(); hapticPattern('rest'); if (typeof fxCharmJump === 'function') fxCharmJump(); }
+    if (!timerFired) { timerFired = true; beep(); hapticPattern('rest'); }
   } else {
     el.classList.remove('over');
     $('#timer-time').textContent = fmtClock(rem);
