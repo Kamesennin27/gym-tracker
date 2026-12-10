@@ -511,29 +511,34 @@ const FR = {};
 FR.bonnet = `<svg viewBox="-14 -14 128 128"><defs><radialGradient id="fBn" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eef3fa"/><stop offset="1" stop-color="#c9d4e3"/></radialGradient></defs>
   ${fRing('#a8101c', 7, 51)}${fRing('#e23a46', 1.4, 48.4, 'opacity=".6"')}
   <g fill="url(#fBn)">${ivRing(34, 57, (x, y, a, i) => `<circle cx="${fN(x)}" cy="${fN(y)}" r="${i % 2 ? 4 : 4.8}"/>`)}</g>
-  ${ivRing(8, 63, (x, y, a, i) => i % 2 ? '' : `<path class="iv-tw" style="${fD(8, i)}" transform="translate(${fN(x)} ${fN(y)}) scale(.55)" d="M0-7v14M-6-3.5l12 7M-6 3.5l12-7" stroke="#dff1ff" stroke-width="1.6" stroke-linecap="round"/>`)}
-  <g class="ivf-fl"><path d="M80 2c8-12 22-12 26-2" stroke="#a8101c" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="url(#fBn)"><circle cx="106" cy="2" r="6.6"/><circle cx="102" cy="-2" r="3.4"/><circle cx="110" cy="-1" r="3.2"/><circle cx="108" cy="6" r="3.2"/></g></g>
+  <g class="ivf-bo"><path d="M80 2c8-12 22-12 26-2" stroke="#a8101c" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="url(#fBn)"><circle cx="106" cy="2" r="6.6"/><circle cx="102" cy="-2" r="3.4"/><circle cx="110" cy="-1" r="3.2"/><circle cx="108" cy="6" r="3.2"/></g></g>
+  <g class="ivf-sw" style="transform-origin:50px 108px"><path d="M50 108v5" stroke="#8e0f19" stroke-width="1"/><circle cx="50" cy="116" r="4" fill="#f2c14e" stroke="#8a5e05" stroke-width=".7"/><path d="M47.4 116.6h5.2" stroke="#8a5e05" stroke-width=".8"/><circle cx="48.8" cy="114.6" r=".9" fill="#fff6c0"/></g>
   ${fBow(50, 106, '#d61f2c', '#8e0f19')}</svg>`;
 FR.globe = `<svg viewBox="-14 -14 128 128"><defs><linearGradient id="fGb" x1="0" x2="1"><stop offset="0" stop-color="#6a3a1a"/><stop offset=".35" stop-color="#c9822a"/><stop offset=".6" stop-color="#e8b45a"/><stop offset="1" stop-color="#6a3a1a"/></linearGradient>
-  <radialGradient id="fGg" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#bfe4ff" stop-opacity="0"/><stop offset=".95" stop-color="#bfe4ff" stop-opacity=".5"/><stop offset="1" stop-color="#ffffff" stop-opacity=".9"/></radialGradient></defs>
-  <circle cx="50" cy="50" r="57" fill="url(#fGg)"/>${fRing('rgba(225,245,255,.9)', 2, 57)}
-  <path d="M14 18A50 50 0 0 1 42 -4" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M8 30A50 50 0 0 1 11 22" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
-  ${Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2, r = 53 + (i % 3); return `<circle class="ivf-fall" style="${fD(16, i, .61)}" cx="${fN(50 + Math.cos(a) * r)}" cy="${fN(50 + Math.sin(a) * r - 6)}" r="${i % 2 ? 1.3 : 1.8}" fill="#fff"/>`; }).join('')}
-  <path d="M20 98c6 6 18 10 30 10s24-4 30-10z" fill="#f4f8ff"/>
-  <path d="M16 104h68l-5 10H21z" fill="url(#fGb)"/><path d="M12 101h76v4H12z" fill="#e8b45a" stroke="#8a5a1a" stroke-width=".6"/><path d="M30 109h40" stroke="#fff1b8" stroke-width="1" opacity=".7"/>
+  <radialGradient id="fGg" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#9fd0ff" stop-opacity=".18"/><stop offset=".93" stop-color="#bfe4ff" stop-opacity=".38"/><stop offset="1" stop-color="#ffffff" stop-opacity=".85"/></radialGradient>
+  <mask id="fGm"><circle cx="50" cy="50" r="61.4" fill="#fff"/><circle cx="50" cy="50" r="50.6" fill="#000"/></mask></defs>
+  <circle cx="50" cy="50" r="62" fill="url(#fGg)"/>
+  <g mask="url(#fGm)">
+    ${Array.from({ length: 64 }, (_, i) => { const x = -12 + (i * 37) % 124 + (i % 5) * .7, d = (4.6 + (i * 7) % 5).toFixed(1); return `<circle class="ivf-sn" style="animation-duration:${d}s;animation-delay:-${((i * 1.37) % +d).toFixed(2)}s" cx="${x}" cy="-14" r="${[1.3, 1.9, 2.4][i % 3]}" fill="#fff" opacity="${i % 4 ? 1 : .75}"/>`; }).join('')}
+    <path d="M-14 104Q50 84 114 104V114H-14z" fill="#f4f8ff"/><path d="M8 96Q50 82 92 96" stroke="#d6e6f6" stroke-width="1.4" fill="none"/>
+    <g transform="translate(14 88)"><path d="M0-14l6 10H2l5 8H-7l5-8h-4z" fill="#2e7a44"/><path d="M-1 4h2v3h-2z" fill="#6a3a1a"/></g>
+    <g transform="translate(86 88)"><path d="M0-12l5 8H1.6l4 7H-5.6l4-7H-5z" fill="#3d9a50"/><path d="M-1 3h2v3h-2z" fill="#6a3a1a"/></g></g>
+  ${fRing('rgba(225,245,255,.95)', 1.6, 62)}${fRing('rgba(225,245,255,.5)', .8, 50.6)}
+  <path d="M10 14A56 56 0 0 1 40 -9" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" opacity=".85"/><path d="M3 28A56 56 0 0 1 6 21" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".7"/>
+  <path d="M10 104h80l-5 10H15z" fill="url(#fGb)"/><path d="M6 101h88v4H6z" fill="#e8b45a" stroke="#8a5a1a" stroke-width=".6"/><path d="M28 109h44" stroke="#fff1b8" stroke-width="1" opacity=".7"/>
   ${[[38, 108], [62, 108]].map(([x, y]) => `<path d="M${x} ${y - 2}l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2-1.5-1.4 2-.3z" fill="#fff1b8"/>`).join('')}</svg>`;
 FR.etoile = `<svg viewBox="-14 -14 128 128"><defs><radialGradient id="fEs"><stop offset="0" stop-color="#fff6c0" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></radialGradient></defs>
   ${fRing('#0f4a26', 8, 54)}
   ${ivRing(44, 54, (x, y, a, i) => `<path transform="translate(${fN(x)} ${fN(y)}) rotate(${fN(a + (i % 2 ? 50 : -50))})" d="M0-7.4v14.8" stroke="${i % 3 ? '#1f7a3f' : '#2ea558'}" stroke-width="2.2" stroke-linecap="round"/>`)}
   <path d="M50 50m-55 0a55 55 0 0 0 110 0" fill="none" stroke="#d9b45a" stroke-width="1" stroke-dasharray="1 4" opacity=".9"/>
   ${ivRing(14, 56, (x, y, a, i) => i === 0 ? '' : `<g transform="translate(${fN(x)} ${fN(y + 3)})"><path d="M0-4v-2" stroke="#8a6a2a" stroke-width="1.4"/><circle class="ivf-bl" style="animation-delay:-${(i % 4 * .45).toFixed(2)}s" r="3.6" fill="${['#ff3b4e', '#ffd23f', '#4d9fff', '#ff8ad8'][i % 4]}"/><circle cx="-1.2" cy="-1.2" r="1" fill="#fff" opacity=".7"/></g>`)}
-  <circle cx="50" cy="-7" r="16" fill="url(#fEs)" class="ivf-pu"/>${fStar(50, -6, 11, '#ffd23f')}${fStar(50, -6, 6, '#fff6c0')}${fSpk(36, -4, .4, '#fff6c0')}${fSpk(64, -10, .35, '#fff6c0', 'iv-tw', 'animation-delay:-.8s')}</svg>`;
+  <circle cx="50" cy="-7" r="16" fill="url(#fEs)" class="ivf-pu"/><g transform="translate(50 -6)"><g class="ivf-spin">${Array.from({ length: 12 }, (_, i) => `<path d="M0-9L.9-17H-.9z" fill="#fff6c0" opacity="${i % 2 ? .5 : .9}" transform="rotate(${i * 30})"/>`).join('')}</g></g>${fStar(50, -6, 11, '#ffd23f')}${fStar(50, -6, 6, '#fff6c0')}</svg>`;
 /* --- Nouvel An --- */
 FR.couronne = `<svg viewBox="-14 -14 128 128"><defs><linearGradient id="fCo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".4" stop-color="#f5c451"/><stop offset=".7" stop-color="#b8860b"/><stop offset="1" stop-color="#ffe58a"/></linearGradient></defs>
   ${fRing('url(#fCo)', 2.4, 53)}
   ${[1, -1].map(m => `<g transform="translate(50 0) scale(${m} 1) translate(-50 0)">${Array.from({ length: 13 }, (_, i) => { const t = (100 - i * 13.4) * Math.PI / 180, x = 50 + Math.cos(t) * 55, y = 50 + Math.sin(t) * 55, a = (100 - i * 13.4) + 180 - 28; return fLeaf(x, y, a + 90, 6.4, 2.6, i % 2 ? '#f5c451' : '#ffe58a') + fLeaf(50 + Math.cos(t - .05) * 60, 50 + Math.sin(t - .05) * 60, a + 50, 5.6, 2.3, '#d9a93a'); }).join('')}</g>`).join('')}
   ${fBow(50, 107, '#f5c451', '#8a5e05', .9)}
-  ${ivRing(10, 64, (x, y, a, i) => fSpk(x, y, i % 2 ? .5 : .8, '#fff4b8', 'iv-tw', `animation-delay:-${(i * .3).toFixed(1)}s`))}</svg>`;
+  <g class="ivf-orb" style="animation-duration:4.5s"><path d="M50 -3A53 53 0 0 1 76 4" stroke="#fffbe0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".9"/><circle cx="76" cy="4" r="2.2" fill="#fff"/></g></svg>`;
 /* --- Toussaint --- */
 
 
@@ -542,8 +547,9 @@ FR.feve = `<svg viewBox="-14 -14 128 128"><defs><linearGradient id="fFv" x1="0" 
   ${fRing('url(#fFv)', 11, 55)}
   ${ivRing(28, 55, (x, y, a) => `<path transform="translate(${fN(x)} ${fN(y)}) rotate(${fN(a + 35)})" d="M0-5.2q2 5.2 0 10.4" stroke="#a8701a" stroke-width="1" fill="none" opacity=".75"/>`)}
   ${fRing('#7a4a10', 1, 49.4, 'opacity=".6"')}${fRing('#fff1c8', 1, 60.6, 'opacity=".6"')}
-  <g transform="translate(50 -9) rotate(-8)"><path d="M-14 8l-2-14 8 6 8-11 8 11 8-6-2 14z" fill="#f2c14e" stroke="#8a5e05" stroke-width="1" stroke-linejoin="round"/><path d="M-14 8h28v4h-28z" fill="#e0a92a" stroke="#8a5e05" stroke-width=".8"/><circle cy="3" r="2" fill="#3b6bff"/><circle cx="-8" cy="4" r="1.3" fill="#e63946"/><circle cx="8" cy="4" r="1.3" fill="#e63946"/></g>
-  ${ivRing(9, 66, (x, y, a, i) => i === 0 ? '' : fSpk(x, y, .45, '#ffe08a', 'iv-tw', `animation-delay:-${(i * .4).toFixed(1)}s`))}</svg>`;
+  <g class="ivf-sw2" style="transform-origin:50px 2px"><g transform="translate(50 -9) rotate(-8)"><path d="M-14 8l-2-14 8 6 8-11 8 11 8-6-2 14z" fill="#f2c14e" stroke="#8a5e05" stroke-width="1" stroke-linejoin="round"/><path d="M-14 8h28v4h-28z" fill="#e0a92a" stroke="#8a5e05" stroke-width=".8"/><circle cy="3" r="2" fill="#3b6bff"/><circle cx="-8" cy="4" r="1.3" fill="#e63946"/><circle cx="8" cy="4" r="1.3" fill="#e63946"/></g></g>
+  <g class="ivf-hop"><g transform="translate(94 96) rotate(-20) scale(1.8)"><path d="M-5 0C-5-4-1-5 0-3 1-5 5-4 5 0S1 4 0 2-5 4-5 0z" fill="#fff4e8" stroke="#c8a060" stroke-width=".7"/><circle cx="-1.6" cy="-.4" r=".6" fill="#3a2a1a"/><circle cx="1.6" cy="-.4" r=".6" fill="#3a2a1a"/></g></g>
+  ${[[6, 96, 0], [12, 104, 1], [2, 88, 2]].map(([x, y, i]) => `<circle cx="${x}" cy="${y}" r="${1.2 - i * .2}" fill="#d9a050"/>`).join('')}</svg>`;
 /* --- Chandeleur --- */
 FR.poele = `<svg viewBox="-14 -14 128 128"><defs><radialGradient id="fCr" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#f6d48a"/><stop offset=".93" stop-color="#e8b45a"/><stop offset="1" stop-color="#c8853a"/></radialGradient></defs>
   <circle cx="50" cy="50" r="62" fill="url(#fCr)" mask="url(#fCm)"/><mask id="fCm"><rect x="-14" y="-14" width="128" height="128" fill="#fff"/><circle cx="50" cy="50" r="50" fill="#000"/></mask>
@@ -557,14 +563,14 @@ FR.haltcoeur = `<svg viewBox="-14 -14 128 128">${fRing('#8a0f3a', 5, 53)}${fRing
   <path d="M-8 108L108 -8" stroke="#d9a93a" stroke-width="2"/><path d="M100 -12l12 -2-2 12-4-6z" fill="#d9a93a"/><path d="M-6 98l-6 6 8 2 2 8 6-6-6-4z" fill="#ff6f9a" stroke="#c2185b" stroke-width=".6"/>
   ${ivRing(16, 55, (x, y, a, i) => fHeart(x, y, i % 2 ? .9 : 1.25, ['#ff4f7b', '#ffc8dc', '#e63946', '#ff8ab8'][i % 4], 'ivf-pu', fD(16, i, .23)))}
   ${fHeart(50, 110, 2.2, '#ff2a5a')}${fHeart(50, 109, 1.2, '#ff9ac0')}
-  ${ivRing(8, 66, (x, y, a, i) => i % 2 ? fSpk(x, y, .4, '#ffd6e4', 'iv-tw', fD(8, i)) : '')}</svg>`;
+  ${[[92, 82], [100, 70], [6, 80], [-2, 66], [86, 94]].map(([x, y], i) => `<g class="ivf-rise" style="animation-delay:-${(i * .9).toFixed(1)}s">${fHeart(x, y, .7, ['#ff9ac0', '#ff4f7b', '#ffc8dc'][i % 3])}</g>`).join('')}</svg>`;
 /* --- Mardi gras --- */
 FR.masque = `<svg viewBox="-14 -14 128 128">
   ${ivRing(24, 55, (x, y, a, i) => `<path transform="translate(${fN(x)} ${fN(y)}) rotate(${fN(a)})" d="M0-7L6.6 0 0 7-6.6 0z" fill="${['#7a2ad8', '#f2c14e', '#2fb88a', '#e63985'][i % 4]}" stroke="#2a0a4a" stroke-width=".6"/>`)}
   ${fRing('#f2c14e', 1, 48, 'opacity=".9"')}${fRing('#f2c14e', 1, 62, 'opacity=".9"')}
   <g class="ivf-sw2" style="transform-origin:12px 12px"><path d="M12 12C2 -6 -10 -8 -12 -12 -2 -4 2 2 12 12z" fill="#2fb88a"/><path d="M12 12C6 -4 4 -14 6 -18 10 -8 12 0 12 12z" fill="#e63985"/><path d="M12 12C16 -4 22 -10 26 -12 22 -2 18 4 12 12z" fill="#f2c14e"/><circle cx="12" cy="12" r="3.4" fill="#f2c14e" stroke="#8a5e05"/></g>
   ${[[96, 22, '#ff4f7b'], [104, 60, '#5ce0ff'], [-4, 70, '#ffd23f'], [86, 104, '#7fe0a0'], [10, 102, '#c06bff']].map(([x, y, c], i) => `<path class="ivf-sw2" style="${fD(5, i, .6)}" d="M${x} ${y}q4 3 0 6t0 6t0 6" stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"/>`).join('')}
-  ${ivRing(12, 66, (x, y, a, i) => `<rect class="iv-tw" style="${fD(12, i)}" x="${fN(x - 1.6)}" y="${fN(y - 1)}" width="3.2" height="2" rx=".4" fill="${['#ff4f7b', '#ffd23f', '#5ce0ff', '#7fe0a0', '#c06bff'][i % 5]}" transform="rotate(${i * 37} ${fN(x)} ${fN(y)})"/>`)}</svg>`;
+  ${[-8, 4, 20, 80, 96, 108, 102, -10, 34, 66, 110, -12, 90, 2].map((x, i) => `<g transform="translate(${x} ${[-6, -12, -14, -14, -10, 8, 30, 24, -14, -14, 52, 48, 70, 70][i]})"><g class="ivf-cf" style="animation-delay:-${(i * .71).toFixed(2)}s;animation-duration:${(3.4 + i % 3 * .6).toFixed(1)}s"><rect x="-2.4" y="-1.4" width="4.8" height="2.8" rx=".5" fill="${['#ff4f7b', '#ffd23f', '#5ce0ff', '#7fe0a0', '#c06bff'][i % 5]}"/></g></g>`).join('')}</svg>`;
 /* --- 1er avril --- */
 const fFish = (c, c2) => `<path d="M-7 0C-4-5 4-5 7 0 4 5-4 5-7 0z" fill="${c}"/><path d="M6 0l5-4v8z" fill="${c2}"/><circle cx="-3.6" cy="-1" r="1" fill="#1a1010"/>`;
 
@@ -581,13 +587,13 @@ FR.muguet = `<svg viewBox="-14 -14 128 128">${fRing('#1d5a33', 4, 53)}
   ${ivRing(18, 56, (x, y, a, i) => fLeaf(x, y, a + (i % 2 ? 58 : -58), 8.6, 3.2, i % 2 ? '#2e7a44' : '#4db86b'))}
   ${ivRing(9, 58, (x, y, a, i) => fBells(x, y, a - 70, .95))}
   ${fBow(50, 106, '#e63946', '#a01020', .9)}
-  ${ivRing(6, 66, (x, y, a, i) => i % 2 ? fSpk(x, y, .4, '#f4fff6', 'iv-tw', fD(6, i)) : '')}</svg>`;
+  <g class="ivf-orb" style="animation-duration:22s"><g transform="translate(50 -4) rotate(90) scale(1.7)"><ellipse rx="3.6" ry="3" fill="#e63946"/><path d="M0-3V3" stroke="#1a1010" stroke-width=".6"/><circle cx="3.4" r="1.6" fill="#1a1010"/><circle cx="-1.4" cy="-1.4" r=".7" fill="#1a1010"/><circle cx="-1.4" cy="1.4" r=".7" fill="#1a1010"/><circle cx="1" cy="-1.6" r=".5" fill="#1a1010"/><circle cx="1" cy="1.6" r=".5" fill="#1a1010"/></g></g></svg>`;
 /* --- 8 mai, 11 novembre --- */
 FR.bleuet = `<svg viewBox="-14 -14 128 128">${fRing('#14204a', 6, 53)}
   ${fRing('#c9d4ff', 1, 58.6, 'stroke-dasharray="1 5" opacity=".7"')}
   ${[1, -1].map(m => `<g transform="translate(50 0) scale(${m} 1) translate(-50 0)">${Array.from({ length: 9 }, (_, i) => { const t = (100 + i * 12) * Math.PI / 180; return fLeaf(50 + Math.cos(t) * 58, 50 + Math.sin(t) * 58, 100 + i * 12 + 60, 5, 2, i % 2 ? '#c9a24a' : '#e0bc6a'); }).join('')}</g>`).join('')}
   ${[[50, 104, 7], [38, 102, 5.4], [62, 102, 5.4], [28, 96, 4.2], [72, 96, 4.2]].map(([x, y, r]) => `${Array.from({ length: 9 }, (_, i) => { const a = i / 9 * Math.PI * 2; return `<path d="M${fN(x)} ${fN(y)}L${fN(x + Math.cos(a) * r)} ${fN(y + Math.sin(a) * r)}" stroke="#4a6cff" stroke-width="${fN(r * .42)}" stroke-linecap="round"/>`; }).join('')}<circle cx="${x}" cy="${y}" r="${fN(r * .3)}" fill="#1a2a8a"/>`).join('')}
-  <g transform="translate(50 -8)"><path d="M-12 0h8v6h-8z" fill="#2f5bff"/><path d="M-4 0h8v6h-8z" fill="#fff"/><path d="M4 0h8v6h-8z" fill="#e63946"/><path d="M-12 6l-3 6 5-2M12 6l3 6-5-2" fill="#2f5bff"/></g></svg>`;
+  <g transform="translate(50 -8)"><path d="M-12 6l-3 6 5-2M12 6l3 6-5-2" fill="#2f5bff"/><g class="ivf-flag"><path d="M-12 0h8v6h-8z" fill="#2f5bff"/><path d="M-4 0h8v6h-8z" fill="#fff"/><path d="M4 0h8v6h-8z" fill="#e63946"/></g></g></svg>`;
 /* --- Ascension, Pentecôte --- */
 const fCloud = (x, y, s, o = 1) => `<g transform="translate(${fN(x)} ${fN(y)}) scale(${s})" opacity="${o}"><path d="M-12 4a5 5 0 0 1 2-8 7 7 0 0 1 12-3 6 6 0 0 1 10 3 4.6 4.6 0 0 1 1 8z" fill="#fff"/></g>`;
 
@@ -595,18 +601,18 @@ const fCloud = (x, y, s, o = 1) => `<g transform="translate(${fN(x)} ${fN(y)}) s
 FR.bouquet = `<svg viewBox="-14 -14 128 128">${fRing('#7a1a4a', 3, 53)}
   ${ivRing(20, 55, (x, y, a, i) => fLeaf(x, y, a + (i % 2 ? 60 : -60), 6, 2.4, i % 2 ? '#3d9a50' : '#4db86b'))}
   ${ivRing(14, 56, (x, y, a, i) => `<g class="ivf-pu" style="${fD(14, i, .4)}">${fFlower(x, y, i % 3 === 0 ? 8 : 6.4, ['#ff8ab8', '#c8a0ff', '#fff4f8', '#ffb3cf', '#ff5a8a'][i % 5], i % 2 ? '#ffe08a' : '#fff')}</g>`)}
-  ${ivRing(7, 66, (x, y, a, i) => fHeart(x, y, .55, '#ffc8dc', 'iv-tw', fD(7, i)))}</svg>`;
+  <g class="ivf-bf"><g transform="translate(98 8) rotate(20) scale(1.7)"><g class="ivf-wg"><path d="M0 0C-7-8-11-2-8 2-10 6-4 8 0 1z" fill="#ff8ab8"/><path d="M0 0C7-8 11-2 8 2 10 6 4 8 0 1z" fill="#c8a0ff"/></g><path d="M0-3v6" stroke="#5a2a4a" stroke-width="1.2" stroke-linecap="round"/><path d="M0-3l-2-3M0-3l2-3" stroke="#5a2a4a" stroke-width=".5"/></g></g></svg>`;
 /* --- fête des pères --- */
 FR.trophee = `<svg viewBox="-14 -14 128 128"><defs><linearGradient id="fTr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff4b8"/><stop offset=".5" stop-color="#f2c14e"/><stop offset="1" stop-color="#a87406"/></linearGradient></defs>
   ${fRing('#0e1a4a', 7, 53)}${fRing('url(#fTr)', 2.4, 57.4)}${fRing('url(#fTr)', 1.2, 48.6)}
   ${ivRing(24, 53, (x, y, a, i) => `<circle cx="${fN(x)}" cy="${fN(y)}" r=".9" fill="#f2c14e"/>`)}
-  <g transform="translate(50 104)"><path d="M-10-6l-6 18 6-3 3 5 4-16zM10-6l6 18-6-3-3 5-4-16z" fill="#2f5bff" stroke="#1a2a8a" stroke-width=".6"/><circle r="10" fill="url(#fTr)" stroke="#8a5e05"/>${fStar(0, 0, 6.4, '#fff4b8')}</g>
+  <g class="ivf-sw" style="transform-origin:50px 96px"><g transform="translate(50 104)"><path d="M-10-6l-6 18 6-3 3 5 4-16zM10-6l6 18-6-3-3 5-4-16z" fill="#2f5bff" stroke="#1a2a8a" stroke-width=".6"/><circle r="10" fill="url(#fTr)" stroke="#8a5e05"/>${fStar(0, 0, 6.4, '#fff4b8')}</g></g>
   ${[1, -1].map(m => `<g transform="translate(50 0) scale(${m} 1) translate(-50 0)">${Array.from({ length: 6 }, (_, i) => { const t = (128 + i * 11) * Math.PI / 180; return fLeaf(50 + Math.cos(t) * 61, 50 + Math.sin(t) * 61, 128 + i * 11 + 62, 4.6, 1.9, '#e0bc6a'); }).join('')}</g>`).join('')}
-  ${fStar(50, -8, 6, '#f2c14e', 'iv-tw')}${ivRing(8, 66, (x, y, a, i) => i === 0 || i === 4 ? '' : fSpk(x, y, .42, '#fff4b8', 'iv-tw', fD(8, i)))}</svg>`;
+  <g transform="translate(50 -8)"><g class="ivf-spin" style="animation-duration:6s">${fStar(0, 0, 7, '#f2c14e')}${fStar(0, 0, 3.4, '#fff4b8')}</g></g></svg>`;
 /* --- fête de la musique --- */
 FR.guitare = `<svg viewBox="-14 -14 128 128"><defs><filter id="fGl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>
   <circle cx="50" cy="50" r="53" fill="none" stroke="#ff4fd8" stroke-width="4" filter="url(#fGl)"/>${fRing('#ff8ae8', 2, 53)}${fRing('#5ce0ff', 1.2, 57.6)}
-  ${ivRing(40, 61, (x, y, a, i) => `<rect class="ivf-eq" style="animation-delay:-${((i * 7) % 10 * .09).toFixed(2)}s" x="${fN(x - 1.3)}" y="${fN(y - 5)}" width="2.6" height="7" rx="1" fill="${['#ff4fd8', '#5ce0ff', '#ffe14f', '#7a5cff'][i % 4]}" transform="rotate(${fN(a)} ${fN(x)} ${fN(y)})"/>`)}
+  ${ivRing(40, 60, (x, y, a, i) => `<g transform="translate(${fN(x)} ${fN(y)}) rotate(${fN(a)})"><rect class="ivf-eq" style="animation-delay:-${((i * 7) % 10 * .09).toFixed(2)}s" x="-1.3" y="-6" width="2.6" height="8" rx="1" fill="${['#ff4fd8', '#5ce0ff', '#ffe14f', '#7a5cff'][i % 4]}"/></g>`)}
   ${[[2, 6, '#ffe14f'], [98, 10, '#5ce0ff'], [104, 80, '#ff4fd8'], [-6, 84, '#7fe0a0']].map(([x, y, c], i) => `<g class="ivf-fl" style="${fD(4, i, .8)}"><g transform="translate(${x} ${y})"><path d="M2 6V-6l7-2v11" stroke="${c}" stroke-width="1.6" fill="none"/><ellipse cx="0" cy="6.4" rx="2.6" ry="2" fill="${c}"/><ellipse cx="7" cy="3.4" rx="2.6" ry="2" fill="${c}"/></g></g>`).join('')}</svg>`;
 /* --- 14 juillet --- */
 const fBurst = (x, y, r, c, d) => `<g transform="translate(${x} ${y})"><g class="ivf-fw" style="animation-delay:-${d}s">${Array.from({ length: 10 }, (_, i) => `<path d="M0 ${fN(-r * .35)}V${fN(-r)}" stroke="${c}" stroke-width="1.3" stroke-linecap="round" transform="rotate(${i * 36})"/>`).join('')}<circle r="1.4" fill="#fff"/></g></g>`;
@@ -675,7 +681,7 @@ FR.lanterne = `<svg viewBox="-14 -14 128 128"><defs><linearGradient id="fLnR" x1
 FR.lumignon = `<svg viewBox="-14 -14 128 128"><defs><linearGradient id="fLmR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0a050"/><stop offset=".5" stop-color="#8a4a1a"/><stop offset="1" stop-color="#d08a3a"/></linearGradient>
   <radialGradient id="fLmH"><stop offset="0" stop-color="#ffb35a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient></defs>
   <circle cx="50" cy="50" r="53" fill="none" stroke="#ffb35a" stroke-width="12" opacity=".14"/>${fRing('url(#fLmR)', 4, 53)}
-  ${Array.from({ length: 13 }, (_, i) => { const t = 200 + i * 11.7, [x, y] = fPol(t, 57 + (i % 2) * 2); return `<path class="ivf-sw2" style="${fD(13, i, .31)}" transform="translate(${fN(x)} ${fN(y)}) rotate(${fN(t + 90 + (i % 2 ? 30 : -30))}) scale(.62) translate(0 -11)" d="${fMaple}" fill="${['#c8501e', '#d9a93a', '#e08a2e', '#a8401c', '#b5652a'][i % 5]}"/>`; }).join('')}
+  ${Array.from({ length: 13 }, (_, i) => { const t = 200 + i * 11.7, [x, y] = fPol(t, 57 + (i % 2) * 2); return `<g transform="translate(${fN(x)} ${fN(y)}) rotate(${fN(t + 90 + (i % 2 ? 30 : -30))}) scale(.62) translate(0 -11)"><path class="ivf-sw2" style="${fD(13, i, .31)}" d="${fMaple}" fill="${['#c8501e', '#d9a93a', '#e08a2e', '#a8401c', '#b5652a'][i % 5]}"/></g>`; }).join('')}
   ${[[40, 56], [65, 58], [90, 60], [115, 58], [140, 56]].map(([t, r], i) => { const [x, y] = fPol(t, r); const s = i === 2 ? 1.35 : 1.1; return `<g transform="translate(${fN(x)} ${fN(y)}) scale(${s})"><circle cy="-4" r="12" fill="url(#fLmH)" class="ivf-pu" style="${fD(5, i, .5)}"/>
     <path d="M-5-3h10l-1 9h-8z" fill="rgba(255,190,110,.5)" stroke="rgba(255,235,205,.8)" stroke-width=".6"/><path d="M-3.6-2l.6 7" stroke="#fff" stroke-width=".8" opacity=".5"/><rect x="-3" y="-.4" width="6" height="6" rx=".6" fill="#f3e6d0"/>
     <path class="ivf-fk" style="${fD(5, i, .27)}" d="M0-10c2 2.6 2.6 4.2 1.4 5.8-.8 1-2 1-2.8 0-1.2-1.6-.6-3.2 1.4-5.8z" fill="#ffb347"/><path d="M0-7.6c.8 1.2 1 1.8.5 2.6-.3.4-.7.4-1 0-.5-.8-.3-1.4.5-2.6z" fill="#fff4c2"/></g>`; }).join('')}

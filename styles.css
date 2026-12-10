@@ -4289,7 +4289,7 @@ body:has(.hw-sp) .toast { z-index: 260; }
 .inv-pet.pr-hide .pr-sw { animation: none; transform: translate(17px, 4px) scale(.85); opacity: .35; }
 .inv-pet.pr-hide.pr-peek .pr-sw { transform: translate(9px, 2px); opacity: 1; }
 /* ---- v1.6 : animations des cadres de profil ---- */
-.av-frame :is(.ivf-sw, .ivf-sw2, .ivf-fl, .ivf-bl, .ivf-fk, .ivf-pu, .ivf-fall, .ivf-up, .ivf-eq, .ivf-fw, .ivf-wv) { transform-box: fill-box; }
+.av-frame :is(.ivf-sw, .ivf-sw2, .ivf-fl, .ivf-bl, .ivf-fk, .ivf-pu, .ivf-fall, .ivf-up, .ivf-eq, .ivf-fw, .ivf-wv, .ivf-bo, .ivf-spin, .ivf-hop, .ivf-rise, .ivf-cf, .ivf-flag, .ivf-bf, .ivf-wg) { transform-box: fill-box; }
 .av-frame .ivf-sw { transform-origin: 50% 0; animation: ivfSw 2.4s ease-in-out infinite alternate; }
 .av-frame .ivf-sw2 { transform-origin: 50% 100%; animation: ivfSw 2.8s ease-in-out infinite alternate; }
 @keyframes ivfSw { from { rotate: -7deg; } to { rotate: 7deg; } }
@@ -4313,5 +4313,24 @@ body:has(.hw-sp) .toast { z-index: 260; }
 @keyframes ivfOrb { to { rotate: 360deg; } }
 .av-frame .ivf-wv { animation: ivfWv 2.4s ease-in-out infinite alternate; }
 @keyframes ivfWv { to { translate: -6px 0; } }
+/* v1.6.2 : un effet propre à chaque cadre */
+.av-frame .ivf-bo { transform-origin: 50% 100%; animation: ivfBo 1.6s ease-in-out infinite; }
+@keyframes ivfBo { 0%, 100% { translate: 0 0; scale: 1; } 45% { translate: 0 -3px; scale: .96 1.04; } 60% { translate: 0 0; scale: 1.06 .94; } }
+.av-frame .ivf-sn { animation: ivfSn 6s linear infinite; }
+@keyframes ivfSn { 0% { translate: 0 0; } 25% { translate: 3px 32px; } 50% { translate: -2px 64px; } 75% { translate: 3px 96px; } 100% { translate: 0 128px; } }
+.av-frame .ivf-spin { transform-origin: center; animation: ivfSpin 14s linear infinite; }
+@keyframes ivfSpin { to { rotate: 360deg; } }
+.av-frame .ivf-hop { transform-origin: 50% 100%; animation: ivfHop 2.2s ease-out infinite; }
+@keyframes ivfHop { 0%, 55%, 100% { translate: 0 0; scale: 1; } 62% { scale: 1.12 .86; } 75% { translate: -1px -6px; scale: .94 1.08; } 88% { translate: 0 0; scale: 1.08 .92; } }
+.av-frame .ivf-rise { animation: ivfRise 4.5s ease-in infinite; }
+@keyframes ivfRise { 0% { translate: 0 4px; opacity: 0; scale: .5; } 20% { opacity: 1; scale: 1; } 50% { translate: 3px -10px; } 100% { translate: -2px -26px; opacity: 0; scale: .8; } }
+.av-frame .ivf-cf { transform-origin: center; animation: ivfCf 3.6s linear infinite; }
+@keyframes ivfCf { 0% { translate: 0 -4px; rotate: 0deg; scale: 1 1; opacity: 0; } 10% { opacity: 1; } 50% { translate: 4px 16px; rotate: 200deg; scale: 1 -.4; } 90% { opacity: 1; } 100% { translate: -2px 38px; rotate: 400deg; scale: 1 1; opacity: 0; } }
+.av-frame .ivf-flag { transform-origin: 0% 50%; animation: ivfFlag 1.3s ease-in-out infinite alternate; }
+@keyframes ivfFlag { from { skew: 0deg 6deg; scale: 1 1; } to { skew: 0deg -6deg; scale: .94 1.04; } }
+.av-frame .ivf-bf { transform-box: view-box; animation: ivfBf 9s ease-in-out infinite; }
+@keyframes ivfBf { 0%, 100% { translate: 0 0; } 25% { translate: -10px 6px; } 50% { translate: -4px 16px; } 75% { translate: 4px 4px; } }
+.av-frame .ivf-wg { transform-origin: center; animation: ivfWg .28s ease-in-out infinite alternate; }
+@keyframes ivfWg { to { scale: .25 1; } }
 .xl-still .av-frame *, .inv-t .av-frame *, .inv-mini .av-frame *, .inv-slot-ic .av-frame * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .av-frame * { animation: none !important; } }
