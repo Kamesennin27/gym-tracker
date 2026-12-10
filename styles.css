@@ -3823,3 +3823,7 @@ body:has(.hw-sp) .toast { z-index: 260; }
 .inv-pet.doze .hd { transform: rotate(-10deg); }
 .inv-pet.doze .ey { animation: petDoze 4s ease-in-out infinite; }
 @keyframes petDoze { 0%, 38%, 54%, 100% { transform: scaleY(.12); } 44%, 48% { transform: scaleY(1); } }
+/* v0.99.7 — team : l'anneau sombre épouse exactement la photo (plus d'ovale décalé vers le bas) */
+.sq-av { display: flex; line-height: 0; }
+.sq-av .avatar { display: flex; }
+.sq-av.sq-more { line-height: 1; }
