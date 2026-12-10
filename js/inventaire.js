@@ -311,6 +311,62 @@ const PET_CARROT = '<svg viewBox="0 0 30 12"><path d="M2 6C6 2 18 2 24 4.6v2.8C1
 const PET_POSES = { s: 'chatAssis', b: 'chatBoule', e: 'chatEtire', g: 'chatToilette' };   // poses du chat, en fondu
 const PET_BF = '<svg viewBox="0 0 20 16"><g class="w"><path d="M10 8C7 1 1 0 1 4s5 5 9 4zM10 8c-3 3-7 6-5 7s4-3 5-7z" fill="#ffb35a"/><path d="M10 8c3-7 9-8 9-4s-5 5-9 4zM10 8c3 3 7 6 5 7s-4-3-5-7z" fill="#ff7a1a"/></g><path d="M10 4v9" stroke="#3a2412" stroke-width="1.4" stroke-linecap="round"/></svg>';
 const PET_GRASS = '<svg viewBox="0 0 26 10"><g stroke-linecap="round" fill="none"><path d="M3 10q-1-5 2-9M6 10q1-4-1-7M9 10q0-4 3-6" stroke="#4caf50" stroke-width="1.4"/><path d="M15 10q-2-5 1-8M18 10q1-5 4-7M21 10q0-3-2-5" stroke="#66bb6a" stroke-width="1.3"/></g></svg>';
+
+/* ---------- v1.5 : quatre nouveaux compagnons (crabe, hérisson, poussin, poisson rouge) ---------- */
+(() => {
+  // petit crabe (15 août) : marche de côté, pinces, yeux sur tiges
+  const claw = `<g class="cr-c"><path d="M19 27Q12 25 11 18" stroke="#e04432" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <path d="M4.6 17.4c-1.4-4.6 2.4-8 7.4-7.2 3.4.6 4 4.6 1 6.8-2.8 2-6.4 2.2-8.4.4z" fill="url(#ivCr)"/><path class="cr-f" d="M6.4 12.6c-2.4-3.6-.6-7.8 3.6-8.2 1.2 3-.6 6.2-3.6 8.2z" fill="#f05a44"/><circle cx="9" cy="13" r="1" fill="#fff" opacity=".5"/></g>`;
+  const legs = (m) => `<g class="lg a"><path d="${m ? 'M48 29L58 31 63 37' : 'M20 32L10 36 7 43'}" stroke="#c8321f" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="lg b"><path d="${m ? 'M46 32L56 36 59 43' : 'M18 29L8 31 3 37'}" stroke="#c8321f" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <g class="lg ${m ? 'b' : 'a'}"><path d="${m ? 'M44 35L52 40 54 44' : 'M22 35L14 40 12 44'}" stroke="#b02a1a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  const eye = (x, tx) => `<g class="cr-st"><path d="M${x} 23L${tx} 12" stroke="#e04432" stroke-width="2.2" stroke-linecap="round"/><g class="ey"><circle cx="${tx}" cy="10" r="4.2" fill="#fff" stroke="#b8241e" stroke-width=".6"/><circle class="cr-p" cx="${tx - 1.2}" cy="10.4" r="2" fill="#221"/><circle cx="${tx - 1.8}" cy="9.4" r=".7" fill="#fff"/></g></g>`;
+  INV_SVG.crabe = `<svg viewBox="0 0 66 46"><defs><radialGradient id="ivCr" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a7a"/><stop offset=".55" stop-color="#ef4a3a"/><stop offset="1" stop-color="#b8241e"/></radialGradient></defs>
+    ${legs(0)}${legs(1)}<g class="cr-ey">${eye(29, 26)}${eye(37, 40)}</g>
+    <ellipse cx="33" cy="30" rx="17" ry="10.5" fill="url(#ivCr)"/><ellipse cx="28" cy="25.4" rx="7" ry="2.8" fill="#fff" opacity=".25"/>
+    <circle cx="40" cy="25" r="1.2" fill="#d63a2a"/><circle cx="43" cy="28" r=".9" fill="#d63a2a"/><circle cx="24" cy="27" r="1" fill="#d63a2a"/>
+    <circle cx="24.6" cy="32.4" r="2.2" fill="#ff9a8a" opacity=".6"/><circle cx="41.4" cy="32.4" r="2.2" fill="#ff9a8a" opacity=".6"/><path class="cr-m" d="M30 33.4q3 2.6 6 0" stroke="#7a1410" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+    <g class="cr-c1">${claw}</g><g class="cr-c2"><g transform="translate(66 0) scale(-1 1)">${claw}</g></g></svg>`;
+  // hérisson (1er mai)
+  let sp = '';
+  for (let i = 0; i < 15; i++) { const a = (-172 + i * 11.4) * Math.PI / 180, b1 = a - .1, b2 = a + .1, t = a + .26, r1 = 12, r2 = 21 + (i % 2) * 2;
+    sp += `<path d="M${(37 + Math.cos(b1) * r1).toFixed(1)} ${(30 + Math.sin(b1) * r1).toFixed(1)}L${(37 + Math.cos(t) * r2).toFixed(1)} ${(30 + Math.sin(t) * r2).toFixed(1)}L${(37 + Math.cos(b2) * r1).toFixed(1)} ${(30 + Math.sin(b2) * r1).toFixed(1)}z" fill="${i % 2 ? '#5a3a24' : '#7a5236'}"/>`; }
+  INV_SVG.herisson = `<svg viewBox="0 0 64 46"><g class="lg b"><path d="M42 38v5" stroke="#4a2e1c" stroke-width="3.4" stroke-linecap="round"/></g><g class="lg a"><path d="M24 38v5" stroke="#4a2e1c" stroke-width="3.4" stroke-linecap="round"/></g>
+    <g class="hr-sp">${sp}<ellipse cx="38" cy="30" rx="18" ry="12.6" fill="#6a4630"/><path d="M28 22q8-5 18 0" stroke="#8a6448" stroke-width="1.2" fill="none" opacity=".7"/></g>
+    <g class="lg a"><path d="M46 39v4.4" stroke="#5a3a24" stroke-width="3.4" stroke-linecap="round"/></g><g class="lg b"><path d="M28 39v4.4" stroke="#5a3a24" stroke-width="3.4" stroke-linecap="round"/></g>
+    <g class="hd"><path d="M27 22C18 24 10 28 5.4 33.4 9 37.4 18 39 28 38z" fill="#f0d4ae"/><path d="M27 22C22 24 21 33 28 38" fill="#e0bc90" opacity=".6"/>
+      <circle cx="24.6" cy="22.6" r="2.8" fill="#d9b48a"/><circle cx="24.6" cy="22.8" r="1.4" fill="#b88a64"/>
+      <g class="ey"><circle cx="16.4" cy="28.4" r="2" fill="#1a1010"/><circle cx="15.8" cy="27.7" r=".7" fill="#fff"/></g><circle cx="18" cy="33" r="2.2" fill="#ff9aa8" opacity=".5"/>
+      <g class="hr-ns"><circle cx="5.8" cy="33.4" r="2.4" fill="#2a1a14"/><circle cx="5.2" cy="32.6" r=".7" fill="#fff" opacity=".6"/></g><path d="M9.6 35.6q2 1.4 4 .4" stroke="#a07a5a" stroke-width=".8" fill="none"/></g></svg>`;
+  let sb = '';
+  for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, t = a + .2, r2 = 23 + (i % 2) * 3;
+    sb += `<path d="M${(32 + Math.cos(a - .17) * 12).toFixed(1)} ${(30 + Math.sin(a - .17) * 12).toFixed(1)}L${(32 + Math.cos(t) * r2).toFixed(1)} ${(30 + Math.sin(t) * r2).toFixed(1)}L${(32 + Math.cos(a + .17) * 12).toFixed(1)} ${(30 + Math.sin(a + .17) * 12).toFixed(1)}z" fill="${i % 2 ? '#5a3a24' : '#7a5236'}"/><circle cx="${(32 + Math.cos(t) * (r2 - 2)).toFixed(1)}" cy="${(30 + Math.sin(t) * (r2 - 2)).toFixed(1)}" r=".8" fill="#d9b48a"/>`; }
+  INV_SVG.herissonBoule = `<svg viewBox="0 0 64 46" overflow="visible"><g class="hr-b">${sb}<circle cx="32" cy="30" r="15" fill="#6a4630"/><path d="M24 22q8-6 16 0" stroke="#8a6448" stroke-width="1.2" fill="none" opacity=".7"/><circle cx="21" cy="36" r="2" fill="#2a1a14"/></g></svg>`;
+  // poussin (Pâques)
+  INV_SVG.poussin = `<svg viewBox="0 0 44 46"><defs><radialGradient id="ivPu" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff6b8"/><stop offset=".6" stop-color="#ffd84a"/><stop offset="1" stop-color="#f0b020"/></radialGradient></defs>
+    <g class="lg a"><path d="M19 38v5M17 43.4h4.6" stroke="#ff9a2a" stroke-width="1.6" stroke-linecap="round"/></g><g class="lg b"><path d="M27 38v5M25 43.4h4.6" stroke="#ff9a2a" stroke-width="1.6" stroke-linecap="round"/></g>
+    <path d="M35 25l6-3-2 6z" fill="#f0b020"/><circle cx="24" cy="29" r="12.4" fill="url(#ivPu)"/>
+    <g class="pu-wg"><ellipse cx="28" cy="28" rx="7" ry="4.6" fill="#f5c42a" transform="rotate(-24 28 28)"/></g>
+    <g class="hd"><circle cx="15" cy="17" r="9" fill="url(#ivPu)"/><path d="M14 8.4c-1-3 1-5 3-4-1 1.4 0 2.6 1 3.6M14 8.4c-2-2-5-1-5 1 1.6-.4 3 0 4 .8" stroke="#f0b020" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <g class="ey"><circle cx="11.6" cy="15.6" r="1.8" fill="#2a1a10"/><circle cx="11" cy="14.9" r=".6" fill="#fff"/></g><circle cx="13.6" cy="20.6" r="2" fill="#ff9ab0" opacity=".55"/>
+      <path class="pu-bu" d="M6.4 17l-4.4 1.4 4.6 1z" fill="#ff9a2a"/><path class="pu-bl" d="M6.6 19.2l-3.6.4 3.8 1.4z" fill="#e8801a"/></g></svg>`;
+  // poisson rouge dans son bocal (1er avril)
+  INV_SVG.poissonrouge = `<svg viewBox="0 0 56 58"><defs><radialGradient id="ivPr" cx=".35" cy=".35" r=".8"><stop offset="0" stop-color="#ffd08a"/><stop offset=".5" stop-color="#ff8a2a"/><stop offset="1" stop-color="#e0501a"/></radialGradient></defs>
+    <path class="pr-wt" d="M5.6 21q11-3 22.4 0t22.4 0c3 4 4.4 8.4 4.4 13 0 12.6-11 20-26.8 20S1.2 46.6 1.2 34c0-4.6 1.4-9 4.4-13z" fill="rgba(90,180,255,.34)"/>
+    <path d="M9 48q19-5 38 0-7 6-19 6S16 54 9 48z" fill="#f0d8a0"/><circle cx="16" cy="49" r="1.6" fill="#c8a070"/><circle cx="21" cy="50.4" r="1.2" fill="#a0b8c8"/><circle cx="38" cy="49.6" r="1.4" fill="#e0a0a0"/>
+    <g class="pr-pl"><path d="M41 49c-3-6 3-9 0-15s2-9 0-12M45 49c2-5-2-8 1-13" stroke="#3aa860" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
+    <g class="pr-sw"><g class="pr-f"><g class="pr-tl"><path d="M30 34l7-5.4-1.6 5.4 1.6 5.4z" fill="#ff7a1a"/></g><ellipse cx="23.4" cy="34" rx="8" ry="5.6" fill="url(#ivPr)"/><path d="M22 29q3-4 6 0" fill="#ff9a3a"/><path d="M22 38q2 3 4 0" fill="#ff9a3a"/>
+      <g class="ey"><circle cx="18.6" cy="32.6" r="1.6" fill="#1a1010"/><circle cx="18.1" cy="32.1" r=".55" fill="#fff"/></g><path class="pr-mo" d="M15.6 35q-.8.6 0 1.2" stroke="#b03a10" stroke-width=".9" fill="none" stroke-linecap="round"/></g></g>
+    <path d="M14 7h28v4c8 5 12.6 13.4 12.6 22.6 0 13-11.4 21.4-26.6 21.4S1.4 46.6 1.4 33.6C1.4 24.4 6 16 14 11z" fill="rgba(200,235,255,.12)" stroke="rgba(215,240,255,.85)" stroke-width="1.4"/>
+    <ellipse cx="28" cy="7.4" rx="14.6" ry="2.4" fill="none" stroke="rgba(230,248,255,.95)" stroke-width="1.4"/><path d="M7 26c-2 4-2.4 9-1 13" stroke="#fff" stroke-width="2" opacity=".55" fill="none" stroke-linecap="round"/></svg>`;
+})();
+const PET_POSE_SET = { chat: PET_POSES, herisson: { r: 'herissonBoule' } };
+const PET_W = { chat: 66, renne: 78, crabe: 62, herisson: 58, poussin: 42, poissonrouge: 50 };
+const PET_SPEED = { chat: 46, renne: 62, crabe: 58, herisson: 40, poussin: 44, poissonrouge: 36 };
+Object.assign(PET_ACTS, { crabe: ['clap', 'dig', 'bubble', 'dance', 'peek'], herisson: ['ball', 'pomme', 'fouine', 'dodo', 'pique'], poussin: ['peck', 'flap', 'cheep', 'shell', 'nod'], poissonrouge: ['swim', 'bulles', 'saut', 'bisou', 'cache'] });
+const PET_APPLE = '<svg viewBox="0 0 20 20"><path d="M10 5C6 2 1 4 2 10s5 9 8 8c3 1 7-2 8-8S14 2 10 5z" fill="#e63946"/><path d="M10 5q0-3 2-4" stroke="#6a4a2a" stroke-width="1.4" fill="none"/><path d="M11 3q4-2 6 1-4 1-6-1z" fill="#4caf50"/><ellipse cx="6" cy="8" rx="1.6" ry="2.6" fill="#fff" opacity=".4"/></svg>';
+const PET_SEEDS = '<svg viewBox="0 0 24 6"><g fill="#d9a441"><ellipse cx="3" cy="4" rx="1.4" ry=".9"/><ellipse cx="8" cy="3.4" rx="1.3" ry=".9"/><ellipse cx="13" cy="4.2" rx="1.4" ry=".9"/><ellipse cx="18" cy="3.6" rx="1.3" ry=".9"/><ellipse cx="22" cy="4.4" rx="1.2" ry=".8"/></g></svg>';
+const PET_SHELL = '<svg viewBox="0 0 50 26"><path d="M3 6l5 4 5-5 5 5 5-5 5 5 5-5 5 5 5-5 4 4c0 10-9 17-22 17S3 16 3 6z" fill="#fffaf0" stroke="#e8dcc0" stroke-width="1"/><path d="M10 16q15 6 30 0" stroke="#ff9ac0" stroke-width="2" fill="none"/></svg>';
 function petFx(el, cls, txt, n, life) {   // petites particules (z de sieste, étoiles, poussière)
   for (let i = 0; i < n; i++) setTimeout(() => {
     if (!el.isConnected) return;
@@ -324,18 +380,18 @@ function invWalk(force) {
   invPetTimer = setTimeout(invWalk, 25000 + Math.random() * 20000);
   if (document.hidden || state.active || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const old = document.querySelector('.inv-pet'); if (old) { if (!force) return; clearTimeout(old._t); clearInterval(old._i); old.remove(); }
-  const cat = id === 'chat', ren = id === 'renne', W = innerWidth, w = cat ? 66 : ren ? 78 : 60, PA = PET_ACTS[id] || PET_ACTS.renne;
+  const cat = id === 'chat', ren = id === 'renne', W = innerWidth, w = PET_W[id] || 60, PA = PET_ACTS[id] || PET_ACTS.renne, PS = PET_POSE_SET[id];
   const pool = PA.filter(a => a !== invWalk.last);
   const act = PA.includes(force) ? force : pool[Math.random() * pool.length | 0]; invWalk.last = act;
   const run = force ? false : Math.random() < .25;
   const el = document.createElement('button'); el.className = `inv-pet iv-${id}${run ? ' run' : ''}`; el.setAttribute('aria-label', invItem(id).name);
   el.style.bottom = invGround() + 'px';
-  el.innerHTML = `<span class="pet-sh"></span><span class="pet-in"><span class="pet-w">${INV_SVG[id]}</span>${cat ? Object.entries(PET_POSES).map(([k, v]) => `<span class="pet-x pet-${k}">${INV_SVG[v]}</span>`).join('') : ''}</span>`;
+  el.innerHTML = `<span class="pet-sh"></span><span class="pet-in"><span class="pet-w">${INV_SVG[id]}</span>${PS ? Object.entries(PS).map(([k, v]) => `<span class="pet-x pet-${k}">${INV_SVG[v]}</span>`).join('') : ''}</span>`;
   document.body.appendChild(el);
   const on = (...c) => el.classList.add(...c), off = (...c) => el.classList.remove(...c);
   const pose = k => { if (k) el.dataset.pose = k; else delete el.dataset.pose; };
   const go = (x, fast, then) => {
-    const from = parseFloat(el.dataset.x), d = Math.abs(from - x) / ((cat ? 46 : ren ? 62 : 56) * (fast ? 2.6 : 1));
+    const from = parseFloat(el.dataset.x), d = Math.abs(from - x) / ((PET_SPEED[id] || 56) * (fast ? 2.6 : 1));
     on('walk'); el.classList.toggle('run', !!fast); el.style.transition = `translate ${d.toFixed(2)}s linear`; el.style.translate = x + 'px 0'; el.dataset.x = x;
     el._t = setTimeout(() => { off('walk', 'run'); then(); }, d * 1000 + 30);
   };
@@ -369,6 +425,31 @@ function invWalk(force) {
     binky: [[() => { on('lp-binky'); every(() => petFx(el, 'pet-st', '✦', 3, 900), 1200); }, 3600], [() => { stop(); off('lp-binky'); on('lp-sit'); }, 2200], [() => off('lp-sit'), 300]],
     snif: [[() => on('lp-snif'), 2400], [creep, 1800], [creep, 1800], [() => on('lp-sit'), 2000], [() => off('lp-snif', 'lp-sit'), 300]],
     loaf: [[() => on('lp-loaf'), 1200], [() => { on('lp-zz'); every(() => petFx(el, 'pet-z', 'z', 3, 2600), 3300); }, S], [() => { stop(); off('lp-zz'); el.querySelectorAll('.pet-z').forEach(z => z.remove()); }, 900], [() => off('lp-loaf'), 800]],
+    // crabe
+    clap: [[() => { on('cr-clap'); every(() => { petFx(el, 'pet-st', '✦', 2, 900); sound(() => { pop(2200, 0, .06); pop(2400, .16, .05); }); }, 900); }, 3600], [() => { stop(); off('cr-clap'); }, 400]],
+    dig: [[() => { on('cr-dig'); every(() => petFx(el, 'pet-du', '•', 6, 800), 700); }, 2200], [() => { stop(); on('cr-hid'); }, S * .55], [() => off('cr-hid', 'cr-dig'), 900], [() => petFx(el, 'pet-du', '•', 8, 800), 500]],
+    bubble: [[() => { on('cr-bub'); every(() => petFx(el, 'pet-bub', '○', 2, 2000), 650); }, S * .7], [() => { stop(); off('cr-bub'); }, 500]],
+    dance: [[() => { on('cr-dance'); every(() => petFx(el, 'pet-st', '♪', 1, 1200), 700); }, 4600], [() => { stop(); off('cr-dance'); }, 400]],
+    peek: [[() => on('cr-peek'), 4200], [() => { off('cr-peek'); petFx(el, 'pet-st', '?', 1, 1000); }, 1200]],
+    // hérisson
+    ball: [[() => pose('r'), 700], [() => on('hr-roll'), 2200], [() => off('hr-roll'), 1400], [() => pose(), 600]],
+    pomme: [[() => el.insertAdjacentHTML('beforeend', `<span class="pet-apple">${PET_APPLE}</span>`), 1400], [() => on('a-sniff'), 1400], [() => { off('a-sniff'); pose('r'); }, 500], [() => on('hr-roll1'), 900],
+      [() => { off('hr-roll1'); el.querySelector('.pet-apple')?.classList.add('stuck'); pose(); petFx(el, 'pet-st', '!', 1, 900); }, 2400]],
+    fouine: [[() => { on('a-sniff'); every(() => petFx(el, 'pet-pf', '·', 3, 700), 900); }, 2400], [creep, 2400], [creep, 2400], [() => { stop(); off('a-sniff'); }, 500]],
+    dodo: [[() => pose('r'), 900], [() => { on('hr-zz'); every(() => petFx(el, 'pet-z', 'z', 3, 2600), 3300); }, S], [() => { stop(); off('hr-zz'); el.querySelectorAll('.pet-z').forEach(z => z.remove()); pose(); }, 800]],
+    pique: [[() => on('hr-pik'), 1600], [() => off('hr-pik'), 900], [() => on('hr-pik'), 1200], [() => off('hr-pik'), 500]],
+    // poussin
+    peck: [[() => { el.insertAdjacentHTML('beforeend', `<span class="pet-seeds">${PET_SEEDS}</span>`); on('pu-peck'); }, S * .7], [() => { off('pu-peck'); el.querySelector('.pet-seeds')?.classList.add('gone'); }, 600]],
+    flap: [[() => { on('pu-flap'); every(() => petFx(el, 'pet-fe', '•', 3, 900), 800); }, 3000], [() => { stop(); off('pu-flap'); }, 500]],
+    cheep: [[() => { on('pu-chp'); every(() => { petFx(el, 'pet-st', '♪', 1, 1100); sound(() => { tone(2600, 0, .09, { to: 3400, vol: .06 }); tone(2800, .14, .09, { to: 3600, vol: .05 }); }); }, 1100); }, 4000], [() => { stop(); off('pu-chp'); }, 400]],
+    shell: [[() => { el.insertAdjacentHTML('beforeend', `<span class="pet-shell">${PET_SHELL}</span>`); on('pu-in'); }, S * .7], [() => { off('pu-in'); on('hop'); el.querySelector('.pet-shell')?.classList.add('gone'); }, 700], [() => off('hop'), 200]],
+    nod: [[() => on('pu-nod'), 1500], [() => { on('pu-zz'); every(() => petFx(el, 'pet-z', 'z', 2, 2400), 3000); }, S * .7], [() => { stop(); off('pu-zz', 'pu-nod'); el.querySelectorAll('.pet-z').forEach(z => z.remove()); petFx(el, 'pet-st', '!', 1, 900); }, 900]],
+    // poisson rouge
+    swim: [[() => on('pr-swim'), S * .8], [() => off('pr-swim'), 400]],
+    bulles: [[() => every(() => petFx(el, 'pet-bub', '○', 2, 2000), 600), S * .6], [() => stop(), 600]],
+    saut: [[() => on('pr-jump'), 1300], [() => { petFx(el, 'pet-sp', '•', 8, 900); sound(() => { tone(700, 0, .12, { to: 200, vol: .08 }); }); }, 900], [() => { off('pr-jump'); on('pr-swim'); }, 3000], [() => off('pr-swim'), 300]],
+    bisou: [[() => on('pr-kiss'), 900], [() => every(() => petFx(el, 'pet-ht', '♥', 1, 1200), 800), 3200], [() => { stop(); off('pr-kiss'); }, 700]],
+    cache: [[() => on('pr-hide'), 3000], [() => on('pr-peek'), 1600], [() => off('pr-peek', 'pr-hide'), 600]],
     lie: [[() => on('lie1'), 900], [() => on('lie2'), 900], [() => on('doze'), S - 900], [() => off('doze'), 700], [() => off('lie2'), 900], [() => off('lie1'), 800]],
   };
   go(stopX, run, () => seq(ACTS[act], leave));
@@ -376,6 +457,7 @@ function invWalk(force) {
     if (typeof haptic === 'function') haptic();
     if (el.classList.contains('a-nap')) { el.classList.remove('a-nap'); el.dataset.pose = 's'; el.querySelectorAll('.pet-z').forEach(z => z.remove()); petFx(el, 'pet-st', '!', 1, 900); return; }   // réveillé en sursaut
     if (el.classList.contains('doze')) { el.classList.remove('doze'); }
+    ['hr-zz', 'pu-zz'].forEach(c => { if (el.classList.contains(c)) { el.classList.remove(c); el.querySelectorAll('.pet-z').forEach(z => z.remove()); petFx(el, 'pet-st', '!', 1, 900); } });
     if (el.classList.contains('lp-zz')) { el.classList.remove('lp-zz'); el.querySelectorAll('.pet-z').forEach(z => z.remove()); petFx(el, 'pet-st', '!', 1, 900); }
     el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
     const hrt = document.createElement('i'); hrt.className = 'inv-heart'; hrt.textContent = ren ? '★' : '♥'; el.appendChild(hrt); setTimeout(() => hrt.remove(), 1100);

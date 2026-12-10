@@ -170,7 +170,7 @@ Object.assign(actions, {
       if (!id) { id = st.inv.chat ? 'chat' : st.inv.lapin ? 'lapin' : 'renne'; st.inv[id] = st.inv[id] || Date.now(); st.deco.compagnon = id; save(); invDeco(); }
       const L = PET_ACTS[id]; ui.petAct = ((ui.petAct ?? -1) + 1) % L.length;
       ui.tab = 'seance'; render(); window.scrollTo(0, 0);
-      const names = { sit: 's\'assoit', nap: 'fait la sieste (touche-le pour le réveiller)', stretch: 's\'étire', groom: 'fait sa toilette', bfly: 'joue avec un papillon', graze: 'broute', jump: 'saute de joie', sniff: 'renifle', shake: 's\'ébroue', lie: 's\'allonge', nibble: 'grignote une carotte', wash: 'se lave les oreilles', binky: 'fait des bonds de joie', snif: 'renifle partout', loaf: 'fait la sieste en boule (touche-le pour le réveiller)' };
+      const names = { sit: 's\'assoit', nap: 'fait la sieste (touche-le pour le réveiller)', stretch: 's\'étire', groom: 'fait sa toilette', bfly: 'joue avec un papillon', graze: 'broute', jump: 'saute de joie', sniff: 'renifle', shake: 's\'ébroue', lie: 's\'allonge', nibble: 'grignote une carotte', wash: 'se lave les oreilles', binky: 'fait des bonds de joie', snif: 'renifle partout', loaf: 'fait la sieste en boule (touche-le pour le réveiller)', clap: 'claque des pinces', dig: 's\'enfouit dans le sable', bubble: 'fait des bulles', dance: 'danse', peek: 'regarde partout', ball: 'se roule en boule', pomme: 'trouve une pomme', fouine: 'fouine dans les feuilles', dodo: 'fait dodo en boule (touche-le pour le réveiller)', pique: 'hérisse ses piquants', peck: 'picore', flap: 'bat des ailes', cheep: 'pépie', shell: 'retourne dans sa coquille', nod: 'pique du nez', swim: 'fait des longueurs', bulles: 'fait des bulles', saut: 'saute hors du bocal', bisou: 'fait un bisou à la vitre', cache: 'joue à cache-cache' };
       setTimeout(() => { invWalk(L[ui.petAct]); toast(`${invItem(id).name} arrive… et ${names[L[ui.petAct]]}`, 3200); }, 300);
       return;
     }
@@ -178,7 +178,7 @@ Object.assign(actions, {
       ui.feteI = ((ui.feteI ?? -1) + 1) % FETE_KEYS.length;
       const t = FETE_KEYS[ui.feteI], st = invS(), it = FT[t].item.id;
       delete st.inv[it]; if (st.deco.profil === it) delete st.deco.profil;
-      if (FT[t].item2) { const i2 = FT[t].item2; delete st.inv[i2.id]; if (st.deco[i2.slot] === i2.id) delete st.deco[i2.slot]; } if (ui.ftDay) delete ui.ftDay[t];
+      ftX(FT[t]).forEach(i2 => { delete st.inv[i2.id]; if (st.deco[i2.slot] === i2.id) delete st.deco[i2.slot]; }); if (ui.ftDay) delete ui.ftDay[t];
       if (state.settings.snow === false) state.settings.snow = true;
       save(); invDeco(); actions['set-theme']({ t }); ui.tab = 'seance'; render(); window.scrollTo(0, 0);
       setTimeout(() => toast(`${THEMES.find(x => x[0] === t)[1]} (${ui.feteI + 1}/${FETE_KEYS.length}) · touche encore pour la fête suivante`, 3000), 400);

@@ -264,7 +264,8 @@ ftDef('poisson', {
       f.innerHTML = ftItem(poPaper); f.onclick = () => { f.remove(); toast('Poisson décroché 😄', 1600); }; document.body.appendChild(f);
     }, 700),
   },
-  item: { id: 'poisson', name: 'Poisson en papier', src: 'Le poisson d\'avril (du 30 mars au 1er avril)', d: 'Un poisson en papier. Farceur !', svg: ftItem(poPaper) },
+  item2: { id: 'poissonrouge', slot: 'compagnon', at: 2, name: 'Poisson rouge', d: 'Il arrive dans son bocal en sautillant, fait des longueurs, des bulles, saute hors de l\'eau, fait des bisous à la vitre et joue à cache-cache derrière son algue. Touche-le !' },
+  item: { id: 'poisson', name: 'Poisson en papier', src: 'Le poisson d\'avril (du 30 mars au 1er avril : 1er jour = le cadre, 2e = le poisson rouge)', d: 'Un poisson en papier. Farceur !', svg: ftItem(poPaper) },
   fx: ['🐟', '🐠', '🎣', '🐡', '😜', '🐟'], notes: [659, 880, 659, 988, 1319], amb: 'Poissons en papier, vagues et goélands', snd: ['petit air farceur', 'des poissons'],
   css: `.fts .po-wave{animation:poWave 5s linear infinite}
 @keyframes poWave{to{transform:translateX(40px)}}
@@ -315,8 +316,8 @@ ftDef('paques', {
       <g transform="translate(41 30) scale(1.7)"><path d="M8 22l4 -3 4 3 4-3 4 3 4-3 4 3A12 12 0 0 1 8 22z" fill="#ffcf5a"/><path d="M8.2 24q5.9 4 11.8 0t11.8 0" stroke="#5cc8ff" stroke-width="2.4" fill="none"/>${[[13, 30], [20, 32], [27, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#c06bff"/>`).join('')}</g></g>
       <path d="M29 88q46 22 92 0l-3 9q-43 14 -86 0z" fill="#9a6a2a"/>${Array.from({ length: 10 }, (_, i) => `<path d="M${33 + i * 8.6} ${93 + Math.abs(i - 4.5) * -.6}q5 4 10 0" stroke="${i % 2 ? '#c8944a' : '#b07a34'}" stroke-width="1.8" fill="none"/>`).join('')}`),
   },
-  item2: { id: 'lapin', slot: 'compagnon', at: 3, name: 'Lapin de Pâques', d: 'Il vient sautiller sur la barre du bas, grignote une carotte, se lave les oreilles, fait des bonds de joie et la sieste en boule. Touche-le !' },
-  item: { id: 'oeuf', name: 'Œuf de Pâques décoré', src: 'Pâques (la semaine de Pâques : 1er œuf trouvé = l\'œuf, 3e œuf = le lapin)', d: 'Un bel œuf peint avec son nœud rose.', svg: ftItem(pqEggG) },
+  item2: [{ id: 'poussin', slot: 'compagnon', at: 2, name: 'Poussin', d: 'Il trottine sur la barre du bas, picore des graines, bat de ses petites ailes, pépie, retourne dans sa coquille et pique du nez. Touche-le !' }, { id: 'lapin', slot: 'compagnon', at: 3, name: 'Lapin de Pâques', d: 'Il vient sautiller sur la barre du bas, grignote une carotte, se lave les oreilles, fait des bonds de joie et la sieste en boule. Touche-le !' }],
+  item: { id: 'oeuf', name: 'Œuf de Pâques décoré', src: 'Pâques (la semaine de Pâques : 1er œuf trouvé = le cadre, 2e = le poussin, 3e = le lapin)', d: 'Un bel œuf peint avec son nœud rose.', svg: ftItem(pqEggG) },
   fx: ['🥚', '🐣', '🌷', '🍫', '🐰', '🌸'], notes: [784, 988, 1175, 1568], amb: 'Pétales, cloches volantes et œufs cachés', snd: ['cloches de Pâques', 'des œufs et des fleurs'],
   css: `.pq-bell{position:absolute;top:calc(var(--safe-t,0px) + 120px);left:-80px;line-height:0;animation:pqFly 38s linear infinite;filter:drop-shadow(0 0 8px rgba(255,230,160,.5))}
 .pq-bell.b2{top:calc(var(--safe-t,0px) + 220px);animation-duration:52s;animation-delay:-26s;scale:.7}
@@ -365,7 +366,8 @@ ftDef('muguet', {
     btn: '🌿 Cueillir un brin', done: '🤍 Brin cueilli : il porte bonheur ! Reviens demain.', toast: 'Un brin porte-bonheur 🤍',
     art: () => ftArt(`<ellipse cx="75" cy="102" rx="34" ry="5" fill="#000" opacity=".25"/><g class="fa-pot"><g transform="translate(31 10) scale(2.2)">${muPot}</g></g>${ftSparks([[20, 30], [128, 20], [134, 70], [16, 76]], '#fffbe0')}`),
   },
-  item: { id: 'muguet', name: 'Brin de muguet', src: 'Le 1er mai (du 28 avril au 1er mai)', d: 'Un petit pot de muguet porte-bonheur avec son ruban rouge.', svg: ftItem(muPot) },
+  item2: { id: 'herisson', slot: 'compagnon', at: 3, name: 'Hérisson', d: 'Il trottine sur la barre du bas, se roule en boule et roule, trouve une pomme qui reste plantée sur ses piquants, fouine dans les feuilles, hérisse ses piquants et fait dodo. Touche-le !' },
+  item: { id: 'muguet', name: 'Brin de muguet', src: 'Le 1er mai (du 28 avril au 1er mai : 1er jour = le cadre, 3e = le hérisson)', d: 'Un petit pot de muguet porte-bonheur avec son ruban rouge.', svg: ftItem(muPot) },
   fx: ['🌿', '🤍', '🍀', '✨', '🌿', '🌼'], notes: [1047, 1319, 1568, 2093], amb: 'Clochettes de muguet, rayons de soleil et sous-bois', snd: ['clochettes', 'du muguet'],
   css: `.mu-rays{position:absolute;top:-40%;right:-40%;width:140%;height:140%;background:repeating-conic-gradient(from 200deg at 80% 20%,rgba(255,250,210,.07) 0 6deg,transparent 6deg 16deg);animation:muRays 60s linear infinite alternate}
 @keyframes muRays{to{transform:rotate(6deg)}}
@@ -658,7 +660,8 @@ ftDef('ete', {
       <g class="fa-eyes"><circle cx="64" cy="54" r="2.6" fill="#5a2a10"/><circle cx="86" cy="54" r="2.6" fill="#5a2a10"/></g>
       <g class="fa-gl"><g transform="translate(43 18) scale(1.6)">${etGlass}</g></g><path class="fa-glint" d="M50 56l5 -5M53 60l3 -3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`, etDef + ftRad('etSunC', '#ffd08a', .55) + `<radialGradient id="etSunF" cx=".4" cy=".35"><stop offset="0" stop-color="#fff2b0"/><stop offset=".6" stop-color="#ffc84a"/><stop offset="1" stop-color="#ff9a2a"/></radialGradient>`),
   },
-  item: { id: 'lunettes', name: 'Lunettes de soleil', src: 'Le 15 août (du 8 au 16 août)', d: 'Des lunettes de soleil aux verres couleur coucher de soleil.', svg: `<svg viewBox="0 0 40 40"><defs>${etDef}</defs><g transform="translate(0 4)">${etGlass}</g></svg>` },
+  item2: { id: 'crabe', slot: 'compagnon', at: 3, name: 'Petit crabe', d: 'Il traverse la barre du bas en marchant de côté, claque des pinces, s\'enfouit dans le sable, fait des bulles, danse et regarde partout avec ses yeux sur tiges. Touche-le !' },
+  item: { id: 'lunettes', name: 'Lunettes de soleil', src: 'Le 15 août (du 8 au 16 août : 1er jour = le cadre, 3e = le crabe)', d: 'Des lunettes de soleil aux verres couleur coucher de soleil.', svg: `<svg viewBox="0 0 40 40"><defs>${etDef}</defs><g transform="translate(0 4)">${etGlass}</g></svg>` },
   fx: ['☀️', '🕶️', '🌊', '🍦', '🏖️', '✨'], notes: [659, 784, 988, 1175], amb: 'Coucher de soleil, mouettes et vagues', snd: ['petit air d\'été', 'des soleils'],
   css: `.et-sun{position:absolute;left:50%;bottom:-10%;width:520px;height:340px;margin-left:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,150,.45),rgba(255,140,80,.18) 55%,rgba(255,140,60,0));animation:tsHalo 4s ease-in-out infinite alternate}
 :root[data-mode="light"] .et-sun{opacity:.5}

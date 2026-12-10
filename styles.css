@@ -4186,3 +4186,105 @@ body:has(.hw-sp) .toast { z-index: 260; }
 @keyframes lpBreath { 0%, 100% { transform: scale(1.06, .84); } 50% { transform: scale(1.08, .87); } }
 .inv-pet.iv-lapin i.pet-z { left: 30%; top: 6px; }
 .inv-mock.cp > span.iv-lapin { width: 80px; }
+/* ---- v1.5 : crabe, hérisson, poussin, poisson rouge ---- */
+.inv-pet.iv-crabe { width: 62px; } .inv-pet.iv-herisson { width: 58px; } .inv-pet.iv-poussin { width: 40px; } .inv-pet.iv-poissonrouge { width: 48px; }
+.inv-pet :is(.cr-c1, .cr-c2, .cr-f, .cr-st, .cr-m, .hr-sp, .hr-ns, .pu-wg, .pu-bu, .pu-bl, .pr-sw, .pr-tl, .pr-wt, .pr-pl, .pr-mo) { transform-box: fill-box; }
+.inv-pet i:is(.pet-bub, .pet-fe, .pet-sp, .pet-ht) { position: absolute; left: 38%; top: 30%; font-style: normal; line-height: 1; pointer-events: none; animation: petFloat 2s ease-out forwards; }
+.inv-pet i.pet-bub { font-size: 9px; color: rgba(210, 240, 255, .95); text-shadow: 0 0 4px rgba(120, 200, 255, .8); }
+.inv-pet i.pet-fe { font-size: 8px; color: #ffe066; animation-duration: .9s; }
+.inv-pet i.pet-sp { left: 40%; top: 10%; font-size: 9px; color: #8fd4ff; animation-duration: .9s; }
+.inv-pet i.pet-ht { left: 10%; top: 40%; font-size: 12px; color: #ff6f9a; text-shadow: 0 0 6px rgba(255, 111, 154, .7); animation-duration: 1.2s; }
+/* crabe */
+.inv-pet.iv-crabe.walk .lg { animation-duration: .15s; }
+.inv-pet.iv-crabe.walk .pet-w { animation: crBob .15s ease-in-out infinite alternate; }
+@keyframes crBob { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-1.5px) rotate(1.5deg); } }
+.inv-pet .cr-c1 { transform-origin: 100% 100%; animation: crIdle 1.8s ease-in-out infinite alternate; }
+.inv-pet .cr-c2 { transform-origin: 0 100%; animation: crIdle2 1.8s ease-in-out infinite alternate; }
+@keyframes crIdle { to { transform: rotate(6deg); } } @keyframes crIdle2 { to { transform: rotate(-6deg); } }
+.inv-pet .cr-f { transform-origin: 20% 100%; }
+.inv-pet .cr-st { transform-origin: 50% 100%; animation: crEye 3.4s ease-in-out infinite alternate; }
+.inv-pet .cr-st + .cr-st { animation-delay: -1.7s; }
+@keyframes crEye { from { transform: rotate(-7deg); } to { transform: rotate(7deg); } }
+.inv-pet.cr-clap .cr-c1 { animation: crUp .45s ease-in-out infinite alternate; } .inv-pet.cr-clap .cr-c2 { animation: crUp2 .45s ease-in-out infinite alternate; }
+@keyframes crUp { from { transform: rotate(-10deg); } to { transform: rotate(22deg) translateY(-3px); } } @keyframes crUp2 { from { transform: rotate(10deg); } to { transform: rotate(-22deg) translateY(-3px); } }
+.inv-pet:is(.cr-clap, .cr-dance) .cr-f { animation: crSnap .22s ease-in-out infinite alternate; }
+@keyframes crSnap { to { transform: rotate(-30deg); } }
+.inv-pet.cr-dig .pet-in { clip-path: inset(-80px -80px 0 -80px); }
+.inv-pet .pet-w { transition: opacity .35s, transform .9s ease-in-out; }
+.inv-pet.cr-dig .pet-w { transform: translateY(16%) rotate(-3deg); animation: crBob .12s ease-in-out infinite alternate; }
+.inv-pet.cr-hid .pet-w { transform: translateY(64%); animation: none; transition-duration: 1.4s; }
+.inv-pet.cr-hid .pet-sh { opacity: 0; }
+.inv-pet.cr-bub .cr-m { transform-origin: center; transform: scale(.7, 2); }
+.inv-pet.cr-dance .pet-w { transform-origin: 50% 100%; animation: crDance .36s ease-in-out infinite alternate; }
+.inv-pet.cr-dance .cr-c1 { animation: crUp .36s ease-in-out infinite alternate; } .inv-pet.cr-dance .cr-c2 { animation: crUp2 .36s ease-in-out infinite alternate-reverse; }
+@keyframes crDance { from { transform: translateX(-4px) rotate(-7deg); } to { transform: translateX(4px) rotate(7deg) translateY(-2px); } }
+.inv-pet.cr-peek .cr-st { animation: crPeek 1.4s ease-in-out infinite; }
+.inv-pet.cr-peek .cr-p { animation: crPup 1.4s ease-in-out infinite; }
+@keyframes crPeek { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-24deg); } 60% { transform: rotate(22deg); } }
+@keyframes crPup { 0%, 100% { transform: none; } 25% { transform: translateX(-1px); } 60% { transform: translateX(2.4px); } }
+/* hérisson */
+.inv-pet[data-pose="r"] .pet-r { opacity: 1; }
+.inv-pet .hr-sp { transform-origin: 60% 80%; animation: hrBreath 2.6s ease-in-out infinite; }
+@keyframes hrBreath { 50% { transform: scale(1.03); } }
+.inv-pet .hr-ns { transform-origin: center; animation: lpNose 1.4s ease-in-out infinite; }
+.inv-pet.iv-herisson.walk .pet-w { animation: hrWalk .2s ease-in-out infinite alternate; }
+@keyframes hrWalk { to { transform: translateY(-1px) rotate(-1deg); } }
+.inv-pet .pet-r svg { transform-origin: 50% 65%; }
+.inv-pet.hr-roll .pet-r svg { animation: hrRoll 2.2s ease-in-out; }
+@keyframes hrRoll { 50% { transform: translateX(-26px) rotate(-360deg); } 100% { transform: none; } }
+.inv-pet.hr-roll1 .pet-r svg { animation: hrRoll1 .9s ease-in-out; }
+@keyframes hrRoll1 { 50% { transform: translateX(-8px) rotate(-200deg); } 100% { transform: rotate(-360deg); } }
+.inv-pet.hr-zz .pet-r svg { animation: hrZz 2.8s ease-in-out infinite; }
+@keyframes hrZz { 50% { transform: scale(1.04, .97); } }
+.inv-pet.hr-pik .hr-sp { animation: hrPik .12s linear 6; transform: scale(1.14); transition: transform .2s; }
+@keyframes hrPik { 0%, 100% { transform: scale(1.14) rotate(-2deg); } 50% { transform: scale(1.16) rotate(2deg); } }
+.inv-pet .pet-apple { position: absolute; left: -12px; bottom: 0; width: 13px; line-height: 0; animation: petGrassIn .5s ease-out; transition: left .5s, bottom .5s, transform .5s; }
+.inv-pet .pet-apple svg { width: 100%; height: auto; display: block; }
+.inv-pet .pet-apple.stuck { left: 52%; bottom: 58%; transform: rotate(24deg); }
+.inv-pet[data-pose="r"] .pet-apple.stuck { opacity: 0; }
+/* poussin */
+.inv-pet.iv-poussin.walk .lg { animation-duration: .16s; }
+.inv-pet.iv-poussin.walk .pet-w { transform-origin: 50% 100%; animation: puWalk .16s ease-in-out infinite alternate; }
+@keyframes puWalk { from { transform: rotate(-4deg); } to { transform: translateY(-2px) rotate(3deg); } }
+.inv-pet .pu-wg { transform-origin: 80% 40%; }
+.inv-pet.pu-peck .pet-w { transform-origin: 30% 100%; animation: puPeck .7s ease-in-out infinite; }
+@keyframes puPeck { 0%, 55%, 100% { transform: none; } 18% { transform: rotate(-34deg); } 30% { transform: rotate(-8deg); } 42% { transform: rotate(-32deg); } }
+.inv-pet .pet-seeds { position: absolute; left: -16px; bottom: -1px; width: 22px; line-height: 0; transition: opacity .4s; } .inv-pet .pet-seeds svg { width: 100%; display: block; } .inv-pet .pet-seeds.gone { opacity: 0; }
+.inv-pet.pu-flap .pu-wg { animation: puWing .1s ease-in-out infinite alternate; }
+@keyframes puWing { from { transform: rotate(10deg); } to { transform: rotate(-50deg) translateY(-2px); } }
+.inv-pet.pu-flap .pet-in { animation: puHop .5s ease-in-out infinite; }
+@keyframes puHop { 0%, 100% { transform: none; } 45% { transform: translateY(-9px); } }
+.inv-pet .pu-bu { transform-origin: 100% 60%; } .inv-pet .pu-bl { transform-origin: 100% 30%; }
+.inv-pet.pu-chp .hd { transform-box: fill-box; transform-origin: 70% 100%; animation: puChpH 1.1s ease-in-out infinite; }
+@keyframes puChpH { 0%, 60%, 100% { transform: none; } 15%, 45% { transform: rotate(14deg); } }
+.inv-pet.pu-chp .pu-bu { animation: puBeak 1.1s ease-in-out infinite; } .inv-pet.pu-chp .pu-bl { animation: puBeak2 1.1s ease-in-out infinite; }
+@keyframes puBeak { 0%, 60%, 100% { transform: none; } 15%, 45% { transform: rotate(16deg); } } @keyframes puBeak2 { 0%, 60%, 100% { transform: none; } 15%, 45% { transform: rotate(-24deg); } }
+.inv-pet .pet-shell { position: absolute; left: -4px; right: -4px; bottom: -3px; line-height: 0; animation: petGrassIn .5s ease-out; transition: opacity .4s, transform .4s; }
+.inv-pet .pet-shell svg { width: 100%; display: block; } .inv-pet .pet-shell.gone { opacity: 0; transform: translateY(6px); }
+.inv-pet.pu-in .pet-in { animation: puShell 1.8s ease-in-out infinite; }
+@keyframes puShell { 0%, 100% { transform: translateY(9px) rotate(-6deg); } 50% { transform: translateY(9px) rotate(6deg); } }
+.inv-pet.pu-nod .hd { transform-box: fill-box; transform-origin: 70% 100%; animation: puNod 2.2s ease-in-out infinite; }
+@keyframes puNod { 0%, 100% { transform: rotate(4deg); } 50% { transform: rotate(-22deg) translateY(2px); } }
+.inv-pet.pu-zz .ey { animation: none; transform: scaleY(.12); }
+.inv-pet.iv-poussin i.pet-z { left: 10%; top: -4px; }
+/* poisson rouge */
+.inv-pet.iv-poissonrouge .pet-sh { left: 18%; right: 18%; }
+.inv-pet.iv-poissonrouge.walk .pet-w { transform-origin: 50% 100%; animation: prHop .5s ease-in-out infinite; }
+@keyframes prHop { 0%, 100% { transform: scale(1.04, .96); } 45% { transform: translateY(-6px) rotate(-3deg); } }
+.inv-pet .pr-wt { transform-origin: 50% 100%; animation: prSlosh 2.4s ease-in-out infinite alternate; }
+.inv-pet.iv-poissonrouge.walk .pr-wt { animation-duration: .25s; }
+@keyframes prSlosh { from { transform: skewY(-3deg); } to { transform: skewY(3deg); } }
+.inv-pet .pr-tl { transform-origin: 0 50%; animation: prTail .35s ease-in-out infinite alternate; }
+@keyframes prTail { from { transform: scaleX(.8) rotate(-14deg); } to { transform: rotate(14deg); } }
+.inv-pet .pr-pl { transform-origin: 50% 100%; animation: ftSway 3s ease-in-out infinite alternate; }
+.inv-pet .pr-sw { transform-origin: center; transition: transform .8s ease-in-out, opacity .6s; animation: prIdle 3s ease-in-out infinite alternate; }
+@keyframes prIdle { to { transform: translate(-2px, -2px); } }
+.inv-pet.pr-swim .pr-sw { animation: prSwim 3.4s ease-in-out infinite; }
+@keyframes prSwim { 0% { transform: none; } 42% { transform: translate(13px, -4px); } 50% { transform: translate(13px, -4px) scaleX(-1); } 92% { transform: translate(-5px, 2px) scaleX(-1); } 100% { transform: none; } }
+.inv-pet.pr-jump .pr-sw { animation: prJump 1.3s cubic-bezier(.3, 0, .5, 1); }
+@keyframes prJump { 0% { transform: none; } 40% { transform: translate(-2px, -40px) rotate(-30deg); } 60% { transform: translate(3px, -42px) rotate(24deg); } 100% { transform: translate(0, 0) rotate(0); } }
+.inv-pet.pr-kiss .pr-sw { animation: none; transform: translate(-9px, 0) scale(1.35); }
+.inv-pet.pr-kiss .pr-mo { transform-origin: center; animation: prKiss .4s ease-in-out infinite alternate; }
+@keyframes prKiss { to { transform: scale(1.8); } }
+.inv-pet.pr-hide .pr-sw { animation: none; transform: translate(17px, 4px) scale(.85); opacity: .35; }
+.inv-pet.pr-hide.pr-peek .pr-sw { transform: translate(9px, 2px); opacity: 1; }
