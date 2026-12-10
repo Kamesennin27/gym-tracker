@@ -92,10 +92,12 @@ function guideSections() {
 
     ['coach', '🧠 Comprendre le coach', `
       <p>Le coach applique la <b>double progression</b> : à charge égale, tu ajoutes des reps jusqu'au haut de la fourchette, puis tu montes la charge et tu repars du bas.</p>
+      <p><b>Un objectif par série.</b> Près de l'échec, on perd normalement 1 à 2 reps d'une série à l'autre : le coach apprend <i>ta</i> baisse habituelle et fixe un objectif réaliste pour chaque série (ex. 9, puis 8, puis 7). La montée de charge se juge sur la 1re série.</p>
+      <p><b>Si tu vas à l'échec</b> (RPE 10 noté, ou reps qui chutent d'une série à l'autre), chaque séance est déjà au maximum : l'objectif suit ta tendance (médiane de tes 3 dernières séances) au lieu de réclamer +1 rep à chaque fois. Une rep de plus = bonus. Si tu t'arrêtes avant l'échec, c'est +1 rep sur la 1re série, sauf si elle était déjà dure (RPE au-dessus de l'objectif).</p>
       <p class="ex-box">Exemple, fourchette 6-8 :<br>80 kg × 6/6/6 → 80 × 7/7/6 → 80 × 8/8/8 → <b>82,5 kg × 6</b> → …</p>
       <ul>
         <li><span class="tag up">↑ Progression</span> haut de fourchette atteint sur toutes les séries → +2,5 kg (+5 kg si le RPE était bas).</li>
-        <li><span class="tag keep">= Consolider</span> même charge, vise +1 rep sur ta série la plus faible.</li>
+        <li><span class="tag keep">= Consolider</span> même charge : +1 rep sur la 1re série, ou ton niveau actuel si tu vas à l'échec.</li>
         <li><span class="tag deload">↓ Deload</span> tu as raté le bas de fourchette <i>et</i> aucun record depuis 3 séances → −10 % pour récupérer, puis tu repars plus fort.</li>
         <li><span class="tag calc">⚙︎ Calculé</span> la fourchette a changé (nouvel objectif) → charge calculée depuis ton 1RM estimé.</li>
         <li><span class="tag new">★ Nouveau</span> premier passage sur l'exercice : choisis une charge, le coach calibrera ensuite.</li>

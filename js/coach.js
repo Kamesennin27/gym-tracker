@@ -558,26 +558,67 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
     return { kind: 'calc', w, reps: rr.min,
       why: `Nouvelle fourchette (${repsLabel(rr)}) : charge calculée sur ton 1RM estimé de ${fmt(round(tm, 0.5))} kg pour ${rr.min} reps @ RPE ${fmt(g.rpe)}.` };
   }
-  const enough = sets.length >= Math.min(nSets || 1, 10);
-  if (enough && sets.every(s => (s.r || 0) >= rr.max)) {
+  // Séries de travail de la dernière séance, dans l'ordre. À l'échec (ou près), les reps baissent naturellement
+  // d'une série à l'autre (≈ 10-20 % avec 2-3 min de repos) : chaque série a donc son propre objectif,
+  // calé sur la baisse que TU fais d'habitude, et la montée de charge se juge sur la 1re série.
+  const wr = work.map(s => s.r || 0), r1 = wr[0] || 0, q = dropProfile(H), n = Math.max(1, nSets || wr.length);
+  const per = t1 => Array.from({ length: n }, (_, i) => Math.max(1, Math.min(t1, Math.round(t1 * (q[i] ?? q[q.length - 1])))));
+  const perTxt = a => a.length > 1 && a.some(x => x !== a[0]) ? ` (puis ${a.slice(1).join(', ')} : tes reps baissent normalement d'une série à l'autre)` : '';
+  // Style « échec » : RPE ≥ 9,5 noté, ou reps qui chutent d'une série à l'autre sans RPE noté.
+  const atFail = work.some(s => s.rpe >= 9.5) || (!work.some(s => s.rpe) && q.length > 1 && q[q.length - 1] <= 0.92);
+  // Tendance : reps possibles à cette charge sur la 1re série, d'après la médiane des 3 dernières séances
+  // (une très bonne ou très mauvaise journée ne fausse pas l'objectif).
+  const med3 = (() => { const b = H.slice(-3).map(h => firstE1(h)).filter(Boolean).sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; })();
+  const trend = med3 ? Math.floor(30 * (med3 / last.top - 1) + 0.25) : r1;
+  const lvl = atFail ? trend : r1;   // niveau de référence sur la 1re série
+  if (lvl >= rr.max && r1 >= rr.max - 1 && wr.every(r => r >= rr.min - 1)) {
     const easy = work.every(s => s.rpe && s.rpe <= g.rpe - 1.5);
-    const st = stepFor(name, last.top), inc = easy ? st * 2 : st;
-    return { kind: 'up', w: round(last.top + inc, st), reps: rr.min,
-      why: `${rr.max} reps sur toutes les séries${easy ? ' et RPE bas' : ''} → +${fmt(inc)} kg, retour à ${rr.min} reps.` };
+    const st = stepFor(name, last.top), inc = easy ? st * 2 : st, w = round(last.top + inc, st);
+    // reps atteignables à la nouvelle charge (Epley), d'après ton niveau sur la 1re série
+    const t1 = Math.max(rr.min, Math.min(rr.max, Math.floor((lvl + 30) * last.top / w - 30)));
+    const a = per(t1);
+    return { kind: 'up', w, reps: t1, repsPer: a,
+      why: `${atFail ? `Tu tiens ${lvl} reps à la 1re série` : `${r1} reps à ta 1re série`}${easy ? ' et RPE bas' : ''} → +${fmt(inc)} kg. Vise ${t1}${perTxt(a)}.` };
   }
-  const failed = work.some(s => (s.r || 0) < rr.min);
+  const failed = r1 < rr.min && lvl < rr.min;
   if (failed && plateauOf(name, H)) {
     const w = floorTo(last.top * 0.9, step);
-    return { kind: 'deload', w, reps: rr.max,
+    return { kind: 'deload', w, reps: rr.max, repsPer: per(rr.max),
       why: `Stagnation depuis 3 séances : deload à −10 % (${fmt(w)} kg × ${rr.max}) pour récupérer et repartir plus fort.` };
   }
   if (failed) {
-    return { kind: 'keep', w: last.top, reps: rr.min,
-      why: `Pas encore ${rr.min} reps partout : garde ${fmt(last.top)} kg et vise ${rr.min} reps sur chaque série.` };
+    return { kind: 'keep', w: last.top, reps: rr.min, repsPer: per(rr.min),
+      why: `Pas encore ${rr.min} reps à la 1re série : garde ${fmt(last.top)} kg, objectif ${rr.min} sur la 1re.` };
   }
-  const tgt = Math.min(rr.max, Math.min(...work.map(s => s.r || 0)) + 1);
-  return { kind: 'keep', w: last.top, reps: tgt,
-    why: `Même charge, vise ${tgt} reps par série (+1 sur ta série la plus faible). À ${rr.max} partout, on monte.` };
+  if (atFail) {
+    // À l'échec, chaque séance est déjà au max : l'objectif est ton niveau du moment, pas +1 à chaque fois.
+    const t1 = Math.max(rr.min, Math.min(rr.max, lvl)), a = per(t1);
+    return { kind: 'keep', w: last.top, reps: t1, repsPer: a,
+      why: `Tu vas à l'échec : objectif ${t1} à la 1re série, ton niveau actuel${perTxt(a)}. Chaque rep en plus est un bonus ; à ${rr.max} en tendance, on monte.` };
+  }
+  // Séries gardées en réserve : +1 rep sur la 1re série, au moins autant que la dernière fois sur les suivantes
+  // (si la 1re série était déjà dure — RPE noté au-dessus de l'objectif — on la refait d'abord sans +1)
+  const hard = work[0].rpe && work[0].rpe > g.rpe + 0.25;
+  const t1 = Math.min(rr.max, r1 + (hard ? 0 : 1));
+  const a = per(t1).map((x, i) => i && wr[i] != null ? Math.min(t1, Math.max(Math.min(x, wr[i] + (hard ? 0 : 1)), wr[i])) : x);
+  return { kind: 'keep', w: last.top, reps: t1, repsPer: a,
+    why: hard ? `Ta 1re série était dure (RPE ${fmt(work[0].rpe)}) : même charge et mêmes reps, pour les faire plus facilement${perTxt(a)}.`
+      : `Même charge : vise ${t1} à la 1re série (+1)${perTxt(a)}. À ${rr.max} sur la 1re, on monte.` };
+}
+/** 1RM estimé sur la 1re série de travail d'une séance (la moins faussée par la fatigue des séries). */
+function firstE1(h) { const s = h.sets.find(x => x.w === h.top && x.r > 0); return s ? e1rm(s) : 0; }
+/** Baisse habituelle des reps d'une série de travail à l'autre (ratio par rapport à la 1re), d'après les 4 dernières séances. */
+function dropProfile(H) {
+  const R = [];
+  H.slice(-4).forEach(h => {
+    const top = h.top, w = h.sets.filter(s => s.w === top && s.r > 0);
+    if (w.length < 2) return;
+    w.forEach((s, i) => { if (i) (R[i] = R[i] || []).push(Math.min(1, s.r / w[0].r)); });
+  });
+  const med = a => { const b = [...a].sort((x, y) => x - y); return b[Math.floor((b.length - 1) / 2)]; };
+  const q = [1];
+  for (let i = 1; i < R.length; i++) q.push(R[i] ? Math.min(q[i - 1], med(R[i])) : q[i - 1]);
+  return q;
 }
 const KIND_TAG = {
   up: ['up', '↑ Progression'], catch: ['up', '⏫ Rattrapage'], keep: ['keep', '= Consolider'], deload: ['deload', '↓ Deload'],
