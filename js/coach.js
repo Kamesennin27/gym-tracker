@@ -542,8 +542,9 @@ function backoffSets(r, H, rr, nSets, name) {
   r.why = r.why.replace(/ \(puis [^)]*\)/, '');
   r.why += ` · Ensuite, comme la dernière fois, séries allégées : ${txt.join(', ')}.`;
 }
-/** Réglages du coach (optimisés par simulation, voir le mode d'emploi). */
-const CO = { jumpFloor: 1, calcPatience: 2, win: 3, bias: 0.25, upSlack: 0, maxExtra: 4, failBump: 0, hardMargin: 0.25, easyMult: 2, catchOver: 3, failAutoreg: true, jump: false, boProg: true };
+/** Réglages du coach, optimisés par simulation (v1.8) : 11 profils de pratiquants × 1 an × 24 tirages,
+ *  validés sur de nouveaux tirages et 5 hypothèses physiologiques (forme plus ou moins variable, progression ×2 / ÷2). */
+const CO = { jumpFloor: 2, calcPatience: 2, win: 5, bias: 0.5, upSlack: 0, maxExtra: 4, failBump: 0, hardMargin: 0.5, easyMult: 2, catchOver: 3, failAutoreg: false, jump: false, boProg: true };
 function prescribeH(name, rr, nSets, H, g, rir, step) {
   if (!H.length) {
     const est = startEstimate(name);
