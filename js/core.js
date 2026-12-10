@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '0.99.7';
+const APP_VERSION = '1.0.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -177,7 +177,7 @@ let state = load();
 if (!state.profile.id) state.profile.id = uid();
 
 /* ---------- Thème de couleur ---------- */
-const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)'], ['nouvelan', 'Nouvel An', '#f5c451', 'linear-gradient(135deg, #10183a 50%, #f5c451 50%)'], ['halloween', 'Halloween', '#ff7a1a', 'linear-gradient(135deg, #ff7a1a 50%, #2a0f3d 50%)'], ['kawaii', 'Kawaii', '#ff6fae', 'linear-gradient(135deg, #ffb3d4 50%, #ff4f9a 50%)']];
+const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)'], ['nouvelan', 'Nouvel An', '#f5c451', 'linear-gradient(135deg, #10183a 50%, #f5c451 50%)'], ['halloween', 'Halloween', '#ff7a1a', 'linear-gradient(135deg, #ff7a1a 50%, #2a0f3d 50%)'], ['toussaint', 'Toussaint', '#f0a656', 'linear-gradient(135deg, #f0a656 50%, #3a2350 50%)'], ['kawaii', 'Kawaii', '#ff6fae', 'linear-gradient(135deg, #ffb3d4 50%, #ff4f9a 50%)']];
 // page d'installation d'un thème (noel.html…) : thème choisi d'office sur une app neuve
 if (window.FORCE_THEME && (FRESH || !state.settings.theme)) { state.settings.theme = window.FORCE_THEME; save(); }
 /** Après une restauration : l'app installée depuis une page de thème garde ce thème. */
@@ -188,12 +188,12 @@ try {
   if (qt && THEMES.some(x => x[0] === qt)) { state.settings.theme = qt; save(); }
 } catch (e) { /* rien */ }
 /* ---------- Thèmes de saison ----------
-   Halloween : octobre. Noël : 15 novembre → 29 décembre. Nouvel An : 30 décembre → 15 janvier.
+   Halloween : octobre. Toussaint : 1er → 14 novembre. Noël : 15 novembre → 29 décembre. Nouvel An : 30 décembre → 15 janvier.
    Hors saison ils disparaissent du choix (le code reste) ; en démo ils sont toujours proposés.
    Au début de chaque saison, l'app passe d'office sur le thème de saison (quel que soit le thème
    actuel) ; à la fin, elle enchaîne sur la saison suivante ou rend la couleur d'avant. */
 const mdNow = () => { const d = new Date(); return (d.getMonth() + 1) * 100 + d.getDate(); };
-const SEASONS = [['halloween', 1001, 1031], ['noel', 1115, 1229], ['nouvelan', 1230, 115]];
+const SEASONS = [['halloween', 1001, 1031], ['toussaint', 1101, 1114], ['noel', 1115, 1229], ['nouvelan', 1230, 115]];
 const SEASON_THEMES = SEASONS.map(x => x[0]);
 const inRange = (a, b) => { const x = mdNow(); return a <= b ? x >= a && x <= b : x >= a || x <= b; };
 const seasonOn = k => { const S = SEASONS.find(x => x[0] === k); return !S || inRange(S[1], S[2]); };
@@ -652,10 +652,11 @@ function applyTheme() {
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = light ? '#f4f6f5' : '#050607';
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
   snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : t[0] === 'nouvelan' ? 'sparkle' : t[0] === 'halloween' ? 'bats' : null);
-  const ak = t[0] === 'nouvelan' || t[0] === 'halloween' ? 'or' : t[0];   // icônes / écrans de démarrage : ceux du thème Or
+  const ak = t[0] === 'nouvelan' || t[0] === 'halloween' || t[0] === 'toussaint' ? 'or' : t[0];   // icônes / écrans de démarrage : ceux du thème Or
   xmasDeco(t[0] === 'noel' || t[0] === 'kawaii' ? t[0] : '');
   if (typeof nyDeco === 'function') nyDeco();
   if (typeof hwDeco === 'function') hwDeco();
+  if (typeof tsDeco === 'function') tsDeco();
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = ak === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${ak}.png`;
   // écrans de démarrage assortis (pris en compte par l'iPhone à l'ajout sur l'écran d'accueil)

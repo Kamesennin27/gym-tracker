@@ -3827,3 +3827,111 @@ body:has(.hw-sp) .toast { z-index: 260; }
 .sq-av { display: flex; line-height: 0; }
 .sq-av .avatar { display: flex; }
 .sq-av.sq-more { line-height: 1; }
+
+/* ==========================================================================
+   v1.0 — Thème Toussaint (1er → 14 novembre) : doux, chaud, feuilles et bougies
+   ========================================================================== */
+:root[data-theme="toussaint"] { --accent: #f0a656; --accent-rgb: 240, 166, 86; --accent-2: #e08a3a; --accent-3: #8a4a1a; --accent-4: #3a2350; --accent-5: #1a1226; --accent-ink: #241204; --img-hue: hue-rotate(-105deg) saturate(1.15); --bg: #0d0a16; --card: rgba(24, 16, 34, .86); --card2: rgba(38, 26, 50, .92); }
+:root[data-mode="light"][data-theme="toussaint"] { --accent: #b8661c; --accent-rgb: 184, 102, 28; --accent-2: #9c5414; --bg: #f7f1ea; --card: rgba(255, 251, 246, .92); --card2: rgba(242, 232, 220, .95); }
+:root[data-theme="toussaint"] body { background: transparent; }
+:where(:root[data-theme="toussaint"]) .card { box-shadow: inset 0 1px 0 rgba(255, 190, 110, .12), 0 0 0 1px rgba(176, 122, 214, .14), 0 10px 26px -16px rgba(0, 0, 0, .85); }
+:root[data-theme="toussaint"] .home-hero { background-color: var(--card); background-image: radial-gradient(90% 60% at 100% 0%, rgba(240, 166, 86, .22), transparent 65%), radial-gradient(80% 60% at 0% 100%, rgba(176, 122, 214, .2), transparent 65%); }
+:root[data-theme="toussaint"][data-mode="dark"] .topbar { background: linear-gradient(100deg, rgba(40, 24, 56, .94), rgba(14, 10, 22, .94) 50%, rgba(70, 36, 22, .92)); }
+:root[data-theme="toussaint"][data-mode="dark"] .tabbar { background: linear-gradient(100deg, rgba(70, 36, 22, .95), rgba(14, 10, 22, .95) 50%, rgba(40, 24, 56, .95)); }
+:root[data-theme="toussaint"] .tabbar::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, #f0a656 25%, #b07ad6 75%, transparent); opacity: .8; }
+:root[data-theme="toussaint"] .top-logo { filter: drop-shadow(0 0 6px rgba(240, 166, 86, .5)); }
+:root[data-theme="toussaint"] #title { background: linear-gradient(180deg, #ffe0b0, #f0a656 55%, #b07ad6); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 8px rgba(240, 166, 86, .3)); }
+:root[data-theme="toussaint"][data-mode="light"] #title { background-image: linear-gradient(180deg, #b8661c, #6b3f8f); filter: none; }
+:root[data-theme="toussaint"] #title::after { content: ''; display: inline-block; width: 20px; height: 22px; margin-left: 8px; vertical-align: -3px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0c1 3 3 4 5 3-1 2 0 4 3 5-2 1-3 3-2 5-2-1-4 0-5 2l-1 7-1-7c-1-2-3-3-5-2 1-2 0-4-2-5 3-1 4-3 3-5 2 1 4 0 5-3z' fill='%23e08a2e'/%3E%3Cpath d='M10 4v17M10 10l4-3M10 10l-4-3' stroke='%237a3a12' stroke-width='.8' fill='none'/%3E%3C/svg%3E") center / contain no-repeat; }
+:root[data-theme="toussaint"]:not(.xl-still) #title::after { animation: tsSway 3.4s ease-in-out infinite alternate; transform-origin: 50% 0; }
+:root[data-theme="toussaint"][data-mode="dark"] .label { color: #f3b46c; text-shadow: 0 0 10px rgba(240, 166, 86, .25); }
+:root[data-theme="toussaint"][data-mode="light"] .label { color: #9c5414; }
+:root[data-theme="toussaint"] .label::before { width: 12px; height: 13px; border-radius: 0; box-shadow: none; vertical-align: -1px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0c1 3 3 4 5 3-1 2 0 4 3 5-2 1-3 3-2 5-2-1-4 0-5 2l-1 7-1-7c-1-2-3-3-5-2 1-2 0-4-2-5 3-1 4-3 3-5 2 1 4 0 5-3z' fill='%23c8501e'/%3E%3C/svg%3E") center / contain no-repeat; }
+:root[data-theme="toussaint"] .label:nth-of-type(2n)::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M10 0c1 3 3 4 5 3-1 2 0 4 3 5-2 1-3 3-2 5-2-1-4 0-5 2l-1 7-1-7c-1-2-3-3-5-2 1-2 0-4-2-5 3-1 4-3 3-5 2 1 4 0 5-3z' fill='%23d9a93a'/%3E%3C/svg%3E"); }
+:root[data-theme="toussaint"] :is(.hh-k, .hero-k) { color: #f3b46c; }
+:root[data-theme="toussaint"][data-mode="light"] :is(.hh-k, .hero-k) { color: #9c5414; }
+:root[data-theme="toussaint"] .btn.primary { background: linear-gradient(180deg, #ffc27a, #f0a656 50%, #c46d1e); color: #241204; }
+:root[data-theme="toussaint"] .btn.primary.big { box-shadow: 0 0 18px -2px rgba(240, 166, 86, .5); }
+:root[data-theme="toussaint"][data-mode="light"] .btn.primary { background: linear-gradient(180deg, #d98a3a, #a8561a); color: #fff; }
+:root[data-theme="toussaint"] .ws.done { background: radial-gradient(circle at 35% 30%, #ffd9a0, #f0a656 50%, #9c5414); box-shadow: inset 0 0 0 1.5px #ffc27a, 0 0 8px rgba(240, 166, 86, .5); }
+:root[data-theme="toussaint"] .ws.done :is(.ws-n, .ws-t) { color: #241204; }
+@keyframes tsSway { from { transform: rotate(-8deg); } to { transform: rotate(10deg); } }
+/* ---- ciel du soir ---- */
+.tssky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(120% 40% at 50% 100%, rgba(200, 110, 60, .45), transparent 70%), linear-gradient(#0b0a1e 0%, #1c1432 35%, #36203f 65%, #5a2e3a 88%, #7a3f34 100%); }
+.tssky b { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff3e0; box-shadow: 0 0 4px #ffe0b8; animation: skyTw 2.8s ease-in-out infinite alternate; }
+.ts-moon { position: absolute; top: calc(var(--safe-t, 0px) + 84px); right: 26px; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset -9px 4px 0 0 #f6ecd6; filter: drop-shadow(0 0 10px rgba(255, 236, 200, .55)); transform: rotate(-18deg); }
+.ts-mist { position: absolute; left: -30%; right: -30%; top: 58%; height: 22%; background: radial-gradient(50% 50% at 50% 50%, rgba(230, 215, 255, .12), transparent 70%); animation: tsMist 40s ease-in-out infinite alternate; }
+.ts-mist.m2 { top: 70%; animation-duration: 55s; animation-direction: alternate-reverse; opacity: .8; }
+@keyframes tsMist { to { transform: translateX(18%); } }
+.ts-lt { position: absolute; bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%; background: #ffd08a; box-shadow: 0 0 8px 3px rgba(255, 180, 90, .55); opacity: 0; animation: tsRise linear infinite; }
+@keyframes tsRise { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: .9; } 70% { opacity: .6; } 100% { opacity: 0; transform: translate(var(--dx), -105vh); } }
+:root[data-mode="light"] .tssky { background: radial-gradient(120% 40% at 50% 100%, rgba(240, 160, 90, .35), transparent 70%), linear-gradient(#e9e0f3, #f6e6d8 60%, #f7d4b4); }
+:root[data-mode="light"] .tssky b, :root[data-mode="light"] .ts-lt { display: none; }
+/* ---- feuilles qui tombent ---- */
+.ts-leaves { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+.ts-leaves span { position: absolute; top: -30px; animation: tsFall linear infinite; opacity: .85; }
+.ts-leaves i { display: block; line-height: 0; animation: tsFlut ease-in-out infinite alternate; }
+@keyframes tsFall { from { transform: translate(0, 0); } to { transform: translate(var(--dx), 110vh); } }
+@keyframes tsFlut { 0% { transform: rotate(-40deg) rotateY(0deg); } 50% { transform: rotate(20deg) rotateY(60deg); } 100% { transform: rotate(60deg) rotateY(0deg); } }
+.ts-fall { position: fixed; z-index: 9; pointer-events: none; line-height: 0; animation: tsDrop 7s ease-in forwards; }
+.ts-fall i { display: block; animation: tsFlut 1.8s ease-in-out infinite alternate; }
+@keyframes tsDrop { 0% { transform: none; opacity: 1; } 90% { opacity: .9; } 100% { transform: translate(var(--dx), 100vh); opacity: 0; } }
+/* ---- guirlande sous la barre du haut ---- */
+.ts-gar { position: absolute; left: 0; right: 0; bottom: -10px; height: 14px; pointer-events: none; z-index: 4; }
+.ts-gar .tsg-tw { position: absolute; left: 0; top: 0; width: 100%; height: 10px; }
+.ts-gar span { position: absolute; line-height: 0; transform: translate(-50%, -30%); }
+.ts-gar .tsg-l { transform-origin: 50% 0; rotate: var(--r); animation: tsLeafSw 3.6s ease-in-out infinite alternate; transition: opacity .4s; }
+.ts-gar .tsg-l.gone { opacity: 0; }
+@keyframes tsLeafSw { from { transform: translate(-50%, -20%) rotate(-8deg); } to { transform: translate(-50%, -20%) rotate(10deg); } }
+/* ---- branche d'automne (carte du jour, carte Toussaint) ---- */
+.home-hero > .ts-br, .ts-card > .ts-br { position: absolute; top: -2px; right: -2px; width: 112px; z-index: 5; pointer-events: none; line-height: 0; }
+.ts-br svg { width: 100%; height: auto; overflow: visible; }
+.ts-br .tsb-l { transform-box: fill-box; transform-origin: 50% 0; animation: tsBrL 3.2s ease-in-out infinite alternate; }
+@keyframes tsBrL { from { transform: rotate(-6deg); } to { transform: rotate(7deg); } }
+/* ---- scène du bas ---- */
+.xscene.tss { margin-top: 6px; }
+.tss .ts-win { fill: #ffb45a; animation: tsWin 4s ease-in-out infinite alternate; }
+@keyframes tsWin { 0%, 100% { fill: #ffb45a; } 50% { fill: #ffcf85; } 70% { fill: #e9973e; } }
+.tss .ts-sf { animation: tsSf 9s linear infinite; opacity: 0; }
+@keyframes tsSf { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 10% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), 90px) rotate(260deg); } }
+.ts-fl { transform-box: fill-box; transform-origin: 50% 100%; animation: tsFlame .9s ease-in-out infinite alternate; }
+@keyframes tsFlame { 0% { transform: scale(1, 1) rotate(-3deg); } 50% { transform: scale(.92, 1.08) rotate(2deg); } 100% { transform: scale(1.04, .94) rotate(-1deg); } }
+.ts-halo { animation: tsHalo 2.6s ease-in-out infinite alternate; }
+@keyframes tsHalo { from { opacity: .7; } to { opacity: 1; } }
+.ts-fog { animation: hwFog 14s ease-in-out infinite alternate; }
+/* ---- carte Toussaint de l'accueil ---- */
+.ts-card { position: relative; overflow: hidden; text-align: center; padding: 22px 14px 16px; border: 1px solid rgba(240, 166, 86, .35);
+  background: radial-gradient(90% 70% at 50% 110%, rgba(240, 150, 70, .25), transparent 70%), linear-gradient(180deg, rgba(40, 24, 56, .9), rgba(20, 14, 30, .92)); }
+:root[data-mode="light"] .ts-card { background: radial-gradient(90% 70% at 50% 110%, rgba(240, 150, 70, .25), transparent 70%), #fffaf3; }
+.ts-card > .ts-br { width: 96px; opacity: .95; }
+.tsc-k { position: relative; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #f3b46c; }
+.tsc-big { position: relative; margin-top: 4px; font: 800 30px/1.1 Georgia, 'Times New Roman', serif; color: #ffe8c8; text-shadow: 0 0 18px rgba(240, 166, 86, .45); }
+:root[data-mode="light"] .tsc-big { color: #6b3f1a; text-shadow: none; } :root[data-mode="light"] .tsc-k { color: #9c5414; }
+.ts-card p { position: relative; margin: 10px 0 12px; color: #eadff5; font-size: 14px; font-style: italic; }
+:root[data-mode="light"] .ts-card p { color: #5a4a66; }
+.tsc-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 2px 3px; margin: 0 auto 6px; max-width: 300px; }
+.tsc-c { position: relative; width: 18px; height: 26px; line-height: 0; }
+.tsc-c svg { width: 100%; height: 100%; overflow: visible; }
+.tsc-c:not(.lit) { opacity: .45; }
+.tsc-c.lighting { opacity: 1; }
+.tsc-c.lighting .ts-fl { animation: tsIgnite .7s .45s ease-out both, tsFlame .9s 1.15s ease-in-out infinite alternate; }
+.tsc-c.lighting .ts-halo { animation: tsHaloIn 1s .5s ease-out both; }
+@keyframes tsIgnite { 0% { transform: scale(0); } 60% { transform: scale(1.4, 1.6); } 100% { transform: scale(1); } }
+@keyframes tsHaloIn { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
+.tsc-match { position: absolute; left: 60%; top: -14px; width: 3px; height: 18px; border-radius: 2px; background: linear-gradient(#e23c2c 0 4px, #d9b07a 4px); transform-origin: 50% 100%; animation: tsMatch .6s ease-in forwards; }
+.tsc-match::before { content: ''; position: absolute; left: -2px; top: -5px; width: 7px; height: 8px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #ffb347; box-shadow: 0 0 8px #ffb347; }
+@keyframes tsMatch { 0% { opacity: 0; transform: translate(14px, -10px) rotate(30deg); } 30% { opacity: 1; } 80% { opacity: 1; transform: translate(-3px, 4px) rotate(-10deg); } 100% { opacity: 0; transform: translate(-3px, 4px) rotate(-10deg); } }
+.tsc-h { display: block; position: relative; margin-bottom: 10px; font-size: 12px; }
+.ts-card .btn { position: relative; margin: 0 auto; width: auto; padding: 8px 18px; background: rgba(240, 166, 86, .14); border: 1px solid rgba(240, 166, 86, .55); color: #ffd09a; }
+:root[data-mode="light"] .ts-card .btn { color: #8a4a1a; }
+.tsc-done { position: relative; font-size: 13px; color: #ffd9a8; }
+:root[data-mode="light"] .tsc-done { color: #8a4a1a; }
+.ts-orb { position: fixed; z-index: 60; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #ffe2a8; box-shadow: 0 0 10px 4px rgba(255, 180, 90, .7); pointer-events: none; animation: tsOrb 3s ease-out forwards; }
+@keyframes tsOrb { 0% { opacity: 0; transform: none; } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -70vh) scale(.6); } }
+/* ---- objets : lumignon et couronne de chrysanthèmes ---- */
+.inv-shelf > .inv-hero.iv-lumignon { width: 36px; }
+.iv-lumignon .iv-lf { transform-box: fill-box; transform-origin: 50% 100%; animation: tsFlame .9s ease-in-out infinite alternate; }
+.iv-lumignon .iv-lh { animation: tsHalo 2.4s ease-in-out infinite alternate; }
+:root.xl-still :is(.tssky *, .ts-gar *, .ts-br *, .xscene.tss *, .ts-card *) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .tssky *, .ts-gar *, .ts-br *, .xscene.tss *, .ts-card *, .iv-lumignon * { animation: none !important; } .ts-lt { display: none; } }

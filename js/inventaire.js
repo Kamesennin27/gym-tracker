@@ -7,7 +7,7 @@
    Stockage : state.settings.inv = { id: date }, state.settings.deco = { slot: id }.
    ========================================================================== */
 const INV_SLOTS = { tete: 'Logo', carte: 'Carte du jour', compagnon: 'Compagnon', profil: 'Profil · vu par tes amis' };
-const INV_SRC = { noel: 'Cadeaux du père Noël, le 25 décembre', halloween: '« Un bonbon ou un sort ? » le soir du 31 octobre', nouvelan: 'Le 1er janvier, en ouvrant l\'app' };
+const INV_SRC = { noel: 'Cadeaux du père Noël, le 25 décembre', halloween: '« Un bonbon ou un sort ? » le soir du 31 octobre', nouvelan: 'Le 1er janvier, en ouvrant l\'app', toussaint: 'Les bougies de la Toussaint (1re et 7e bougie, du 1er au 14 novembre)' };
 const ivFur = (pts, r) => pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${(r * (i % 2 ? .86 : 1)).toFixed(2)}"/>`).join('');
 /* cadres de profil : dessinés autour d'un avatar de 100 × 100 (centre 50, 50) */
 const ivRing = (n, r, f) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return f(50 + Math.cos(a) * r, 50 + Math.sin(a) * r, a * 180 / Math.PI + 90, i); }).join('');
@@ -26,7 +26,22 @@ const INV_FRAMES = {
     ${ivRing(8, 59, (x, y, a, i) => `<path class="iv-tw" style="animation-delay:-${(i * .35).toFixed(2)}s" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${i % 2 ? .6 : 1})" d="M0-7l1.6 5.4L7 0l-5.4 1.6L0 7l-1.6-5.4L-7 0l5.4-1.6z" fill="#fff4b8"/>`)}
     <g transform="translate(50 -4)"><path d="M-12 6l-2-11 7 5 7-9 7 9 7-5-2 11z" fill="url(#ivFd)" stroke="#8a5e05" stroke-width=".8"/><circle cx="0" cy="2.4" r="1.8" fill="#e63946"/></g></svg>`,
 };
+INV_FRAMES.chrys = (() => {
+  const fl = [['#b07ad6', '#d9b8f2'], ['#f1ece4', '#fffaf0'], ['#f2c14e', '#ffe08a'], ['#d9733b', '#f2a26b']];
+  const bloom = (x, y, r, c, c2) => { let p = ''; for (let k = 0; k < 2; k++) { const n = k ? 9 : 13, rr = k ? r * .62 : r; for (let i = 0; i < n; i++) p += `<ellipse cx="${x.toFixed(1)}" cy="${(y - rr * .52).toFixed(1)}" rx="${(rr * .2).toFixed(2)}" ry="${(rr * .52).toFixed(2)}" transform="rotate(${(i * 360 / n + k * 13).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${k ? c2 : c}"/>`; } return p + `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r * .2).toFixed(2)}" fill="${c2}"/>`; };
+  const leaf = 'M0 0c1 3 3 4 5 3-1 2 0 4 3 5-2 1-3 3-2 5-2-1-4 0-5 2l-1 7-1-7c-1-2-3-3-5-2 1-2 0-4-2-5 3-1 4-3 3-5 2 1 4 0 5-3z';
+  return `<svg viewBox="-14 -14 128 128"><circle cx="50" cy="50" r="53" fill="none" stroke="#3b2a1a" stroke-width="5"/><circle cx="50" cy="50" r="53" fill="none" stroke="#e08a2e" stroke-width="1" stroke-dasharray="2 6" opacity=".7"/>
+    ${ivRing(10, 56, (x, y, a, i) => `<path transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(a + (i % 2 ? 50 : -50)).toFixed(0)}) scale(.62) translate(-10 -11)" d="${leaf}" fill="${['#c8501e', '#d9a93a', '#e08a2e', '#a8401c', '#b5652a'][i % 5]}"/>`)}
+    ${ivRing(7, 55, (x, y, a, i) => bloom(x, y, 7.4, ...fl[i % 4]))}
+    <g>${bloom(38, 104, 8, ...fl[0])}${bloom(62, 104, 8, ...fl[2])}${bloom(50, 108, 9, ...fl[1])}</g></svg>`;
+})();
 const INV_SVG = {
+  lumignon: `<svg viewBox="0 0 40 46"><defs><radialGradient id="ivLg"><stop offset="0" stop-color="#ffb35a" stop-opacity=".7"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient></defs>
+    <ellipse class="iv-lh" cx="17" cy="20" rx="17" ry="17" fill="url(#ivLg)"/>
+    <path d="M8 22h18l-1.4 22H9.4z" fill="rgba(255,190,110,.5)" stroke="rgba(255,235,205,.7)" stroke-width=".8"/><path d="M10.4 24.4l1 17" stroke="rgba(255,255,255,.45)" stroke-width="1.2" stroke-linecap="round"/>
+    <rect x="11" y="28" width="12" height="15" rx="1.4" fill="#f3e6d0"/><path d="M17 28v-3" stroke="#3a2a1a" stroke-width="1"/>
+    <g class="iv-lf"><path d="M17 13c3.4 4 4.2 6.8 2.4 9.4-1.3 1.8-3.5 1.8-4.8 0-1.8-2.6-1-5.4 2.4-9.4z" fill="#ffb347"/><path d="M17 17c1.6 2 1.8 3.4 1 4.8-.5.8-1.5.8-2 0-.8-1.4-.6-2.8 1-4.8z" fill="#fff4c2"/></g>
+    <g transform="translate(32 44)"><path d="M-3.4 -6h6.8l-1 6h-4.8z" fill="#9a4a24"/>${(() => { let p = ''; for (let i = 0; i < 11; i++) p += `<ellipse cx="0" cy="-12.4" rx="1.2" ry="3.2" transform="rotate(${i * 33} 0 -9)" fill="#b07ad6"/>`; return p; })()}<circle cy="-9" r="1.4" fill="#d9b8f2"/></g></svg>`,
   bonnet: `<svg viewBox="0 0 50 42"><defs><linearGradient id="ivH" x1="0" y1="0" x2="1" y2=".35"><stop offset="0" stop-color="#ff5a66"/><stop offset=".55" stop-color="#d61f2c"/><stop offset="1" stop-color="#8e0f19"/></linearGradient>
     <radialGradient id="ivFur" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#eef3fa"/><stop offset="1" stop-color="#c9d4e3"/></radialGradient></defs>
     <path d="M5 32C6 20 11 10 21 6c8-3 16-1 19 6 2 5 2 10 1 14-2-4-5-7-9-7 2 4 3 9 3 13z" fill="url(#ivH)"/>
@@ -150,6 +165,8 @@ const INV = [
   { id: 'chat', slot: 'compagnon', src: 'halloween', name: 'Chat de la sorcière', d: 'Il se balade sur la barre du bas, s\'assoit, cligne des yeux et remue la queue. Touche-le !' },
   { id: 'toile', slot: 'profil', src: 'halloween', name: 'Cadre d\'Halloween', d: 'Toile, araignée, chauve-souris et citrouille autour de ta photo de profil. Tes amis le voient.' },
   { id: 'couronne', slot: 'tete', src: 'nouvelan', name: 'Couronne de la nouvelle année', d: 'Une couronne dorée sur le logo, pour régner sur la salle toute l\'année.' },
+  { id: 'lumignon', slot: 'carte', src: 'toussaint', name: 'Lumignon de la Toussaint', d: 'Une petite bougie qui veille au bas de ta carte du jour, avec son chrysanthème.' },
+  { id: 'chrys', slot: 'profil', src: 'toussaint', name: 'Couronne de chrysanthèmes', d: 'Chrysanthèmes et feuilles d\'automne autour de ta photo de profil. Tes amis la voient.' },
   { id: 'dore', slot: 'profil', src: 'nouvelan', name: 'Cadre doré scintillant', d: 'Un cadre en or qui scintille autour de ta photo de profil. Tes amis le voient.' },
 ];
 const invS = () => { const st = state.settings; st.inv = st.inv || {}; st.deco = st.deco || {}; return st; };

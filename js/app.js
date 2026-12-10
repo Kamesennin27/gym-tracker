@@ -221,7 +221,7 @@ function render() {
     render.key = key; render.tab = ui.tab;
   }
   try {
-  $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]() + (!state.active && typeof xmasScene === 'function' ? (state.settings.theme === 'noel' ? xmasScene() : state.settings.theme === 'kawaii' ? kawaiiScene() : state.settings.theme === 'nouvelan' && typeof nyScene === 'function' ? nyScene() : state.settings.theme === 'halloween' && typeof hwScene === 'function' ? hwScene() : '') : '');
+  $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' ? `<button class="back" data-action="tab" data-tab="${ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]() + (!state.active && typeof xmasScene === 'function' ? (state.settings.theme === 'noel' ? xmasScene() : state.settings.theme === 'kawaii' ? kawaiiScene() : state.settings.theme === 'nouvelan' && typeof nyScene === 'function' ? nyScene() : state.settings.theme === 'halloween' && typeof hwScene === 'function' ? hwScene() : state.settings.theme === 'toussaint' && typeof tsScene === 'function' ? tsScene() : '') : '');
   } catch (err) { console.error(err); crashScreen(err); }
   updateTimerUI();
   $('#timer-next').innerHTML = iconHTML(nextInfo());
@@ -400,7 +400,7 @@ function viewSeanceIdle() {
 
   if (!state.programs.length) {
     h += weekChips + `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
-    h += (typeof nyCard === 'function' ? nyCard() + hwCard() : '') + streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
+    h += (typeof nyCard === 'function' ? nyCard() + hwCard() : '') + (typeof tsCard === 'function' ? tsCard() : '') + streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
   } else {
     const lastS = state.sessions[state.sessions.length - 1];
     const lastIdx = lastS ? state.programs.findIndex(p => p.id === lastS.programId) : -1;
@@ -413,7 +413,7 @@ function viewSeanceIdle() {
     const doneToday = state.sessions.some(s => isoOf(s.start) === td0);
     const restToday = pr && pr.get(td0) === 'rest';
     const resting = restToday && !doneToday;
-    h += (typeof nyCard === 'function' ? nyCard() + hwCard() : '') + streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
+    h += (typeof nyCard === 'function' ? nyCard() + hwCard() : '') + (typeof tsCard === 'function' ? tsCard() : '') + streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
     h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
     h += `<div class="home-hero hero art-card${resting ? ' rest' : ''}${doneToday ? ' done' : ''}" style="--sc:${sessColor(np.name)}">
         ${art(resting ? 'repos' : programArt(np))}
@@ -1593,7 +1593,7 @@ function viewPoids() {
 }
 
 /* ---------- Réglages ---------- */
-const themeLink = () => `${location.origin}${location.pathname.replace(/[a-z]+\.html$/, '')}${['nouvelan', 'halloween'].includes(state.settings.theme) ? 'or' : state.settings.theme || 'vert'}.html`;
+const themeLink = () => `${location.origin}${location.pathname.replace(/[a-z]+\.html$/, '')}${['nouvelan', 'halloween', 'toussaint'].includes(state.settings.theme) ? 'or' : state.settings.theme || 'vert'}.html`;
 function viewReglages() {
   const st = state.settings;
   return `${banner('logo-v2', 'Réglages', `Gym Tracker v${APP_VERSION}`, 'sm', '50%')}<button class="btn" data-action="help">📖 Mode d'emploi</button><button class="btn ghost" data-action="tour-replay">Revoir la visite guidée</button>
@@ -1602,8 +1602,8 @@ function viewReglages() {
     <p class="muted" style="font-size:13px;margin:6px 0 0">Le thème clair se lit mieux dans les salles très éclairées. « Auto » suit le réglage de l'iPhone.</p>
     <span class="label">Couleur de l'app</span>
     <div class="themes">${THEMES.filter(x => themeInSeason(x[0]) || x[0] === (st.theme || 'vert')).map(([k, l, c, bg]) => `<button class="theme-sw${(st.theme || 'vert') === k ? ' on' : ''}" data-action="set-theme" data-t="${k}" style="--c:${c}${bg ? `;--bg-sw:${bg}` : ''}"><i></i>${l}</button>`).join('')}</div>
-    ${st.theme === 'noel' || st.theme === 'kawaii' || st.theme === 'nouvelan' || st.theme === 'halloween' ? `<div class="card" style="margin:8px 0 0"><div class="setting"><span>${st.theme === 'noel' ? 'Neige, guirlandes animées et traîneau' : st.theme === 'nouvelan' ? 'Paillettes, feux d\'artifice et ballons' : st.theme === 'halloween' ? 'Chauves-souris, sorcière, brume et feuilles mortes' : 'Cœurs, guirlandes animées et montgolfière'}</span><input type="checkbox" data-action="toggle-snow" ${st.snow !== false ? 'checked' : ''}></div></div>` : ''}
-    <div class="card" style="margin:8px 0 0"><div class="setting"><span>Sons de record du thème <small class="muted" style="display:block">${{ noel: 'cloches et grelots', kawaii: 'petits « pop » et étincelles', rouge: 'accord puissant', glace: 'carillon de cristal', or: 'pièces d\'or', nouvelan: 'pièces d\'or', halloween: 'carillon hanté', violet: 'arpège magique' }[st.theme] || 'fanfare courte'}, avec ${{ noel: 'des flocons', kawaii: 'des cœurs', or: 'des pièces', nouvelan: 'des paillettes et feux d\'artifice', halloween: 'des citrouilles et chauves-souris', glace: 'des cristaux', rouge: 'des flammes', violet: 'des étoiles' }[st.theme] || 'des confettis'}</small></span><input type="checkbox" data-action="toggle-fxsound" ${st.fxSound !== false ? 'checked' : ''}></div>
+    ${st.theme === 'noel' || st.theme === 'kawaii' || st.theme === 'nouvelan' || st.theme === 'halloween' || st.theme === 'toussaint' ? `<div class="card" style="margin:8px 0 0"><div class="setting"><span>${st.theme === 'noel' ? 'Neige, guirlandes animées et traîneau' : st.theme === 'nouvelan' ? 'Paillettes, feux d\'artifice et ballons' : st.theme === 'halloween' ? 'Chauves-souris, sorcière, brume et feuilles mortes' : st.theme === 'toussaint' ? 'Feuilles qui tombent, brume et petites lumières' : 'Cœurs, guirlandes animées et montgolfière'}</span><input type="checkbox" data-action="toggle-snow" ${st.snow !== false ? 'checked' : ''}></div></div>` : ''}
+    <div class="card" style="margin:8px 0 0"><div class="setting"><span>Sons de record du thème <small class="muted" style="display:block">${{ noel: 'cloches et grelots', kawaii: 'petits « pop » et étincelles', rouge: 'accord puissant', glace: 'carillon de cristal', or: 'pièces d\'or', nouvelan: 'pièces d\'or', halloween: 'carillon hanté', toussaint: 'cloches douces', violet: 'arpège magique' }[st.theme] || 'fanfare courte'}, avec ${{ noel: 'des flocons', kawaii: 'des cœurs', or: 'des pièces', nouvelan: 'des paillettes et feux d\'artifice', halloween: 'des citrouilles et chauves-souris', toussaint: 'des feuilles d\'automne', glace: 'des cristaux', rouge: 'des flammes', violet: 'des étoiles' }[st.theme] || 'des confettis'}</small></span><input type="checkbox" data-action="toggle-fxsound" ${st.fxSound !== false ? 'checked' : ''}></div>
       <button class="btn small" data-action="fx-preview" style="margin:6px 0 0;width:100%">▶ Essayer l'effet record</button></div>
     <p class="muted" style="font-size:13px;margin:6px 0 0">L'icône d'écran d'accueil ne change que si tu réinstalles l'app. <b style="color:var(--warn)">Attention : sur iPhone, supprimer l'app de l'écran d'accueil efface ses données.</b> Sauvegarde d'abord (cloud et fichier ci-dessous), puis restaure après. Les photos de progression ne sont pas incluses dans les sauvegardes.</p>
     ${true ? `<div class="card theme-link"><b>Lien pour l'icône ${esc((THEMES.find(x => x[0] === st.theme) || THEMES[0])[1].toLowerCase())}</b>

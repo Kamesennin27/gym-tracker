@@ -34,9 +34,9 @@ function plateSVG(w, big) {
 const FX_GLYPHS = {
   noel: ['❄', '❅', '❆', '❄', '🎁', '⭐'], kawaii: ['💖', '💗', '🎀', '✨', '💕', '🌸'],
   or: ['🪙', '✨', '⭐', '🪙'], glace: ['❄', '💎', '✧', '❅'], rouge: ['🔥', '💥', '🔥'], violet: ['✨', '🔮', '⭐', '💫'],
-  nouvelan: ['🎆', '🥂', '✨', '🎇', '🍾', '⭐'], halloween: ['🎃', '💀', '👻', '🍬', '🕯️', '🎃'],
+  nouvelan: ['🎆', '🥂', '✨', '🎇', '🍾', '⭐'], halloween: ['🎃', '💀', '👻', '🍬', '🕯️', '🎃'], toussaint: ['🍂', '🍁', '🍂', '✨', '🍁', '🌼'],
 };
-const FX_EMOJI = { vert: '🏆', rouge: '🔥', glace: '🧊', or: '👑', violet: '🔮', noel: '🎄', nouvelan: '🥂', halloween: '🎃', kawaii: '💖' };
+const FX_EMOJI = { vert: '🏆', rouge: '🔥', glace: '🧊', or: '👑', violet: '🔮', noel: '🎄', nouvelan: '🥂', halloween: '🎃', toussaint: '🍂', kawaii: '💖' };
 const curTheme = () => state.settings.theme || 'vert';
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -108,6 +108,7 @@ const PR_SOUNDS = {
   kawaii() { [N.C6, N.E6, N.G6].forEach((f, i) => pop(f / 2, i * 0.1)); tone(N.C7, 0.34, 0.5, { vol: 0.1 }); tone(2637, 0.42, 0.6, { vol: 0.08 }); tone(3136, 0.5, 0.7, { vol: 0.06 }); },
 };
 PR_SOUNDS.nouvelan = PR_SOUNDS.or;
+PR_SOUNDS.toussaint = () => { [523, 659, 784, 1047].forEach((f, i) => bell(f, i * 0.16, 1.4, 0.1)); };
 PR_SOUNDS.halloween = () => { [784, 740, 698, 659, 622].forEach((f, i) => tone(f, i * 0.13, 0.4, { type: 'triangle', vol: 0.12 })); tone(98, 0.6, 1.1, { type: 'sawtooth', vol: 0.05 }); };
 
 function prSound() { if (!fxSoundOn() || !actx) return; try { (PR_SOUNDS[curTheme()] || PR_SOUNDS.vert)(); } catch (e) { /* audio indisponible */ } }
