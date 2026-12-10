@@ -61,7 +61,7 @@ function makeActiveEx(px, ready, before) {
   n = applyPain(presc, px.name, n);
   const sets = Array.from({ length: n }, (_, i) => {
     const ls = last ? (last.sets[i] || last.sets[last.sets.length - 1]) : null;
-    return { w: presc.w != null ? presc.w : (ls ? ls.w : null), r: presc.repsPer && presc.repsPer[i] != null && presc.kind !== 'deload' ? presc.repsPer[i] : presc.reps != null ? presc.reps : (ls ? ls.r : rr.max), done: false };
+    return { w: presc.wPer && presc.wPer[i] != null && presc.kind !== 'deload' ? presc.wPer[i] : presc.w != null ? presc.w : (ls ? ls.w : null), r: presc.repsPer && presc.repsPer[i] != null && presc.kind !== 'deload' ? presc.repsPer[i] : presc.reps != null ? presc.reps : (ls ? ls.r : rr.max), done: false };
   });
   return {
     name: px.name, targetSets: px.sets || null, reps: rr, rest: px.rest || null, superset: !!px.superset,

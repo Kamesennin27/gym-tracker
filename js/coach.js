@@ -507,6 +507,7 @@ function prescribe(name, rr, nSets, before) {
     H = Hall.filter(h => (h.pf || 0) === lv); diff = pf - lv;
   }
   const r = prescribeH(name, rr, nSets, H, g, rir, step);
+  backoffSets(r, H, rr, nSets, name);
   const mixed = pf != null && Hall.some(h => (h.pf || 0) !== pf);
   if (diff && r.w != null) { const f = Math.pow(0.95, diff); r.w = Math.max(step, round(r.w * f, stepFor(name, r.w * f))); }
   if (mixed && r.why) {
@@ -514,6 +515,28 @@ function prescribe(name, rr, nSets, before) {
     r.why += ` · Aujourd'hui tes ${mus} sont ${PF_TXT[pf]}${pf && by.length ? ` (${by.join(', ')} avant)` : ''} : ${diff ? `${diff > 0 ? '−' : '+'}${Math.abs(diff) * 5} % par rapport à tes séances où ils étaient ${PF_TXT[pf - diff]}` : 'comparé à tes séances dans les mêmes conditions'}.`;
   }
   return r;
+}
+/** Séries allégées : si la dernière fois tu as baissé la charge après tes séries lourdes (ex. 60×9 puis 50×10, 50×10),
+ *  le coach garde cette structure au lieu de réclamer la charge lourde partout. */
+function backoffSets(r, H, rr, nSets, name) {
+  if (!H.length || r.w == null || !['keep', 'up'].includes(r.kind)) return;
+  const last = H[H.length - 1], L = last.sets.filter(s => s.w && s.r);
+  const n = Math.max(1, nSets || L.length);
+  if (!L.some((s, i) => i && s.w < last.top - 0.01)) return;
+  const shift = r.w - last.top, wPer = [], rPer = [], txt = [];
+  for (let i = 0; i < n; i++) {
+    const ls = L[i] || L[L.length - 1];
+    if (i && ls.w < last.top - 0.01) {
+      const hard = ls.rpe && ls.rpe >= 9.5;
+      let w = ls.w + shift, reps = Math.min(rr.max, ls.r + (hard || shift > 0 ? 0 : 1));
+      if (!shift && ls.r >= rr.max && !hard) { w = round(ls.w + stepFor(name, ls.w), stepFor(name, ls.w)); reps = Math.max(rr.min, Math.min(rr.max, Math.floor((ls.r + 30) * ls.w / w - 30))); }
+      wPer.push(round(w, stepFor(name, w))); rPer.push(reps);
+      txt.push(`${fmt(wPer[i])}×${reps}`);
+    } else { wPer.push(r.w); rPer.push((r.repsPer && r.repsPer[i]) || r.reps); }
+  }
+  r.wPer = wPer; r.repsPer = rPer;
+  r.why = r.why.replace(/ \(puis [^)]*\)/, '');
+  r.why += ` · Ensuite, comme la dernière fois, séries allégées : ${txt.join(', ')}.`;
 }
 function prescribeH(name, rr, nSets, H, g, rir, step) {
   if (!H.length) {
