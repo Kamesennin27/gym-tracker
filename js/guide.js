@@ -98,10 +98,10 @@ function guideSections() {
       <p><b>Comment ces règles ont été choisies.</b> Simulation d'un an d'entraînement pour 11 profils (débutant à avancé, à l'échec ou non, RPE noté ou non, barre, haltères, isolation) avec des valeurs tirées des études : variation de forme d'un jour à l'autre, baisse des reps entre séries, erreur d'estimation du RPE, récupération plus longue après l'échec. Les réglages retenus donnent la meilleure progression en force et en muscle, et restent les meilleurs quand on change les hypothèses.</p>
       <p class="ex-box">Exemple, fourchette 6-8 :<br>80 kg × 6/6/6 → 80 × 7/7/6 → 80 × 8/8/8 → <b>82,5 kg × 6</b> → …</p>
       <ul>
-        <li><span class="tag up">↑ Progression</span> haut de fourchette atteint sur toutes les séries → +2,5 kg (+5 kg si le RPE était bas).</li>
+        <li><span class="tag up">↑ Progression</span> haut de fourchette atteint sur la 1re série (en tendance si tu vas à l'échec) → +1 cran, 2 si le RPE était bas. Avec des petits haltères (gros saut en %), le coach attend quelques reps de plus avant de monter.</li>
         <li><span class="tag keep">= Consolider</span> même charge : +1 rep sur la 1re série, ou ton niveau actuel si tu vas à l'échec.</li>
-        <li><span class="tag deload">↓ Deload</span> tu as raté le bas de fourchette <i>et</i> aucun record depuis 3 séances → −10 % pour récupérer, puis tu repars plus fort.</li>
-        <li><span class="tag calc">⚙︎ Calculé</span> la fourchette a changé (nouvel objectif) → charge calculée depuis ton 1RM estimé.</li>
+        <li><span class="tag deload">↓ Deload</span> il te manque une rep au bas de fourchette, 3 séances de suite à la même charge, sans record → −10 % pour récupérer, puis tu repars plus fort.</li>
+        <li><span class="tag calc">⚙︎ Calculé</span> la fourchette a changé (nouvel objectif), ou la charge est nettement trop lourde (2 reps ou plus sous la fourchette) → charge recalculée depuis ton 1RM estimé. Juste après une montée, le coach te laisse 2 séances pour t'adapter avant de juger.</li>
         <li><span class="tag new">★ Nouveau</span> premier passage sur l'exercice : choisis une charge, le coach calibrera ensuite.</li>
       </ul>
       <p>Le coach <b>propose</b>, tu décides : si la charge te paraît trop lourde ou trop légère, modifie-la simplement dans la série.</p>
@@ -162,7 +162,7 @@ function guideSections() {
         <tr><td><b>6</b></td><td>Facile, environ 4 reps en réserve</td></tr>
         <tr><td><b>≤5</b></td><td>Très facile, 5 reps ou plus en réserve</td></tr>
       </table></div>
-      <p><b>Ce que ça change :</b> si ton RPE est à 1 point ou plus de la cible, les séries suivantes sont réajustées (≈ 3 % par point). Exemple : RPE 10 à 67,5 kg → la suite passe à 62,5 kg. Le RPE sert aussi à mieux estimer ton 1RM.</p>
+      <p><b>Ce que ça change :</b> si ton RPE est à 1 point ou plus de la cible, les séries suivantes sont réajustées (≈ 3 % par point). Exemple : RPE 10 à 67,5 kg → la suite passe à 62,5 kg. Exception : si tu vas volontairement à l'échec (RPE 10 sur la plupart de tes séries récentes), un RPE 10 est normal et la charge n'est pas baissée. Le RPE sert aussi à mieux estimer ton 1RM.</p>
       <p><b>⏫ Rattrapage :</b> si c'est trop facile, l'app saute vite vers ta vraie charge. Pendant la séance : <b>+10 %</b> après un RPE 6, <b>+20 %</b> après « ≤5 », jusqu'à ce que tu notes 7 ou plus. À la séance suivante, la charge est recalculée sur ton 1RM estimé (au maximum +15 % sur les gros mouvements, +20 % en isolation). Même chose sans RPE si tu fais 3 reps ou plus au-dessus de ta fourchette.</p>
       <p class="tip">💡 Sois honnête : sous-estimer le RPE fait monter les charges trop vite. Tu peux désactiver la question dans ⚙︎ si tu ne veux pas l'utiliser.</p>`],
 

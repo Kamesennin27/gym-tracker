@@ -863,7 +863,7 @@ function viewEditor(p) {
         </div>
       </div>`; }).join('')}
     <datalist id="ex-names">${allExerciseNames().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
-    <p class="muted" style="font-size:13px">Touche un exercice pour le modifier. Reps : un nombre (8) ou une fourchette (8-12). Le coach fait monter les reps jusqu'au haut de la fourchette, puis augmente la charge.</p>
+    <p class="muted" style="font-size:13px">Touche un exercice pour le modifier. Reps : un nombre (8) ou une fourchette (8-12). Le coach fait monter les reps de ta 1re série jusqu'au haut de la fourchette, puis augmente la charge.</p>
     <button class="btn big" data-action="add-ex">+ Ajouter un exercice</button>
     <button class="btn primary big" data-action="done-edit">Terminé</button>
     <button class="btn ghost danger" data-action="del-program">Supprimer le programme</button>`;
