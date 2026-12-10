@@ -3984,3 +3984,88 @@ body:has(.hw-sp) .toast { z-index: 260; }
 .ts-card .tsc-c svg { overflow: visible; }
 @media (prefers-reduced-motion: reduce) { .ts-cloud, .ts-shoot, .ts-glow, .tsg-b, .tsc-mote { animation: none !important; } .ts-shoot, .tsc-mote { display: none; } }
 :root.xl-still :is(.ts-cloud, .ts-shoot, .ts-glow) { animation: none !important; }
+/* ==========================================================================
+   v1.1 — Fêtes du calendrier : styles communs (les couleurs sont dans fetes.js)
+   ========================================================================== */
+@keyframes ftSway { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+.ftsky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.ftsky b { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; background: #fff6e6; box-shadow: 0 0 4px #ffe8c8; animation: skyTw 2.8s ease-in-out infinite alternate; }
+:root[data-mode="light"] .ftsky b { display: none; }
+.ftsky .fk-glow { position: absolute; border-radius: 50%; pointer-events: none; }
+.ft-parts { position: fixed; inset: 0; z-index: 9; pointer-events: none; overflow: hidden; }
+.ft-parts span { position: absolute; top: -30px; opacity: .85; line-height: 0; animation: ftFall linear infinite; }
+.ft-parts.up span { top: auto; bottom: -30px; animation-name: ftUp; }
+.ft-parts i { display: block; line-height: 0; animation: ftFlut ease-in-out infinite alternate; }
+.ft-parts i.ns { animation-name: ftBob; }
+@keyframes ftFall { from { transform: translate(0, 0); } to { transform: translate(var(--dx), 110vh); } }
+@keyframes ftUp { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 90% { opacity: .8; } 100% { transform: translate(var(--dx), -110vh); opacity: 0; } }
+@keyframes ftFlut { 0% { transform: rotate(-35deg) rotateY(0deg); } 50% { transform: rotate(15deg) rotateY(55deg); } 100% { transform: rotate(45deg) rotateY(0deg); } }
+@keyframes ftBob { from { transform: rotate(-12deg) translateX(-4px); } to { transform: rotate(12deg) translateX(4px); } }
+.ft-gar { position: absolute; left: 0; right: 0; bottom: -11px; height: 16px; pointer-events: none; z-index: 4; }
+.ft-gar .ftg-tw { position: absolute; left: 0; top: 0; width: 100%; height: 10px; }
+.ft-gar .ftg-i { position: absolute; line-height: 0; transform-origin: 50% 0; animation: ftGarSw 3.4s ease-in-out infinite alternate; }
+@keyframes ftGarSw { from { transform: translate(-50%, -18%) rotate(-8deg); } to { transform: translate(-50%, -18%) rotate(9deg); } }
+.ft-gar .ftg-b { position: absolute; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--c); box-shadow: 0 0 6px 2px var(--c); animation: tsBulb 2.2s ease-in-out infinite alternate; }
+.xscene.fts { margin-top: 6px; }
+.fts .ft-win { animation: tsVw 7s ease-in-out infinite; }
+.fts .ft-sw { transform-box: fill-box; transform-origin: 50% 100%; animation: ftSwy 3s ease-in-out infinite alternate; }
+@keyframes ftSwy { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+.fts .ft-tw { animation: skyTw 1.6s ease-in-out infinite alternate; }
+.fts .ft-dr { animation: ftDrift 60s linear infinite; }
+@keyframes ftDrift { from { transform: translateX(-120px); } to { transform: translateX(520px); } }
+.fts .ft-fl { transform-box: fill-box; transform-origin: 0 50%; animation: ftFlag 1.6s ease-in-out infinite alternate; }
+@keyframes ftFlag { from { transform: skewY(-4deg) scaleX(1); } to { transform: skewY(4deg) scaleX(.94); } }
+.fts .ft-bob { animation: ftBobY 3s ease-in-out infinite alternate; }
+@keyframes ftBobY { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+.fts .ft-pulse { transform-box: fill-box; transform-origin: center; animation: ftPulse 2.4s ease-in-out infinite; }
+@keyframes ftPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.fts .ft-spin { transform-box: fill-box; transform-origin: center; animation: ftSpin 6s linear infinite; }
+@keyframes ftSpin { to { transform: rotate(360deg); } }
+.fts .ft-glow { animation: tsHalo 2.4s ease-in-out infinite alternate; }
+/* carte */
+.ft-card { position: relative; overflow: hidden; text-align: center; padding: 20px 14px 18px; border: 1px solid; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05), 0 0 26px -10px rgba(var(--accent-rgb), .45); }
+.ft-card::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(var(--accent-rgb), .22); border-radius: calc(var(--radius, 16px) - 4px); pointer-events: none; }
+.ftc-k { position: relative; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.ftc-t { position: relative; margin-top: 3px; font: 800 32px/1.1 Georgia, 'Times New Roman', serif; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(var(--accent-rgb), .4)); }
+:root[data-mode="light"] .ftc-t { filter: none; }
+.ftc-art { position: relative; width: 150px; height: 110px; margin: 8px auto 0; }
+.ftc-art > svg { width: 100%; height: 100%; overflow: visible; }
+.ft-card p { position: relative; margin: 8px 6px 10px; font-size: 14px; font-style: italic; opacity: .92; }
+.ftc-h { display: block; position: relative; margin-bottom: 12px; font-size: 12px; }
+.ft-card .btn { position: relative; margin: 0 auto; width: auto; padding: 8px 18px; }
+.ftc-done { position: relative; font-size: 13px; color: var(--accent); }
+.ftc-co { position: absolute; bottom: 6px; line-height: 0; opacity: .9; pointer-events: none; }
+.ftc-co.l { left: 8px; } .ftc-co.r { right: 8px; transform: scaleX(-1); }
+.ft-burst { position: fixed; z-index: 70; width: 0; height: 0; pointer-events: none; }
+.ft-burst i { position: absolute; left: -9px; top: -9px; line-height: 0; animation: ftBurst 1.3s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes ftBurst { 0% { transform: scale(.2); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 70px)) rotate(var(--r)) scale(1); opacity: 0; } }
+.ft-prank { position: fixed; z-index: 45; top: calc(var(--safe-t, 0px) + 40px); right: 10px; line-height: 0; rotate: 18deg; animation: ftPrank .8s cubic-bezier(.3, 1.6, .5, 1) both, ftBob 2.6s .8s ease-in-out infinite alternate; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4)); }
+@keyframes ftPrank { from { transform: translate(-60vw, 40vh) scale(2) rotate(-200deg); opacity: 0; } to { transform: none; opacity: 1; } }
+:root.xl-still :is(.ftsky *, .ft-gar *, .xscene.fts *, .ft-card *) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .ftsky *, .ft-gar *, .xscene.fts *, .ft-card *, .ft-prank { animation: none !important; } }
+/* ---- Toussaint : la grande veillée (14 bougies) ---- */
+.ts-lf { animation: tsHalo 1.2s ease-in-out infinite alternate; }
+.tss .ts-sl { animation: tsSl 14s ease-in-out infinite; }
+@keyframes tsSl { 0% { transform: translate(0, 60px); opacity: 0; } 15% { opacity: 1; } 85% { opacity: .9; } 100% { transform: translate(18px, -150px); opacity: 0; } }
+.ts-card.full { border-color: rgba(255, 200, 110, .7); box-shadow: 0 0 30px -6px rgba(255, 180, 90, .6), inset 0 -40px 60px -30px rgba(255, 170, 80, .4); }
+.ts-card.full .tsc-row::after { background: linear-gradient(180deg, #e0a050, #8a5222); box-shadow: 0 0 14px rgba(255, 190, 100, .6), inset 0 1px 0 rgba(255, 230, 170, .6); }
+.ts-vl { position: fixed; inset: 0; z-index: 200; overflow: hidden; display: grid; place-items: center; animation: tsVlIn 1s ease-out both; }
+.ts-vl.out { animation: tsVlOut .6s ease-in forwards; }
+@keyframes tsVlIn { from { opacity: 0; } } @keyframes tsVlOut { to { opacity: 0; } }
+.ts-vl-sky { position: absolute; inset: 0; background: radial-gradient(120% 50% at 50% 100%, rgba(255, 150, 70, .45), transparent 70%), linear-gradient(#05040f, #1a1030 50%, #3a1e3a 85%, #6a3a2a); }
+.ts-vl-l { position: absolute; bottom: -60px; line-height: 0; scale: var(--s); filter: drop-shadow(0 0 10px rgba(255, 180, 80, .8)); opacity: 0; animation: tsVlUp linear forwards; }
+.ts-vl-l svg { animation: tsBrL 2.6s ease-in-out infinite alternate; }
+@keyframes tsVlUp { 0% { opacity: 0; transform: translate(0, 0); } 10% { opacity: 1; } 80% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), -115vh); } }
+.ts-vl-txt { position: relative; z-index: 2; width: min(330px, calc(100% - 40px)); text-align: center; padding: 22px 16px 18px; border-radius: 22px; background: rgba(16, 10, 26, .55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255, 200, 120, .35); animation: tsVlTxt 1.4s .4s ease-out both; }
+@keyframes tsVlTxt { from { opacity: 0; transform: translateY(20px) scale(.96); } }
+.ts-vl-row { display: flex; justify-content: center; gap: 2px; margin-bottom: 10px; }
+.ts-vl-row i { width: 18px; height: 26px; line-height: 0; animation: tsVlC .6s ease-out both; }
+.ts-vl-row svg { width: 100%; height: 100%; overflow: visible; }
+@keyframes tsVlC { from { opacity: 0; transform: scale(.3); } }
+.ts-vl-txt small { display: block; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #f3b46c; }
+.ts-vl-txt b { display: block; margin: 4px 0 8px; font: 800 30px/1.1 Georgia, 'Times New Roman', serif; background: linear-gradient(180deg, #fff1da, #f6c07a 60%, #d98a3a); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(240, 166, 86, .5)); }
+.ts-vl-txt p { margin: 0 0 14px; color: #eadff5; font-size: 14px; font-style: italic; }
+.ts-vl-txt .btn { width: auto; margin: 0 auto; padding: 9px 20px; background: linear-gradient(180deg, #ffc27a, #f0a656 50%, #c46d1e); color: #241204; border: 0; }
+.inv-shelf > .inv-hero.iv-lanterne { width: 34px; animation: ftBobY 3s ease-in-out infinite alternate; }
+.iv-lanterne .iv-lh { animation: tsHalo 1.8s ease-in-out infinite alternate; }
+@media (prefers-reduced-motion: reduce) { .ts-vl, .ts-vl *, .inv-hero.iv-lanterne { animation: none !important; } .ts-vl-l { display: none; } }

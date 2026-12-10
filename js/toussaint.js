@@ -39,6 +39,7 @@ function tsCandle(x, y, s, lit, i = 0) {
     <path d="M-4.4 -9.4h8.8l-.6 9.4h-7.6z" fill="${lit ? 'rgba(255,190,110,.55)' : 'rgba(170,150,190,.35)'}" stroke="rgba(255,230,200,.5)" stroke-width=".5"/><rect x="-3" y="-6.4" width="6" height="6" rx=".8" fill="#f3e6d0"/>
     ${lit ? `<g class="ts-fl" style="animation-delay:-${(i * .23).toFixed(2)}s"><path d="M0 -13.6c1.8 2.2 2.2 3.6 1.2 5-.7.9-1.7.9-2.4 0-1-1.4-.6-2.8 1.2-5z" fill="#ffb347"/><path d="M0 -11.6c.8 1.2 1 2 .5 2.8-.3.4-.7.4-1 0-.5-.8-.3-1.6.5-2.8z" fill="#fff4c2"/></g>` : '<path d="M0 -6.4v-1.6" stroke="#3a2a1a" stroke-width=".7"/>'}</g>`;
 }
+const tsLantern = (w = 20, i = 0) => `<svg viewBox="0 0 20 28" width="${w}" height="${(w * 1.4).toFixed(1)}"><path d="M3 2Q10 -1 17 2L18.6 20H1.4z" fill="#ffb24a"/><path d="M5 3Q10 1 15 3L16 19H4z" fill="#ffd27a" opacity=".8"/><ellipse cx="10" cy="17" rx="6" ry="3.4" fill="#fff4c8" class="ts-lf" style="animation-delay:-${(i * .3).toFixed(1)}s"/><path d="M1.4 20h17.2l-1 2.4H2.4z" fill="#8a4a1a"/><path d="M8 22.4l2 3.6 2-3.6z" fill="#fff0b0"/><path d="M10 2v17" stroke="#c97a2a" stroke-width=".5" opacity=".6"/></svg>`;
 const TS_DEFS = '<defs><radialGradient id="tsGlow"><stop offset="0" stop-color="#ffb35a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient></defs>';
 
 /* ---------- bougies allumées (une par jour pendant la saison) ---------- */
@@ -164,6 +165,7 @@ function tsScene() {
     ${pools}
     ${tsPot(116, 202, 1, 0)}${tsPot(146, 203, .85, 2)}${tsPot(184, 204, .9, 1)}${tsPot(236, 205, 1, 3)}${tsPot(266, 203, .8, 0)}${tsPot(26, 210, 1.1, 2)}${tsPot(348, 214, 1.1, 0)}${tsPot(372, 220, .9, 3)}${tsPot(64, 214, .85, 1)}
     ${candles}${ground}
+    ${lit >= 14 ? [[70, 150, 0], [200, 120, 3], [330, 140, 6], [140, 90, 9]].map(([x, y, d], i) => `<g class="ts-sl" style="animation-delay:-${d}s"><g transform="translate(${x} ${y})">${tsLantern(14, i).replace('<svg ', '<svg x="-7" y="-10" ')}</g></g>`).join('') : ''}
     <g class="ts-fog"><ellipse class="tfl" cx="90" cy="214" rx="140" ry="14" fill="#e6d8ff" opacity=".1"/><ellipse class="tfr" cx="300" cy="220" rx="150" ry="14" fill="#ffe6cc" opacity=".08"/></g>
   </svg></div>`;
 }
@@ -190,19 +192,19 @@ function tsBouquet(k) {
 }
 const TS_LINES = ['Une bougie pour ceux qui t\'ont appris à ne rien lâcher.', 'Ceux qu\'on aime nous accompagnent à chaque séance.', 'Prends soin de ton corps : il porte aussi tes souvenirs.', 'Une pensée pour ceux qui t\'ont fait aimer le sport.', 'Les feuilles tombent, toi tu restes debout.'];
 function tsCard() {
-  if (!tsIsOn()) return '';
+  if (!tsIsOn() && !(document.documentElement.dataset.theme === 'memoire' && mdNow() >= 1101 && mdNow() <= 1114)) return '';
   const st = tsState(), n = st.d.length, today = DEMO ? false : st.d.includes(todayISO()), d = new Date();
   const nov1 = d.getMonth() === 10 && d.getDate() === 1;
   const row = Array.from({ length: 14 }, (_, i) => `<span class="tsc-c${i < n ? ' lit' : ''}${i === n ? ' next' : ''}">${tsTaper(i, i < n)}${i === 0 || i === 6 ? `<b class="tsc-ms${i < n ? ' ok' : ''}">${i < n ? '✓' : '🎁'}</b>` : ''}</span>`).join('');
-  const hint = n === 0 ? 'Ta 1re bougie débloque un objet. La 7e, un autre.' : n < 7 ? `Encore ${7 - n} bougie${7 - n > 1 ? 's' : ''} pour un nouvel objet.` : n < 14 ? 'Tes deux objets sont débloqués. Merci de revenir chaque jour.' : 'Quatorze bougies veillent. Merci d\'être revenu chaque jour.';
-  return `<div class="card ts-card"><svg class="tsc-svg" width="0" height="0" style="position:absolute" aria-hidden="true">${TS_CDEFS}</svg>
+  const hint = n === 0 ? 'Ta 1re bougie débloque un objet. La 7e, un autre. Et si tu allumes les 14… surprise.' : n < 7 ? `Encore ${7 - n} bougie${7 - n > 1 ? 's' : ''} pour un nouvel objet.` : n < 14 ? `Tes deux objets sont débloqués. Encore ${14 - n} bougie${14 - n > 1 ? 's' : ''} : il se passera quelque chose à la 14e…` : 'Quatorze bougies veillent. Merci d\'être revenu chaque jour.';
+  return `<div class="card ts-card${n >= 14 ? ' full' : ''}"><svg class="tsc-svg" width="0" height="0" style="position:absolute" aria-hidden="true">${TS_CDEFS}</svg>
     <svg class="tsc-arch" viewBox="0 0 120 150" aria-hidden="true"><path d="M8 150V60C8 26 34 6 60 2c26 4 52 24 52 58v90" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 150V62C20 36 40 20 60 16c20 4 40 20 40 46v88" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/><circle cx="60" cy="52" r="16" fill="none" stroke="currentColor" stroke-width="1.4"/>${Array.from({ length: 8 }, (_, i) => `<path d="M60 52l${(Math.cos(i * Math.PI / 4) * 16).toFixed(1)} ${(Math.sin(i * Math.PI / 4) * 16).toFixed(1)}" stroke="currentColor" stroke-width=".8"/>`).join('')}</svg>
     ${tsBouquet(0)}${tsBouquet(1)}${Array.from({ length: 6 }, (_, i) => `<i class="tsc-mote" style="left:${12 + i * 15}%;animation-delay:-${(i * 1.4).toFixed(1)}s;animation-duration:${(7 + i % 3 * 2)}s"></i>`).join('')}
     <div class="tsc-k">${nov1 ? 'Aujourd\'hui' : 'Saison des chrysanthèmes'}</div><div class="tsc-big">${nov1 ? 'C\'est la Toussaint' : 'Toussaint'}</div>
     <p>${TS_LINES[d.getDate() % TS_LINES.length]}</p>
     <div class="tsc-row">${row}</div>
     <small class="muted tsc-h">${hint}</small>
-    ${today ? '<div class="tsc-done">✨ Ta bougie brille aujourd\'hui. Reviens demain en allumer une autre.</div>' : n >= 14 ? '' : '<button class="btn small" data-action="ts-light">🕯️ Allumer une bougie</button>'}</div>`;
+    ${n >= 14 ? '<button class="btn small tsc-vl" data-action="ts-veillee">🏮 Revoir la grande veillée</button>' : today ? '<div class="tsc-done">✨ Ta bougie brille aujourd\'hui. Reviens demain en allumer une autre.</div>' : '<button class="btn small" data-action="ts-light">🕯️ Allumer une bougie</button>'}</div>`;
 }
 Object.assign(actions, {
   'ts-light'(d, btn) {
@@ -210,7 +212,7 @@ Object.assign(actions, {
     if (typeof haptic === 'function') haptic();
     const slot = document.querySelector('.tsc-c.next'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     st.d.push(DEMO ? 'demo-' + st.d.length : todayISO()); if (!DEMO) save();
-    const n = st.d.length, it = (n === 1 || n === 7) && typeof invGive === 'function' ? invGive('toussaint') : null;
+    const n = st.d.length, it = (n === 1 || n === 7) && typeof invGive === 'function' ? invGive('toussaint') : n === 14 && typeof invGive === 'function' ? invGive('veillee') : null;
     if (btn) btn.disabled = true;
     if (slot && !calm) {
       slot.innerHTML = tsTaper(n - 1, true) + '<i class="tsc-match"></i>';
@@ -220,8 +222,28 @@ Object.assign(actions, {
       setTimeout(() => { document.body.appendChild(orb); setTimeout(() => orb.remove(), 3200); }, 700);
     }
     if (typeof bell === 'function' && typeof actx !== 'undefined' && state.settings.fxSound !== false) { try { if (typeof unlockAudio === 'function') unlockAudio(); if (actx) { bell(784, .55, 1.6, .12); bell(1175, .85, 1.4, .07); } } catch (e) { /* audio */ } }
+    if (n === 14) { setTimeout(() => { render(); tsVeillee(it); }, calm ? 0 : 1700); return; }
     setTimeout(() => { render(); if (it && typeof invUnlockFx === 'function') setTimeout(() => invUnlockFx(it), 500); else toast(n >= 14 ? 'Quatorze bougies. Elles veillent toutes.' : 'Ta bougie est allumée 🕯️', 2600); }, calm ? 0 : 1700);
   },
+});
+
+/* ---------- la grande veillée : quand les 14 bougies sont allumées ---------- */
+function tsVeillee(it) {
+  document.querySelector('.ts-vl')?.remove();
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = document.createElement('div'); el.className = 'ts-vl'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'La grande veillée');
+  let h = '<div class="ts-vl-sky"></div>';
+  if (!calm) for (let i = 0; i < 34; i++) h += `<span class="ts-vl-l" style="left:${tsR(2, 92).toFixed(1)}%;--dx:${tsR(-60, 60).toFixed(0)}px;--s:${tsR(.6, 1.4).toFixed(2)};animation-duration:${tsR(9, 15).toFixed(1)}s;animation-delay:${(i < 6 ? i * .25 : tsR(0, 7)).toFixed(2)}s">${tsLantern(26, i)}</span>`;
+  h += `<div class="ts-vl-txt"><div class="ts-vl-row">${Array.from({ length: 14 }, (_, i) => `<i style="animation-delay:${(.6 + i * .12).toFixed(2)}s">${tsCandle(0, 0, 1, true, i).replace(/^/, '<svg viewBox="-6 -15 12 16">') + '</svg>'}</i>`).join('')}</div>
+    <small>Quatorze bougies</small><b>La grande veillée</b><p>Toutes tes bougies brillent. Les lanternes montent pour celles et ceux qu'on aime.</p><button class="btn" data-action="ts-vl-close">${it ? 'Voir mon cadeau' : 'Fermer'}</button></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">${TS_DEFS}</svg>`;
+  el.innerHTML = h; el._it = it; document.body.appendChild(el);
+  if (typeof hapticPattern === 'function') hapticPattern('pr');
+  if (typeof bell === 'function' && typeof actx !== 'undefined' && state.settings.fxSound !== false) { try { if (typeof unlockAudio === 'function') unlockAudio(); if (actx) [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => bell(f, .3 + i * .42, 2.2, .09)); } catch (e) { /* audio */ } }
+}
+Object.assign(actions, {
+  'ts-veillee'() { tsVeillee(null); },
+  'ts-vl-close'() { const el = document.querySelector('.ts-vl'); if (!el) return; const it = el._it; el.classList.add('out'); setTimeout(() => el.remove(), 600); if (it && typeof invUnlockFx === 'function') setTimeout(() => invUnlockFx(it), 500); },
 });
 
 /* ---------- mise en place ---------- */

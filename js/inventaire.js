@@ -7,7 +7,7 @@
    Stockage : state.settings.inv = { id: date }, state.settings.deco = { slot: id }.
    ========================================================================== */
 const INV_SLOTS = { tete: 'Logo', carte: 'Carte du jour', compagnon: 'Compagnon', profil: 'Profil · vu par tes amis' };
-const INV_SRC = { noel: 'Cadeaux du père Noël, le 25 décembre', halloween: '« Un bonbon ou un sort ? » le soir du 31 octobre', nouvelan: 'Le 1er janvier, en ouvrant l\'app', toussaint: 'Les bougies de la Toussaint (1re et 7e bougie, du 1er au 14 novembre)' };
+const INV_SRC = { noel: 'Cadeaux du père Noël, le 25 décembre', halloween: '« Un bonbon ou un sort ? » le soir du 31 octobre', nouvelan: 'Le 1er janvier, en ouvrant l\'app', toussaint: 'Les bougies de la Toussaint (1re et 7e bougie, du 1er au 14 novembre)', veillee: 'La grande veillée : allumer les 14 bougies de la Toussaint' };
 const ivFur = (pts, r) => pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${(r * (i % 2 ? .86 : 1)).toFixed(2)}"/>`).join('');
 /* cadres de profil : dessinés autour d'un avatar de 100 × 100 (centre 50, 50) */
 const ivRing = (n, r, f) => Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2 - Math.PI / 2; return f(50 + Math.cos(a) * r, 50 + Math.sin(a) * r, a * 180 / Math.PI + 90, i); }).join('');
@@ -156,6 +156,7 @@ const INV_SVG = {
     <g class="paw"><path d="M28.4 37.6L29.4 28" stroke="#1c1030" stroke-width="5" stroke-linecap="round"/><ellipse cx="29.6" cy="26.4" rx="3.2" ry="2.6" fill="#1c1030"/><g fill="#ff9ec4"><circle cx="28.4" cy="25.6" r=".6"/><circle cx="30" cy="25" r=".6"/><circle cx="31.2" cy="26" r=".6"/><ellipse cx="29.8" cy="27.2" rx="1.1" ry=".8"/></g></g></svg>`,
 };
 Object.keys(INV_FRAMES).forEach(k => { INV_SVG[k] = INV_FRAMES[k]; });
+if (typeof tsLantern === 'function') INV_SVG.lanterne = tsLantern(40).replace('viewBox="0 0 20 28"', 'viewBox="-5 -4 30 36"').replace(/ width="[^"]+" height="[^"]+"/, '').replace('<path d="M3 2', '<circle cx="10" cy="14" r="14" fill="#ffb24a" opacity=".18" class="iv-lh"/><path d="M3 2');
 const INV = [
   { id: 'bonnet', slot: 'tete', src: 'noel', name: 'Bonnet du père Noël', d: 'Se pose sur le logo, en haut de l\'écran.' },
   { id: 'globe', slot: 'carte', src: 'noel', name: 'Boule à neige', d: 'Posée au bas de ta carte du jour : la neige tombe sur un petit sapin et une haltère.' },
@@ -166,6 +167,7 @@ const INV = [
   { id: 'toile', slot: 'profil', src: 'halloween', name: 'Cadre d\'Halloween', d: 'Toile, araignée, chauve-souris et citrouille autour de ta photo de profil. Tes amis le voient.' },
   { id: 'couronne', slot: 'tete', src: 'nouvelan', name: 'Couronne de la nouvelle année', d: 'Une couronne dorée sur le logo, pour régner sur la salle toute l\'année.' },
   { id: 'lumignon', slot: 'carte', src: 'toussaint', name: 'Lumignon de la Toussaint', d: 'Une petite bougie qui veille au bas de ta carte du jour, avec son chrysanthème.' },
+  { id: 'lanterne', slot: 'carte', src: 'veillee', name: 'Lanterne de la veillée', d: 'Une lanterne de papier qui flotte doucement au bas de ta carte du jour. Pour celles et ceux qui ont allumé les 14 bougies.' },
   { id: 'chrys', slot: 'profil', src: 'toussaint', name: 'Couronne de chrysanthèmes', d: 'Chrysanthèmes et feuilles d\'automne autour de ta photo de profil. Tes amis la voient.' },
   { id: 'dore', slot: 'profil', src: 'nouvelan', name: 'Cadre doré scintillant', d: 'Un cadre en or qui scintille autour de ta photo de profil. Tes amis le voient.' },
 ];

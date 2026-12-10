@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '1.1.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -177,7 +177,15 @@ let state = load();
 if (!state.profile.id) state.profile.id = uid();
 
 /* ---------- Thème de couleur ---------- */
-const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)'], ['nouvelan', 'Nouvel An', '#f5c451', 'linear-gradient(135deg, #10183a 50%, #f5c451 50%)'], ['halloween', 'Halloween', '#ff7a1a', 'linear-gradient(135deg, #ff7a1a 50%, #2a0f3d 50%)'], ['toussaint', 'Toussaint', '#f0a656', 'linear-gradient(135deg, #f0a656 50%, #3a2350 50%)'], ['kawaii', 'Kawaii', '#ff6fae', 'linear-gradient(135deg, #ffb3d4 50%, #ff4f9a 50%)']];
+const THEMES = [['vert', 'Vert', '#4ade80'], ['rouge', 'Rouge sang', '#ef4444'], ['glace', 'Bleu glace', '#38bdf8'], ['or', 'Or', '#facc15'], ['violet', 'Violet', '#a78bfa'], ['noel', 'Noël', '#e63946', 'linear-gradient(135deg, #e63946 50%, #16a34a 50%)'], ['nouvelan', 'Nouvel An', '#f5c451', 'linear-gradient(135deg, #10183a 50%, #f5c451 50%)'], ['halloween', 'Halloween', '#ff7a1a', 'linear-gradient(135deg, #ff7a1a 50%, #2a0f3d 50%)'], ['toussaint', 'Toussaint', '#f0a656', 'linear-gradient(135deg, #f0a656 50%, #3a2350 50%)'], ['kawaii', 'Kawaii', '#ff6fae', 'linear-gradient(135deg, #ffb3d4 50%, #ff4f9a 50%)'],
+  // fêtes du calendrier (5e valeur : icône d'écran d'accueil empruntée à un thème de base)
+  ['galette', 'Galette des rois', '#f2c14e', 'linear-gradient(135deg, #f2c14e 50%, #1d2a6b 50%)', 'or'], ['chandeleur', 'Chandeleur', '#f0a24a', 'linear-gradient(135deg, #f6d08a 50%, #c0622a 50%)', 'or'],
+  ['valentin', 'Saint-Valentin', '#ff4f7b', 'linear-gradient(135deg, #ff4f7b 50%, #5a0f2a 50%)', 'rouge'], ['carnaval', 'Mardi gras', '#c06bff', 'linear-gradient(135deg, #c06bff 50%, #ffcc33 50%)', 'violet'],
+  ['poisson', 'Poisson d\'avril', '#38c6ff', 'linear-gradient(135deg, #38c6ff 50%, #ff8a5c 50%)', 'glace'], ['paques', 'Pâques', '#ffcf5a', 'linear-gradient(135deg, #ffcf5a 50%, #8fe0b0 50%)', 'or'],
+  ['muguet', '1er mai', '#7fe0a0', 'linear-gradient(135deg, #f4fff6 50%, #3d9a50 50%)', 'vert'], ['memoire', 'Mémoire (8 mai, 11 novembre)', '#7d97ff', 'linear-gradient(135deg, #7d97ff 50%, #1a2340 50%)', 'glace'],
+  ['ciel', 'Ascension et Pentecôte', '#7cc4ff', 'linear-gradient(135deg, #ffffff 50%, #7cc4ff 50%)', 'glace'], ['mamans', 'Fête des mères', '#ff8fc8', 'linear-gradient(135deg, #ff8fc8 50%, #c9a7ff 50%)', 'kawaii'],
+  ['papas', 'Fête des pères', '#5b9dff', 'linear-gradient(135deg, #5b9dff 50%, #1c2c55 50%)', 'glace'], ['musique', 'Fête de la musique', '#ff4fd8', 'linear-gradient(135deg, #ff4fd8 50%, #32e0ff 50%)', 'violet'],
+  ['juillet', '14 juillet', '#4d7dff', 'linear-gradient(90deg, #2f5bff 33%, #ffffff 33% 66%, #ff3b4e 66%)', 'glace'], ['ete', '15 août', '#ffb03b', 'linear-gradient(135deg, #ffb03b 50%, #23b5d3 50%)', 'or']];
 // page d'installation d'un thème (noel.html…) : thème choisi d'office sur une app neuve
 if (window.FORCE_THEME && (FRESH || !state.settings.theme)) { state.settings.theme = window.FORCE_THEME; save(); }
 /** Après une restauration : l'app installée depuis une page de thème garde ce thème. */
@@ -188,22 +196,47 @@ try {
   if (qt && THEMES.some(x => x[0] === qt)) { state.settings.theme = qt; save(); }
 } catch (e) { /* rien */ }
 /* ---------- Thèmes de saison ----------
-   Halloween : octobre. Toussaint : 1er → 14 novembre. Noël : 15 novembre → 29 décembre. Nouvel An : 30 décembre → 15 janvier.
+   Halloween : octobre. Toussaint : 1er → 14 novembre. Noël : 15 novembre → 29 décembre. Nouvel An : 30 décembre → 3 janvier.
+   + les fêtes du calendrier (v1.1) : galette des rois, Chandeleur, Saint-Valentin, Mardi gras, poisson d'avril, Pâques,
+   1er mai, 8 mai / 11 novembre, Ascension et Pentecôte, fête des mères, fête des pères, fête de la musique, 14 juillet, 15 août.
+   Chaque fenêtre a son « jour J » ; si deux fenêtres se chevauchent, la fête la plus proche l'emporte.
    Hors saison ils disparaissent du choix (le code reste) ; en démo ils sont toujours proposés.
    Au début de chaque saison, l'app passe d'office sur le thème de saison (quel que soit le thème
    actuel) ; à la fin, elle enchaîne sur la saison suivante ou rend la couleur d'avant. */
 const mdNow = () => { const d = new Date(); return (d.getMonth() + 1) * 100 + d.getDate(); };
-const SEASONS = [['halloween', 1001, 1031], ['toussaint', 1101, 1114], ['noel', 1115, 1229], ['nouvelan', 1230, 115]];
-const SEASON_THEMES = SEASONS.map(x => x[0]);
-const inRange = (a, b) => { const x = mdNow(); return a <= b ? x >= a && x <= b : x >= a || x <= b; };
-const seasonOn = k => { const S = SEASONS.find(x => x[0] === k); return !S || inRange(S[1], S[2]); };
-const themeInSeason = k => DEMO || seasonOn(k);
-/** Saison en cours : { k, id } (id = thème + année de début, pour ne basculer qu'une fois par saison). */
-function curSeason() {
-  const S = SEASONS.find(x => inRange(x[1], x[2])); if (!S) return null;
-  const d = new Date(), y = S[1] > S[2] && d.getMonth() < 6 ? d.getFullYear() - 1 : d.getFullYear();
-  return { k: S[0], id: S[0] + '-' + y };
+const dayNum = (y, m, d) => Date.UTC(y, m - 1, d) / 864e5;
+function easterNum(y) {   // jour de Pâques (Meeus / Jones / Butcher), en jours depuis 1970
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return dayNum(y, Math.floor((h + l - 7 * m + 114) / 31), ((h + l - 7 * m + 114) % 31) + 1);
 }
+const FETE_KEYS = ['galette', 'chandeleur', 'valentin', 'carnaval', 'poisson', 'paques', 'muguet', 'memoire', 'ciel', 'mamans', 'papas', 'musique', 'juillet', 'ete'];
+const SEASON_THEMES = ['halloween', 'toussaint', 'noel', 'nouvelan', ...FETE_KEYS];
+/** Fenêtres de l'année y : [thème, début, fin, jour J] (en jours). */
+function seasonWins(y) {
+  const W = [], md = (yy, x) => dayNum(yy, x / 100 | 0, x % 100);
+  const fx = (k, a, b, c) => { const s = md(y, a), e = md(b < a ? y + 1 : y, b); W.push([k, s, e, md(c < a ? y + 1 : y, c)]); };
+  const mv = (k, c, a, b, tag) => W.push([k, c + a, c + b, c, tag]);
+  const E = easterNum(y), dow = n => (new Date(n * 864e5).getUTCDay());
+  let mere = md(y, 531); mere -= dow(mere); if (mere === E + 49) mere += 7;   // dernier dimanche de mai (sauf Pentecôte)
+  let pere = md(y, 601); pere += (7 - dow(pere)) % 7 + 14;                     // 3e dimanche de juin
+  fx('halloween', 1001, 1031, 1031); fx('toussaint', 1101, 1114, 1101); fx('noel', 1115, 1229, 1225); fx('nouvelan', 1230, 103, 101);
+  fx('galette', 104, 115, 106); fx('chandeleur', 129, 203, 202); fx('valentin', 208, 215, 214); fx('poisson', 330, 401, 401);
+  fx('muguet', 428, 501, 501); fx('memoire', 506, 508, 508); fx('memoire', 1110, 1111, 1111); fx('musique', 619, 622, 621);
+  fx('juillet', 710, 715, 714); fx('ete', 808, 816, 815);
+  mv('carnaval', E - 47, -6, 0); mv('paques', E, -8, 1); mv('ciel', E + 39, -3, 1, 'ascen'); mv('ciel', E + 49, -2, 1, 'pente');
+  mv('mamans', mere, -6, 0); mv('papas', pere, -6, 0);
+  return W;
+}
+/** Saison en cours : { k, id, day, tag } (id = thème + début de fenêtre, pour ne basculer qu'une fois). */
+function curSeason() {
+  const d = new Date(), t = dayNum(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  const S = [...seasonWins(d.getFullYear() - 1), ...seasonWins(d.getFullYear())].filter(w => t >= w[1] && t <= w[2])
+    .sort((a, b) => Math.abs(t - a[3]) - Math.abs(t - b[3]) || (a[2] - a[1]) - (b[2] - b[1]))[0];
+  return S ? { k: S[0], id: S[0] + '-' + S[1], day: S[3], tag: S[4] || '', left: S[3] - t } : null;
+}
+const seasonOn = k => !SEASON_THEMES.includes(k) || (curSeason() || {}).k === k;
+const themeInSeason = k => DEMO || seasonOn(k);
 function seasonTheme() {
   if (DEMO) return false;
   const s = state.settings, before = s.theme || 'vert', cur = curSeason(), seen = s.seasonSeen;
@@ -652,11 +685,12 @@ function applyTheme() {
   const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = light ? '#f4f6f5' : '#050607';
   if (typeof COLORS !== 'undefined') COLORS[0] = t[2];
   snow(state.settings.snow === false ? null : t[0] === 'noel' ? 'snow' : t[0] === 'kawaii' ? 'hearts' : t[0] === 'nouvelan' ? 'sparkle' : t[0] === 'halloween' ? 'bats' : null);
-  const ak = t[0] === 'nouvelan' || t[0] === 'halloween' || t[0] === 'toussaint' ? 'or' : t[0];   // icônes / écrans de démarrage : ceux du thème Or
+  const ak = t[0] === 'nouvelan' || t[0] === 'halloween' || t[0] === 'toussaint' ? 'or' : t[4] || t[0];   // icônes / écrans de démarrage : ceux du thème Or
   xmasDeco(t[0] === 'noel' || t[0] === 'kawaii' ? t[0] : '');
   if (typeof nyDeco === 'function') nyDeco();
   if (typeof hwDeco === 'function') hwDeco();
   if (typeof tsDeco === 'function') tsDeco();
+  if (typeof ftDeco === 'function') ftDeco();
   const link = document.querySelector('link[rel=apple-touch-icon]');
   if (link) link.href = ak === 'vert' ? 'icons/apple-touch-icon.png' : `icons/apple-touch-icon-${ak}.png`;
   // écrans de démarrage assortis (pris en compte par l'iPhone à l'ajout sur l'écran d'accueil)
