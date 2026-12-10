@@ -4028,7 +4028,7 @@ body:has(.hw-sp) .toast { z-index: 260; }
 .ftc-k { position: relative; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .ftc-t { position: relative; margin-top: 3px; font: 800 32px/1.1 Georgia, 'Times New Roman', serif; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 12px rgba(var(--accent-rgb), .4)); }
 :root[data-mode="light"] .ftc-t { filter: none; }
-.ftc-art { position: relative; width: 150px; height: 110px; margin: 8px auto 0; }
+.ftc-art { position: relative; width: 186px; height: 136px; margin: 6px auto 0; }
 .ftc-art > svg { width: 100%; height: 100%; overflow: visible; }
 .ft-card p { position: relative; margin: 8px 6px 10px; font-size: 14px; font-style: italic; opacity: .92; }
 .ftc-h { display: block; position: relative; margin-bottom: 12px; font-size: 12px; }
@@ -4186,3 +4186,28 @@ body:has(.hw-sp) .toast { z-index: 260; }
 @keyframes lpBreath { 0%, 100% { transform: scale(1.06, .84); } 50% { transform: scale(1.08, .87); } }
 .inv-pet.iv-lapin i.pet-z { left: 30%; top: 6px; }
 .inv-mock.cp > span.iv-lapin { width: 80px; }
+/* ---- v1.3 porte-bonheur : chrono de repos, record ---- */
+.ring { position: relative; }
+.tm-charm { position: absolute; right: -12px; top: -14px; width: 36px; z-index: 2; pointer-events: none; transform-origin: 50% 100%; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); animation: tmBob 2.6s ease-in-out infinite alternate; }
+.tm-charm svg { display: block; width: 100%; height: auto; }
+.tm-charm.iv-lapin, .tm-charm.iv-renne, .tm-charm.iv-chat { display: none; }
+@keyframes tmBob { from { transform: rotate(-6deg); } to { transform: rotate(6deg) translateY(-2px); } }
+.timer.ending .tm-charm { animation: tmShake .35s ease-in-out infinite; }
+@keyframes tmShake { 0%, 100% { transform: rotate(-9deg); } 50% { transform: rotate(9deg) translateY(-1px); } }
+.tm-charm.jump, .timer.over .tm-charm { animation: tmJump .65s cubic-bezier(.3, 0, .4, 1) 2; }
+@keyframes tmJump { 0%, 100% { transform: none; } 20% { transform: scale(1.15, .85); } 55% { transform: translateY(-22px) rotate(-14deg) scale(1.1); } 80% { transform: translateY(0) scale(1.08, .9); } }
+.pr-img.pr-charm { display: grid; place-items: center; filter: none; -webkit-mask-image: none; mask-image: none; background: radial-gradient(closest-side, rgba(var(--accent-rgb), .45), transparent); }
+.pr-img.pr-charm > span { width: 128px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)); animation: prCharm .8s cubic-bezier(.2, 1.4, .4, 1) both; }
+.pr-img.pr-charm svg { display: block; width: 100%; height: auto; }
+@keyframes prCharm { from { transform: scale(.2) rotate(-200deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.inv-mock.ch { grid-auto-flow: column; gap: 22px; justify-content: center; align-items: center; padding: 26px 22px 18px; border-radius: 18px; background: rgba(8, 11, 10, .9); border: 1px solid rgba(var(--accent-rgb), .3); }
+.inv-mock.ch .ring { width: 84px; height: 84px; }
+.inv-mock.ch .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.inv-mock.ch .ring-bg { fill: none; stroke: rgba(255, 255, 255, .12); stroke-width: 6; }
+.inv-mock.ch .ring-fg { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 213.6; }
+.inv-mock.ch .timer-time { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: #fff; }
+.inv-mock.ch .tm-charm { width: 42px; right: -16px; top: -18px; }
+.inv-mock-tx { display: grid; gap: 3px; text-align: left; color: #fff; } .inv-mock-tx small { color: rgba(255, 255, 255, .6); font-size: 12px; max-width: 120px; }
+.inv-pw { list-style: none; margin: 4px 0 6px; padding: 10px 12px; display: grid; gap: 8px; text-align: left; border-radius: 12px; background: rgba(var(--accent-rgb), .08); border: 1px solid rgba(var(--accent-rgb), .18); font-size: 13.5px; }
+.inv-pw li { display: grid; grid-template-columns: 22px 1fr; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .tm-charm, .tm-charm.jump, .timer.over .tm-charm, .pr-img.pr-charm > span { animation: none; } }

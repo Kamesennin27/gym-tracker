@@ -31,9 +31,7 @@ ftDef('galette', {
   parts: { n: 16, t: [12, 22], items: [ftCrown('#f2c14e', 16), ftStarS('#ffe08a', 12), ftStarS('#fff3c4', 9), ftDot('#f2c14e', 6)] },
   gar: { line: '#c9a24a', items: [ftCrown('#f2c14e', 15), ftPennant('#26307a', '#f2c14e'), ftStarS('#ffe08a', 13), ftPennant('#f2c14e', '#26307a')], bulbs: ['#ffe08a'] },
   icon: ftCrown('#f2c14e', 20), corner: ftCrown('#f2c14e', 22),
-  scene: () => `<defs>${ftGrad('gaBeam', [[0, '#fff1b8', .22], [1, '#fff1b8', 0]])}</defs>
-    <path d="M40 0L-10 160H120z" fill="url(#gaBeam)" class="ft-glow"/>
-    <path d="M0 150Q80 126 170 142T390 130V230H0z" fill="#2a2766"/>
+  scene: () => `    <path d="M0 150Q80 126 170 142T390 130V230H0z" fill="#2a2766"/>
     ${[[160, 138], [176, 134], [192, 137], [214, 132]].map(([x, y], i) => `<path d="M${x} ${y}v-10h12v10z" fill="#1c1a4a"/><path d="M${x} ${y - 10}a6 6 0 0 1 12 0z" fill="#1c1a4a"/><rect x="${x + 4.6}" y="${y - 6}" width="2.8" height="3" fill="#ffcf6a" class="ft-win" style="animation-delay:-${i * 1.7}s"/>`).join('')}
     <path d="M196 120v-14M190 110h12" stroke="#1c1a4a" stroke-width="1.6"/>
     <path d="M0 176Q100 150 210 170T390 160V230H0z" fill="#1f1c52"/>
@@ -55,7 +53,7 @@ ftDef('galette', {
       ${ftSparks([[18, 24], [130, 20], [140, 44], [10, 50]], '#ffe08a')}`,
       ftGrad('gaTop', [[0, '#ffe2a0'], [.6, '#f0b94e'], [1, '#d99a32']])),
   },
-  item: { id: 'feve', name: 'Fève couronne', src: 'La galette des rois (du 4 au 15 janvier)', d: 'Une petite fève en porcelaine en forme de couronne, posée au bas de ta carte du jour.', svg: ftItem(gaFeve) },
+  item: { id: 'feve', name: 'Fève couronne', src: 'La galette des rois (du 4 au 15 janvier)', d: 'Une petite fève en porcelaine en forme de couronne.', svg: ftItem(gaFeve) },
   fx: ['👑', '⭐', '✨', '🥧', '👑', '🌟'], notes: [784, 988, 1175, 1568], amb: 'Étoiles, couronnes et rois mages qui passent', snd: ['fanfare royale', 'des couronnes'],
   css: `.ga-star{position:absolute;top:calc(var(--safe-t,0px) + 96px);left:12%;width:70px;filter:drop-shadow(0 0 10px #fff1b8);animation:gaStar 3s ease-in-out infinite alternate}
 .ga-tail{position:absolute;top:calc(var(--safe-t,0px) + 128px);left:calc(12% - 70px);width:110px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,rgba(255,241,184,.7));transform:rotate(-24deg);transform-origin:100% 50%}
@@ -113,7 +111,7 @@ ftDef('chandeleur', {
       ${[0, 1, 2].map(i => `<path d="M${50 + i * 14} 50q-5-8 0-16t0-14" stroke="#fff" stroke-width="2" fill="none" opacity=".25" class="ch-steam" style="animation-delay:-${i * .7}s"/>`).join('')}`),
     burstAt: 700,
   },
-  item: { id: 'poele', name: 'Poêle à crêpes', src: 'La Chandeleur (du 29 janvier au 3 février)', d: 'Une poêle et sa crêpe dorée, posées au bas de ta carte du jour.', svg: ftItem(`<g transform="translate(0 4)">${chPan()}</g>`) },
+  item: { id: 'poele', name: 'Poêle à crêpes', src: 'La Chandeleur (du 29 janvier au 3 février)', d: 'Une poêle et sa crêpe dorée.', svg: ftItem(`<g transform="translate(0 4)">${chPan()}</g>`) },
   fx: ['🥞', '✨', '🕯️', '🍋', '🥞', '⭐'], notes: [659, 784, 988, 1319], amb: 'Sucre glace, crêpes qui volent et phare breton', snd: ['clochettes de crêperie', 'des crêpes et du sucre'],
   css: `.ch-moon{position:absolute;top:calc(var(--safe-t,0px) + 90px);right:30px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff8e6,#f3e2c0 60%,#d9c49a);box-shadow:0 0 24px 6px rgba(255,236,200,.35)}
 .ch-moon::after{content:'';position:absolute;left:10px;top:14px;width:8px;height:8px;border-radius:50%;background:rgba(190,160,110,.45);box-shadow:16px 8px 0 -1px rgba(190,160,110,.4),8px 20px 0 -2px rgba(190,160,110,.35)}
@@ -167,7 +165,7 @@ ftDef('valentin', {
       ${[[18, 20, '#ff9ab5'], [128, 82, '#ffd1dc'], [134, 10, '#ff4f7b']].map(([x, y, c], i) => `<g transform="translate(${x} ${y})" class="ft-tw" style="animation-delay:-${i * .5}s">${ftHeart(c, 12).replace('<svg ', '<svg x="0" y="0" ')}</g>`).join('')}`,
       ftGrad('vaH', [[0, '#ff7a9a'], [1, '#d61f52']])),
   },
-  item: { id: 'haltcoeur', name: 'Haltère cœur', src: 'La Saint-Valentin (du 8 au 15 février)', d: 'Un haltère aux disques en forme de cœur, posé au bas de ta carte du jour.', svg: ftItem(vaDumb) },
+  item: { id: 'haltcoeur', name: 'Haltère cœur', src: 'La Saint-Valentin (du 8 au 15 février)', d: 'Un haltère aux disques en forme de cœur.', svg: ftItem(vaDumb) },
   fx: ['💘', '💖', '💕', '❤️', '💗', '🌹'], notes: [784, 988, 1175, 1319], amb: 'Cœurs qui tombent, ballons et toits de Paris', snd: ['carillon tendre', 'des cœurs'],
   css: `.va-moon{position:absolute;top:calc(var(--safe-t,0px) + 86px);right:26px;width:46px;height:46px;border-radius:50%;box-shadow:inset -10px 4px 0 0 #ffe6ee;filter:drop-shadow(0 0 12px rgba(255,190,210,.6));transform:rotate(-18deg)}
 :root[data-mode="light"] .va-moon{opacity:.45}
@@ -219,7 +217,7 @@ ftDef('carnaval', {
     btn: '🎉 Lancer des confettis', done: '🎭 Confettis lancés ! Reviens demain.', toast: 'Confettis ! 🎉', burstAt: 200,
     art: () => ftArt(`<g class="fa-mask"><g transform="translate(27 18) scale(2.4)">${caMask}</g></g>${ftSparks([[14, 18], [140, 30], [130, 90], [20, 86]], '#ffcc33')}`, caMDef),
   },
-  item: { id: 'masque', name: 'Masque de carnaval', src: 'Mardi gras (la semaine du carnaval)', d: 'Un masque vénitien violet et or à plumes, posé au bas de ta carte du jour.', svg: `<svg viewBox="0 0 40 40"><defs>${caMDef}</defs><g transform="translate(0 4)">${caMask}</g></svg>` },
+  item: { id: 'masque', name: 'Masque de carnaval', src: 'Mardi gras (la semaine du carnaval)', d: 'Un masque vénitien violet et or à plumes.', svg: `<svg viewBox="0 0 40 40"><defs>${caMDef}</defs><g transform="translate(0 4)">${caMask}</g></svg>` },
   fx: ['🎭', '🎉', '🎊', '🍩', '🎭', '✨'], notes: [523, 659, 784, 1047, 784], amb: 'Confettis, serpentins et char du carnaval', snd: ['fanfare de carnaval', 'des confettis'],
   css: `.fts .ca-float{animation:caFloat 70s linear infinite}
 @keyframes caFloat{from{transform:translate(-80px,206px)}to{transform:translate(480px,206px)}}
@@ -266,7 +264,7 @@ ftDef('poisson', {
       f.innerHTML = ftItem(poPaper); f.onclick = () => { f.remove(); toast('Poisson décroché 😄', 1600); }; document.body.appendChild(f);
     }, 700),
   },
-  item: { id: 'poisson', name: 'Poisson en papier', src: 'Le poisson d\'avril (du 30 mars au 1er avril)', d: 'Un poisson en papier scotché au bas de ta carte du jour. Farceur !', svg: ftItem(poPaper) },
+  item: { id: 'poisson', name: 'Poisson en papier', src: 'Le poisson d\'avril (du 30 mars au 1er avril)', d: 'Un poisson en papier. Farceur !', svg: ftItem(poPaper) },
   fx: ['🐟', '🐠', '🎣', '🐡', '😜', '🐟'], notes: [659, 880, 659, 988, 1319], amb: 'Poissons en papier, vagues et goélands', snd: ['petit air farceur', 'des poissons'],
   css: `.fts .po-wave{animation:poWave 5s linear infinite}
 @keyframes poWave{to{transform:translateX(40px)}}
@@ -313,11 +311,12 @@ ftDef('paques', {
     btn: '🥚 Chercher un œuf', done: '🐣 Œuf trouvé ! Reviens demain en chercher un autre.', toast: 'Œuf trouvé 🐣', burstAt: 1000,
     art: () => ftArt(`<ellipse cx="75" cy="96" rx="44" ry="10" fill="#8a5a2a"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${34 + i * 6} ${92 + (i % 3)}q6 -6 12 0" stroke="${i % 2 ? '#b8843a' : '#a0702a'}" stroke-width="2" fill="none"/>`).join('')}
       <g class="fa-chick" transform="translate(75 62)"><circle r="14" fill="#ffd23f"/><circle cx="-5" cy="-3" r="2" fill="#2a2030"/><circle cx="5" cy="-3" r="2" fill="#2a2030"/><path d="M-3 2l3 4 3-4z" fill="#ff8a3a"/><circle cx="-9" cy="3" r="2.4" fill="#ff9ac0" opacity=".6"/><circle cx="9" cy="3" r="2.4" fill="#ff9ac0" opacity=".6"/><path d="M-2 -14q2 -6 4 0" stroke="#e0b020" stroke-width="1.6" fill="none"/></g>
-      <g class="fa-egg"><g class="fa-top" transform="translate(41 4) scale(1.7)"><path d="M20 3C28 3 32 15 32 22l-4 -3-4 3-4-3-4 3-4-3-4 3C8 15 12 3 20 3z" fill="#ffcf5a"/><path d="M8.6 16q5.7 4 11.4 0t11.4 0" stroke="#ff7aa8" stroke-width="2.4" fill="none"/>${[[14, 11], [20, 9], [26, 11]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#8fe0b0"/>`).join('')}<ellipse cx="14" cy="11" rx="2.2" ry="4" fill="#fff" opacity=".35" transform="rotate(20 14 11)"/></g>
-      <g transform="translate(41 4) scale(1.7)"><path d="M8 22l4 -3 4 3 4-3 4 3 4-3 4 3A12 12 0 0 1 8 22z" fill="#ffcf5a"/><path d="M8.2 24q5.9 4 11.8 0t11.8 0" stroke="#5cc8ff" stroke-width="2.4" fill="none"/>${[[13, 30], [20, 32], [27, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#c06bff"/>`).join('')}</g></g>`),
+      <g class="fa-egg"><g class="fa-top" transform="translate(41 30) scale(1.7)"><path d="M20 3C28 3 32 15 32 22l-4 -3-4 3-4-3-4 3-4-3-4 3C8 15 12 3 20 3z" fill="#ffcf5a"/><path d="M8.6 16q5.7 4 11.4 0t11.4 0" stroke="#ff7aa8" stroke-width="2.4" fill="none"/>${[[14, 11], [20, 9], [26, 11]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#8fe0b0"/>`).join('')}<ellipse cx="14" cy="11" rx="2.2" ry="4" fill="#fff" opacity=".35" transform="rotate(20 14 11)"/></g>
+      <g transform="translate(41 30) scale(1.7)"><path d="M8 22l4 -3 4 3 4-3 4 3 4-3 4 3A12 12 0 0 1 8 22z" fill="#ffcf5a"/><path d="M8.2 24q5.9 4 11.8 0t11.8 0" stroke="#5cc8ff" stroke-width="2.4" fill="none"/>${[[13, 30], [20, 32], [27, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.2" fill="#c06bff"/>`).join('')}</g></g>
+      <path d="M29 88q46 22 92 0l-3 9q-43 14 -86 0z" fill="#9a6a2a"/>${Array.from({ length: 10 }, (_, i) => `<path d="M${33 + i * 8.6} ${93 + Math.abs(i - 4.5) * -.6}q5 4 10 0" stroke="${i % 2 ? '#c8944a' : '#b07a34'}" stroke-width="1.8" fill="none"/>`).join('')}`),
   },
   item2: { id: 'lapin', slot: 'compagnon', at: 3, name: 'Lapin de Pâques', d: 'Il vient sautiller sur la barre du bas, grignote une carotte, se lave les oreilles, fait des bonds de joie et la sieste en boule. Touche-le !' },
-  item: { id: 'oeuf', name: 'Œuf de Pâques décoré', src: 'Pâques (la semaine de Pâques : 1er œuf trouvé = l\'œuf, 3e œuf = le lapin)', d: 'Un bel œuf peint avec son nœud rose, posé au bas de ta carte du jour.', svg: ftItem(pqEggG) },
+  item: { id: 'oeuf', name: 'Œuf de Pâques décoré', src: 'Pâques (la semaine de Pâques : 1er œuf trouvé = l\'œuf, 3e œuf = le lapin)', d: 'Un bel œuf peint avec son nœud rose.', svg: ftItem(pqEggG) },
   fx: ['🥚', '🐣', '🌷', '🍫', '🐰', '🌸'], notes: [784, 988, 1175, 1568], amb: 'Pétales, cloches volantes et œufs cachés', snd: ['cloches de Pâques', 'des œufs et des fleurs'],
   css: `.pq-bell{position:absolute;top:calc(var(--safe-t,0px) + 120px);left:-80px;line-height:0;animation:pqFly 38s linear infinite;filter:drop-shadow(0 0 8px rgba(255,230,160,.5))}
 .pq-bell.b2{top:calc(var(--safe-t,0px) + 220px);animation-duration:52s;animation-delay:-26s;scale:.7}
@@ -330,7 +329,7 @@ ftDef('paques', {
 .ftc-paques.go .fa-top{animation:pqTop .8s 1s ease-out forwards}
 @keyframes pqTop{to{transform:translate(70px,-30px) scale(1.7) rotate(40deg);opacity:0}}
 .ftc-paques.go .fa-chick{animation:pqChick .6s 1.2s cubic-bezier(.3,1.6,.5,1) forwards}
-@keyframes pqChick{from{opacity:0;transform:translate(75px,62px) scale(.4)}to{opacity:1;transform:translate(75px,40px) scale(1)}}`,
+@keyframes pqChick{from{opacity:0;transform:translate(75px,86px) scale(.4)}to{opacity:1;transform:translate(75px,60px) scale(1)}}`,
 });
 
 /* ================= 7. 1er mai (muguet) ================= */
@@ -350,22 +349,23 @@ ftDef('muguet', {
   icon: `<svg viewBox="0 0 24 36">${muSprig()}</svg>`, corner: `<svg viewBox="0 0 40 40" width="34" height="34">${muLeaf(14, 40, -18, 1, '#3d9a50')}<g transform="translate(10 4)">${muSprig()}</g></svg>`,
   scene: () => `<defs>${ftGrad('muRay', [[0, '#fffbe0', .25], [1, '#fffbe0', 0]])}</defs>
     ${[[250, 0, 170, 230, 240, 230], [300, 0, 260, 230, 310, 230], [200, 0, 90, 230, 140, 230]].map(([a, b, c, d, e, f], i) => `<path d="M${a} ${b}L${c} ${d}H${e}z" fill="url(#muRay)" class="ft-glow" style="animation-delay:-${i}s"/>`).join('')}
-    ${[[24, 14], [120, 10], [330, 16], [372, 9]].map(([x, w]) => `<path d="M${x} 230V60" stroke="#0e2218" stroke-width="${w}"/>`).join('')}
-    <path d="M10 70C40 50 80 60 110 40M310 60C340 46 370 50 390 40" stroke="#0e2218" stroke-width="4" fill="none"/>
+    ${[[24, 12], [120, 9], [330, 14], [372, 8]].map(([x, w], i) => `<path d="M${x} 230V70" stroke="#0e2218" stroke-width="${w}"/><path d="M${x} 120l${i % 2 ? 16 : -16} -18M${x} 96l${i % 2 ? -12 : 12} -14" stroke="#0e2218" stroke-width="${w / 3}" stroke-linecap="round"/>
+      <g fill="${i % 2 ? '#0f2a1c' : '#123322'}">${[[-26, 70, 24], [22, 66, 26], [0, 46, 30], [-34, 44, 18], [34, 40, 20], [-8, 20, 22], [18, 18, 16]].map(([dx, y, r]) => `<circle cx="${x + dx}" cy="${y}" r="${r}"/>`).join('')}</g>
+      <g fill="#2e6a44" opacity=".35">${[[-18, 52, 10], [12, 34, 9], [24, 60, 7]].map(([dx, y, r]) => `<circle cx="${x + dx}" cy="${y}" r="${r}"/>`).join('')}</g>`).join('')}
     <path d="M0 180Q100 166 200 176T390 170V230H0z" fill="#16382a"/>
     ${Array.from({ length: 12 }, (_, i) => muLeaf(18 + i * 32, 214, (i % 2 ? 14 : -14), .9, i % 2 ? '#2e7a44' : '#3d9a50')).join('')}
     ${Array.from({ length: 14 }, (_, i) => `<g class="ft-sw" style="animation-delay:-${(i * .37).toFixed(1)}s"><g transform="translate(${10 + i * 28} ${172 + (i % 3) * 6}) scale(.95)">${muSprig()}</g></g>`).join('')}
     <path d="M0 210Q100 200 200 208T390 204V230H0z" fill="#0d2418"/>
     ${[[60, 120], [180, 100], [280, 130]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fffbe0" class="ft-tw" style="animation-delay:-${i}s"/>`).join('')}
-    <g transform="translate(118 66)"><ellipse cx="0" cy="0" rx="6" ry="4.6" fill="#6a4a3a"/><circle cx="5" cy="-4" r="3.4" fill="#6a4a3a"/><path d="M8 -4l3 .6-3 .8z" fill="#e8a040"/><circle cx="5.6" cy="-4.6" r=".7" fill="#fff"/><path d="M-6 0l-5 2" stroke="#6a4a3a" stroke-width="2"/><ellipse cx="1" cy="1.6" rx="3.4" ry="2.4" fill="#e8c8a0"/></g>
+    <g transform="translate(140 98)"><ellipse cx="0" cy="0" rx="6" ry="4.6" fill="#6a4a3a"/><circle cx="5" cy="-4" r="3.4" fill="#6a4a3a"/><path d="M8 -4l3 .6-3 .8z" fill="#e8a040"/><circle cx="5.6" cy="-4.6" r=".7" fill="#fff"/><path d="M-6 0l-5 2" stroke="#6a4a3a" stroke-width="2"/><ellipse cx="1" cy="1.6" rx="3.4" ry="2.4" fill="#e8c8a0"/></g>
     <g transform="translate(200 206)"><path d="M-18 -8h36l-4 12h-28z" fill="#b8843a"/><path d="M-18 -8q18 -22 36 0" stroke="#8a5a2a" stroke-width="2" fill="none"/><path d="M-18 -4h36M-17 0h34" stroke="#8a5a2a" stroke-width=".8"/>${[-10, -2, 6, 12].map((x, i) => `<g transform="translate(${x - 8} -40) scale(.8)">${muSprig()}</g>`).join('')}<path d="M-6 -6l-4 8M6 -6l4 8" stroke="#e63946" stroke-width="2"/><circle cx="0" cy="-6" r="2.6" fill="#e63946"/></g>`,
   card: {
     k: '1er mai', t: d => d ? 'Fête du Travail' : 'Muguet du 1er mai',
     lines: ['Un brin de muguet, et toute l\'année porte bonheur.', 'Fête du Travail : ta régularité, c\'est ton plus beau travail.', 'Jour férié : vérifie les horaires de ta salle.', 'On dit que treize clochettes portent chance. Compte plutôt tes séries.'],
     btn: '🌿 Cueillir un brin', done: '🤍 Brin cueilli : il porte bonheur ! Reviens demain.', toast: 'Un brin porte-bonheur 🤍',
-    art: () => ftArt(`<ellipse cx="75" cy="102" rx="34" ry="5" fill="#000" opacity=".25"/><g class="fa-pot"><g transform="translate(30 -10) scale(2.85)">${muPot}</g></g>${ftSparks([[20, 30], [128, 20], [134, 70], [16, 76]], '#fffbe0')}`),
+    art: () => ftArt(`<ellipse cx="75" cy="102" rx="34" ry="5" fill="#000" opacity=".25"/><g class="fa-pot"><g transform="translate(31 10) scale(2.2)">${muPot}</g></g>${ftSparks([[20, 30], [128, 20], [134, 70], [16, 76]], '#fffbe0')}`),
   },
-  item: { id: 'muguet', name: 'Brin de muguet', src: 'Le 1er mai (du 28 avril au 1er mai)', d: 'Un petit pot de muguet porte-bonheur avec son ruban rouge, au bas de ta carte du jour.', svg: ftItem(muPot) },
+  item: { id: 'muguet', name: 'Brin de muguet', src: 'Le 1er mai (du 28 avril au 1er mai)', d: 'Un petit pot de muguet porte-bonheur avec son ruban rouge.', svg: ftItem(muPot) },
   fx: ['🌿', '🤍', '🍀', '✨', '🌿', '🌼'], notes: [1047, 1319, 1568, 2093], amb: 'Clochettes de muguet, rayons de soleil et sous-bois', snd: ['clochettes', 'du muguet'],
   css: `.mu-rays{position:absolute;top:-40%;right:-40%;width:140%;height:140%;background:repeating-conic-gradient(from 200deg at 80% 20%,rgba(255,250,210,.07) 0 6deg,transparent 6deg 16deg);animation:muRays 60s linear infinite alternate}
 @keyframes muRays{to{transform:rotate(6deg)}}
@@ -401,9 +401,10 @@ ftDef('memoire', {
     k: () => new Date().getMonth() === 4 ? '8 mai 1945' : '11 novembre 1918', t: () => new Date().getMonth() === 4 ? 'Victoire' : 'Armistice',
     lines: ['Le bleuet de France est la fleur du souvenir.', 'Une pensée pour celles et ceux qui ont donné leur vie.', 'Se souvenir, c\'est aussi transmettre.'],
     btn: '💙 Déposer un bleuet', done: '💙 Merci pour cette pensée.', toast: 'Merci pour cette pensée 💙', hintGot: 'Bleuet déposé. Merci de faire vivre le souvenir.',
-    art: () => ftArt(`<g class="fa-bl"><g transform="translate(39 6) scale(1.8)">${meItem}</g></g>`),
+    art: () => ftArt(`${[1, -1].map(m => `<g transform="translate(75 0) scale(${m} 1)"><path d="${Array.from({ length: 9 }, (_, i) => { const t = .3 + i * .24; return `${i ? 'L' : 'M'}${(-Math.cos(t) * 50).toFixed(1)} ${(42 + Math.sin(t) * 40).toFixed(1)}`; }).join('')}" stroke="#a8843a" stroke-width="1.4" fill="none"/>${Array.from({ length: 7 }, (_, i) => { const t = .35 + i * .3, x = Math.cos(t) * 52, y = 60 + Math.sin(t) * 40; return `<ellipse cx="${(-x).toFixed(1)}" cy="${(y - 18).toFixed(1)}" rx="3" ry="7.4" fill="${i % 2 ? '#c9a24a' : '#e0bc6a'}" transform="rotate(${(-t * 57 + 30).toFixed(0)} ${(-x).toFixed(1)} ${(y - 18).toFixed(1)})" opacity=".9"/>`; }).join('')}</g>`).join('')}
+      <g class="fa-bl"><g transform="translate(29 0) scale(2.3)">${meItem}</g></g>`),
   },
-  item: { id: 'bleuet', name: 'Bleuet de France', src: 'Le 8 mai et le 11 novembre', d: 'Le bleuet du souvenir et son ruban tricolore, au bas de ta carte du jour.', svg: ftItem(meItem) },
+  item: { id: 'bleuet', name: 'Bleuet de France', src: 'Le 8 mai et le 11 novembre', d: 'Le bleuet du souvenir et son ruban tricolore.', svg: ftItem(meItem) },
   fx: ['💙', '🕊️', '✨', '💙', '🕊️', '✨'], notes: [523, 659, 784], amb: 'Bleuets, drapeaux et lumière de l\'aube', snd: ['clairon doux', 'des bleuets'],
   css: `.ftc-memoire .fa-bl{animation:ftBobY 4s ease-in-out infinite alternate}
 .ftc-memoire.go .fa-bl{filter:drop-shadow(0 0 10px rgba(125,151,255,.9));transition:filter 1s}`,
@@ -436,7 +437,7 @@ ftDef('ciel', {
     btn: '🪁 Faire voler le cerf-volant', done: '🪁 Il vole haut ! Reviens demain.', toast: 'Il vole haut 🪁',
     art: () => ftArt(`${ftCloud(30, 80, 1, '#fff', .5)}${ftCloud(120, 96, .8, '#fff', .4)}<path d="M80 60Q70 90 40 110" stroke="#fff" stroke-width=".8" fill="none" opacity=".7"/><g class="fa-kite"><g transform="translate(80 40)">${ciKite('#ff4f7b', '#ffcf5a', 1.6)}</g></g>`),
   },
-  item: { id: 'cerfvolant', name: 'Cerf-volant', src: 'L\'Ascension et la Pentecôte', d: 'Un cerf-volant rose et jaune et sa queue à nœuds, au bas de ta carte du jour.', svg: ftItem(ciItem) },
+  item: { id: 'cerfvolant', name: 'Cerf-volant', src: 'L\'Ascension et la Pentecôte', d: 'Un cerf-volant rose et jaune et sa queue à nœuds.', svg: ftItem(ciItem) },
   fx: ['🪁', '🕊️', '☁️', '🌤️', '🪁', '✨'], notes: [880, 1109, 1319, 1760], amb: 'Nuages, colombes et cerfs-volants', snd: ['carillon du vent', 'des nuages et des colombes'],
   css: `.ci-cl{position:absolute;top:calc(var(--safe-t,0px) + 110px);left:-40%;width:40%;height:34px;border-radius:40px;background:rgba(255,255,255,.16);filter:blur(3px);animation:tsCloud 80s linear infinite}
 .ci-cl::after{content:'';position:absolute;left:22%;top:-16px;width:46%;height:34px;border-radius:50%;background:inherit}
@@ -478,7 +479,7 @@ ftDef('mamans', {
     btn: '💐 Offrir un bouquet', done: '💐 Bouquet offert ! Pense à l\'appeler 💖', toast: 'Bouquet offert 💐',
     art: () => ftArt(`<g transform="translate(35 -6) scale(2.8)">${maBouquet}</g><g transform="translate(102 62) rotate(10)"><rect width="30" height="20" rx="2" fill="#fff6fa"/><text x="15" y="13" font-size="7" text-anchor="middle" fill="#d1408a" font-family="Georgia,serif" font-style="italic">Maman</text></g>`),
   },
-  item: { id: 'bouquet', name: 'Bouquet pour maman', src: 'La fête des mères (la semaine avant)', d: 'Un bouquet de fleurs roses et mauves noué d\'un ruban, au bas de ta carte du jour.', svg: ftItem(maBouquet) },
+  item: { id: 'bouquet', name: 'Bouquet pour maman', src: 'La fête des mères (la semaine avant)', d: 'Un bouquet de fleurs roses et mauves noué d\'un ruban.', svg: ftItem(maBouquet) },
   fx: ['💐', '🌷', '💖', '🌸', '🌹', '✨'], notes: [659, 880, 1047, 1319], amb: 'Pétales, papillons et jardin fleuri', snd: ['carillon fleuri', 'des fleurs'],
   css: `.fts .ma-bf{animation:maBf 9s ease-in-out infinite alternate}
 @keyframes maBf{0%{transform:translate(0,0)}33%{transform:translate(30px,-16px)}66%{transform:translate(60px,8px)}100%{transform:translate(90px,-10px)}}
@@ -519,7 +520,7 @@ ftDef('papas', {
     btn: '🏆 Remettre le trophée', done: '🏆 Trophée remis ! Pense à l\'appeler.', toast: 'Trophée remis 🏆',
     art: () => ftArt(`<g class="fa-tr"><g transform="translate(41 4) scale(2.5)">${paTrophy}</g></g><path d="M38 70l-10 30 8 -4 5 8 6 -28zM112 70l10 30-8 -4-5 8-6 -28z" fill="#2a5ac0"/>${ftSparks([[22, 20], [130, 16], [138, 50], [12, 50]], '#fff6c8')}`, paDef),
   },
-  item: { id: 'trophee', name: 'Trophée du meilleur papa', src: 'La fête des pères (la semaine avant)', d: 'Une coupe dorée et son étoile, posée au bas de ta carte du jour.', svg: `<svg viewBox="0 0 40 40"><defs>${paDef}</defs>${paTrophy}</svg>` },
+  item: { id: 'trophee', name: 'Trophée du meilleur papa', src: 'La fête des pères (la semaine avant)', d: 'Une coupe dorée et son étoile.', svg: `<svg viewBox="0 0 40 40"><defs>${paDef}</defs>${paTrophy}</svg>` },
   fx: ['🏆', '👔', '⭐', '🎣', '🏆', '✨'], notes: [523, 659, 784, 1047], amb: 'Lucioles, lac au coucher du soleil et barbecue', snd: ['fanfare de champion', 'des trophées'],
   css: `.ftc-papas .fa-tr{transform-box:fill-box;transform-origin:50% 100%;animation:ftBobY 2.6s ease-in-out infinite alternate}
 .ftc-papas.go .fa-tr{animation:paUp 1.2s ease-out}
@@ -563,7 +564,7 @@ ftDef('musique', {
       ${[44, 106].map(cx => `<circle cx="${cx}" cy="62" r="18" fill="#10061e"/><circle cx="${cx}" cy="62" r="12" fill="#3a2a5a" class="mz-sp"/><circle cx="${cx}" cy="62" r="4" fill="#ff4fd8"/>`).join('')}
       <path d="M50 26V14h50v12" stroke="#3a2a5a" stroke-width="3" fill="none"/><rect x="64" y="70" width="22" height="16" rx="3" fill="#10061e"/>${[0, 1, 2].map(j => `<circle cx="${69 + j * 6}" cy="78" r="2" fill="${['#ffe14f', '#32e0ff', '#ff4fd8'][j]}"/>`).join('')}`),
   },
-  item: { id: 'guitare', name: 'Guitare électrique', src: 'La fête de la musique (du 19 au 22 juin)', d: 'Une guitare électrique rose prête pour le concert, au bas de ta carte du jour.', svg: ftItem(muGuitar) },
+  item: { id: 'guitare', name: 'Guitare électrique', src: 'La fête de la musique (du 19 au 22 juin)', d: 'Une guitare électrique rose prête pour le concert.', svg: ftItem(muGuitar) },
   fx: ['🎶', '🎸', '🎤', '🥁', '🎵', '✨'], notes: [523, 659, 784, 659, 880, 1047], amb: 'Notes qui montent, projecteurs et concert', snd: ['petite mélodie', 'des notes de musique'],
   css: `.mz-beam{position:absolute;bottom:-10%;left:20%;width:60px;height:120%;background:linear-gradient(0deg,rgba(255,79,216,.25),transparent 80%);transform-origin:50% 100%;animation:mzBeam 7s ease-in-out infinite alternate;filter:blur(4px)}
 .mz-beam.b2{left:55%;background:linear-gradient(0deg,rgba(50,224,255,.22),transparent 80%);animation-duration:9s;animation-delay:-3s}.mz-beam.b3{left:80%;background:linear-gradient(0deg,rgba(255,225,79,.18),transparent 80%);animation-duration:8s;animation-delay:-5s}
@@ -594,8 +595,8 @@ ftDef('juillet', {
   parts: { n: 14, t: [10, 18], items: [ftConf('#2f5bff'), ftConf('#ffffff'), ftConf('#e63946'), ftStarS('#ffffff', 9)] },
   gar: { line: '#c9d4ff', items: [ftPennant('#2f5bff', '#1a3aa0'), ftPennant('#ffffff', '#c9d4ff'), ftPennant('#e63946', '#8a1a24')] },
   icon: `<svg viewBox="0 0 40 40">${jlCoc}</svg>`, corner: `<svg viewBox="0 0 40 40" width="28" height="28">${jlCoc}</svg>`,
-  scene: () => `${jlBurst(70, 60, 26, '#4d7dff', 0)}${jlBurst(180, 40, 30, '#ffffff', 1.2)}${jlBurst(110, 90, 18, '#ff3b4e', 2)}${jlBurst(320, 70, 24, '#ff3b4e', .6)}${jlBurst(250, 100, 16, '#4d7dff', 2.6)}
-    <g transform="translate(290 196)"><path d="M-26 0C-12 -20 -8 -50 -4 -100h8C8 -50 12 -20 26 0h-10C10 -10 4 -18 0 -18S-10 -10 -16 0z" fill="#1a1a3a"/><path d="M-18 -30h36M-10 -62h20" stroke="#1a1a3a" stroke-width="3"/><path d="M0 -100v-12" stroke="#1a1a3a" stroke-width="1.6"/>
+  scene: () => `<defs>${ftGrad('jlTw', [[0, '#ffd27a'], [.6, '#c9822a'], [1, '#8a4a1a']])}${ftRad('jlTg', '#ffc86a', .3)}</defs>${jlBurst(70, 60, 26, '#4d7dff', 0)}${jlBurst(180, 40, 30, '#ffffff', 1.2)}${jlBurst(110, 90, 18, '#ff3b4e', 2)}${jlBurst(320, 70, 24, '#ff3b4e', .6)}${jlBurst(250, 100, 16, '#4d7dff', 2.6)}
+    <g transform="translate(290 196)"><ellipse cy="-50" rx="46" ry="70" fill="url(#jlTg)"/><path d="M-26 0C-12 -20 -8 -50 -4 -100h8C8 -50 12 -20 26 0h-10C10 -10 4 -18 0 -18S-10 -10 -16 0z" fill="url(#jlTw)"/><path d="M-18 -30h36M-10 -62h20" stroke="#e0a64a" stroke-width="3"/><path d="M0 -100v-12" stroke="#e0a64a" stroke-width="1.6"/><circle cy="-113" r="2" fill="#fff6c0" class="ft-tw"/>
       ${ftSparks(Array.from({ length: 16 }, (_, i) => [((i * 7) % 13 - 6) * (1 - (i * 6) / 100), -8 - i * 6, .9]), '#fff6c0')}</g>
     <path d="M0 196H390V230H0z" fill="#0a1236"/>
     ${[200, 208, 218].map((y, i) => `<path d="M${40 + i * 20} ${y}h${60}M${230 + i * 10} ${y + 2}h50" stroke="${['#4d7dff', '#ffffff', '#ff3b4e'][i]}" stroke-opacity=".3" stroke-width="1.4" class="ft-tw" style="animation-delay:-${i * .5}s"/>`).join('')}
@@ -608,7 +609,7 @@ ftDef('juillet', {
     art: () => ftArt(`<g class="fa-coc"><g transform="translate(39 -2) scale(1.8)">${jlCoc}</g></g>${jlBurst(22, 26, 14, '#4d7dff', 0)}${jlBurst(130, 22, 12, '#ff3b4e', 1)}${jlBurst(132, 78, 10, '#ffffff', 2)}`),
     fx: () => { if (typeof fireworks === 'function') setTimeout(() => { scrollTo(0, 0); fireworks(14000, ['#2f6bff', '#ffffff', '#ff3045'], 'juillet'); }, 2300); },
   },
-  item: { id: 'cocarde', name: 'Cocarde tricolore', src: 'Le 14 juillet (du 10 au 15 juillet)', d: 'Une cocarde bleu blanc rouge et ses rubans, au bas de ta carte du jour.', svg: ftItem(jlCoc) },
+  item: { id: 'cocarde', name: 'Cocarde tricolore', src: 'Le 14 juillet (du 10 au 15 juillet)', d: 'Une cocarde bleu blanc rouge et ses rubans.', svg: ftItem(jlCoc) },
   fx: ['🎆', '🇫🇷', '🎇', '✨', '🎆', '⭐'], notes: [523, 659, 784, 1047, 1319], amb: 'Feux d\'artifice, tour Eiffel qui scintille et fanions', snd: ['fanfare', 'des feux d\'artifice'],
   css: `.jl-fw{position:absolute;width:4px;height:4px;border-radius:50%;color:var(--c);animation:jlFw 4.4s ease-out infinite}
 @keyframes jlFw{0%,40%{box-shadow:0 0 0 0 currentColor;opacity:0;transform:scale(.2)}45%{opacity:1}100%{opacity:0;transform:scale(1);box-shadow:30px 0 0 0 currentColor,-30px 0 0 0 currentColor,0 30px 0 0 currentColor,0 -30px 0 0 currentColor,21px 21px 0 0 currentColor,-21px 21px 0 0 currentColor,21px -21px 0 0 currentColor,-21px -21px 0 0 currentColor}}
@@ -652,14 +653,19 @@ ftDef('ete', {
     k: d => d ? 'Aujourd\'hui' : 'Plein été', t: d => d ? '15 août' : 'Été',
     lines: ['Hydrate-toi : l\'eau, c\'est ton meilleur complément.', 'Séance tôt le matin, plage l\'après-midi.', 'Le corps d\'été, c\'est celui qui va à la plage.', '15 août, jour férié : la salle est peut-être fermée, la plage non.'],
     btn: '🕶️ Chausser les lunettes', done: '😎 Lunettes au top ! Reviens demain.', toast: 'Lunettes au top 😎',
-    art: () => ftArt(`<circle cx="75" cy="56" r="40" fill="url(#etSunC)"/><g class="fa-gl"><g transform="translate(27 30) scale(2.4)">${etGlass}</g></g><path class="fa-glint" d="M48 58l6 -6M52 62l4 -4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>`, etDef + ftRad('etSunC', '#ffd08a', .5)),
+    art: () => ftArt(`<circle cx="75" cy="58" r="52" fill="url(#etSunC)"/><g class="fa-rays"><g transform="translate(75 58)">${Array.from({ length: 12 }, (_, i) => `<path d="M-4 -36L0 -48 4 -36z" fill="${i % 2 ? '#ffb03b' : '#ffd590'}" transform="rotate(${i * 30})"/>`).join('')}</g></g>
+      <circle cx="75" cy="58" r="31" fill="url(#etSunF)"/><circle cx="56" cy="66" r="5" fill="#ff7a5a" opacity=".45"/><circle cx="94" cy="66" r="5" fill="#ff7a5a" opacity=".45"/><path d="M63 72q12 10 24 0" stroke="#8a3a10" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <g class="fa-eyes"><circle cx="64" cy="54" r="2.6" fill="#5a2a10"/><circle cx="86" cy="54" r="2.6" fill="#5a2a10"/></g>
+      <g class="fa-gl"><g transform="translate(43 18) scale(1.6)">${etGlass}</g></g><path class="fa-glint" d="M50 56l5 -5M53 60l3 -3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`, etDef + ftRad('etSunC', '#ffd08a', .55) + `<radialGradient id="etSunF" cx=".4" cy=".35"><stop offset="0" stop-color="#fff2b0"/><stop offset=".6" stop-color="#ffc84a"/><stop offset="1" stop-color="#ff9a2a"/></radialGradient>`),
   },
-  item: { id: 'lunettes', name: 'Lunettes de soleil', src: 'Le 15 août (du 8 au 16 août)', d: 'Des lunettes de soleil aux verres couleur coucher de soleil, au bas de ta carte du jour.', svg: `<svg viewBox="0 0 40 40"><defs>${etDef}</defs><g transform="translate(0 4)">${etGlass}</g></svg>` },
+  item: { id: 'lunettes', name: 'Lunettes de soleil', src: 'Le 15 août (du 8 au 16 août)', d: 'Des lunettes de soleil aux verres couleur coucher de soleil.', svg: `<svg viewBox="0 0 40 40"><defs>${etDef}</defs><g transform="translate(0 4)">${etGlass}</g></svg>` },
   fx: ['☀️', '🕶️', '🌊', '🍦', '🏖️', '✨'], notes: [659, 784, 988, 1175], amb: 'Coucher de soleil, mouettes et vagues', snd: ['petit air d\'été', 'des soleils'],
   css: `.et-sun{position:absolute;left:50%;bottom:-10%;width:520px;height:340px;margin-left:-260px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,220,150,.45),rgba(255,140,80,.18) 55%,rgba(255,140,60,0));animation:tsHalo 4s ease-in-out infinite alternate}
 :root[data-mode="light"] .et-sun{opacity:.5}
 .ftc-ete .fa-glint{opacity:0}
-.ftc-ete .fa-gl{animation:ftBobY 2.8s ease-in-out infinite alternate}
+.ftc-ete .fa-rays{transform-box:fill-box;transform-origin:center;animation:ftSpin 24s linear infinite}
+.ftc-ete .fa-gl{animation:etGl 3.2s ease-in-out infinite alternate}
+@keyframes etGl{from{transform:translateY(0)}to{transform:translateY(-3px)}}
 .ftc-ete.go .fa-gl{animation:etDown .8s cubic-bezier(.3,1.5,.5,1)}
 @keyframes etDown{from{transform:translateY(-40px)}}
 .ftc-ete.go .fa-glint{animation:etGlint .6s .8s ease-out}

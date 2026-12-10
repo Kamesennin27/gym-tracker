@@ -169,7 +169,7 @@ function updateTimerUI() {
     if (!timerFired) countdownTick(0);
     $('#ring-fg').style.strokeDashoffset = RING_C;
     el.classList.remove('ending');
-    if (!timerFired) { timerFired = true; beep(); hapticPattern('rest'); }
+    if (!timerFired) { timerFired = true; beep(); hapticPattern('rest'); if (typeof fxCharmJump === 'function') fxCharmJump(); }
   } else {
     el.classList.remove('over');
     $('#timer-time').textContent = fmtClock(rem);
@@ -429,7 +429,7 @@ function viewSeanceIdle() {
           <button class="btn ${resting || doneToday ? '' : 'primary glow'} big hh-go" data-action="start" data-id="${np.id}">${resting || doneToday ? 'Lancer quand même' : 'Commencer 💪'}</button>
           ${cy ? `<div class="hero-after">Ensuite : ${cy.after.map(id => esc(state.programs.find(p => p.id === id).name)).join(' → ')}</div>` : ''}
         </div>
-        ${typeof invHero === 'function' ? invHero() : ''}${weekStrip()}
+        ${weekStrip()}
       </div>`;
     h += (typeof xmGift === 'function' ? xmGift() : '') + recoveryCard();
     h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;

@@ -1,12 +1,12 @@
 /* ==========================================================================
    Inventaire : objets de décoration uniques, débloqués pendant les fêtes,
    qu'on peut porter quand on veut (tous thèmes, toute l'année).
-   - « tete » : se pose sur le logo en haut de l'écran ;
-   - « carte » : trône sur la carte du jour ;
+   - « charme » : le porte-bonheur, accroché au chrono de repos ; les records se fêtent à sa façon
+     (anciens emplacements « tete » et « carte », migrés automatiquement) ;
    - « compagnon » : passe de temps en temps en bas de l'écran.
    Stockage : state.settings.inv = { id: date }, state.settings.deco = { slot: id }.
    ========================================================================== */
-const INV_SLOTS = { tete: 'Logo', carte: 'Carte du jour', compagnon: 'Compagnon', profil: 'Profil · vu par tes amis' };
+const INV_SLOTS = { charme: 'Porte-bonheur', compagnon: 'Compagnon', profil: 'Profil · vu par tes amis' };
 const INV_SRC = { noel: 'Cadeaux du père Noël, le 25 décembre', halloween: '« Un bonbon ou un sort ? » le soir du 31 octobre', nouvelan: 'Le 1er janvier, en ouvrant l\'app', toussaint: 'Les bougies de la Toussaint (1re et 7e bougie, du 1er au 14 novembre)', veillee: 'La grande veillée : allumer les 14 bougies de la Toussaint' };
 const ivFur = (pts, r) => pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${(r * (i % 2 ? .86 : 1)).toFixed(2)}"/>`).join('');
 /* cadres de profil : dessinés autour d'un avatar de 100 × 100 (centre 50, 50) */
@@ -167,20 +167,27 @@ const INV_SVG = {
 Object.keys(INV_FRAMES).forEach(k => { INV_SVG[k] = INV_FRAMES[k]; });
 if (typeof tsLantern === 'function') INV_SVG.lanterne = tsLantern(40).replace('viewBox="0 0 20 28"', 'viewBox="-5 -4 30 36"').replace(/ width="[^"]+" height="[^"]+"/, '').replace('<path d="M3 2', '<circle cx="10" cy="14" r="14" fill="#ffb24a" opacity=".18" class="iv-lh"/><path d="M3 2');
 const INV = [
-  { id: 'bonnet', slot: 'tete', src: 'noel', name: 'Bonnet du père Noël', d: 'Se pose sur le logo, en haut de l\'écran.' },
-  { id: 'globe', slot: 'carte', src: 'noel', name: 'Boule à neige', d: 'Posée au bas de ta carte du jour : la neige tombe sur un petit sapin et une haltère.' },
-  { id: 'etoile', slot: 'carte', src: 'noel', name: 'Étoile du sommet', d: 'Un petit sapin et son étoile, posés au bas de ta carte du jour.' },
+  { id: 'bonnet', slot: 'charme', src: 'noel', name: 'Bonnet du père Noël', d: 'Le bonnet rouge du père Noël et son pompon tout doux.' },
+  { id: 'globe', slot: 'charme', src: 'noel', name: 'Boule à neige', d: 'Une boule à neige : la neige tombe sur un petit sapin et une haltère.' },
+  { id: 'etoile', slot: 'charme', src: 'noel', name: 'Étoile du sommet', d: 'Un petit sapin décoré et son étoile dorée.' },
   { id: 'renne', slot: 'compagnon', src: 'noel', name: 'Petit renne', d: 'Il vient trotter sur la barre du bas, s\'arrête brouter et fait briller son nez. Touche-le !' },
   { id: 'houx', slot: 'profil', src: 'noel', name: 'Couronne de houx', d: 'Une couronne de houx et son nœud rouge autour de ta photo de profil. Tes amis la voient.' },
   { id: 'chat', slot: 'compagnon', src: 'halloween', name: 'Chat de la sorcière', d: 'Il se balade sur la barre du bas, s\'assoit, cligne des yeux et remue la queue. Touche-le !' },
   { id: 'toile', slot: 'profil', src: 'halloween', name: 'Cadre d\'Halloween', d: 'Toile, araignée, chauve-souris et citrouille autour de ta photo de profil. Tes amis le voient.' },
-  { id: 'couronne', slot: 'tete', src: 'nouvelan', name: 'Couronne de la nouvelle année', d: 'Une couronne dorée sur le logo, pour régner sur la salle toute l\'année.' },
-  { id: 'lumignon', slot: 'carte', src: 'toussaint', name: 'Lumignon de la Toussaint', d: 'Une petite bougie qui veille au bas de ta carte du jour, avec son chrysanthème.' },
-  { id: 'lanterne', slot: 'carte', src: 'veillee', name: 'Lanterne de la veillée', d: 'Une lanterne de papier qui flotte doucement au bas de ta carte du jour. Pour celles et ceux qui ont allumé les 14 bougies.' },
+  { id: 'couronne', slot: 'charme', src: 'nouvelan', name: 'Couronne de la nouvelle année', d: 'Une couronne dorée pour régner sur la salle toute l\'année.' },
+  { id: 'lumignon', slot: 'charme', src: 'toussaint', name: 'Lumignon de la Toussaint', d: 'Une petite bougie qui veille, avec son chrysanthème.' },
+  { id: 'lanterne', slot: 'charme', src: 'veillee', name: 'Lanterne de la veillée', d: 'Une lanterne de papier qui flotte doucement. Pour celles et ceux qui ont allumé les 14 bougies.' },
   { id: 'chrys', slot: 'profil', src: 'toussaint', name: 'Couronne de chrysanthèmes', d: 'Chrysanthèmes et feuilles d\'automne autour de ta photo de profil. Tes amis la voient.' },
   { id: 'dore', slot: 'profil', src: 'nouvelan', name: 'Cadre doré scintillant', d: 'Un cadre en or qui scintille autour de ta photo de profil. Tes amis le voient.' },
 ];
-const invS = () => { const st = state.settings; st.inv = st.inv || {}; st.deco = st.deco || {}; return st; };
+const invS = () => {
+  const st = state.settings; st.inv = st.inv || {}; st.deco = st.deco || {};
+  const D = st.deco;   // v1.3 : logo et carte du jour deviennent un seul porte-bonheur
+  if (D.tete || D.carte) { if (!D.charme) D.charme = D.carte || D.tete; delete D.tete; delete D.carte; }
+  return st;
+};
+/** Porte-bonheur porté : son id et la fête dont il vient (pour les effets de record). */
+const invCharm = () => { const id = invS().deco.charme, it = id && INV.find(x => x.id === id); return it ? { id, k: invSrcKey(it.src) } : null; };
 const invItem = id => INV.find(x => x.id === id);
 /** Donne un objet pas encore possédé de cette source (au hasard). Le porte tout de suite si l'emplacement est libre. */
 function invGive(src) {
@@ -211,7 +218,7 @@ function invUnlockFx(it) {
    les 4 emplacements, des filtres, les objets rangés par fête dans l'ordre du calendrier
    (avec « en ce moment » ou « dans 12 jours »), et une fiche pour chaque objet. */
 const INV_ORDER = ['nouvelan', 'galette', 'chandeleur', 'valentin', 'carnaval', 'poisson', 'paques', 'muguet', 'memoire', 'ciel', 'mamans', 'papas', 'musique', 'juillet', 'ete', 'halloween', 'toussaint', 'noel'];
-const INV_SLOT_IC = { tete: '👑', carte: '🃏', compagnon: '🐾', profil: '🖼️' };
+const INV_SLOT_IC = { charme: '🍀', compagnon: '🐾', profil: '🖼️' };
 const invSrcKey = src => src === 'veillee' ? 'toussaint' : src;
 const invNameOf = k => (THEMES.find(x => x[0] === k) || [k, k])[1].replace(/ \(.*\)$/, '');
 const invColOf = k => (THEMES.find(x => x[0] === k) || [0, 0, '#888'])[2];
@@ -266,9 +273,8 @@ VIEWS.inventaire = invView;
 function invMock(it) {   // l'objet en situation
   const pic = INV_SVG[it.id];
   if (it.slot === 'profil') return `<div class="inv-mock pf">${invPic(it, true)}<small>${esc(state.profile.name || 'Toi')}</small></div>`;
-  if (it.slot === 'tete') { const src = document.querySelector('.top-logo')?.src || 'icons/icon-192.png'; return `<div class="inv-mock tt"><span class="inv-mock-logo"><span class="inv-head iv-${it.id}">${pic}</span><img src="${src}" alt=""></span><b>Séance</b></div>`; }
   if (it.slot === 'compagnon') return `<div class="inv-mock cp"><span class="iv-${it.id}">${pic}</span><i></i></div>`;
-  return `<div class="inv-mock cd"><div class="inv-mock-l"><i></i><i></i><i class="s"></i></div><div class="inv-shelf"><span class="inv-hero iv-${it.id}">${pic}</span></div></div>`;
+  return `<div class="inv-mock ch"><div class="ring"><svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fg" cx="40" cy="40" r="34" style="stroke-dashoffset:70"/></svg><div class="timer-time">1:30</div><span class="tm-charm iv-${it.id}">${pic}</span></div><div class="inv-mock-tx"><b>Repos</b><small>Il t'accompagne pendant tes pauses</small></div></div>`;
 }
 function invDet(id) {
   const it = invItem(id); if (!it) return;
@@ -283,27 +289,23 @@ function invDet(id) {
     ${own ? invMock(it) : `<div class="inv-det-lock"><span class="inv-ic">${INV_SVG[id]}</span></div>`}
     <b class="inv-det-n">${own ? esc(it.name) : 'Objet mystère'}</b>
     <p>${own ? esc(it.d) : 'Pour l\'obtenir : ' + esc(INV_SRC[it.src] || '') + '.'}</p>
+    ${it.slot === 'charme' ? `<ul class="inv-pw"><li>⏱️ <span>Il s'accroche à ton <b>chrono de repos</b> et saute de joie quand c'est reparti.</span></li><li>🏆 <span>Tes <b>records</b> se fêtent à sa façon : son dessin, ses confettis ${FX_EMOJI[k] || ''}, sa mélodie.</span></li></ul>` : ''}
     <small class="muted">${own ? `Obtenu le ${date}${it.slot === 'profil' ? ' · tes amis le voient quand tu le portes' : ''}` : nx ? (nx.d === 0 ? '🎉 C\'est en ce moment : va voir l\'accueil !' : invWhen(nx)) : ''}</small>
-    <div class="inv-det-b">${own ? `${it.slot === 'compagnon' && on ? '<button class="btn ghost" data-action="inv-call">Le faire venir</button>' : ''}<button class="btn ${on ? 'ghost' : 'primary'}" data-action="inv-wear" data-id="${id}">${on ? 'Le ranger' : 'Le porter'}</button>` : '<button class="btn ghost" data-action="inv-det-close">Fermer</button>'}</div></div>`;
+    <div class="inv-det-b">${own ? `${it.slot === 'compagnon' && on ? '<button class="btn ghost" data-action="inv-call">Le faire venir</button>' : ''}${it.slot === 'charme' ? `<button class="btn ghost" data-action="inv-try" data-id="${id}">Voir son record</button>` : ''}<button class="btn ${on ? 'ghost' : 'primary'}" data-action="inv-wear" data-id="${id}">${on ? 'Le ranger' : 'Le porter'}</button>` : '<button class="btn ghost" data-action="inv-det-close">Fermer</button>'}</div></div>`;
   el.addEventListener('click', e => { if (e.target === el) actions['inv-det-close'](); });
   document.body.appendChild(el);
   if (typeof haptic === 'function') haptic();
 }
 
-/** Objet posé sur la carte du jour (appelé dans le rendu de l'accueil). */
-function invHero() {
-  const id = invS().deco.carte;
-  return id && INV_SVG[id] ? `<div class="inv-shelf" aria-hidden="true"><span class="inv-hero iv-${id}">${INV_SVG[id]}</span></div>` : '';
-}
 
 /* ---------- logo et compagnon ---------- */
 let invPetTimer = 0;
 function invDeco() {
-  const st = invS(), brand = document.querySelector('.brand');
-  if (brand) {
-    let h = brand.querySelector('.inv-head'); const id = st.deco.tete;
-    if (!id) { if (h) h.remove(); }
-    else if (!h || h.dataset.id !== id) { if (h) h.remove(); brand.insertAdjacentHTML('afterbegin', `<span class="inv-head iv-${id}" data-id="${id}" aria-hidden="true">${INV_SVG[id]}</span>`); }
+  const st = invS(), ring = document.querySelector('#timer .ring');
+  if (ring) {   // porte-bonheur accroché au chrono de repos
+    let h = ring.querySelector('.tm-charm'); const id = st.deco.charme;
+    if (!id || !INV_SVG[id]) { if (h) h.remove(); }
+    else if (!h || h.dataset.id !== id) { if (h) h.remove(); ring.insertAdjacentHTML('beforeend', `<span class="tm-charm iv-${id}" data-id="${id}" aria-hidden="true">${INV_SVG[id]}</span>`); }
   }
   const pet = st.deco.compagnon;
   if (!pet) { clearTimeout(invPetTimer); invPetTimer = 0; document.querySelector('.inv-pet')?.remove(); return; }
@@ -404,6 +406,11 @@ Object.assign(actions, {
   'inv-det'(d) { invDet(d.id); },
   'inv-det-close'() { const el = document.querySelector('.inv-det'); if (!el) return; el.classList.add('out'); setTimeout(() => el.remove(), 250); if (ui.tab === 'inventaire') render(); },
   'inv-filter'(d) { ui.invF = ui.invF === d.f ? 'tout' : d.f; if (typeof haptic === 'function') haptic(); render(); },
+  'inv-try'(d) {   // aperçu de l'effet de record du porte-bonheur
+    const st = invS(), was = st.deco.charme; st.deco.charme = d.id;
+    actions['inv-det-close'](); if (typeof unlockAudio === 'function') unlockAudio();
+    try { confetti(); prFlash('NOUVEAU RECORD', 'Aperçu · ' + invItem(d.id).name); } finally { st.deco.charme = was; }
+  },
   'inv-call'() { actions['inv-det-close'](); setTimeout(() => invWalk('x'), 300); },
   'inv-close'() { const un = document.querySelector('.inv-un'); if (un) { un.classList.add('out'); setTimeout(() => un.remove(), 300); } setTimeout(invNewYear, 700); },
   'inv-open'() { document.querySelector('.inv-un')?.remove(); ui.prevTab = ui.tab !== 'inventaire' ? ui.tab : ui.prevTab; ui.tab = 'inventaire'; ui.invF = 'tout'; render(); window.scrollTo(0, 0); },

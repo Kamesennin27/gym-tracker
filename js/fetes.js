@@ -51,12 +51,14 @@ const ftPennant = (c, c2, w = 13) => `<svg viewBox="0 0 12 15" width="${w}" heig
 const ftBell = (c, w = 16) => `<svg viewBox="0 0 20 20" width="${w}" height="${w}"><path d="M10 2c-4 0-6 3-6 7v4l-2 3h16l-2-3V9c0-4-2-7-6-7z" fill="${c}"/><circle cx="10" cy="17.4" r="1.8" fill="${c}"/><path d="M6.4 6.6q1.6-2.6 3.6-2.6" stroke="#fff" stroke-width="1" opacity=".5" fill="none"/></svg>`;
 
 /* ---------- déclaration d'un thème ---------- */
+/** Cartes presque opaques : la lune, les cloches et les étoiles du ciel ne transparaissent plus à travers. */
+const ftOp = (s, a = .97) => s.replace(/,\s*\.\d+\)$/, `,${a})`);
 const FT_CSS = [];
 function ftDef(k, c) {
   c.k = k; FT[k] = c;
   const p = c.pal, T = `:root[data-theme="${k}"]`, L = `:root[data-mode="light"][data-theme="${k}"]`;
   const ico = ftUri(c.icon);
-  FT_CSS.push(`${T}{--accent:${p.a};--accent-rgb:${ftRgb(p.a)};--accent-2:${p.a2};--accent-3:${p.a3};--accent-4:${p.a4};--accent-5:${p.bg};--accent-ink:${p.ink};--img-hue:hue-rotate(${Math.round(ftHue(p.a) - 142)}deg) saturate(1.1);--bg:${p.bg};--card:${p.card};--card2:${p.card2}}
+  FT_CSS.push(`${T}{--accent:${p.a};--accent-rgb:${ftRgb(p.a)};--accent-2:${p.a2};--accent-3:${p.a3};--accent-4:${p.a4};--accent-5:${p.bg};--accent-ink:${p.ink};--img-hue:hue-rotate(${Math.round(ftHue(p.a) - 142)}deg) saturate(1.1);--bg:${p.bg};--card:${ftOp(p.card)};--card2:${ftOp(p.card2)}}
 ${L}{--accent:${p.la};--accent-rgb:${ftRgb(p.la)};--accent-2:${p.la2 || p.la};--bg:${p.lbg};--card:${p.lcard || 'rgba(255,255,255,.92)'};--card2:${p.lcard2 || 'rgba(244,240,248,.95)'}}
 ${T} body{background:transparent}
 ${T} .home-hero{background-color:var(--card);background-image:radial-gradient(90% 60% at 100% 0%,rgba(${ftRgb(p.a)},.22),transparent 65%),radial-gradient(80% 60% at 0% 100%,rgba(${ftRgb(p.a2)},.18),transparent 65%)}
@@ -80,7 +82,7 @@ ${T} .ws.done{background:radial-gradient(circle at 35% 30%,${c.btn[0]},${p.a} 50
 ${T} .ws.done :is(.ws-n,.ws-t){color:${p.ink}}
 ${T} .ftsky{background:${c.sky}}
 ${L} .ftsky{background:${c.skyL}}
-${T} .ft-card{border-color:rgba(${ftRgb(p.a)},.4);background:radial-gradient(90% 70% at 50% 115%,rgba(${ftRgb(p.a)},.24),transparent 70%),linear-gradient(180deg,${c.cardBg[0]},${c.cardBg[1]})}
+${T} .ft-card{border-color:rgba(${ftRgb(p.a)},.4);background:radial-gradient(90% 70% at 50% 115%,rgba(${ftRgb(p.a)},.24),transparent 70%),linear-gradient(180deg,${ftOp(c.cardBg[0], 1)},${ftOp(c.cardBg[1], 1)})}
 ${L} .ft-card{background:radial-gradient(90% 70% at 50% 115%,rgba(${ftRgb(p.la)},.2),transparent 70%),${p.lcard || '#fff'}}
 ${T} .ftc-t{background-image:linear-gradient(180deg,${c.ttl[0]},${c.ttl[1]} 60%,${c.ttl[2]})}
 ${L} .ftc-t{background-image:linear-gradient(180deg,${p.la},${p.ld || p.la2 || p.la})}
@@ -206,7 +208,7 @@ function ftInstall() {
     if (typeof FX_EMOJI !== 'undefined') FX_EMOJI[k] = c.fx[0];
     if (typeof PR_SOUNDS !== 'undefined' && typeof bell === 'function') PR_SOUNDS[k] = () => c.notes.forEach((f, i) => bell(f, i * .14, 1.2, .11));
     if (typeof INV !== 'undefined' && !INV.some(x => x.id === c.item.id)) {
-      INV.push({ id: c.item.id, slot: 'carte', src: k, name: c.item.name, d: c.item.d });
+      INV.push({ id: c.item.id, slot: 'charme', src: k, name: c.item.name, d: c.item.d });
       INV_SVG[c.item.id] = c.item.svg; INV_SRC[k] = c.item.src;
     }
     if (c.item2 && typeof INV !== 'undefined' && !INV.some(x => x.id === c.item2.id)) INV.push({ id: c.item2.id, slot: c.item2.slot, src: k, name: c.item2.name, d: c.item2.d });

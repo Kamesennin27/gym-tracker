@@ -38,10 +38,14 @@ const FX_GLYPHS = {
 };
 const FX_EMOJI = { vert: '🏆', rouge: '🔥', glace: '🧊', or: '👑', violet: '🔮', noel: '🎄', nouvelan: '🥂', halloween: '🎃', toussaint: '🍂', kawaii: '💖' };
 const curTheme = () => state.settings.theme || 'vert';
+/** Thème des effets de record : celui du porte-bonheur porté, sinon le thème de l'app. */
+const fxCharm = () => typeof invCharm === 'function' ? invCharm() : null;
+const fxKey = () => { const c = fxCharm(); return c && FX_GLYPHS[c.k] ? c.k : curTheme(); };
 function confetti() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const th = curTheme(), G = FX_GLYPHS[th], up = th === 'kawaii';
-  if (th === 'halloween' && typeof hwPrGhost === 'function') { hwPrGhost(); return; }   // record hanté : un spectre qui rit à la place des confettis
+  const th = fxKey(), G = FX_GLYPHS[th], up = th === 'kawaii';
+  if (th === 'halloween' && typeof hwPrGhost === 'function') { hwPrGhost(); return; }
+  fxCharmJump();   // record hanté : un spectre qui rit à la place des confettis
   const box = document.createElement('div');
   box.className = `confetti fx-${th}${G ? ' glyphs' : ''}${up ? ' up' : ''}`;
   box.setAttribute('aria-hidden', 'true');
@@ -111,7 +115,7 @@ PR_SOUNDS.nouvelan = PR_SOUNDS.or;
 PR_SOUNDS.toussaint = () => { [523, 659, 784, 1047].forEach((f, i) => bell(f, i * 0.16, 1.4, 0.1)); };
 PR_SOUNDS.halloween = () => { [784, 740, 698, 659, 622].forEach((f, i) => tone(f, i * 0.13, 0.4, { type: 'triangle', vol: 0.12 })); tone(98, 0.6, 1.1, { type: 'sawtooth', vol: 0.05 }); };
 
-function prSound() { if (!fxSoundOn() || !actx) return; try { (PR_SOUNDS[curTheme()] || PR_SOUNDS.vert)(); } catch (e) { /* audio indisponible */ } }
+function prSound() { if (!fxSoundOn() || !actx) return; try { (PR_SOUNDS[fxKey()] || PR_SOUNDS.vert)(); } catch (e) { /* audio indisponible */ } }
 /** Fin de repos / objectif du chrono : 3 signaux, au timbre du thème. Renvoie false pour le bip par défaut. */
 function themedBeep() {
   if (!actx || !fxSoundOn()) return false;
@@ -192,12 +196,19 @@ Object.assign(actions, {
 });
 
 /* ---------- Flash « nouveau record » ---------- */
+/** Le porte-bonheur du chrono saute de joie (record ou fin de repos). */
+function fxCharmJump() {
+  const c = document.querySelector('#timer .tm-charm'); if (!c) return;
+  c.classList.remove('jump'); void c.offsetWidth; c.classList.add('jump');
+  setTimeout(() => c.classList.remove('jump'), 1300);
+}
 function prFlash(title, detail) {
-  const th = curTheme();
+  const th = fxKey(), ch = fxCharm();
   prSound();
   const el = document.createElement('div');
   el.className = `pr-flash fx-${th}`;
-  const img = th === 'kawaii' && typeof mochiSVG === 'function'
+  const img = ch && INV_SVG[ch.id] ? `<div class="pr-img pr-charm iv-${ch.id}"><span>${INV_SVG[ch.id]}</span></div>`
+    : th === 'kawaii' && typeof mochiSVG === 'function'
     ? `<div class="pr-img pr-mochi">${mochiSVG(/OBJECTIF|COMPLET/.test(title) ? 'cheer' : 'trophy', 168)}</div>`
     : '<div class="pr-img" style="background-image:url(img/flex.jpg)"></div>';
   el.innerHTML = `<div class="pr-box">${img}
