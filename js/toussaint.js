@@ -56,7 +56,7 @@ function tsSky(on) {
   if (!on) { if (sky) sky.remove(); return; }
   if (sky || !document.body) return;
   sky = document.createElement('div'); sky.className = 'tssky'; sky.setAttribute('aria-hidden', 'true');
-  let h = '<div class="ts-moon"></div><div class="ts-mist"></div><div class="ts-mist m2"></div>';
+  let h = '<div class="ts-glow"></div><div class="ts-halo-m"></div><div class="ts-moon"></div><div class="ts-cloud"></div><div class="ts-cloud c2"></div><div class="ts-cloud c3"></div><div class="ts-mist"></div><div class="ts-mist m2"></div><i class="ts-shoot"></i>';
   for (let i = 0; i < 40; i++) h += `<b style="left:${tsR(0, 100).toFixed(1)}%;top:${tsR(0, 50).toFixed(1)}%;--s:${tsR(1, 2.2).toFixed(1)}px;animation-delay:-${tsR(0, 5).toFixed(1)}s"></b>`;
   for (let i = 0; i < 8; i++) h += `<i class="ts-lt" style="left:${tsR(6, 94).toFixed(0)}%;--dx:${tsR(-40, 40).toFixed(0)}px;animation-duration:${tsR(16, 26).toFixed(0)}s;animation-delay:-${tsR(0, 26).toFixed(1)}s;--s:${tsR(3, 6).toFixed(1)}px"></i>`;
   sky.innerHTML = h; document.body.prepend(sky);
@@ -80,6 +80,7 @@ function tsGarland() {
       ? `<span class="tsg-f" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}px"><svg viewBox="-8 -8 16 16" width="15">${tsChrys(0, 0, 7, ...TS_FLOW[(i >> 2) % 4])}</svg></span>`
       : `<span class="tsg-l" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}px;--r:${(i % 2 ? 1 : -1) * tsR(20, 50).toFixed(0)}deg;animation-delay:-${tsR(0, 4).toFixed(1)}s">${tsLeaf(TS_LEAF_C[i % TS_LEAF_C.length], 14)}</span>`;
   }
+  for (let i = 0; i < n; i += 2) { const x = (i + 1) / n * 100, y = 3 + Math.abs(Math.sin(x / 100 * Math.PI * 4)) * 4.4; h += `<b class="tsg-b" style="left:${x.toFixed(1)}%;top:${(y + 3).toFixed(1)}px;animation-delay:-${tsR(0, 3).toFixed(1)}s"></b>`; }
   return `<div class="ts-gar" aria-hidden="true">${h}</div>`;
 }
 let tsDropTimer = 0;
@@ -105,44 +106,98 @@ function tsHero() {
     <svg x="20" y="26" width="18" height="18" viewBox="-8 -8 16 16">${tsChrys(0, 0, 7, ...TS_FLOW[0])}</svg></svg></div>`;
 }
 
-/* ---------- bas des pages : colline au crépuscule, chapelle, tombes fleuries, lumignons ---------- */
+/* ---------- bas des pages : vallée au crépuscule, village, chapelle, cimetière fleuri, lumignons ---------- */
 function tsScene() {
   const lit = tsState().d.length;
-  const stone = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-10 20V0a10 10 0 0 1 20 0v20z" fill="#3a3046"/><path d="M-10 20V0a10 10 0 0 1 10-10" stroke="#564a66" stroke-width="1.3" fill="none"/><path d="M-5 4h10M-4 8h8" stroke="#2a2236" stroke-width="1.2"/></g>`;
-  const chapel = `<g transform="translate(292 88)"><path d="M-30 72V20h44v52z" fill="#1f1630"/><path d="M-36 22l28-26 28 26z" fill="#150f22"/>
-    <path d="M14 72V-4h18v76z" fill="#1a1229"/><path d="M10 -2l13-22 13 22z" fill="#120c1d"/><path d="M23 -24v-8M19.6 -29h6.8" stroke="#120c1d" stroke-width="1.6"/>
-    <path d="M18 14v-6a5 5 0 0 1 10 0v6z" class="ts-win"/><path d="M-22 48v-12a6 6 0 0 1 12 0v12z" class="ts-win" style="animation-delay:-1.3s"/><path d="M-4 48v-12a6 6 0 0 1 12 0v12z" class="ts-win" style="animation-delay:-2.1s"/>
-    <circle cx="-8" cy="12" r="4" class="ts-win" style="animation-delay:-.6s"/><path d="M-12 72v-12a4 4 0 0 1 8 0v12z" fill="#0d0816"/></g>`;
+  const stone = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-10 20V0a10 10 0 0 1 20 0v20z" fill="#3a3046"/><path d="M-10 20V0a10 10 0 0 1 10-10" stroke="#5e5070" stroke-width="1.3" fill="none"/><path d="M-5 4h10M-4 8h8" stroke="#2a2236" stroke-width="1.2"/><path d="M-10 6c3 1 4 4 3 8M10 10c-2 1-3 3-2 6" stroke="#3f5a34" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>`;
+  const cross = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2.4 24V2h-6v-5h6v-7h4.8v7h6v5h-6v22z" fill="#352b42"/><circle cx="0" cy="-.5" r="5" fill="none" stroke="#352b42" stroke-width="1.8"/><path d="M-2.4 24V2h-6v-5h6" stroke="#55486a" stroke-width=".9" fill="none"/></g>`;
+  const cypress = (x, y, h, c) => `<path d="M${x} ${y}c-${h * .14} -${h * .3} -${h * .12} -${h * .75} 0 -${h}c${h * .12} ${h * .25} ${h * .14} ${h * .7} 0 ${h}z" fill="${c}"/>`;
+  // vitrail de la rosace
+  const rose = Array.from({ length: 8 }, (_, i) => `<path d="M0 0L${(Math.cos(i * Math.PI / 4) * 6).toFixed(2)} ${(Math.sin(i * Math.PI / 4) * 6).toFixed(2)}A6 6 0 0 1 ${(Math.cos((i + 1) * Math.PI / 4) * 6).toFixed(2)} ${(Math.sin((i + 1) * Math.PI / 4) * 6).toFixed(2)}z" fill="${['#ffb45a', '#c86ad6', '#ffd27a', '#e0703a'][i % 4]}"/>`).join('');
+  const chapel = `<g transform="translate(292 88)">
+    <path d="M-60 120L-24 72h16L18 120z" fill="url(#tsBeam)" class="ts-beam"/>
+    <path d="M-30 72V20h44v52z" fill="#21172f"/><path d="M-30 72V20h3v52z" fill="#2c2040"/><path d="M-36 22l28-26 28 26z" fill="#160f23"/><path d="M-36 22l28-26 3 3-25 23z" fill="#2a1f3a"/>
+    <path d="M14 72V-4h18v76z" fill="#1b132a"/><path d="M10 -2l13-22 13 22z" fill="#120c1d"/><path d="M23 -24v-9M19.4 -30h7.2" stroke="#3a2c4a" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M17 10V3a6 6 0 0 1 12 0v7z" class="ts-win"/><path d="M20.4 6.4a2.6 2.6 0 0 1 5.2 0v2.6h-5.2z" fill="#3a2410" class="ts-bell"/>
+    <path d="M-22 48v-12a6 6 0 0 1 12 0v12z" class="ts-win" style="animation-delay:-1.3s"/><path d="M-4 48v-12a6 6 0 0 1 12 0v12z" class="ts-win" style="animation-delay:-2.1s"/><path d="M-16 36v12M2 36v12M-22 41h12M-4 41h12" stroke="#5a3214" stroke-width=".8"/>
+    <g transform="translate(-8 11)" class="ts-rose">${rose}<circle r="6" fill="none" stroke="#3a2410" stroke-width="1"/><circle r="1.6" fill="#fff0c8"/></g>
+    <path d="M-13 72v-12a5 5 0 0 1 10 0v12z" fill="#ffc06a" class="ts-win" style="animation-delay:-.6s"/><path d="M-13 72v-12a5 5 0 0 1 5-5v17z" fill="#2a1a10"/>
+    <path d="M-17 74h18v3h-18z" fill="#2c2238"/>
+    ${[[-30, 66], [-28, 58], [-31, 50], [-27, 44], [14, 60], [17, 66], [13, 52]].map(([x, y], i) => `<ellipse cx="${x}" cy="${y}" rx="3" ry="1.8" transform="rotate(${i * 40} ${x} ${y})" fill="${i % 2 ? '#2d4a2a' : '#3a5a30'}"/>`).join('')}</g>`;
   const tree = `<g><path d="M52 205C54 172 48 146 58 116" stroke="#21152c" stroke-width="10" stroke-linecap="round" fill="none"/>
     <path d="M56 136C40 126 32 112 18 108M58 118C68 98 84 92 96 80M56 156C72 146 80 150 92 138" stroke="#21152c" stroke-width="4.4" stroke-linecap="round" fill="none"/>
-    ${[[18, 104, 13], [34, 112, 11], [96, 76, 14], [80, 90, 11], [92, 134, 12], [60, 100, 15], [44, 96, 10], [74, 72, 11]].map(([x, y, r], i) => {   // grappes de petites feuilles
+    ${[[18, 104, 13], [34, 112, 11], [96, 76, 14], [80, 90, 11], [92, 134, 12], [60, 100, 15], [44, 96, 10], [74, 72, 11], [64, 84, 9], [106, 92, 9]].map(([x, y, r], i) => {   // grappes de petites feuilles
       let g = `<circle cx="${x}" cy="${y}" r="${(r * .7).toFixed(1)}" fill="${['#7a3a1c', '#8a5a1a', '#7a2e14', '#8a4a1a'][i % 4]}" opacity=".85"/>`;
-      for (let k = 0; k < 11; k++) { const a = k * 2.4 + i, d = r * (.25 + (k % 4) * .22); g += `<g transform="translate(${(x + Math.cos(a) * d).toFixed(1)} ${(y + Math.sin(a) * d).toFixed(1)}) rotate(${(a * 57) % 360 | 0})">${tsLeaf(TS_LEAF_C[(k + i) % TS_LEAF_C.length], 8).replace('<svg ', '<svg x="-4" y="-4.4" ')}</g>`; }
+      for (let k = 0; k < 12; k++) { const a = k * 2.4 + i, d = r * (.25 + (k % 4) * .22); g += `<g transform="translate(${(x + Math.cos(a) * d).toFixed(1)} ${(y + Math.sin(a) * d).toFixed(1)}) rotate(${(a * 57) % 360 | 0})">${tsLeaf(TS_LEAF_C[(k + i) % TS_LEAF_C.length], 8).replace('<svg ', '<svg x="-4" y="-4.4" ')}</g>`; }
       return g; }).join('')}
-    ${[0, 1, 2, 3, 4].map(i => `<g class="ts-sf" style="animation-delay:-${(i * 2.3).toFixed(1)}s;--x:${[10, -14, 18, -6, 12][i]}px"><g transform="translate(${[30, 86, 62, 46, 94][i]} ${[110, 86, 104, 98, 132][i]})">${tsLeaf(TS_LEAF_C[i], 7).replace('<svg ', '<svg x="-3.5" y="-3.5" ')}</g></g>`).join('')}</g>`;
+    ${[0, 1, 2, 3, 4, 5].map(i => `<g class="ts-sf" style="animation-delay:-${(i * 1.9).toFixed(1)}s;--x:${[10, -14, 18, -6, 12, -18][i]}px"><g transform="translate(${[30, 86, 62, 46, 94, 72][i]} ${[110, 86, 104, 98, 132, 80][i]})">${tsLeaf(TS_LEAF_C[i], 7).replace('<svg ', '<svg x="-3.5" y="-3.5" ')}</g></g>`).join('')}</g>`;
+  // village au loin, fenêtres qui s'allument
+  const village = [[150, 132, 10, 9], [163, 129, 8, 12], [174, 133, 11, 8], [206, 128, 9, 11], [218, 131, 12, 8]].map(([x, y, w, h], i) => `<path d="M${x} ${y + h}v-${h}l${w / 2} -4l${w / 2} 4v${h}z" fill="#1f1734"/><rect x="${x + w / 2 - 1.2}" y="${y + 2}" width="2.4" height="2.6" class="ts-vw" style="animation-delay:-${(i * 1.7).toFixed(1)}s"/>`).join('');
+  const fence = (() => {   // grille en fer forgé + lanterne
+    let f = '<path d="M302 190h88M302 203h88" stroke="#1a1326" stroke-width="1.6"/>';
+    for (let x = 306; x < 390; x += 6) f += `<path d="M${x} 210v-24l-1.8 3h3.6l-1.8-3" stroke="#1a1326" stroke-width="1.3" fill="#1a1326"/>`;
+    return f + `<rect x="296" y="168" width="7" height="44" fill="#231a32"/><path d="M294 168h11l-5.5-6z" fill="#231a32"/>
+      <path d="M303 172h9v4" stroke="#231a32" stroke-width="1.4" fill="none"/>
+      <ellipse cx="312" cy="184" rx="18" ry="16" fill="url(#tsGlow)" class="ts-lan"/>
+      <g transform="translate(312 176)"><path d="M-4 3h8l-1 10h-6z" fill="rgba(255,200,120,.75)" stroke="#231a32" stroke-width="1.2"/><path d="M-5 3h10l-5-4z" fill="#231a32"/><path d="M-4 13h8v1.6h-8z" fill="#231a32"/><g class="ts-fl"><path d="M0 6c1.2 1.5 1.5 2.6.8 3.5-.4.6-1.2.6-1.6 0-.7-.9-.4-2 .8-3.5z" fill="#fff2c0"/></g></g>`;
+  })();
   const slots = [[112, 204], [136, 208], [160, 205], [186, 209], [212, 206], [238, 210], [262, 206], [100, 214], [148, 216], [198, 217], [226, 218], [252, 216], [124, 220], [176, 221]];
-  const candles = slots.map(([x, y], i) => tsCandle(x, y, .9, i < 3 + lit, i)).join('');
-  return `<div class="xscene tss" aria-hidden="true"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice">${TS_DEFS}
-    <path d="M0 170Q90 146 190 162T390 146V230H0z" fill="#1d1430"/>
-    ${chapel}${tree}
+  const on = Math.min(14, 3 + lit), candles = slots.map(([x, y], i) => tsCandle(x, y, .9, i < on, i)).join('');
+  const pools = slots.slice(0, on).map(([x, y]) => `<ellipse cx="${x}" cy="${y + 1}" rx="13" ry="4" fill="url(#tsPool)"/>`).join('');
+  const ground = Array.from({ length: 22 }, (_, i) => `<g transform="translate(${(i * 17.7 + (i % 3) * 5) % 390 | 0} ${218 + (i * 7) % 11}) rotate(${i * 67 % 360})">${tsLeaf(TS_LEAF_C[i % TS_LEAF_C.length], 6).replace('<svg ', `<svg x="-3" y="-3" opacity="${(.55 + (i % 4) * .1).toFixed(2)}" `)}</g>`).join('');
+  const ff = Array.from({ length: 9 }, (_, i) => `<circle cx="${[40, 90, 128, 170, 205, 250, 280, 330, 365][i]}" cy="${[160, 176, 150, 170, 150, 168, 150, 162, 176][i]}" r="1.3" class="ts-ff" style="animation-delay:-${(i * 1.3).toFixed(1)}s;animation-duration:${(5 + i % 4).toFixed(0)}s"/>`).join('');
+  return `<div class="xscene tss" aria-hidden="true"><svg viewBox="0 0 390 230" preserveAspectRatio="xMidYMax slice"><defs><radialGradient id="tsGlow"><stop offset="0" stop-color="#ffb35a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="tsPool"><stop offset="0" stop-color="#ffb35a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="tsBeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc06a" stop-opacity=".28"/><stop offset="1" stop-color="#ffc06a" stop-opacity="0"/></linearGradient>
+      <linearGradient id="tsFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2650"/><stop offset="1" stop-color="#22183a"/></linearGradient>
+      <linearGradient id="tsMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1d40"/><stop offset="1" stop-color="#170f26"/></linearGradient></defs>
+    <path d="M0 146Q50 128 110 138T230 130T390 124V230H0z" fill="url(#tsFar)" opacity=".9"/>
+    ${cypress(118, 142, 30, '#1c1430')}${cypress(128, 141, 22, '#1c1430')}${cypress(246, 132, 26, '#1c1430')}${cypress(352, 130, 34, '#1c1430')}${cypress(364, 128, 24, '#1c1430')}
+    ${village}
+    <path d="M0 170Q90 146 190 162T390 146V230H0z" fill="url(#tsMid)"/>
+    <path d="M0 170Q90 146 190 162T390 146" stroke="rgba(255,170,100,.18)" stroke-width="1.2" fill="none"/>
+    ${chapel}${tree}${ff}
     <path d="M0 194Q100 176 200 190T390 184V230H0z" fill="#120c1e"/>
-    <path d="M300 196h90v8h-90zM306 188h22v8h-22zM334 188h26v8h-26zM366 188h24v8h-24z" fill="#2a2236"/>
-    ${stone(130, 180, 1, -3)}${stone(196, 184, .85, 4)}${stone(250, 182, .95, -2)}
-    ${tsPot(116, 202, 1, 0)}${tsPot(146, 203, .85, 2)}${tsPot(184, 204, .9, 1)}${tsPot(236, 205, 1, 3)}${tsPot(266, 203, .8, 0)}${tsPot(26, 210, 1.1, 2)}${tsPot(348, 212, 1.1, 0)}
-    ${candles}
+    <path d="M206 230C214 214 238 200 280 196" stroke="#1c1530" stroke-width="10" fill="none" stroke-linecap="round"/>
+    ${fence}
+    ${stone(130, 180, 1, -3)}${cross(166, 180, .8)}${stone(200, 184, .85, 4)}${stone(250, 182, .95, -2)}${cross(84, 186, .7)}
+    ${pools}
+    ${tsPot(116, 202, 1, 0)}${tsPot(146, 203, .85, 2)}${tsPot(184, 204, .9, 1)}${tsPot(236, 205, 1, 3)}${tsPot(266, 203, .8, 0)}${tsPot(26, 210, 1.1, 2)}${tsPot(348, 214, 1.1, 0)}${tsPot(372, 220, .9, 3)}${tsPot(64, 214, .85, 1)}
+    ${candles}${ground}
     <g class="ts-fog"><ellipse class="tfl" cx="90" cy="214" rx="140" ry="14" fill="#e6d8ff" opacity=".1"/><ellipse class="tfr" cx="300" cy="220" rx="150" ry="14" fill="#ffe6cc" opacity=".08"/></g>
   </svg></div>`;
 }
 
 /* ---------- carte de l'accueil : allumer une bougie ---------- */
+const TS_TH = [17, 21, 15, 19, 23, 16, 20, 18, 15, 22, 17, 19, 16, 21];
+/** Grande bougie de la carte (hauteur variable, coulures de cire). */
+function tsTaper(i, lit) {
+  const h = TS_TH[i];
+  return `<svg viewBox="-9 -38 18 40">${lit ? `<circle cx="0" cy="${-h - 6}" r="12" fill="url(#tsGlow)" class="ts-halo" style="animation-delay:-${(i * .37).toFixed(2)}s"/>` : ''}
+    <rect x="-4.2" y="${-h}" width="8.4" height="${h}" rx="1.4" fill="url(#${lit ? 'tsWaxL' : 'tsWax'})"/>
+    <path d="M-4.2 ${-h + 1}c0 ${2 + i % 3} 1.6 ${2 + i % 3} 1.6 0c.3 ${3 + i % 4} 1.8 ${3 + i % 4} 2 0c.4 ${1.5 + i % 2} 1.4 ${1.5 + i % 2} 1.6 0" fill="#fff6e6" opacity=".9"/>
+    <ellipse cx="0" cy="${-h}" rx="4.2" ry="1.3" fill="${lit ? '#ffe6b0' : '#efe2cc'}"/><path d="M0 ${-h}v-2.4" stroke="#3a2a1a" stroke-width=".9" stroke-linecap="round"/>
+    ${lit ? `<g transform="translate(0 ${(-h + 9.4).toFixed(1)}) scale(1.3)"><g class="ts-fl" style="animation-delay:-${(i * .23).toFixed(2)}s"><path d="M0 -13.6c1.8 2.2 2.2 3.6 1.2 5-.7.9-1.7.9-2.4 0-1-1.4-.6-2.8 1.2-5z" fill="#ffb347"/><path d="M0 -11.6c.8 1.2 1 2 .5 2.8-.3.4-.7.4-1 0-.5-.8-.3-1.6.5-2.8z" fill="#fff4c2"/></g></g>` : ''}</svg>`;
+}
+const TS_CDEFS = '<defs><radialGradient id="tsGlow"><stop offset="0" stop-color="#ffb35a" stop-opacity=".55"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient><linearGradient id="tsWax" x1="0" x2="1"><stop offset="0" stop-color="#bfae96"/><stop offset=".45" stop-color="#f4ead8"/><stop offset="1" stop-color="#cdbba0"/></linearGradient><linearGradient id="tsWaxL" x1="0" x2="1"><stop offset="0" stop-color="#e0a76a"/><stop offset=".45" stop-color="#fff2dc"/><stop offset="1" stop-color="#eab57a"/></linearGradient></defs>';
+/** Bouquet de chrysanthèmes pour les coins de la carte. */
+function tsBouquet(k) {
+  const f = k ? [[22, 40, 9, 1], [42, 30, 10, 0], [60, 44, 8, 3], [36, 52, 8, 2]] : [[22, 44, 8, 3], [40, 30, 10, 2], [58, 40, 9, 0], [44, 52, 8, 1]];
+  return `<svg class="tsc-bq${k ? ' r' : ''}" viewBox="0 0 80 64" aria-hidden="true">
+    ${[[10, 58, -40], [30, 60, -10], [52, 62, 20], [70, 56, 50], [18, 48, -70], [66, 46, 70]].map(([x, y, r], i) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="4" transform="rotate(${r} ${x} ${y})" fill="${i % 2 ? '#2f5a2a' : '#3d6e34'}"/>`).join('')}
+    ${f.map(([x, y, r, c]) => tsChrys(x, y, r, ...TS_FLOW[c])).join('')}
+    ${[[8, 36, 30], [72, 30, -20]].map(([x, y, r], i) => `<g transform="translate(${x} ${y}) rotate(${r})">${tsLeaf(TS_LEAF_C[i + 1], 12).replace('<svg ', '<svg x="-6" y="-6" ')}</g>`).join('')}</svg>`;
+}
 const TS_LINES = ['Une bougie pour ceux qui t\'ont appris à ne rien lâcher.', 'Ceux qu\'on aime nous accompagnent à chaque séance.', 'Prends soin de ton corps : il porte aussi tes souvenirs.', 'Une pensée pour ceux qui t\'ont fait aimer le sport.', 'Les feuilles tombent, toi tu restes debout.'];
 function tsCard() {
   if (!tsIsOn()) return '';
   const st = tsState(), n = st.d.length, today = DEMO ? false : st.d.includes(todayISO()), d = new Date();
   const nov1 = d.getMonth() === 10 && d.getDate() === 1;
-  const row = Array.from({ length: 14 }, (_, i) => `<span class="tsc-c${i < n ? ' lit' : ''}${i === n ? ' next' : ''}">${'<svg viewBox="-6 -15 12 16">' + tsCandle(0, 0, 1, i < n, i) + '</svg>'}</span>`).join('');
+  const row = Array.from({ length: 14 }, (_, i) => `<span class="tsc-c${i < n ? ' lit' : ''}${i === n ? ' next' : ''}">${tsTaper(i, i < n)}${i === 0 || i === 6 ? `<b class="tsc-ms${i < n ? ' ok' : ''}">${i < n ? '✓' : '🎁'}</b>` : ''}</span>`).join('');
   const hint = n === 0 ? 'Ta 1re bougie débloque un objet. La 7e, un autre.' : n < 7 ? `Encore ${7 - n} bougie${7 - n > 1 ? 's' : ''} pour un nouvel objet.` : n < 14 ? 'Tes deux objets sont débloqués. Merci de revenir chaque jour.' : 'Quatorze bougies veillent. Merci d\'être revenu chaque jour.';
-  return `<div class="card ts-card"><svg class="tsc-svg" width="0" height="0" style="position:absolute" aria-hidden="true">${TS_DEFS}</svg>
+  return `<div class="card ts-card"><svg class="tsc-svg" width="0" height="0" style="position:absolute" aria-hidden="true">${TS_CDEFS}</svg>
+    <svg class="tsc-arch" viewBox="0 0 120 150" aria-hidden="true"><path d="M8 150V60C8 26 34 6 60 2c26 4 52 24 52 58v90" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M20 150V62C20 36 40 20 60 16c20 4 40 20 40 46v88" fill="none" stroke="currentColor" stroke-width="1" opacity=".6"/><circle cx="60" cy="52" r="16" fill="none" stroke="currentColor" stroke-width="1.4"/>${Array.from({ length: 8 }, (_, i) => `<path d="M60 52l${(Math.cos(i * Math.PI / 4) * 16).toFixed(1)} ${(Math.sin(i * Math.PI / 4) * 16).toFixed(1)}" stroke="currentColor" stroke-width=".8"/>`).join('')}</svg>
+    ${tsBouquet(0)}${tsBouquet(1)}${Array.from({ length: 6 }, (_, i) => `<i class="tsc-mote" style="left:${12 + i * 15}%;animation-delay:-${(i * 1.4).toFixed(1)}s;animation-duration:${(7 + i % 3 * 2)}s"></i>`).join('')}
     <div class="tsc-k">${nov1 ? 'Aujourd\'hui' : 'Saison des chrysanthèmes'}</div><div class="tsc-big">${nov1 ? 'C\'est la Toussaint' : 'Toussaint'}</div>
     <p>${TS_LINES[d.getDate() % TS_LINES.length]}</p>
     <div class="tsc-row">${row}</div>
@@ -158,7 +213,7 @@ Object.assign(actions, {
     const n = st.d.length, it = (n === 1 || n === 7) && typeof invGive === 'function' ? invGive('toussaint') : null;
     if (btn) btn.disabled = true;
     if (slot && !calm) {
-      slot.innerHTML = '<svg viewBox="-6 -15 12 16">' + tsCandle(0, 0, 1, true, 0) + '</svg><i class="tsc-match"></i>';
+      slot.innerHTML = tsTaper(n - 1, true) + '<i class="tsc-match"></i>';
       slot.classList.add('lighting');
       const r = slot.getBoundingClientRect(), orb = document.createElement('i'); orb.className = 'ts-orb'; orb.setAttribute('aria-hidden', 'true');
       orb.style.cssText = `left:${(r.left + r.width / 2).toFixed(0)}px;top:${(r.top + 2).toFixed(0)}px`;

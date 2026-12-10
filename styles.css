@@ -3935,3 +3935,52 @@ body:has(.hw-sp) .toast { z-index: 260; }
 .iv-lumignon .iv-lh { animation: tsHalo 2.4s ease-in-out infinite alternate; }
 :root.xl-still :is(.tssky *, .ts-gar *, .ts-br *, .xscene.tss *, .ts-card *) { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .tssky *, .ts-gar *, .ts-br *, .xscene.tss *, .ts-card *, .iv-lumignon * { animation: none !important; } .ts-lt { display: none; } }
+/* ---- v1.0.1 — Toussaint : visuel renforcé ---- */
+.ts-glow { position: absolute; left: -10%; right: -10%; bottom: 0; height: 45%; background: radial-gradient(60% 70% at 30% 100%, rgba(255, 140, 70, .28), transparent 70%), radial-gradient(50% 60% at 80% 100%, rgba(190, 110, 220, .22), transparent 70%); animation: tsGlowB 12s ease-in-out infinite alternate; }
+@keyframes tsGlowB { to { opacity: .6; transform: translateX(4%); } }
+.ts-halo-m { position: absolute; top: calc(var(--safe-t, 0px) + 54px); right: -4px; width: 104px; height: 104px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 230, 190, .22), rgba(255, 210, 160, .06) 55%, transparent 70%); }
+.ts-cloud { position: absolute; top: calc(var(--safe-t, 0px) + 96px); left: -40%; width: 46%; height: 26px; border-radius: 50%; background: radial-gradient(50% 50% at 50% 50%, rgba(70, 46, 90, .85), rgba(70, 46, 90, 0) 72%); filter: blur(2px); animation: tsCloud 70s linear infinite; }
+.ts-cloud::after { content: ''; position: absolute; left: 25%; top: -12px; width: 50%; height: 26px; border-radius: 50%; background: inherit; }
+.ts-cloud.c2 { top: calc(var(--safe-t, 0px) + 190px); width: 60%; animation-duration: 95s; animation-delay: -40s; opacity: .7; }
+.ts-cloud.c3 { top: calc(var(--safe-t, 0px) + 300px); width: 38%; animation-duration: 80s; animation-delay: -62s; opacity: .55; }
+@keyframes tsCloud { to { transform: translateX(340%); } }
+.ts-shoot { position: absolute; top: 18%; left: 12%; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #ffe8c0); opacity: 0; transform: rotate(18deg); animation: tsShoot 17s 4s ease-in infinite; }
+@keyframes tsShoot { 0%, 94% { opacity: 0; translate: 0 0; } 95% { opacity: 1; } 100% { opacity: 0; translate: 180px 60px; } }
+:root[data-mode="light"] :is(.ts-cloud, .ts-shoot, .ts-halo-m) { display: none; }
+.ts-gar .tsg-b { position: absolute; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #ffe0a0; box-shadow: 0 0 6px 2px rgba(255, 190, 100, .7); animation: tsBulb 2.4s ease-in-out infinite alternate; }
+@keyframes tsBulb { from { opacity: .45; } to { opacity: 1; } }
+/* carte */
+.ts-card { padding-bottom: 20px; box-shadow: inset 0 0 0 1px rgba(255, 200, 140, .08), inset 0 -40px 60px -30px rgba(255, 150, 70, .25), 0 0 26px -8px rgba(240, 166, 86, .35); }
+.ts-card::before { content: ''; position: absolute; inset: 5px; border: 1px solid rgba(240, 166, 86, .22); border-radius: calc(var(--radius, 16px) - 4px); pointer-events: none; }
+.tsc-arch { position: absolute; left: 50%; top: 6px; width: 150px; translate: -50% 0; color: #f0a656; opacity: .13; pointer-events: none; }
+:root[data-mode="light"] .tsc-arch { color: #9c5414; opacity: .12; }
+.tsc-bq { position: absolute; bottom: -4px; left: -4px; width: 82px; pointer-events: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+.tsc-bq.r { left: auto; right: -4px; transform: scaleX(-1); }
+.tsc-mote { position: absolute; bottom: 10px; width: 4px; height: 4px; border-radius: 50%; background: #ffd590; box-shadow: 0 0 6px 2px rgba(255, 180, 90, .55); opacity: 0; pointer-events: none; animation: tsMote linear infinite; }
+@keyframes tsMote { 0% { opacity: 0; transform: none; } 15% { opacity: .9; } 100% { opacity: 0; transform: translate(14px, -170px); } }
+:root[data-mode="light"] .tsc-mote { display: none; }
+.tsc-big { font-size: 34px; background: linear-gradient(180deg, #fff1da, #f6c07a 60%, #d98a3a); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 12px rgba(240, 166, 86, .45)); }
+:root[data-mode="light"] .tsc-big { background: linear-gradient(180deg, #a8561a, #6b3f8f); -webkit-background-clip: text; background-clip: text; filter: none; }
+.tsc-k::before, .tsc-k::after { content: '❦'; margin: 0 8px; font-size: 13px; opacity: .8; letter-spacing: 0; }
+.tsc-row { max-width: 330px; gap: 0 3px; padding: 6px 4px 0; align-items: flex-end; position: relative; margin-bottom: 12px; }
+.tsc-row::after { content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 6px; border-radius: 3px; background: linear-gradient(180deg, #8a5a32, #5a3418); box-shadow: 0 3px 6px -2px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 210, 150, .35); }
+.tsc-c { width: 20px; height: 44px; }
+.tsc-c:not(.lit) { opacity: .6; }
+.tsc-c.next:not(.lighting) svg { animation: tsNext 1.6s ease-in-out infinite alternate; }
+@keyframes tsNext { to { filter: drop-shadow(0 0 4px rgba(255, 200, 120, .9)); } }
+.tsc-ms { position: absolute; left: 50%; bottom: -27px; translate: -50% 0; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 700 10px/1 system-ui; color: #ffd09a; background: rgba(40, 24, 56, .95); border: 1px solid rgba(240, 166, 86, .6); z-index: 1; }
+.tsc-ms.ok { color: #241204; background: radial-gradient(circle at 35% 30%, #ffe2a8, #f0a656); border-color: #ffc27a; box-shadow: 0 0 8px rgba(240, 166, 86, .6); }
+:root[data-mode="light"] .tsc-ms:not(.ok) { background: #fff6ea; }
+.tsc-h { margin-top: 26px; }
+.ts-card .btn { box-shadow: 0 0 16px -4px rgba(240, 166, 86, .6); background: linear-gradient(180deg, rgba(255, 190, 110, .26), rgba(240, 140, 60, .12)); }
+/* scène */
+.tss .ts-vw { fill: #ffbf6a; animation: tsVw 6s ease-in-out infinite; }
+@keyframes tsVw { 0%, 40% { opacity: 1; } 55%, 70% { opacity: .2; } 85%, 100% { opacity: 1; } }
+.tss .ts-beam { animation: tsHalo 4s ease-in-out infinite alternate; }
+.tss .ts-rose { filter: drop-shadow(0 0 3px rgba(255, 180, 100, .8)); }
+.tss .ts-lan { animation: tsHalo 2.2s ease-in-out infinite alternate; }
+.tss .ts-ff { fill: #ffe3a0; filter: drop-shadow(0 0 2px #ffc070); animation: tsFF ease-in-out infinite alternate; }
+@keyframes tsFF { 0% { opacity: 0; transform: translate(0, 0); } 30% { opacity: 1; } 70% { opacity: .8; } 100% { opacity: 0; transform: translate(10px, -14px); } }
+.ts-card .tsc-c svg { overflow: visible; }
+@media (prefers-reduced-motion: reduce) { .ts-cloud, .ts-shoot, .ts-glow, .tsg-b, .tsc-mote { animation: none !important; } .ts-shoot, .tsc-mote { display: none; } }
+:root.xl-still :is(.ts-cloud, .ts-shoot, .ts-glow) { animation: none !important; }
