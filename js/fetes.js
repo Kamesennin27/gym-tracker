@@ -211,10 +211,9 @@ function ftInstall() {
     if (typeof PR_SOUNDS !== 'undefined' && typeof bell === 'function') PR_SOUNDS[k] = () => c.notes.forEach((f, i) => bell(f, i * .14, 1.2, .11));
     if (typeof INV !== 'undefined' && !INV.some(x => x.id === c.item.id)) {
       INV.push({ id: c.item.id, slot: 'profil', src: k, name: c.item.name, d: c.item.d });
-      INV_SVG[c.item.id] = c.item.svg; INV_SRC[k] = c.item.src;
+      if (!INV_SVG[c.item.id]) INV_SVG[c.item.id] = c.item.svg; INV_SRC[k] = c.item.src;
     }
     if (typeof INV !== 'undefined') ftX(c).forEach(x => { if (!INV.some(y => y.id === x.id)) INV.push({ id: x.id, slot: x.slot, src: k, name: x.name, d: x.d }); });
   }
-  if (typeof invMakeFrames === 'function') invMakeFrames();
   ftDeco();
 }

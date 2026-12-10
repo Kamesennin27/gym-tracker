@@ -4288,3 +4288,30 @@ body:has(.hw-sp) .toast { z-index: 260; }
 @keyframes prKiss { to { transform: scale(1.8); } }
 .inv-pet.pr-hide .pr-sw { animation: none; transform: translate(17px, 4px) scale(.85); opacity: .35; }
 .inv-pet.pr-hide.pr-peek .pr-sw { transform: translate(9px, 2px); opacity: 1; }
+/* ---- v1.6 : animations des cadres de profil ---- */
+.av-frame :is(.ivf-sw, .ivf-sw2, .ivf-fl, .ivf-bl, .ivf-fk, .ivf-pu, .ivf-fall, .ivf-up, .ivf-eq, .ivf-fw, .ivf-wv) { transform-box: fill-box; }
+.av-frame .ivf-sw { transform-origin: 50% 0; animation: ivfSw 2.4s ease-in-out infinite alternate; }
+.av-frame .ivf-sw2 { transform-origin: 50% 100%; animation: ivfSw 2.8s ease-in-out infinite alternate; }
+@keyframes ivfSw { from { rotate: -7deg; } to { rotate: 7deg; } }
+.av-frame .ivf-fl { animation: ivfFl 3.2s ease-in-out infinite alternate; }
+@keyframes ivfFl { to { translate: 0 -2.4px; } }
+.av-frame .ivf-bl { animation: ivfBl 1.8s steps(1) infinite; }
+@keyframes ivfBl { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+.av-frame .ivf-fk { transform-origin: 50% 100%; animation: ivfFk .5s ease-in-out infinite alternate; }
+@keyframes ivfFk { from { scale: .85 1; } to { scale: 1.1 .9; } }
+.av-frame .ivf-pu { transform-origin: center; animation: ivfPu 1.8s ease-in-out infinite alternate; }
+@keyframes ivfPu { from { scale: .88; } to { scale: 1.12; } }
+.av-frame .ivf-fall { animation: ivfFall 3.4s linear infinite; }
+@keyframes ivfFall { 0% { translate: 0 -4px; opacity: 0; } 25%, 70% { opacity: 1; } 100% { translate: 2px 12px; opacity: 0; } }
+.av-frame .ivf-up { animation: ivfUp 2.8s ease-out infinite; }
+@keyframes ivfUp { 0% { translate: 0 6px; opacity: 0; } 30% { opacity: .9; } 100% { translate: 0 -8px; opacity: 0; } }
+.av-frame .ivf-eq { transform-origin: 50% 100%; animation: ivfEq .9s ease-in-out infinite alternate; }
+@keyframes ivfEq { from { scale: 1 .35; } to { scale: 1 1.25; } }
+.av-frame .ivf-fw { transform-origin: center; animation: ivfFw 2.6s ease-out infinite; }
+@keyframes ivfFw { 0% { scale: .1; opacity: 0; } 15% { opacity: 1; } 60% { scale: 1; opacity: .9; } 100% { scale: 1.15; opacity: 0; } }
+.av-frame .ivf-orb { transform-box: view-box; transform-origin: 50px 50px; animation: ivfOrb 26s linear infinite; }
+@keyframes ivfOrb { to { rotate: 360deg; } }
+.av-frame .ivf-wv { animation: ivfWv 2.4s ease-in-out infinite alternate; }
+@keyframes ivfWv { to { translate: -6px 0; } }
+.xl-still .av-frame *, .inv-t .av-frame *, .inv-mini .av-frame *, .inv-slot-ic .av-frame * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .av-frame * { animation: none !important; } }
