@@ -506,6 +506,7 @@ function prescribe(name, rr, nSets, before) {
     const lv = [...new Set(Hall.map(h => h.pf || 0))].sort((a, b) => Math.abs(a - pf) - Math.abs(b - pf) || a - b)[0];
     H = Hall.filter(h => (h.pf || 0) === lv); diff = pf - lv;
   }
+  H = cleanHistory(H);
   const r = prescribeH(name, rr, nSets, H, g, rir, step);
   backoffSets(r, H, rr, nSets, name);
   const mixed = pf != null && Hall.some(h => (h.pf || 0) !== pf);
@@ -545,6 +546,21 @@ function backoffSets(r, H, rr, nSets, name) {
 /** Réglages du coach, optimisés par simulation (v1.8) : 11 profils de pratiquants × 1 an × 24 tirages,
  *  validés sur de nouveaux tirages et 5 hypothèses physiologiques (forme plus ou moins variable, progression ×2 / ÷2). */
 const CO = { jumpFloor: 2, calcPatience: 2, win: 5, bias: 0.5, upSlack: 0, maxExtra: 4, failBump: 0, hardMargin: 0.5, easyMult: 2, catchOver: 3, failAutoreg: false, jump: false, boProg: true };
+/** Séries aberrantes ignorées pour les calculs : 0 rep, ou charge incohérente avec tes autres séances
+ *  (faute de frappe « 220 » au lieu de « 22 » : 1RM estimé > 1,6 × ton niveau habituel). */
+function cleanHistory(H) {
+  if (H.length < 2) return H.map(h => ({ ...h, sets: h.sets.filter(s => (s.r || 0) > 0 || s.u) })).filter(h => h.sets.length);
+  const out = [];
+  H.forEach((h, i) => {
+    const ref = H.slice(Math.max(0, i - 5), i).concat(H.slice(i + 1, i + 4)).map(x => x.best).filter(Boolean).sort((a, b) => a - b);
+    const med = ref.length ? ref[Math.floor(ref.length / 2)] : 0;
+    const sets = h.sets.filter(s => (s.r || 0) > 0 && !(med && s.w && e1rm(s) > med * 1.6));
+    if (!sets.length) return;
+    if (sets.length === h.sets.length) { out.push(h); return; }
+    out.push({ ...h, sets, top: Math.max(...sets.map(x => x.w || 0)), best: Math.max(...sets.map(e1rm)) });
+  });
+  return out;
+}
 function prescribeH(name, rr, nSets, H, g, rir, step) {
   if (!H.length) {
     const est = startEstimate(name);
@@ -568,24 +584,30 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
   const work = sets.filter(s => s.w === last.top);
   const avgR = sum(work.map(s => s.r || 0)) / work.length;
   const tm = currentE1RM(name, H);
+  const prevTop = Math.max(0, ...H.slice(-6, -1).map(h => h.top || 0));
 
   // Rattrapage : séries très faciles (RPE ≤ 7) ou bien plus de reps que prévu → charge recalculée sur le 1RM estimé
   const allDone = work.every(s => (s.r || 0) >= rr.min);
   const rpes = work.filter(s => s.rpe).map(s => s.rpe);
-  const veryEasy = rpes.length === work.length && rpes.length && Math.max(...rpes) <= Math.min(7, g.rpe - 1);
+  const veryEasy = rpes.length && rpes.length >= work.length / 2 && Math.max(...rpes) <= Math.min(7, g.rpe - 1);
   const repsOver = avgR >= rr.max + CO.catchOver;
   if (allDone && (veryEasy || repsOver)) {
-    const cap = isCompound(name) ? 1.15 : 1.2, st = stepFor(name, last.top);
+    // plafond de montée : +15-20 %… ou la charge d'avant (retour de pause / séance allégée : on y revient direct)
+    const cap = Math.max(last.top * (isCompound(name) ? 1.15 : 1.2), prevTop), st = stepFor(name, last.top);
     const target = loadFor(tm, rr.min + rir);
-    const w = floorTo(Math.min(target, last.top * cap), stepFor(name, Math.min(target, last.top * cap)));
-    if (w >= last.top + 2 * st) {
+    let w = floorTo(Math.min(target, cap), stepFor(name, Math.min(target, cap)));
+    if (repsOver) w = Math.max(w, last.top + st);   // l'arrondi au cran inférieur ne doit pas bloquer la montée
+    if (w >= last.top + 2 * st || (repsOver && w > last.top)) {
       const pct = Math.round((w / last.top - 1) * 100);
       return { kind: 'catch', w, reps: rr.min,
         why: `${veryEasy ? `Tes séries étaient trop faciles (RPE ${fmt(Math.max(...rpes))})` : `Tu as fait ${Math.round(avgR)} reps au lieu de ${rr.max}`} : on remonte vers ton vrai niveau, +${pct} % (1RM estimé ≈ ${fmt(round(tm, 0.5))} kg).${w < target - st ? ' Encore un cran la prochaine fois si ça reste facile.' : ''}` };
     }
   }
   if (avgR > rr.max + 2 || avgR < rr.min - 2) {
-    const w = Math.max(step, floorTo(loadFor(tm, rr.min + rir), step));
+    // plafonné à ±25 % par séance (ex. après une reprise : on remonte en 2 fois plutôt que d'un coup)
+    let w = Math.max(step, floorTo(Math.min(Math.max(last.top * 1.25, prevTop), Math.max(last.top * 0.75, loadFor(tm, rr.min + rir))), step));
+    if (avgR > rr.max + 2) w = Math.max(w, last.top + stepFor(name, last.top));
+    if (avgR < rr.min - 2) w = Math.min(w, last.top - stepFor(name, last.top));
     return { kind: 'calc', w, reps: rr.min,
       why: `Nouvelle fourchette (${repsLabel(rr)}) : charge calculée sur ton 1RM estimé de ${fmt(round(tm, 0.5))} kg pour ${rr.min} reps @ RPE ${fmt(g.rpe)}.` };
   }
@@ -603,20 +625,25 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
   // (une très bonne ou très mauvaise journée ne fausse pas l'objectif).
   const med3 = (() => { const b = H.slice(-CO.win).map(h => firstE1(h)).filter(Boolean).sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)] : 0; })();
   const trend = med3 ? Math.floor(30 * (med3 / last.top - 1) + CO.bias) : r1;
-  const lvl = atFail ? trend : r1;   // niveau de référence sur la 1re série
+  // RPE noté nettement sous l'objectif sur la 1re série : les reps gardées en réserve comptent (−1 par prudence,
+  // on sous-estime en moyenne d'≈ 1 rep ce qu'il reste). Sinon 14×12 @ RPE 6 resterait bloqué à 14 kg.
+  const rir1 = !atFail && work[0].rpe && work[0].rpe <= g.rpe - 1 ? Math.max(0, Math.floor(10 - work[0].rpe) - 1) : 0;
+  const lvl = atFail ? trend : r1 + rir1;   // niveau de référence sur la 1re série
   // Seuil de montée : le haut de la fourchette… ou plus si le saut de charge est gros (petits haltères :
   // +2 kg sur 16 kg = +12 %). On attend alors assez de reps pour retomber DANS la fourchette après le saut.
   const st = stepFor(name, last.top), e1lvl = last.top * (1 + lvl / 30);
   const needFor = inc => Math.min(rr.max + CO.maxExtra, Math.max(rr.max - CO.upSlack, Math.ceil((rr.min - CO.jumpFloor + 30) * (last.top + inc) / last.top - 30)));
-  const need = needFor(st);
-  if (lvl >= need && r1 >= need - 1 && wr.every(r => r >= rr.min - 1)) {
+  // si on a dû redescendre de la charge supérieure il y a peu, il faut 1 rep de plus avant d'y retourner (évite le yoyo)
+  const bounced = H.slice(-8, -1).some(h => h.top > last.top && h.top <= last.top + st + 0.01);
+  const need = needFor(st) + (bounced && st / last.top > 0.06 ? 1 : 0);
+  if (lvl >= need && r1 + rir1 >= need - 1 && wr.every(r => r >= rr.min - 1)) {
     const easy = work.every(s => s.rpe && s.rpe <= g.rpe - 1.5);
     let inc = easy ? st * CO.easyMult : st;
     if (CO.jump && lvl > need) { const wj = floorTo(e1lvl / (1 + Math.round((rr.min + rr.max) / 2) / 30), st); inc = Math.max(inc, wj - last.top); }
     // jamais au-delà de la charge où ton niveau actuel ne donnerait plus que (min − 1) reps
     const wCap = floorTo(e1lvl / (1 + (rr.min - 1) / 30), st);
     const w = round(Math.max(last.top + st, Math.min(last.top + inc, wCap)), st);
-    const t1 = Math.max(rr.min - 1, Math.min(rr.max, Math.floor((lvl + 30) * last.top / w - 30)));
+    const t1 = Math.max(rr.min - CO.jumpFloor, Math.min(rr.max, Math.floor((Math.min(lvl, r1 + rir1) + 30) * last.top / w - 30)));
     const a = per(t1), pct = Math.round((w / last.top - 1) * 100);
     return { kind: 'up', w, reps: t1, repsPer: a,
       why: `${atFail ? `Tu tiens ${lvl} reps à la 1re série` : `${r1} reps à ta 1re série`}${easy ? ' et RPE bas' : ''} → +${fmt(w - last.top)} kg${need > rr.max ? ` (+${pct} % : saut important, d'où ${need} reps avant de monter)` : ''}. Vise ${t1}${perTxt(a)}.` };
@@ -624,7 +651,7 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
   // Nettement sous la fourchette (≥ 2 reps en dessous, en tendance) : la charge est trop lourde → recalculée
   // séances d'affilée à cette charge : juste après une montée, on laisse le temps de s'adapter
   let atTop = 0; for (let i = H.length - 1; i >= 0 && H[i].top === last.top; i--) atTop++;
-  if (lvl <= rr.min - 2 && r1 <= rr.min - 1 && (atTop >= CO.calcPatience || lvl <= rr.min - 3)) {
+  if (lvl <= rr.min - 2 && r1 <= rr.min - 1 && (atTop >= CO.calcPatience || lvl <= rr.min - 3) && !(atTop <= 3 && lvl >= rr.min - CO.jumpFloor && H.length > atTop && H[H.length - atTop - 1].top < last.top)) {
     const e = med3 || e1lvl, w = Math.min(last.top - st, floorTo(e / (1 + (rr.min + 1) / 30), st));
     if (w > 0) {
       const t1 = Math.max(rr.min, Math.min(rr.max, Math.floor(30 * (e / w - 1)))), a = per(t1);
@@ -652,11 +679,12 @@ function prescribeH(name, rr, nSets, H, g, rir, step) {
   // Séries gardées en réserve : +1 rep sur la 1re série, au moins autant que la dernière fois sur les suivantes
   // (si la 1re série était déjà dure — RPE noté au-dessus de l'objectif — on la refait d'abord sans +1)
   const hard = work[0].rpe && work[0].rpe > g.rpe + CO.hardMargin;
-  const t1 = Math.min(rr.max, r1 + (hard ? 0 : 1));
+  // gros saut de charge (need > max) : on laisse monter l'objectif jusqu'au seuil, sinon on resterait à max pour toujours
+  const t1 = Math.min(Math.max(rr.max, need), r1 + (hard ? 0 : 1));
   const a = per(t1).map((x, i) => i && wr[i] != null ? Math.min(t1, Math.max(Math.min(x, wr[i] + (hard ? 0 : 1)), wr[i])) : x);
   return { kind: 'keep', w: last.top, reps: t1, repsPer: a,
     why: hard ? `Ta 1re série était dure (RPE ${fmt(work[0].rpe)}) : même charge et mêmes reps, pour les faire plus facilement${perTxt(a)}.`
-      : `Même charge : vise ${t1} à la 1re série (+1)${perTxt(a)}. À ${rr.max} sur la 1re, on monte.` };
+      : `Même charge : vise ${t1} à la 1re série (+1)${perTxt(a)}. À ${Math.max(rr.max, need)} sur la 1re, on monte.` };
 }
 /** 1RM estimé sur la 1re série de travail d'une séance (la moins faussée par la fatigue des séries). */
 function firstE1(h) { const s = h.sets.find(x => x.w === h.top && x.r > 0 && !x.t); return s ? e1rm(s) : 0; }

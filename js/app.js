@@ -54,7 +54,7 @@ function makeActiveEx(px, ready, before) {
   const lastH = exHistory(px.name).slice(-1)[0], gap = lastH ? today() - lastH.day : 0;
   if (gap >= 10 && presc.w != null && !['deload', 'pain', 'painstop', 'new'].includes(presc.kind) && !(cyc && cyc.deload)) {
     const f = gap >= 28 ? 0.8 : gap >= 18 ? 0.85 : 0.9;
-    presc.w = Math.max(step, floorTo(presc.w * f, stepFor(px.name, presc.w * f)));
+    presc.w = Math.max(step, Math.min(presc.w - step, round(presc.w * f, stepFor(px.name, presc.w * f))));
     presc.kind = 'deload';
     presc.why = `Reprise après ${gap} jours sans cet exercice : charge −${Math.round((1 - f) * 100)} % pour réhabituer muscles et articulations. Tu remonteras vite.`;
   }
