@@ -184,6 +184,15 @@ Object.assign(actions, {
       setTimeout(() => toast(`${THEMES.find(x => x[0] === t)[1]} (${ui.feteI + 1}/${FETE_KEYS.length}) · touche encore pour la fête suivante`, 3000), 400);
       return;
     }
+    if (k === 'tout') {   // débloque toute la collection (ou la remet à zéro si tout est déjà là)
+      const st = invS(), all = INV.every(x => st.inv[x.id]);
+      st.invSeen = st.invSeen || {};
+      if (all) { INV.forEach(x => { delete st.inv[x.id]; delete st.invSeen[x.id]; }); st.deco = {}; }
+      else { const t = Date.now(); INV.forEach(x => { if (!st.inv[x.id]) st.inv[x.id] = t; st.invSeen[x.id] = 1; if (!st.deco[x.slot]) st.deco[x.slot] = x.id; }); }
+      save(); invDeco(); render();
+      toast(all ? 'Collection remise à zéro : tout est à redécouvrir' : `🔓 Les ${INV.length} objets sont débloqués : choisis-les dans Ma collection`, 3200);
+      return;
+    }
     if (k === 'jan1') { const it = invGive('nouvelan'); if (it) invUnlockFx(it); else toast('Tu as déjà tous les objets du Nouvel An', 2600); return; }
     const th = { bougie: 'toussaint', lune: 'halloween', main: 'halloween', sort: 'halloween', spectre: 'halloween', cadeau: 'noel', givre: 'noel', bouchon: 'nouvelan' }[k];
     if (state.settings.snow === false && k !== 'spectre' && k !== 'bouchon' && k !== 'sort' && k !== 'bougie') { state.settings.snow = true; save(); }
@@ -205,7 +214,7 @@ Object.assign(actions, {
   },
 });
 
-const DEMO_EVENTS = [['lune', '🌕 Pleine lune du 31'], ['cadeau', '🎁 Cadeau du 25'], ['jan1', '🥂 1er janvier'], ['givre', '❄️ Givre'], ['bouchon', '🍾 Bouchon'], ['spectre', '👻 Spectre du record'], ['main', '🩸 Main sanglante'], ['sort', '🪄 Un sort'], ['bougie', '🕯️ Toussaint'], ['fete', '🎉 Fêtes du calendrier'], ['pet', '🐾 Compagnon']];
+const DEMO_EVENTS = [['lune', '🌕 Pleine lune du 31'], ['cadeau', '🎁 Cadeau du 25'], ['jan1', '🥂 1er janvier'], ['givre', '❄️ Givre'], ['bouchon', '🍾 Bouchon'], ['spectre', '👻 Spectre du record'], ['main', '🩸 Main sanglante'], ['sort', '🪄 Un sort'], ['bougie', '🕯️ Toussaint'], ['fete', '🎉 Fêtes du calendrier'], ['pet', '🐾 Compagnon'], ['tout', '🔓 Tout débloquer']];
 function demoCard() {
   return DEMO
     ? `<span class="label">Mode démo</span><div class="card"><p class="muted" style="margin-top:0">Tu es dans la démo : un an de fausses données. Rien n'est envoyé au serveur.</p><span class="muted" style="display:block;font-size:13px;margin:0 0 6px">Essayer le feu d'artifice (touche-le pour l'arrêter) :</span><div class="demo-fw"><button class="btn" data-action="demo-fw" data-fw="ny">🎆 Nouvel An</button><button class="btn" data-action="demo-fw" data-fw="juillet">🇫🇷 14 juillet</button></div><span class="muted" style="display:block;font-size:13px;margin:0 0 6px">Essayer les surprises qui n'arrivent qu'un jour (le thème change tout seul) :</span><div class="demo-ev">${DEMO_EVENTS.map(([k, l]) => `<button class="btn small" data-action="demo-ev" data-ev="${k}">${l}</button>`).join('')}</div><button class="btn primary" data-action="demo-off" style="margin:0">Quitter la démo et retrouver mes données</button></div>`
