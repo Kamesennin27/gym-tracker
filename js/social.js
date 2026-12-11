@@ -188,17 +188,17 @@ function amisSetup(open) {
   return `<div class="card amis-setup${open ? ' open' : ''}" id="amis-setup">
     <button class="as-head" data-action="amis-setup" aria-expanded="${open}">
       ${avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: myFr() })}
-      <span><b>${esc(state.profile.name || 'Mon profil')}</b><small>Profil, code ami et ajout d'amis</small></span>
+      <span><b>${esc(state.profile.name || 'Mon profil')}</b><small>Photo, pseudo, code ami et ajout d'amis</small></span>
       <i class="as-chev">›</i></button>
     ${open ? `<div class="as-body">
       <div class="prof-row">
-        <button class="avatar big${state.profile.avatar ? ' img' : ''}" data-action="pick-emoji" aria-label="Changer d'avatar">${avatarImg(state.profile.avatar) || esc(state.profile.emoji)}</button>
+        <button class="av-edit${ui.emojiPick ? ' on' : ''}" data-action="pick-emoji" aria-label="Changer ma photo de profil"><span class="avatar big${state.profile.avatar ? ' img' : ''}">${avatarImg(state.profile.avatar) || esc(state.profile.emoji)}</span><i class="av-pen">${ic(ui.emojiPick ? 'tick' : 'pencil')}</i><small>${ui.emojiPick ? 'Fermer' : 'Changer'}</small></button>
         <div style="flex:1;min-width:0">
           <input class="txt" data-profile="name" value="${esc(state.profile.name)}" placeholder="Ton pseudo" maxlength="24">
           <div class="muted" style="margin-top:4px">${GOALS[goalKey()].icon} ${GOALS[goalKey()].label} · ${plural(st.n, 'séance')} sur 30 j</div>
         </div>
       </div>
-      ${ui.emojiPick ? `<div class="av-grid">${AVATARS.map(id => `<button class="${state.profile.avatar === id ? 'on' : ''}" data-action="set-avatar" data-a="${id}">${avatarImg(id)}</button>`).join('')}</div>
+      ${ui.emojiPick ? `<div class="av-pick-t">Choisis ta photo de profil</div><div class="av-grid">${AVATARS.map(id => `<button class="${state.profile.avatar === id ? 'on' : ''}" data-action="set-avatar" data-a="${id}">${avatarImg(id)}</button>`).join('')}</div>
         <div class="muted" style="font-size:12px;margin:10px 0 4px">ou un emoji</div>
         <div class="emoji-grid">${EMOJIS.map(e => `<button class="${!state.profile.avatar && state.profile.emoji === e ? 'on' : ''}" data-action="set-emoji" data-e="${e}">${e}</button>`).join('')}</div>` : ''}
       ${syncCard()}

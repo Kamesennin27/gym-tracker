@@ -4380,3 +4380,10 @@ body.has-pill .ai-input, body.has-timer .ai-input { position: static; }
 .gl { width: 1.2em; height: 1.2em; vertical-align: -0.22em; flex: none; display: inline-block; overflow: visible; }
 .confetti.glyphs i .gl { width: 1em; height: 1em; vertical-align: top; }
 .pr-t .gl { width: 28px; height: 28px; vertical-align: -5px; }
+/* Avatar modifiable : crayon + « Changer » */
+.av-edit { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: 0; padding: 0; color: var(--accent); flex: none; }
+.av-edit .av-pen { position: absolute; top: 40px; right: -4px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #000; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 3px var(--card); }
+.av-edit .av-pen svg { width: 14px; height: 14px; stroke-width: 2.4; color: #000 !important; stroke: #000 !important; }
+.av-edit small { font-size: 12px; font-weight: 700; }
+.av-edit:active .avatar { transform: scale(.94); }
+.av-pick-t { font-weight: 700; font-size: 14px; margin-top: 12px; }
