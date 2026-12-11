@@ -139,6 +139,7 @@ function goalPicker() {
 const verOlder = (a, v) => { if (!a) return true; const p = s => String(s).split('.').map(Number); const x = p(a), y = p(v); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function viewAmis() {
   if (ui.amisView === 'defis') return viewDefis();
+  if (ui.peek) return viewCompare(ui.peek.P, ui.peek.code);
   if (ui.friend) {
     const f = state.friends.find(x => x.id === ui.friend);
     if (f) return viewCompare(f);
@@ -306,7 +307,7 @@ function friendSessions(f) {
       <div class="tl-chips"><span>${plural(x[2], 'série')}</span><span>${fmtK(x[1])}</span>${x[3] ? `<span class="tl-pr">🏆 ${plural(x[3], 'record')}</span>` : ''}</div>
       ${typeof reactBar === 'function' ? reactBar(reactCode(f), x[0], x[4] || 'une séance', x[3]) : ''}</div></div>`).join('')}</div>`;
 }
-function viewCompare(f) {
+function viewCompare(f, peekCode) {
   const me = buildProfile();
   const A = pStats(me), B = pStats(f);
   const common = Object.keys(me.ex).filter(k => f.ex[k] && pNow(me, k) > 0 && pNow(f, k) > 0)
@@ -321,11 +322,13 @@ function viewCompare(f) {
   };
   const gA = GOALS[me.goal] || GOALS.mixte, gB = GOALS[f.goal] || GOALS.mixte;
 
-  let h = `<button class="back" data-action="close-friend">‹ Amis</button>
+  const addBtn = `<button class="btn" data-action="peek-add">${ic('users')} Ajouter ${esc(f.name)} en ami</button>`;
+  let h = `<button class="back" data-action="${peekCode ? 'close-peek' : 'close-friend'}">‹ Amis</button>
     <div class="vs-head vs-art" style="background-image:url(img/duo-dos.jpg)">
       <div>${avatar(me)}<b>${esc(me.name)}</b></div><div class="vs">VS</div><div>${avatar(f)}<b>${esc(f.name)}</b></div>
     </div>
     <p class="muted" style="text-align:center;margin-top:-6px">Données de ${esc(f.name)} mises à jour ${daysAgo(f.at)}</p>
+    ${peekCode ? `<div class="card peek-card"><p>${esc(f.name)} a réagi aux séances de tes amis, mais n'est pas encore dans ta liste.</p>${addBtn}</div>` : ''}
     <div class="card">
       ${row('Séances (30 j)', A.n, B.n)}
       ${row('Volume (30 j)', A.vol, B.vol, fmtK)}
@@ -344,7 +347,7 @@ function viewCompare(f) {
     aria: 'Volume hebdomadaire', yFmt: v => fmt(Math.round(v * 10) / 10), height: 150,
   })}</div>`;
 
-  if (!common.length) return h + `<div class="card muted">Aucun exercice en commun pour l'instant. Utilisez les mêmes noms d'exercices pour pouvoir vous comparer.</div>`;
+  if (!common.length) return h + `<div class="card muted">Aucun exercice en commun pour l'instant. Utilisez les mêmes noms d'exercices pour pouvoir vous comparer.</div>` + (peekCode ? addBtn : '');
 
   h += `<span class="label">Courbe 1RM estimé · ${esc(pName(me, sel))}</span>
     <div class="card">${chart({
@@ -367,7 +370,7 @@ function viewCompare(f) {
       <p class="muted" style="font-size:13px;margin:8px 0 0">1RM estimé actuel · progression sur 90 jours · force relative (× poids de corps)</p>
     </div>
     ${friendProgramsHtml(f)}
-    <button class="btn ghost danger" data-action="del-friend" data-id="${esc(f.id)}">Retirer ${esc(f.name)}</button>`;
+    ${peekCode ? addBtn : `<button class="btn ghost danger" data-action="del-friend" data-id="${esc(f.id)}">Retirer ${esc(f.name)}</button>`}`;
   return h;
 }
 

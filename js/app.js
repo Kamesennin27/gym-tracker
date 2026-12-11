@@ -213,7 +213,7 @@ function render() {
   if (typeof histGate === 'function') setTimeout(histGate, 0);
   for (const k in CHART_REG) delete CHART_REG[k];
   const view = $('#view');
-  const key = [ui.tab, ui.progMode, ui.bodyMode, ui.exDetail, ui.friend, ui.editing, !!state.active, ui.focus, !!ui.checkin, ui.summary].join('|');
+  const key = [ui.tab, ui.progMode, ui.bodyMode, ui.exDetail, ui.friend, ui.peek && ui.peek.code, ui.editing, !!state.active, ui.focus, !!ui.checkin, ui.summary].join('|');
   if (key !== render.key) {
     const order = ['seance', 'programmes', 'progres', 'amis', 'poids', 'reglages', 'guide'];
     const dir = render.tab && render.tab !== ui.tab ? (order.indexOf(ui.tab) > order.indexOf(render.tab) ? 'from-r' : 'from-l') : '';
@@ -1692,7 +1692,7 @@ function openExercise(name) {
 
 Object.assign(actions, {
   tab(d) {
-    ui.tab = d.tab;
+    ui.tab = d.tab; ui.peek = null;
     if (d.tab !== 'programmes') ui.editing = null;
     if (d.tab !== 'reglages') safeSet(KEY + ':tab', d.tab);
     render(); window.scrollTo(0, 0);

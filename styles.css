@@ -4387,3 +4387,10 @@ body.has-pill .ai-input, body.has-timer .ai-input { position: static; }
 .av-edit small { font-size: 12px; font-weight: 700; }
 .av-edit:active .avatar { transform: scale(.94); }
 .av-pick-t { font-weight: 700; font-size: 14px; margin-top: 12px; }
+/* Têtes des réactions : touchables pour ouvrir la fiche (ami ou pas) */
+button.rw-av, button.mr-p { border: 0; font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.rw-av { background: none; padding: 0; display: inline-flex; }
+button.rw-av:disabled, button.mr-p:disabled { cursor: default; opacity: 1; }
+button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transform: scale(.92); }
+.peek-card p { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
+.peek-card .btn, .peek-card + .card ~ .btn[data-action="peek-add"] { width: 100%; }

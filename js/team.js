@@ -82,7 +82,7 @@ async function pullReactions() {
   try { rows = await sb('/rest/v1/rpc/get_reactions', { method: 'POST', body: JSON.stringify({ ids: codes }) }) || []; reactsOff = false; }
   catch (e) { reactsOff = /404|PGRST20/.test(e.message); return false; }
   const m = {};
-  rows.forEach(r => { const a = ((m[r.target_code] = m[r.target_code] || {})[r.sess_key] = m[r.target_code][r.sess_key] || []); a.push({ e: r.emoji, n: r.from_name, em: r.from_emoji, m: !!r.mine }); });
+  rows.forEach(r => { const a = ((m[r.target_code] = m[r.target_code] || {})[r.sess_key] = m[r.target_code][r.sess_key] || []); a.push({ e: r.emoji, n: r.from_name, em: r.from_emoji, m: !!r.mine, ...(r.from_code ? { c: r.from_code, av: r.from_av || null, fr: r.from_fr || null } : {}) }); });
   const changed = JSON.stringify(m) !== JSON.stringify(REACTS);
   REACTS = m;
   notifyNewReactions();
@@ -123,7 +123,7 @@ function reactBar(code, day, name, prs = 0) {
   // qui a réagi : petites têtes empilées, chacune avec son emoji
   const all = G.flatMap(([e, , , rs]) => rs.map(r => ({ ...r, e }))), ppl = new Map();
   all.forEach(r => { const id = r.m ? '\u0000moi' : r.n, P = ppl.get(id) || { ...r, es: [] }; P.es.push(r.e); ppl.set(id, P); });
-  const who = all.length ? `<div class="react-who"><span class="rw-stack">${[...ppl.values()].slice(0, 5).map(r => `<span class="rw-av">${r.m ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji }, 'xs') : reactorAv(r)}<em>${rxIcon(r.es[r.es.length - 1])}</em></span>`).join('')}</span>
+  const who = all.length ? `<div class="react-who"><span class="rw-stack">${[...ppl.values()].slice(0, 5).map(r => `<${r.m ? 'span' : `button${rxProfAttr(r)}`} class="rw-av">${r.m ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji }, 'xs') : reactorAv(r)}<em>${rxIcon(r.es[r.es.length - 1])}</em></${r.m ? 'span' : 'button'}>`).join('')}</span>
     <span class="rw-txt">${whoText(all)}</span></div>` : '';
   if (open) return `<div class="react-bar open" data-rid="${esc(id)}">${REACT_EMOJIS.map(e => btn(e, ' pick')).join('')}<button class="react close" data-action="react-open" data-id="${esc(id)}" aria-label="Fermer">✕</button></div>${who}`;
   return `<div class="react-bar" data-rid="${esc(id)}">${G.map(([e]) => btn(e)).join('')}
@@ -147,14 +147,18 @@ function myReactsHtml() {
     <div class="mr-head"><span class="mr-burst">${[...new Set(rows.flatMap(x => x.a.map(r => r.e)))].slice(0, 4).map(e => rxIcon(e)).join('')}</span>
       <span><b>${plural(total, 'réaction')}</b> de ${plural(people, 'ami')}<small>ces 2 dernières semaines</small></span></div>
     ${rows.map(x => `<div class="mr-row"><div class="mr-t"><b>${esc(x.name)}</b><small>${daysAgoN(x.day)}</small></div>
-      <div class="mr-ppl">${x.a.map(r => `<span class="mr-p" style="${rxStyle(r.e)}">${reactorAv(r)}${esc(r.n)}<em data-e="${esc(r.e)}">${rxIcon(r.e)}</em></span>`).join('')}</div></div>`).join('')}
+      <div class="mr-ppl">${x.a.map(r => `<button class="mr-p"${rxProfAttr(r)} style="${rxStyle(r.e)}">${reactorAv(r)}${esc(r.n)}<em data-e="${esc(r.e)}">${rxIcon(r.e)}</em></button>`).join('')}</div></div>`).join('')}
   </div>`;
 }
-/** Avatar de celui qui a réagi : celui de l'ami s'il est dans ta liste, sinon son emoji. */
+/** Celui qui a réagi, s'il est dans ta liste d'amis. */
+const reactorFriend = r => (r.c && state.friends.find(x => x.syncCode === r.c)) || (!r.c && state.friends.find(x => x.name === r.n)) || (DEMO && state.friends.find(x => x.name === r.n)) || null;
+/** Avatar de celui qui a réagi : celui de l'ami, sinon la photo qu'il a choisie, sinon son emoji. */
 function reactorAv(r) {
-  const f = state.friends.find(x => x.name === r.n);
-  return f ? avatar(f, 'xs') : `<i>${esc(r.em || '💪')}</i>`;
+  const f = reactorFriend(r);
+  return f ? avatar(f, 'xs') : r.av ? avatar({ av: r.av, emoji: r.em, fr: r.fr }, 'xs') : `<i>${esc(r.em || '💪')}</i>`;
 }
+/** Touche une tête → sa fiche (ami ou pas). */
+const rxProfAttr = r => (reactorFriend(r) || r.c ? ` data-action="rx-profile" data-c="${esc(r.c || '')}" data-n="${esc(r.n)}" aria-label="Voir le profil de ${esc(r.n)}"` : ' type="button" disabled');
 /** Réactions reçues sur une de tes séances (affichées dans l'historique). */
 function sessReactsHtml(s) {
   if (!reactsOn() || !s) return '';
@@ -359,7 +363,7 @@ function demoReacts() {
   const last = state.sessions.slice(-3);
   REACTS.me = {};
   last.forEach((s, i) => { REACTS.me[sessKey(dayN(isoOf(s.start)), s.name)] = [{ e: '🔥', n: 'Lucas', em: '🐺' }, ...(i !== 1 ? [{ e: '👊', n: 'Mehdi', em: '🦁' }] : [])]; });
-  state.friends.forEach(f => (f.s || []).slice(-2).forEach(x => { (REACTS[f.id] = REACTS[f.id] || {})[sessKey(x[0], x[4])] = [{ e: '💪', n: f.id === 'demo-f1' ? 'Mehdi' : 'Lucas', em: '🦁' }]; }));
+  state.friends.forEach(f => (f.s || []).slice(-2).forEach(x => { (REACTS[f.id] = REACTS[f.id] || {})[sessKey(x[0], x[4])] = [{ e: '💪', n: f.id === 'demo-f1' ? 'Mehdi' : 'Lucas', em: '🦁' }, { e: '🔥', n: 'Ewen', em: '🦊', c: 'DEMOEWEN00', av: AVATARS[6] || null }]; }));
   state.reactSeen = [];
   state.reactUnread = 2;
 }
@@ -377,6 +381,31 @@ function reactBadge() {
 }
 
 Object.assign(actions, {
+  /** Fiche de celui qui a réagi : ton ami → sa fiche ; sinon un aperçu avec « Ajouter en ami ». */
+  async 'rx-profile'(d) {
+    const f = reactorFriend({ c: d.c || null, n: d.n });
+    if (f) { actions['open-friend']({ id: f.id }); return; }
+    if (!d.c || (!DEMO && d.c === state.sync.code)) return;
+    if (DEMO) {
+      const base = state.friends[state.friends.length - 1];
+      ui.peek = { code: d.c, P: { ...JSON.parse(JSON.stringify(base)), id: 'demo-ewen', name: d.n, emoji: '🦊', av: AVATARS[6] || null, syncCode: undefined } };
+      ui.friend = null; render(); window.scrollTo(0, 0); return;
+    }
+    if (!navigator.onLine) { toast('Hors ligne : réessaie plus tard'); return; }
+    try {
+      const rows = await getProfiles([d.c]) || [];
+      if (!rows.length || !rows[0].data) { toast('Profil introuvable', 2500); return; }
+      ui.peek = { code: d.c, P: { ...rows[0].data, syncCode: undefined } };
+      ui.friend = null; render(); window.scrollTo(0, 0);
+    } catch (e) { toast(e.message, 3000); }
+  },
+  'close-peek'() { ui.peek = null; render(); window.scrollTo(0, 0); },
+  async 'peek-add'() {
+    const pk = ui.peek; if (!pk) return;
+    ui.peek = null;
+    if (DEMO) { state.friends.push({ ...pk.P }); save(); ui.friend = pk.P.id; render(); window.scrollTo(0, 0); toast(`${pk.P.name} ajouté 🤝`, 2500); return; }
+    await addFriendByCode(pk.code);
+  },
   'react-open'(d) { ui.reactOpen = ui.reactOpen === d.id ? null : d.id; haptic(); render(); },
   async react(d, el) {
     const code = d.c, k = d.k, e = d.e;
