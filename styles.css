@@ -4334,3 +4334,7 @@ body:has(.hw-sp) .toast { z-index: 260; }
 @keyframes ivfWg { to { scale: .25 1; } }
 .xl-still .av-frame *, .inv-t .av-frame *, .inv-mini .av-frame *, .inv-slot-ic .av-frame * { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .av-frame * { animation: none !important; } }
+
+/* Coach IA pendant une séance : la pastille « séance en cours » et le chrono prennent le bas de l'écran.
+   La zone de saisie reste alors à sa place (pas collée en bas), sinon elle recouvre les suggestions. */
+body.has-pill .ai-input, body.has-timer .ai-input { position: static; }

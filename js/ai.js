@@ -186,7 +186,10 @@ async function aiAsk(question, kind) {
   state.ai.messages = state.ai.messages.slice(-30);
   ui.aiBusy = false; save(); render(); aiScroll();
 }
-const aiScroll = () => requestAnimationFrame(() => { const el = document.getElementById('ai-chat'); if (el && el.lastElementChild) el.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' }); });
+const aiScroll = () => requestAnimationFrame(() => {
+  // en séance, la saisie n'est plus collée en bas : on descend tout en bas pour l'avoir sous le pouce, au-dessus du chrono
+  if (document.body.matches('.has-pill, .has-timer')) { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' }); return; }
+  const el = document.getElementById('ai-chat'); if (el && el.lastElementChild) el.lastElementChild.scrollIntoView({ behavior: 'smooth', block: 'end' }); });
 
 VIEWS.coachia = viewCoachIA;
 Object.assign(actions, {
