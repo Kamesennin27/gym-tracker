@@ -465,7 +465,34 @@ function invWalk(force) {
   };
 }
 
+/* ---------- Coffre secret : s'offrir un objet ----------
+   7 appuis rapides sur « Gym Tracker vX » en bas des Réglages. Tous les objets (pas encore à toi) sont proposés. */
+function invChest() {
+  const st = invS(), L = INV.filter(x => !st.inv[x.id]);
+  document.querySelector('.inv-det')?.remove();
+  const el = document.createElement('div'); el.className = 'inv-det inv-chest';
+  el.innerHTML = `<div class="inv-det-c" role="dialog" aria-label="Coffre secret" style="--gc:#facc15">
+    <button class="inv-det-x" data-action="inv-det-close" aria-label="Fermer">✕</button>
+    <div class="inv-det-k">🗝️ Coffre secret</div>
+    <p style="margin:8px 0 12px">${L.length ? 'Touche un objet pour te l\'offrir. Il est porté tout de suite.' : 'Tu as déjà tous les objets 🎉'}</p>
+    <div class="inv-chest-g">${L.map(it => `<button class="inv-chest-i" data-action="inv-chest-take" data-id="${it.id}"><span class="iv-${it.id}">${invPic(it)}</span><small>${INV_SLOT_IC[it.slot]} ${esc(it.name)}</small></button>`).join('')}</div></div>`;
+  el.addEventListener('click', e => { if (e.target === el) actions['inv-det-close'](); });
+  document.body.appendChild(el);
+  if (typeof haptic === 'function') haptic();
+}
+let invTaps = [];
 Object.assign(actions, {
+  'inv-secret'() {
+    const t = Date.now(); invTaps = invTaps.filter(x => t - x < 3000); invTaps.push(t);
+    if (invTaps.length >= 7) { invTaps = []; invChest(); }
+  },
+  'inv-chest-take'(d) {
+    const it = invItem(d.id), st = invS(); if (!it || st.inv[it.id]) return;
+    st.inv[it.id] = Date.now(); st.deco[it.slot] = it.id;
+    save(); invDeco(); if (typeof pushProfile === 'function') pushProfile();
+    document.querySelector('.inv-det')?.remove();
+    invUnlockFx(it); render();
+  },
   'inv-wear'(d) {
     const it = invItem(d.id), st = invS(); if (!it || !st.inv[it.id]) return;
     if (st.deco[it.slot] === it.id) delete st.deco[it.slot]; else st.deco[it.slot] = it.id;

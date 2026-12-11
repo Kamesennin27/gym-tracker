@@ -1656,7 +1656,7 @@ function viewReglages() {
     ${demoCard()}
     <span class="label">Zone dangereuse</span>
     <button class="btn ghost danger" data-action="reset">Tout effacer</button>
-    <p class="muted" style="text-align:center">Gym Tracker v${APP_VERSION} · ${plural(state.sessions.length, 'séance')} · ${plural(state.weights.length, 'pesée')}</p>`;
+    <p class="muted" style="text-align:center;user-select:none;-webkit-user-select:none" data-action="inv-secret">Gym Tracker v${APP_VERSION} · ${plural(state.sessions.length, 'séance')} · ${plural(state.weights.length, 'pesée')}</p>`;
 }
 
 Object.assign(VIEWS, {

@@ -4367,3 +4367,11 @@ body.has-pill .ai-input, body.has-timer .ai-input { position: static; }
 .ct-h { font-weight: 900; text-align: center; }
 .ct-h.y { color: var(--accent); } .ct-h.n { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .wm-b i { animation: none !important; } }
+
+/* Coffre secret (inventaire) */
+.inv-chest .inv-det-c { max-height: 82vh; overflow-y: auto; }
+.inv-chest-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.inv-chest-i { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; border: 1px solid var(--line); background: rgba(127, 127, 127, .08); color: var(--text); font: inherit; }
+.inv-chest-i > span { width: 56px; height: 56px; display: grid; place-items: center; }
+.inv-chest-i > span svg, .inv-chest-i > span .av { max-width: 56px; max-height: 56px; }
+.inv-chest-i small { font-size: 11px; line-height: 1.2; }
