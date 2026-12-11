@@ -73,6 +73,8 @@ function guideSections() {
         <li><b>Échauffement</b> : proposé sur le premier exercice de chaque muscle, barre, haltères (charge par haltère) ou machine.</li>
         <li><b>Retour haptique</b> : une vibration courte à chaque série, une salve pour un record, une double pour la fin du repos.</li>
         <li><b>Historique express</b> : touche le nom d'un exercice pour voir ta courbe et tes 5 dernières séances.</li>
+        <li><b>Records</b> : chaque type a son animation. <b>Record de charge</b> (jamais soulevé aussi lourd : le chiffre s'écrase et l'écran tremble), <b>record de force</b> (meilleur max estimé : la jauge monte), <b>record de reps</b> (plus de reps que jamais à cette charge ou plus lourd : le compteur grimpe rep par rep, une fois par exercice et par séance).</li>
+        <li><b>Bilan de fin de séance</b> : tes records par type (charge, force, reps, volume), les séries par muscle de la semaine face à ta zone idéale, et ce que le coach te proposera la prochaine fois.</li>
         <li><b>Boutons − / +</b> sous la série à faire : ±${fmt(state.settings.increment || 2.5)} kg ou ±1 rep sans ouvrir le clavier. Les séries suivantes identiques suivent automatiquement.</li>
         <li><b>🎯 Mode focus</b> : une seule série à l'écran, chiffres géants et gros boutons. Parfait téléphone posé sur le banc. L'app passe toute seule à la série et à l'exercice suivants.</li>
         <li><b>Toucher un champ</b> sélectionne la valeur : tape directement la nouvelle.</li>
@@ -194,6 +196,7 @@ function guideSections() {
         <li><b>Mouvements clés</b> : tes exercices les plus fréquents en tuiles, avec ton max estimé sur 1 rép., l'évolution sur 30 jours et une mini-courbe. Touche une tuile pour la fiche complète.</li>
         <li><b>Records</b> : tes records des 30 derniers jours en cartes dorées à faire défiler.</li>
         <li><b>Exercices</b> : cherche un exercice par son nom ou filtre par muscle. La fiche d'un exercice montre ton max en grand, la prochaine séance conseillée, la courbe, puis l'historique (5 dernières séances, record en doré). Le tableau des charges par nombre de reps est replié : touche-le pour l'ouvrir.</li>
+        <li><b>Prévu par le coach / réalisé</b> (fiche exercice) : sur tes 12 dernières séances, l'objectif de 1re série du coach comparé à ce que tu as fait, en max estimé (une demi-rep de marge). Tu vois combien d'objectifs tu tiens et si ton max monte : de quoi juger sur quelques semaines si le coach te fait progresser. Le signe ≈ marque un objectif reconstitué pour les séances faites avant cette fonction.</li>
         <li><b>Prochains caps</b> : un anneau par exercice montre où tu en es vers le prochain palier rond, avec la date estimée.</li>
         <li><b>Séances</b> : tes stats (7 et 30 jours, durée moyenne, records), la régularité, le calendrier et tes séances rangées par mois, avec une couleur par type de séance.</li>
         <li><b>Badges</b> : l'anneau montre ta collection, ton dernier badge et le prochain à viser.</li>

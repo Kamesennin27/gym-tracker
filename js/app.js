@@ -67,6 +67,8 @@ function makeActiveEx(px, ready, before) {
   return {
     name: px.name, targetSets: px.sets || null, reps: rr, rest: px.rest || null, superset: !!px.superset,
     last, histBest: bestE1RM(px.name), presc, sets, warm: null, wd: [], menu: false, lastDone: null,
+    // objectif de 1re série donné par le coach (gardé avec la séance : suivi « prévu / réalisé »)
+    ...(presc.w != null && sets[0] && sets[0].w ? { z: [sets[0].w, sets[0].r] } : {}),
   };
 }
 // Compatibilité avec une séance démarrée dans une version précédente
@@ -324,7 +326,9 @@ function viewSummary(s) {
       ${(() => { const G = ghostSession(s); if (!G || !G.old) return ''; const gv = sessionVolume(G.s); return gv ? `<div class="ghost-result ${vol >= gv ? 'win' : ''}">${ic('ghost')} ${vol >= gv ? 'Fantôme battu' : 'Le fantôme gagne cette fois'} : ${fmtK(vol)} contre ${fmtK(gv)} le ${fmtDate(G.s.start, { day: 'numeric', month: 'short' })} (${fmtPct((vol - gv) / gv)})</div>` : ''; })()}
       ${pvol ? `<div class="${vol >= pvol ? 'down' : 'up'}" style="text-align:center">Volume ${fmtPct((vol - pvol) / pvol)} vs la dernière ${esc(s.name)}</div>` : ''}
       ${summaryCompare(s)}
-      ${byEx.size ? `<div class="pr-list">${[...byEx].map(([n, x]) => `<div>🏆 <b>${esc(n)}</b> : ${fmt(x.w)} × ${x.r} <span class="muted">(1RM ≈ ${fmt(round(e1rm(x), 0.5))} kg)</span></div>`).join('')}</div>` : ''}
+      ${typeof recordsHtml === 'function' ? recordsHtml(s) : byEx.size ? `<div class="pr-list">${[...byEx].map(([n, x]) => `<div>🏆 <b>${esc(n)}</b> : ${fmt(x.w)} × ${x.r} <span class="muted">(1RM ≈ ${fmt(round(e1rm(x), 0.5))} kg)</span></div>`).join('')}</div>` : ''}
+      ${typeof weekMusclesHtml === 'function' ? weekMusclesHtml(s) : ''}
+      ${!ui.summaryOld && typeof nextTimeHtml === 'function' ? nextTimeHtml(s) : ''}
       ${(ui.summaryBadges || []).length ? `<div class="pr-list" style="background:rgba(96,165,250,.12)">${ui.summaryBadges.map(id => { const b = badgeById(id); return b ? `<div>${b[1]} Badge débloqué : <b>${b[2]}</b> <span class="muted">· ${b[3]}</span></div>` : ''; }).join('')}</div>` : ''}
       ${state.friends.length && !ui.summaryOld ? `<button class="btn primary" data-action="share-profile" style="margin:12px 0 0">📤 Envoyer à mes amis</button>` : ''}
       <button class="btn" data-action="close-summary" style="margin:10px 0 0">${ui.summaryOld ? '‹ Retour aux séances' : 'OK'}</button>
@@ -1399,6 +1403,7 @@ function viewExDetail(name) {
     h += `<span class="label">Courbe</span><div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}
       ${F ? `<div class="exh-fc"><span class="muted">Au rythme actuel (${F.tr.perWeek >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(F.tr.perWeek * 10) / 10))} kg/sem)</span><div>${forecastLine(F)}</div></div>` : ''}
       <p class="muted" style="font-size:12px;margin:6px 0 0">${CL ? `Une courbe par contexte : ${muscleOf(name).toLowerCase()} frais ou déjà travaillés par les exercices d'avant. Les tendances comparent des séances faites dans les mêmes conditions. ` : ''}Touche la courbe pour lire les valeurs.</p></div>`;
+    if (typeof coachTrackHtml === 'function') h += coachTrackHtml(name);
     h += goalsCard(name) || `<button class="btn small goal-add" data-action="goal-new" data-name="${esc(name)}">🎯 Me fixer un objectif daté sur cet exercice</button>`;
     if (lvlK) h += `<div class="card lvl-inline"><span class="lvl-badge${lvlK.idx >= 7 ? ' myth' : ''}" style="background:${LEVEL_COLORS[lvlK.idx]}">${lvlK.name}</span> <span class="muted">${fmt(Math.round(lvlK.ratio * 100) / 100)}× ton poids${lvlK.next ? ` · ${lvlK.nextName} à ${fmt(round(lvlK.next / SK.factor, SK.factor > 1 || SK.st.side ? 1 : 2.5))} kg` : ''}${SK.approx ? ` · ≈ repère ${esc(SK.st.name)}` : ''}</span>
       ${equipOptions(name).length ? `<div class="equip"><span class="muted">Fait à :</span>${equipOptions(name).map(([k, l]) => `<button class="chip${(meta(name).equip || '') === k ? ' on' : ''}" data-action="ex-equip" data-name="${esc(name)}" data-e="${k}">${l}</button>`).join('')}</div>
@@ -1837,14 +1842,16 @@ Object.assign(actions, {
     else if (nxtSet && !nxtSet.done && nxtSet.t === 'rp') startTimer(20);
     else if (chained) { stopTimer(); toast(`⇄ Enchaîne : ${next.name}`); }
     else if (kind !== 'cardio') startTimer(ex.rest || state.settings.defaultRest);
-    if (s.pr) { prFlash('NOUVEAU RECORD', kind === 'time' ? `${ex.name} · ${setStr({ ...s, pr: false })}` : `${ex.name} · ${fmt(s.w)} kg × ${s.r} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); hapticPattern('pr'); }
+    const rec = kind === 'reps' && typeof liveRecord === 'function' ? liveRecord(ex, si) : null;
+    if (rec) recFlash(rec, ex, s);
+    else if (s.pr) { prFlash('NOUVEAU RECORD', kind === 'time' ? `${ex.name} · ${setStr({ ...s, pr: false })}` : `${ex.name} · ${fmt(s.w)} kg × ${s.r} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); hapticPattern('pr'); }
     else hapticPattern('set');
     if (typeof hwSetGlow === 'function') hwSetGlow(ei, si);
     const target = nextTarget(ei);
     ui.nextEi = target >= 0 ? target : null;
     if (ui.focus && !state.settings.askRPE && target >= 0) ui.focusEi = target;
     render();
-    if (target === -1 && !s.pr) toast('Toutes les séries sont faites 💪 Touche « Terminer »', 3000);
+    if (target === -1 && !s.pr && !rec) toast('Toutes les séries sont faites 💪 Touche « Terminer »', 3000);
     if (ui.focus) window.scrollTo(0, 0);
     else if (state.settings.askRPE && kind === 'reps') scrollToSel(`#rpe-${ei}`); else scrollToEx(target);
   },
@@ -1910,7 +1917,7 @@ Object.assign(actions, {
   async finish() {
     const a = state.active;
     const exs = a.exercises
-      .map(e => ({ name: e.name, sets: e.sets.filter(s => s.done).map(({ w, r, p, rpe, pr, t, u, km, kcal }) => ({ w, r, ...(p != null && !u ? { p } : {}), ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}) })) }))
+      .map(e => ({ name: e.name, ...(e.z ? { z: e.z } : {}), sets: e.sets.filter(s => s.done).map(({ w, r, p, rpe, pr, t, u, km, kcal }) => ({ w, r, ...(p != null && !u ? { p } : {}), ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}) })) }))
       .filter(e => e.sets.length);
     if (!exs.length) {
       if (await askConfirm('Aucune série validée. Abandonner la séance ?')) { state.active = null; stopTimer(); releaseWakeLock(); save(); render(); }
