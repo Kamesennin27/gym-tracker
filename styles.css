@@ -2671,11 +2671,11 @@ html.deco-ok .xscene { margin-bottom: -36px !important; }
 @keyframes rxIdleClap { 0%, 50%, 100% { transform: none; } 60% { transform: scale(.82); } 70% { transform: scale(1.15); } 80% { transform: scale(.88); } 90% { transform: scale(1.08); } }
 
 .react-who { align-items: center; gap: 6px; }
-.rw-stack { display: inline-flex; padding-left: 6px; }
-.rw-av { position: relative; margin-left: -6px; }
+.rw-stack { display: inline-flex; padding-left: 2px; gap: 4px; }
+.rw-av { position: relative; margin-left: -2px; }
 .rw-av .avatar.xs { width: 22px; height: 22px; box-shadow: 0 0 0 2px var(--card); }
 .rw-av > i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); font-size: 12px; box-shadow: 0 0 0 2px var(--card); }
-.rw-av em { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 11px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.rw-av em { position: absolute; z-index: 3; right: -4px; bottom: -4px; font-style: normal; font-size: 11px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
 .rw-txt { font-size: 12px; color: var(--muted); }
 
 .rx-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 9998; pointer-events: none; }
