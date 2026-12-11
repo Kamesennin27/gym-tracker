@@ -409,6 +409,8 @@ Object.assign(actions, {
   async 'del-friend'(d) {
     const f = state.friends.find(x => x.id === d.id);
     if (!f || !await askConfirm(`Retirer ${f.name} de tes amis ?`)) return;
+    // retiré exprès : la synchro ne doit pas le rajouter tout seul à la prochaine ouverture
+    if (f.syncCode && state.sync) state.sync.seenFollowers = [...new Set([...(state.sync.seenFollowers || []), f.syncCode])].slice(-200);
     state.friends = state.friends.filter(x => x.id !== d.id); ui.friend = null; save(); render();
   },
   'rank-mode'(d) { ui.rankRel = d.rel === '1'; render(); },

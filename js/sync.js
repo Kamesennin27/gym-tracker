@@ -124,20 +124,27 @@ async function declareFollow(code) {
 async function pullFollowers() {
   let rows;
   try { rows = await sb('/rest/v1/rpc/my_followers', { method: 'POST', body: '{}' }) || []; } catch (e) { return false; }
+  // codes déjà traités une fois (ajoutés, ou retirés exprès) : jamais re-proposés ni re-annoncés
+  const seen = new Set(state.sync.seenFollowers || []);
   const known = new Set(state.friends.map(f => f.syncCode).filter(Boolean));
-  const fresh = rows.map(r => r.from_code).filter(c => c && c !== state.sync.code && !known.has(c));
+  const fresh = rows.map(r => r.from_code).filter(c => c && c !== state.sync.code && !known.has(c) && !seen.has(c));
   if (!fresh.length) return false;
   const profs = await getProfiles(fresh) || [];
+  profs.forEach(row => row.data && seen.add(row.id));
+  state.sync.seenFollowers = [...seen].slice(-200);
+  let added = 0;
   profs.forEach(row => {
     if (!row.data) return;
     const i = state.friends.findIndex(f => f.id === row.data.id);
-    const F = { ...row.data, syncCode: row.id, syncedAt: Date.now() };
-    if (i >= 0) state.friends[i] = F; else state.friends.push(F);
-    declareFollow(row.id);
+    // déjà dans tes amis (même personne, autre code : nouvel appareil, restauration) → pas d'annonce ;
+    // on garde le code dont le profil est le plus récent (l'ancien n'est plus mis à jour)
+    if (i >= 0) { if (!state.friends[i].syncCode || (row.data.at || 0) > (state.friends[i].at || 0)) state.friends[i] = { ...row.data, syncCode: row.id, syncedAt: Date.now() }; return; }
+    state.friends.push({ ...row.data, syncCode: row.id, syncedAt: Date.now() });
+    declareFollow(row.id); added++;
     toast(`🤝 ${row.data.name} t'a ajouté : tu vois maintenant ses progrès`, 3500);
   });
-  save(); checkBadges();
-  return profs.length > 0;
+  save(); if (added) checkBadges();
+  return added > 0;
 }
 
 /* ---------- Fil d'activité & défi de la semaine ---------- */
