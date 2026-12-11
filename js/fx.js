@@ -192,34 +192,18 @@ Object.assign(actions, {
 });
 
 /* ---------- Flash « nouveau record » ---------- */
-function prFlash(title, detail, o = {}) {
+function prFlash(title, detail) {
   const th = curTheme();
   prSound();
   const el = document.createElement('div');
-  el.className = `pr-flash fx-${th}${o.kind ? ' prk-' + o.kind : ''}`;
+  el.className = `pr-flash fx-${th}`;
   const img = th === 'kawaii' && typeof mochiSVG === 'function'
     ? `<div class="pr-img pr-mochi">${mochiSVG(/OBJECTIF|COMPLET/.test(title) ? 'cheer' : 'trophy', 168)}</div>`
     : '<div class="pr-img" style="background-image:url(img/flex.jpg)"></div>';
-  // bloc propre au type de record : charge qui s'écrase, jauge de force qui monte, compteur de reps
-  const K = !o.kind ? '' : o.kind === 'load' ? `<div class="prk"><div class="prk-big">${o.big}</div><div class="prk-sub">${esc(o.sub || '')}</div></div>`
-    : o.kind === 'e1rm' ? `<div class="prk"><div class="prk-big"><span class="prk-n">${fmt(o.from)}</span><i>${o.unit}</i></div><div class="prk-gauge"><i></i></div><div class="prk-sub">${esc(o.sub || '')}</div></div>`
-    : `<div class="prk"><div class="prk-big"><span class="prk-n">${fmt(o.from)}</span><i>${o.unit}</i></div><div class="prk-sub">${esc(o.sub || '')}</div></div>`;
   el.innerHTML = `<div class="pr-box">${img}
-    <div class="pr-t">${th === 'vert' || !FX_EMOJI[th] ? ic('trophy') : FX_EMOJI[th]} ${esc(title)}</div>${K}<div class="pr-d">${iconHTML(detail)}</div></div>`;
+    <div class="pr-t">${th === 'vert' || !FX_EMOJI[th] ? ic('trophy') : FX_EMOJI[th]} ${esc(title)}</div><div class="pr-d">${iconHTML(detail)}</div></div>`;
   el.addEventListener('click', () => el.remove());
   document.body.appendChild(el);
-  if (o.kind === 'load') setTimeout(() => { document.body.classList.add('prk-shake'); setTimeout(() => document.body.classList.remove('prk-shake'), 450); }, 330);
-  if (o.from != null && o.to != null) {
-    // compteur : de l'ancien record au nouveau (les reps une par une, avec un petit rebond)
-    const n = el.querySelector('.prk-n'), steps = o.kind === 'reps' ? Math.max(1, Math.round(o.to - o.from)) : 18;
-    for (let i = 1; i <= steps; i++) setTimeout(() => {
-      if (!n.isConnected) return;
-      const v = o.from + (o.to - o.from) * i / steps;
-      n.textContent = fmt(o.kind === 'reps' ? Math.round(v) : round(v, 0.5));
-      if (o.kind === 'reps') { n.classList.remove('bump'); void n.offsetWidth; n.classList.add('bump'); }
-    }, 420 + i * (o.kind === 'reps' ? Math.min(260, 900 / steps) : 40));
-  }
-  const life = o.kind ? 2600 : 1700;
-  setTimeout(() => el.classList.add('out'), life);
-  setTimeout(() => el.remove(), life + 500);
+  setTimeout(() => el.classList.add('out'), 1700);
+  setTimeout(() => el.remove(), 2200);
 }

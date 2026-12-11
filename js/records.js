@@ -1,111 +1,11 @@
 'use strict';
 /* =========================================================
-   Records par type (charge, force, reps, volume) avec leur animation,
-   bilan de fin de séance (muscles de la semaine, prochaine fois)
+   Bilan de fin de séance (muscles de la semaine, prochaine fois)
    et suivi « prévu par le coach / réalisé » sur chaque exercice.
    ========================================================= */
 
-/* ---------- Types de records ---------- */
-const REC = {
-  load: { t: 'RECORD DE CHARGE', ico: '🏋️', lbl: 'Charge' },
-  e1rm: { t: 'RECORD DE FORCE', ico: '💪', lbl: 'Force' },
-  reps: { t: 'RECORD DE REPS', ico: '🔁', lbl: 'Reps' },
-  vol: { t: 'RECORD DE VOLUME', ico: '📦', lbl: 'Volume' },
-};
 /** Série de travail (pas un bonus dégressif / rest-pause, pas une série au temps ou cardio). */
 const recWork = s => s && !s.t && !s.u && (s.r || 0) > 0;
-
-/** Record battu par la série s, comparée aux séries d'avant (historique + séries déjà faites).
- *  Priorité : charge > force (1RM estimé) > reps à cette charge. null si aucun. */
-function setRecord(prior, s, isE1PR) {
-  if (!recWork(s) || !prior.length) return null;
-  const P = prior.filter(recWork);
-  if (!P.length) return null;
-  const maxW = Math.max(...P.map(x => x.w || 0));
-  if ((s.w || 0) > 0 && maxW > 0 && s.w > maxW) return { k: 'load', v: s.w, prev: maxW };
-  if (isE1PR) return { k: 'e1rm' };
-  const heavier = P.filter(x => (x.w || 0) >= (s.w || 0));
-  if (heavier.length) {
-    const mr = Math.max(...heavier.map(x => x.r || 0));
-    if (s.r > mr) return { k: 'reps', v: s.r, prev: mr };
-  }
-  return null;
-}
-
-/** Record pendant la séance, pour la série si de l'exercice actif ex. */
-function liveRecord(ex, si) {
-  const s = ex.sets[si];
-  const prior = exHistory(ex.name).flatMap(h => h.sets).concat(ex.sets.filter((x, i) => i !== si && x.done && i < si));
-  const R = setRecord(prior, s, s.pr);
-  if (!R) return null;
-  if (R.k === 'e1rm') { const hb = exBest(ex); R.prev = hb; R.v = e1rm(s); }
-  // un seul record de reps annoncé par exercice et par séance (sinon chaque série en annoncerait un)
-  if (R.k === 'reps') { if (ex.recReps) return null; ex.recReps = true; }
-  return R;
-}
-
-/** Animation du record (chaque type a la sienne). */
-function recFlash(R, ex, s) {
-  const N = esc(ex.name);
-  if (R.k === 'load') {
-    prFlash(REC.load.t, `${N} · jamais soulevé aussi lourd (avant ${fmt(R.prev)} kg)`, { kind: 'load', big: `${fmt(s.w)}<i>kg</i>`, sub: `+${fmt(Math.round((s.w - R.prev) * 100) / 100)} kg` });
-    confetti(); hapticPattern('pr');
-  } else if (R.k === 'e1rm') {
-    prFlash(REC.e1rm.t, `${N} · ${fmt(s.w)} kg × ${s.r}`, { kind: 'e1rm', from: round(R.prev, 0.5), to: round(R.v, 0.5), unit: 'kg', sub: 'max estimé sur 1 rép.' });
-    confetti(); hapticPattern('pr');
-  } else {
-    prFlash(REC.reps.t, `${N} · jamais autant de reps à ${fmt(s.w)} kg ou plus`, { kind: 'reps', from: R.prev, to: R.v, unit: 'reps', sub: `avant : ${R.prev} reps` });
-    hapticPattern('set'); setTimeout(() => hapticPattern('set'), 180);
-  }
-}
-
-/** Records d'une séance terminée : [{ ex, k, v, prev, s }], au plus un par type et par exercice. */
-function sessionRecords(s) {
-  const out = [];
-  s.exercises.forEach(e => {
-    if (exKind(e.name) !== 'reps') return;
-    const prior = exHistory(e.name).filter(h => h.date < s.start);
-    if (!prior.length) return;   // première fois : pas un record
-    const P = prior.flatMap(h => h.sets), work = e.sets.filter(recWork);
-    if (!work.length) return;
-    const mw = Math.max(...work.map(x => x.w || 0)), pw = Math.max(0, ...P.filter(recWork).map(x => x.w || 0));
-    const got = new Set();
-    if (mw > 0 && pw > 0 && mw > pw) { out.push({ ex: e.name, k: 'load', v: mw, prev: pw }); got.add('load'); }
-    const be = Math.max(...e.sets.map(e1rm)), pb = Math.max(0, ...prior.map(h => h.best || 0));
-    if (pb > 0 && be > pb + 1e-6) { out.push({ ex: e.name, k: 'e1rm', v: be, prev: pb }); got.add('e1rm'); }
-    if (!got.size) {
-      // reps : le plus gros gain de reps à charge égale ou plus lourde
-      let best = null;
-      work.forEach(x => {
-        const hv = P.filter(y => recWork(y) && (y.w || 0) >= (x.w || 0));
-        if (!hv.length) return;
-        const mr = Math.max(...hv.map(y => y.r)), d = x.r - mr;
-        if (d > 0 && (!best || d > best.d)) best = { d, v: x.r, prev: mr, w: x.w };
-      });
-      if (best) out.push({ ex: e.name, k: 'reps', v: best.v, prev: best.prev, w: best.w });
-    }
-    const vo = volumeOf(work), pv = Math.max(0, ...prior.map(h => volumeOf(h.sets.filter(recWork))));
-    // volume : seulement s'il n'y a pas déjà un record plus parlant sur cet exercice (sinon la liste s'allonge)
-    if (!got.size && !out.some(r => r.ex === e.name) && prior.length >= 2 && pv > 0 && vo > pv * 1.005) out.push({ ex: e.name, k: 'vol', v: vo, prev: pv });
-  });
-  return out;
-}
-
-function recordsHtml(s) {
-  const R = sessionRecords(s);
-  if (!R.length) return '';
-  const line = (r, i) => {
-    const T = REC[r.k], d = r.prev ? (r.v - r.prev) / r.prev : 0;
-    const val = r.k === 'load' ? `${fmt(r.v)} kg <span class="muted">(avant ${fmt(r.prev)})</span>`
-      : r.k === 'e1rm' ? `1RM ≈ ${fmt(round(r.v, 0.5))} kg <span class="muted">(avant ${fmt(round(r.prev, 0.5))})</span>`
-      : r.k === 'reps' ? `${r.v} reps à ${fmt(r.w)} kg <span class="muted">(avant ${r.prev})</span>`
-      : `${fmtK(r.v)} <span class="muted">(avant ${fmtK(r.prev)})</span>`;
-    return `<div class="rec-l rec-${r.k}" style="animation-delay:${0.25 + i * 0.12}s"><span class="rec-i">${T.ico}</span>
-      <div><small>${T.lbl} · ${esc(r.ex)}</small><b>${val}</b>${r.k === 'vol' ? `<span class="rec-bar"><i style="--to:${Math.min(100, 100 / (1 + d)).toFixed(1)}%"></i></span>` : ''}</div>
-      <span class="rec-d">+${fmtPct(d).replace(/^\+/, '')}</span></div>`;
-  };
-  return `<div class="rec-box"><div class="rec-h">🏆 ${plural(R.length, 'record')}</div>${R.map(line).join('')}</div>`;
-}
 
 /* ---------- Bilan : muscles de la semaine ---------- */
 function weekMusclesHtml(s) {

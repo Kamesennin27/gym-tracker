@@ -326,7 +326,7 @@ function viewSummary(s) {
       ${(() => { const G = ghostSession(s); if (!G || !G.old) return ''; const gv = sessionVolume(G.s); return gv ? `<div class="ghost-result ${vol >= gv ? 'win' : ''}">${ic('ghost')} ${vol >= gv ? 'Fantôme battu' : 'Le fantôme gagne cette fois'} : ${fmtK(vol)} contre ${fmtK(gv)} le ${fmtDate(G.s.start, { day: 'numeric', month: 'short' })} (${fmtPct((vol - gv) / gv)})</div>` : ''; })()}
       ${pvol ? `<div class="${vol >= pvol ? 'down' : 'up'}" style="text-align:center">Volume ${fmtPct((vol - pvol) / pvol)} vs la dernière ${esc(s.name)}</div>` : ''}
       ${summaryCompare(s)}
-      ${typeof recordsHtml === 'function' ? recordsHtml(s) : byEx.size ? `<div class="pr-list">${[...byEx].map(([n, x]) => `<div>🏆 <b>${esc(n)}</b> : ${fmt(x.w)} × ${x.r} <span class="muted">(1RM ≈ ${fmt(round(e1rm(x), 0.5))} kg)</span></div>`).join('')}</div>` : ''}
+      ${byEx.size ? `<div class="pr-list">${[...byEx].map(([n, x]) => `<div>🏆 <b>${esc(n)}</b> : ${fmt(x.w)} × ${x.r} <span class="muted">(1RM ≈ ${fmt(round(e1rm(x), 0.5))} kg)</span></div>`).join('')}</div>` : ''}
       ${typeof weekMusclesHtml === 'function' ? weekMusclesHtml(s) : ''}
       ${!ui.summaryOld && typeof nextTimeHtml === 'function' ? nextTimeHtml(s) : ''}
       ${(ui.summaryBadges || []).length ? `<div class="pr-list" style="background:rgba(96,165,250,.12)">${ui.summaryBadges.map(id => { const b = badgeById(id); return b ? `<div>${b[1]} Badge débloqué : <b>${b[2]}</b> <span class="muted">· ${b[3]}</span></div>` : ''; }).join('')}</div>` : ''}
@@ -1842,16 +1842,14 @@ Object.assign(actions, {
     else if (nxtSet && !nxtSet.done && nxtSet.t === 'rp') startTimer(20);
     else if (chained) { stopTimer(); toast(`⇄ Enchaîne : ${next.name}`); }
     else if (kind !== 'cardio') startTimer(ex.rest || state.settings.defaultRest);
-    const rec = kind === 'reps' && typeof liveRecord === 'function' ? liveRecord(ex, si) : null;
-    if (rec) recFlash(rec, ex, s);
-    else if (s.pr) { prFlash('NOUVEAU RECORD', kind === 'time' ? `${ex.name} · ${setStr({ ...s, pr: false })}` : `${ex.name} · ${fmt(s.w)} kg × ${s.r} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); hapticPattern('pr'); }
+    if (s.pr) { prFlash('NOUVEAU RECORD', kind === 'time' ? `${ex.name} · ${setStr({ ...s, pr: false })}` : `${ex.name} · ${fmt(s.w)} kg × ${s.r} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); hapticPattern('pr'); }
     else hapticPattern('set');
     if (typeof hwSetGlow === 'function') hwSetGlow(ei, si);
     const target = nextTarget(ei);
     ui.nextEi = target >= 0 ? target : null;
     if (ui.focus && !state.settings.askRPE && target >= 0) ui.focusEi = target;
     render();
-    if (target === -1 && !s.pr && !rec) toast('Toutes les séries sont faites 💪 Touche « Terminer »', 3000);
+    if (target === -1 && !s.pr) toast('Toutes les séries sont faites 💪 Touche « Terminer »', 3000);
     if (ui.focus) window.scrollTo(0, 0);
     else if (state.settings.askRPE && kind === 'reps') scrollToSel(`#rpe-${ei}`); else scrollToEx(target);
   },

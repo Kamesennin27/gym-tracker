@@ -73,8 +73,7 @@ function guideSections() {
         <li><b>Échauffement</b> : proposé sur le premier exercice de chaque muscle, barre, haltères (charge par haltère) ou machine.</li>
         <li><b>Retour haptique</b> : une vibration courte à chaque série, une salve pour un record, une double pour la fin du repos.</li>
         <li><b>Historique express</b> : touche le nom d'un exercice pour voir ta courbe et tes 5 dernières séances.</li>
-        <li><b>Records</b> : chaque type a son animation. <b>Record de charge</b> (jamais soulevé aussi lourd : le chiffre s'écrase et l'écran tremble), <b>record de force</b> (meilleur max estimé : la jauge monte), <b>record de reps</b> (plus de reps que jamais à cette charge ou plus lourd : le compteur grimpe rep par rep, une fois par exercice et par séance).</li>
-        <li><b>Bilan de fin de séance</b> : tes records par type (charge, force, reps, volume), les séries par muscle de la semaine face à ta zone idéale, et ce que le coach te proposera la prochaine fois.</li>
+        <li><b>Bilan de fin de séance</b> : les séries par muscle de la semaine face à ta zone idéale, et ce que le coach te proposera la prochaine fois.</li>
         <li><b>Boutons − / +</b> sous la série à faire : ±${fmt(state.settings.increment || 2.5)} kg ou ±1 rep sans ouvrir le clavier. Les séries suivantes identiques suivent automatiquement.</li>
         <li><b>🎯 Mode focus</b> : une seule série à l'écran, chiffres géants et gros boutons. Parfait téléphone posé sur le banc. L'app passe toute seule à la série et à l'exercice suivants.</li>
         <li><b>Toucher un champ</b> sélectionne la valeur : tape directement la nouvelle.</li>
