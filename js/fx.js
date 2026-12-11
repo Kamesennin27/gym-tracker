@@ -49,7 +49,8 @@ function confetti() {
     const s = document.createElement('i');
     s.style.left = Math.random() * 100 + '%';
     if (G) {
-      s.textContent = G[i % G.length];
+      const g = typeof gly === 'function' ? gly(G[i % G.length]) : '';
+      if (g) s.innerHTML = g; else s.textContent = G[i % G.length];
       s.style.fontSize = (14 + Math.random() * 16).toFixed(0) + 'px';
       if (th === 'noel' || th === 'glace') s.style.color = i % 3 ? '#e0f2fe' : '#bae6fd';
     } else s.style.background = COLORS[i % COLORS.length];
@@ -201,7 +202,7 @@ function prFlash(title, detail) {
     ? `<div class="pr-img pr-mochi">${mochiSVG(/OBJECTIF|COMPLET/.test(title) ? 'cheer' : 'trophy', 168)}</div>`
     : '<div class="pr-img" style="background-image:url(img/flex.jpg)"></div>';
   el.innerHTML = `<div class="pr-box">${img}
-    <div class="pr-t">${th === 'vert' || !FX_EMOJI[th] ? ic('trophy') : FX_EMOJI[th]} ${esc(title)}</div><div class="pr-d">${iconHTML(detail)}</div></div>`;
+    <div class="pr-t">${th === 'vert' || !FX_EMOJI[th] ? ic('trophy') : (typeof gly === 'function' && gly(FX_EMOJI[th])) || iconHTML(FX_EMOJI[th])} ${esc(title)}</div><div class="pr-d">${iconHTML(detail)}</div></div>`;
   el.addEventListener('click', () => el.remove());
   document.body.appendChild(el);
   setTimeout(() => el.classList.add('out'), 1700);

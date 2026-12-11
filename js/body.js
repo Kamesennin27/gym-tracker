@@ -165,7 +165,7 @@ async function fillPhotos() {
   if (slots) slots.innerHTML = POSES.map(p => phSlot(p, photos.find(x => x.date === day && x.pose === p))).join('');
   const sel = (ui.phSel || []).filter(id => photos.some(p => p.id === id));
   ui.phSel = sel;
-  if (!photos.length) { grid.innerHTML = '<p class="muted" style="text-align:center;font-size:14px;margin:14px 8px">Prends ta photo « avant » aujourd\'hui : dans 3 mois tu seras content de l\'avoir 📸</p>'; }
+  if (!photos.length) { grid.innerHTML = '<p class="muted" style="text-align:center;font-size:14px;margin:14px 8px">Prends ta photo « avant » aujourd\'hui : dans 3 mois tu seras content de l\'avoir ' + ic('camera') + '</p>'; }
   else {
     const byDate = new Map();
     photos.forEach(p => (byDate.get(p.date) || byDate.set(p.date, []).get(p.date)).push(p));

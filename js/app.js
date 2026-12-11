@@ -1335,7 +1335,7 @@ function viewExList() {
       <div class="exr-r">${now ? `<b>${fmt(round(now, 0.5))}<i> kg</i></b>${p != null ? `<span class="${p >= 0 ? 'down' : 'up'}">${fmtPct(p)}</span>` : '<span class="muted">1 rép.</span>'}` : ''}</div>
     </button>`;
   }).join('');
-  return `<div class="exl-tools"><input id="ex-q" class="txt" type="search" placeholder="🔍 Chercher un exercice (${list.length})" value="${esc(ui.exQ || '')}" autocomplete="off">
+  return `<div class="exl-tools"><input id="ex-q" class="txt" type="search" placeholder="Chercher un exercice (${list.length})" value="${esc(ui.exQ || '')}" autocomplete="off">
     <div class="ex-chips"><button class="chip${!fm ? ' on' : ''}" data-action="ex-muscle" data-m="">Tous</button>${ms.map(m => `<button class="chip${fm === m ? ' on' : ''}" data-action="ex-muscle" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div></div>
     <div class="card ex-list">${rows}<p class="muted ex-none" hidden>Aucun exercice trouvé.</p></div>
     <p class="muted" style="font-size:12px;text-align:center">Chiffre à droite : max estimé sur 1 rép. · % = progression sur 30 jours</p>`;
@@ -1398,7 +1398,7 @@ function viewExDetail(name) {
     series.push({ label: 'charge max', kind: 'dots', pts: HP.map(x => ({ x: x.day, y: x.top })), color: '#9aa3b2' });
     state.friends.forEach((f, i) => {
       const fh = pHist(f, k).filter(x => x[0] > from);
-      if (fh.length) series.push({ label: `${f.emoji} ${f.name}`, pts: fh.map(x => ({ x: x[0], y: x[1] })), color: COLORS[(i + 1) % COLORS.length] });
+      if (fh.length) series.push({ label: f.name, pts: fh.map(x => ({ x: x[0], y: x[1] })), color: COLORS[(i + 1) % COLORS.length] });
     });
     h += `<span class="label">Courbe</span><div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}
       ${F ? `<div class="exh-fc"><span class="muted">Au rythme actuel (${F.tr.perWeek >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(F.tr.perWeek * 10) / 10))} kg/sem)</span><div>${forecastLine(F)}</div></div>` : ''}

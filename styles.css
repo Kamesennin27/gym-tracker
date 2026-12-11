@@ -4375,3 +4375,8 @@ body.has-pill .ai-input, body.has-timer .ai-input { position: static; }
 .inv-chest-i > span { width: 56px; height: 56px; display: grid; place-items: center; }
 .inv-chest-i > span svg, .inv-chest-i > span .av { max-width: 56px; max-height: 56px; }
 .inv-chest-i small { font-size: 11px; line-height: 1.2; }
+
+/* Illustrations en couleur (emojis festifs redessinés, voir glyphs.js) */
+.gl { width: 1.2em; height: 1.2em; vertical-align: -0.22em; flex: none; display: inline-block; overflow: visible; }
+.confetti.glyphs i .gl { width: 1em; height: 1em; vertical-align: top; }
+.pr-t .gl { width: 28px; height: 28px; vertical-align: -5px; }

@@ -66,6 +66,28 @@ const ICONS = {
   mountain: '<path d="M2.5 19.5l6.5-11 4.5 7 3-4.5 5 8.5z"/><path d="M7.4 11.2l1.6 1.3 1.6-1.3"/>',
   home: '<path d="M3 11 12 4l9 7"/><path d="M5 10v10h5v-6h4v6h5V10"/>',
   rest: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><path d="M15 3.5h4l-4 4h4"/>',
+  play: '<path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2z" fill="currentColor"/>',
+  pause: '<rect x="6.5" y="5" width="3.6" height="14" rx="1" fill="currentColor"/><rect x="13.9" y="5" width="3.6" height="14" rx="1" fill="currentColor"/>',
+  timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M9.5 2.5h5M12 2.5V6M18.5 6.5l1.5-1.5"/>',
+  dropset: '<path d="M6 6l12 12M18 9v9H9"/>',
+  reorder: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
+  boost: '<path d="M6 12.5l6-6 6 6M6 18.5l6-6 6 6"/>',
+  inbox: '<path d="M4 13.5l2.4-7.2A1.5 1.5 0 0 1 7.8 5.3h8.4a1.5 1.5 0 0 1 1.4 1L20 13.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M4 13.5h4.5l1.2 2.5h4.6l1.2-2.5H20M12 2.5v7M9.5 7l2.5 2.5L14.5 7"/>',
+  books: '<rect x="3.5" y="4" width="4.5" height="16" rx="1"/><rect x="8" y="6" width="4.5" height="14" rx="1"/><path d="M14 7.2l4.2-1.4 3.4 13.6-4.2 1.4z"/><path d="M3.5 8h4.5M8 9.5h4.5M15 10.4l4.2-1.2"/>',
+  search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/>',
+  undo: '<path d="M9 8.5L4.5 13 9 17.5"/><path d="M4.5 13H15a5 5 0 0 0 0-10h-2"/>',
+  up: '<path d="M12 20V4M5.5 10.5L12 4l6.5 6.5"/>',
+  down: '<path d="M12 4v16M5.5 13.5L12 20l6.5-6.5"/>',
+  stop: '<circle cx="12" cy="12" r="9"/><path d="M7 12h10"/>',
+  frame: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="9.5" r="1.6"/><path d="M3.5 17l5-4.5 3.5 3 3-2.5 5.5 4.5"/>',
+  paw: '<ellipse cx="12" cy="16" rx="4.6" ry="3.8" fill="currentColor" stroke="none"/><ellipse cx="6" cy="10.6" rx="1.9" ry="2.4" fill="currentColor" stroke="none"/><ellipse cx="18" cy="10.6" rx="1.9" ry="2.4" fill="currentColor" stroke="none"/><ellipse cx="9.4" cy="6.4" rx="1.8" ry="2.4" fill="currentColor" stroke="none"/><ellipse cx="14.6" cy="6.4" rx="1.8" ry="2.4" fill="currentColor" stroke="none"/>',
+  key: '<circle cx="7.5" cy="12" r="4"/><path d="M11.5 12h9M17 12v3.5M20 12v2.5"/>',
+  fist: '<path d="M6 10.5V8a1.8 1.8 0 0 1 3.6 0v1M9.6 9V7a1.8 1.8 0 0 1 3.6 0v2M13.2 9V7.5a1.8 1.8 0 0 1 3.6 0V10M16.8 10a1.8 1.8 0 0 1 3.2 1.2v2.3c0 4-3 7-7 7h-1c-3.6 0-6.6-2.6-6.6-6.4V11a1.8 1.8 0 0 1 3.6 0v1.5"/><path d="M8.2 13.5h4.3"/>',
+  thumbup: '<path d="M7 10.5v10H4.5v-10z"/><path d="M7 10.5l3.6-6.6a1.8 1.8 0 0 1 3.3 1.3L13 9.5h5.4a2 2 0 0 1 2 2.4l-1.4 6.8a2.2 2.2 0 0 1-2.2 1.8H7"/>',
+  hourglass: '<path d="M6.5 3h11M6.5 21h11M7.5 3c0 4.5 4.5 6.5 4.5 9s-4.5 4.5-4.5 9M16.5 3c0 4.5-4.5 6.5-4.5 9s4.5 4.5 4.5 9"/><path d="M9.5 18.5h5L12 16z" fill="currentColor"/>',
+  unlock: '<rect x="4.5" y="10.5" width="15" height="10.5" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 7.8-1.2M12 14.5v2.5"/>',
+  mail: '<rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3.5 6.5l8.5 7 8.5-7"/>',
+  female: '<circle cx="12" cy="9" r="5"/><path d="M12 14v7M9 18h6"/>',
 };
 
 /* emoji → icône (+ couleur via la classe .ic-<nom>) */
@@ -79,15 +101,23 @@ const EMOJI_ICON = {
   '😄': 'smile', '😉': 'smile', '😏': 'smile', '😃': 'smile', '🙂': 'smile', '😐': 'meh', '🤏': 'meh', '★': 'star', '📏': 'ruler',
   '📅': 'calendar', '🔒': 'lock', '🐢': 'clock', '🛠': 'wrench', '🛟': 'lifebuoy', '➤': 'send', '🪫': 'batterylow', '🔋': 'battery',
   '💾': 'save', '❓': 'help', '🧍': 'person', '🌅': 'sunrise', '🦉': 'moon', '💎': 'gem', '🏛': 'columns', '🧱': 'bricks', '🏗': 'bricks', '🏠': 'home',
+  '▶': 'play', '⏸': 'pause', '⏱': 'timer', '↘': 'dropset', '↕': 'reorder', '⏫': 'boost', '📥': 'inbox', '📚': 'books', '🔍': 'search',
+  '↩': 'undo', '⬆': 'up', '⬇': 'down', '⛔': 'stop', '🖼': 'frame', '🐾': 'paw', '🗝': 'key', '👊': 'fist', '👍': 'thumbup', '⏳': 'hourglass',
+  '🔓': 'unlock', '✉': 'mail', '♀': 'female', '🌙': 'moon',
 };
-const EMOJI_RE = new RegExp(`(${Object.keys(EMOJI_ICON).sort((a, b) => b.length - a.length).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\uFE0F?`, 'g');
+// emojis convertis : icônes au trait (interface) puis illustrations en couleur (fêtes, voir glyphs.js)
+// (les symboles typographiques ✦ ✧ ❅ ♪… restent du texte dans les pages ; ❄ seulement sous sa forme emoji ❄️)
+const GLY_TXT_ONLY = ['✧', '✦', '✶', '❅', '❆', '♪', '❄'];
+const EMOJI_RE = new RegExp(`(${[...new Set([...Object.keys(EMOJI_ICON), ...(typeof GLY_KEYS !== 'undefined' ? GLY_KEYS.filter(k => !GLY_TXT_ONLY.includes(k)) : []), '❄\uFE0F'])].sort((a, b) => b.length - a.length).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\uFE0F?`, 'g');
 const ANIMAL_RE = /[\u{1F98D}\u{1F43A}\u{1F981}\u{1F43B}\u{1F977}\u{1F409}]️?/gu;
 
+/** Emoji → icône au trait (interface) ou, à défaut, illustration en couleur (fêtes). */
+const emoIc = e => { const k = e.replace(/\uFE0F/g, ''); return EMOJI_ICON[k] ? ic(EMOJI_ICON[k]) : typeof gly === 'function' ? gly(k) : e; };
 const ic = (name, cls = '') => `<svg class="ic ic-${name} ${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 
 (function injectSprite() {
   const sprite = `<svg xmlns="http://www.w3.org/2000/svg" style="display:none">${Object.entries(ICONS).map(([k, v]) =>
-    `<symbol id="i-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${v}</symbol>`).join('')}</svg>`;
+    `<symbol id="i-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${v}</symbol>`).join('')}${typeof GLY_KEYS !== 'undefined' ? GLY_KEYS.map((k, i) => `<symbol id="g-${i}" viewBox="0 0 24 24">${GLY[k]}</symbol>`).join('') : ''}</svg>`;
   const add = () => document.body.insertAdjacentHTML('afterbegin', sprite);
   if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
@@ -103,7 +133,7 @@ function iconify(root) {
   while (walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(n => {
     EMOJI_RE.lastIndex = 0;
-    const html = esc(n.nodeValue.replace(ANIMAL_RE, '')).replace(EMOJI_RE, (m, e) => ic(EMOJI_ICON[e] || EMOJI_ICON[e.replace('️', '')]));
+    const html = esc(n.nodeValue.replace(ANIMAL_RE, '')).replace(EMOJI_RE, (m, e) => emoIc(e));
     const span = document.createElement('span');
     span.className = 'ic-wrap';
     span.innerHTML = html;
@@ -111,7 +141,15 @@ function iconify(root) {
   });
 }
 /** Variante pour une chaîne : texte échappé + icônes. */
-const iconHTML = txt => esc(String(txt)).replace(EMOJI_RE, (m, e) => ic(EMOJI_ICON[e])).replace(ANIMAL_RE, '');
+const iconHTML = txt => esc(String(txt)).replace(EMOJI_RE, (m, e) => emoIc(e)).replace(ANIMAL_RE, '');
 /** Retire les emojis (pour les listes déroulantes). */
 
 /* ---------- Avatars : pastille avec l'initiale ---------- */
+
+/* Fenêtres, feuilles et annonces ajoutées directement à la page (hors #view) : mêmes icônes. */
+(function iconifyOverlays() {
+  const skip = el => el.id === 'view' || /\b(confetti|pr-flash)\b/.test(el.className || '') || el.tagName === 'SCRIPT' || el.tagName === 'svg';
+  const start = () => new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && !skip(n)) iconify(n); })))
+    .observe(document.body, { childList: true });
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();
