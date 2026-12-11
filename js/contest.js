@@ -230,7 +230,7 @@ function planGridCard() {
     const dt = new Date(d * 864e5);
     return `<button class="pw-day${j === sel ? ' on' : ''}${all ? ' all' : ''}${j === 0 ? ' today' : ''}" data-action="pg-day" data-j="${j}" aria-pressed="${j === sel}">
       <small>${j === 0 ? 'Auj.' : WD[dt.getUTCDay()]}</small><b>${dt.getUTCDate()}</b>
-      <span class="pw-avs">${who.slice(0, 3).map(P => avatar(P, 'xs')).join('')}${who.length > 3 ? `<i>+${who.length - 3}</i>` : who.length ? '' : '<em>·</em>'}</span>
+      <span class="pw-avs">${who.slice(0, who.length > 3 ? 2 : 3).map(P => avatar(P, 'xs')).join('')}${who.length > 3 ? `<i>+${who.length - 2}</i>` : who.length ? '' : '<em>·</em>'}</span>
     </button>`;
   }).join('');
   // séances du jour choisi : qui fait quoi, et qui fait la même chose

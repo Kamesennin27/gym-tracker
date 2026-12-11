@@ -1924,11 +1924,11 @@ input[type=time]::-webkit-date-and-time-value { text-align: center; margin: 0; }
 .pw-day.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(var(--accent-rgb), .35); }
 .pw-day.on small { color: inherit; opacity: .85; }
 .pw-day:active { transform: scale(.94); }
-.pw-avs { display: flex; justify-content: center; height: 18px; margin-top: 3px; padding-left: 6px; }
-.pw-avs .avatar.xs { width: 18px; height: 18px; font-size: 10px; margin-left: -6px; box-shadow: 0 0 0 1.5px var(--card2); }
+.pw-avs { display: flex; justify-content: center; align-items: center; height: 16px; margin-top: 4px; padding-left: 7px; }
+.pw-avs .avatar.xs { width: 16px; height: 16px; font-size: 9px; margin-left: -7px; flex: none; box-shadow: 0 0 0 1.5px var(--card2); }
 .pw-day.on .pw-avs .avatar.xs { box-shadow: 0 0 0 1.5px var(--accent); }
-.pw-avs i { font-style: normal; font-size: 9px; font-weight: 700; margin-left: 2px; align-self: center; }
-.pw-avs em { font-style: normal; opacity: .4; margin-left: -6px; }
+.pw-avs i { font-style: normal; font-size: 9px; font-weight: 700; margin-left: 1px; align-self: center; letter-spacing: -.02em; flex: none; }
+.pw-avs em { font-style: normal; opacity: .4; margin-left: -7px; }
 .pw-tip { margin: 12px 2px 8px; font-size: 13px; color: var(--muted); }
 .pw-tip b { color: var(--text); }
 .pw-list { display: flex; flex-direction: column; gap: 6px; }
