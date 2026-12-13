@@ -82,7 +82,7 @@ function guideSections() {
         <li><b>🔥 Échauffement</b> : affiché d'office sur le premier gros exercice de chaque muscle. Coche les lignes au fur et à mesure.</li>
         <li><b>🔘 Disques dessinés</b> : la barre avec les disques à mettre de chaque côté, aux couleurs olympiques (règle ta barre et tes disques dans ⚙︎).</li>
         <li><b>⇄ Superset</b> : pas de repos entre les deux exercices liés ; le repos part après le dernier.</li>
-        <li><b>Menu ⋯</b> : déplacer, <b>remplacer</b> (l'app propose les exercices du même muscle avec ton historique), noter un réglage 📝, disques, superset, progression, retirer.</li>
+        <li><b>Menu ⋯</b> : déplacer, <b>remplacer</b> (l'app propose les exercices du même muscle avec ton historique), noter un réglage 📝, <b>mesure</b> (Reps + kg, Durée ou Cardio en minutes), disques, superset, progression, retirer.</li>
         <li><b>↘ Dégressive</b> (menu ⋯) : série ajoutée à −20 %, sans repos. <b>⏸ Rest-pause</b> : 20 s de pause puis max de reps. Pour finir un muscle en fin d'exercice.</li>
         <li><b>+ Ajouter un exercice</b> : choisis un muscle, puis un exercice de la bibliothèque ou de ton historique.</li>
         <li><b>+ Série / − Série</b> pour ajuster le nombre de séries à la volée.</li>
@@ -325,6 +325,7 @@ function guideSections() {
     ['faq', '❓ Questions fréquentes', `
       <p><b>La charge proposée est trop lourde.</b><br>Mets la charge réelle dans la série et note un RPE honnête : le coach s'ajuste dès la série suivante et la fois d'après.</p>
       <p><b>Ma machine est prise.</b><br>Menu ⋯ → <i>Remplacer</i>. L'historique de l'exercice de remplacement est repris.</p>
+      <p><b>Mon cardio s'affiche en reps et kilos.</b><br>Menu ⋯ → <i>Mesure</i> → <b>Cardio</b> : il passe en minutes (et km, kcal, intensité), et l'app s'en souvient pour les prochaines fois. Pour éviter ça, ajoute-le depuis l'onglet <b>Cardio</b> de « + Ajouter un exercice », ou avec « Autre activité cardio… ».</p>
       <p><b>Exercice au poids du corps (tractions, dips) ?</b><br>Laisse 0 kg : le coach fait progresser les reps. Au-delà du haut de la fourchette, ajoute du lest et note-le en kg.</p>
       <p><b>Haltères : quel poids noter ?</b><br>Le poids d'<b>un</b> haltère, toujours de la même façon pour garder des comparaisons justes.</p>
       <p><b>Le bip ne sonne pas.</b><br>Désactive le mode silencieux. iOS ne permet pas à une web-app de sonner quand elle est en arrière-plan : garde l'app à l'écran.</p>
