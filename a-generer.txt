@@ -1,0 +1,38 @@
+IMAGES À GÉNÉRER — Gym Tracker
+================================
+
+FORMATS
+-------
+Cadre     : 1024 x 1024 px, PNG à fond transparent.
+            Cercle central transparent de 800 px de diamètre (la photo va là).
+            Décor dans l'anneau extérieur (~112 px), peut mordre 30-40 px sur la photo.
+            Affiché petit (~40 px) : formes simples et contrastées.
+Bannière  : 1500 x 600 px (5:2), JPG ou WebP, < 300 Ko.
+            Sujet au centre, pas de texte, plutôt sombre/contrastée.
+
+
+CADRES (11)
+-----------
+Cadre 1   : 1re séance terminée
+Cadre 2   : 10 séances
+Cadre 3   : 25 séances
+Cadre 4   : 10 séances commencées avant 8 h
+Cadre 5   : 10 séances commencées après 21 h
+Cadre 6   : 10 records battus
+Cadre 7   : objectif de la semaine tenu 4 semaines de suite
+Cadre 8   : 300 minutes de cardio
+Cadre 9   : 100 tonnes soulevées au total
+Cadre 10  : 100 séances
+Cadre 11  : 250 séances
+
+
+BANNIÈRES (8)
+-------------
+Bannière 1 : 50 séances
+Bannière 2 : 25 séances commencées avant 8 h
+Bannière 3 : 25 séances commencées après 21 h
+Bannière 4 : 25 records battus
+Bannière 5 : 600 minutes de cardio
+Bannière 6 : objectif de la semaine tenu 8 semaines de suite
+Bannière 7 : 250 tonnes soulevées au total
+Bannière 8 : 150 séances
