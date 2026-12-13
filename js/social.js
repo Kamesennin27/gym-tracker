@@ -228,23 +228,35 @@ function sparkline(P, weeks = 8) {
   return `<svg class="mspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
     <polygon points="0,${H} ${line} ${W},${H}" /><polyline points="${line}" /></svg>`;
 }
-/** « En séance maintenant » : nom de la séance, depuis quand, avancement, exercice en cours, et de quoi l'encourager. */
+/** « En séance maintenant » : bulles façon stories, l'anneau se remplit avec les séries faites. */
+const lvMin = L => Math.max(1, Math.round((Date.now() - L.t) / 6e4));
+const lvDur = L => { const m = lvMin(L); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`; };
+const lvShort = n => { const w = String(n || 'Séance').split(/[\s\/·,-]+/).filter(Boolean)[0] || 'Séance'; return w.length > 9 ? w.slice(0, 8) + '.' : w; };
+function lvRing(f, size = 66) {
+  const L = f.lv, r = size / 2 - 3, c = 2 * Math.PI * r, frac = L.tot ? Math.min(1, L.d / L.tot) : 0;
+  return `<span class="lv-ring" style="width:${size}px;height:${size}px">
+    <svg viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle class="lv-bg" cx="${size / 2}" cy="${size / 2}" r="${r}"/>
+      <circle class="lv-fg" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-dasharray="${(c * frac).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})"/></svg>
+    <span class="lv-in">${avatar(f)}</span><i class="lv-pulse"></i></span>`;
+}
+/** Détail d'un ami en séance (sous les bulles, ou en haut de sa fiche). */
 function liveRow(f, solo) {
-  const L = f.lv, min = Math.max(1, Math.round((Date.now() - L.t) / 6e4)), pct = L.tot ? Math.min(100, Math.round(100 * L.d / L.tot)) : 0;
-  const rx = typeof reactBar === 'function' ? reactBar(reactCode(f), today(), L.n) : '';
-  return `<div class="${solo ? 'card ' : ''}lv-row">
-    <div class="lv-top">${solo ? '' : `<button class="lv-av" data-action="open-friend" data-id="${esc(f.id)}">${avatar(f)}</button>`}
-      <div class="lv-t"><b>${solo ? 'En séance' : esc(f.name)}</b> <span class="lv-dot"><i></i>${solo ? 'en direct' : 'en séance'}</span>
-        <small>${esc(L.n)} · depuis ${min < 60 ? `${min} min` : fmtDur(Date.now() - L.t)}${L.tot ? ` · ${L.d}/${L.tot} séries` : ''}</small></div></div>
-    ${L.tot ? `<div class="lv-bar"><i style="width:${pct}%"></i></div>` : ''}
-    ${L.x ? `<div class="lv-x">En ce moment : <b>${esc(L.x)}</b></div>` : ''}
-    ${rx ? `<div class="lv-rx">${rx}</div>` : ''}
+  const L = f.lv, rx = typeof reactBar === 'function' ? reactBar(reactCode(f), today(), L.n) : '';
+  return `<div class="${solo ? 'card ' : ''}lv-det">
+    <div class="lv-t">${solo ? lvRing(f, 46) : ''}<div><b>${solo ? 'En séance' : esc(f.name)} <span class="lv-dot"><i></i>en direct</span></b>
+      <small>${esc(L.n)} · depuis ${lvDur(L)}${L.tot ? ` · ${L.d}/${L.tot} séries` : ''}</small></div></div>
+    ${L.x ? `<div class="lv-x">${ic('dumbbell')} En ce moment : <b>${esc(L.x)}</b></div>` : ''}
+    <div class="lv-acts">${rx ? `<div class="lv-rx">${rx}</div>` : ''}${solo ? '' : `<button class="btn small ghost" data-action="open-friend" data-id="${esc(f.id)}">Sa fiche ›</button>`}</div>
   </div>`;
 }
 function liveCard() {
   const L = liveFriends();
   if (!L.length) return '';
-  return `<span class="label">En séance maintenant</span><div class="card lv-card">${L.map(f => liveRow(f)).join('')}</div>`;
+  const open = L.find(f => f.id === ui.lvOpen);
+  return `<span class="label">En séance maintenant</span>
+    <div class="lv-bubbles">${L.map(f => `<button class="lv-b${open && open.id === f.id ? ' on' : ''}" data-action="lv-open" data-id="${esc(f.id)}" aria-expanded="${!!(open && open.id === f.id)}" aria-label="${esc(f.name)} en séance : ${esc(f.lv.n)}, ${f.lv.d} séries sur ${f.lv.tot}">
+      ${lvRing(f)}<b>${esc(f.name)}</b><small>${esc(lvShort(f.lv.n))} · ${lvDur(f.lv)}</small></button>`).join('')}</div>
+    ${open ? `<div class="card lv-card">${liveRow(open)}</div>` : ''}`;
 }
 /** Carrousel des amis : une carte joueur chacun. */
 function friendsRail() {
@@ -253,7 +265,7 @@ function friendsRail() {
     const nx = nextLine(f).replace(/<[^>]+>/g, '').replace(/^\s*Prochaine : /, '').trim();
     const L = isLive(f);
     return `<button class="fr-card${pActive(f) ? ' live' : ''}${L ? ' insess' : ''}" data-action="open-friend" data-id="${esc(f.id)}">
-      ${L ? `<span class="fr-insess"><i></i>En séance</span>` : ''}
+      ${L ? `<span class="fr-insess"><i></i>en séance</span>` : ''}
       <div class="fr-top">${avatar(f, 'big')}${streakChip(f)}</div>
       <b class="fr-name">${esc(f.name)}</b>
       <span class="fr-goal">${g.icon} ${g.label}</span>
@@ -453,6 +465,7 @@ Object.assign(actions, {
       toast(`${rows[0].data.name} relié 🔄 ses séances se mettront à jour toutes seules`, 3500);
     } catch (e) { toast(e.message, 3000); }
   },
+  'lv-open'(d) { ui.lvOpen = ui.lvOpen === d.id ? null : d.id; haptic(); render(); },
   'open-friend'(d) { ui.friend = d.id; ui.cmpEx = null; render(); window.scrollTo(0, 0); },
   'close-friend'() { ui.friend = null; render(); window.scrollTo(0, 0); },
   'cmp-ex'(d) { ui.cmpEx = d.k; render(); },

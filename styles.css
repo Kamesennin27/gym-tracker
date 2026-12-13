@@ -4407,27 +4407,42 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .se-it select { width: 100%; min-width: 0; height: 40px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; padding: 0 4px; -webkit-appearance: none; appearance: none; }
 .ex-menu .ex-kind { display: flex; gap: 6px; flex-basis: 100%; align-items: center; }
 .ex-menu .ex-kind::before { content: "Mesure"; font-size: 12px; color: var(--muted); margin-right: 2px; }
-/* Amis en pleine séance */
-@keyframes lvPulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,.6); } 70% { box-shadow: 0 0 0 7px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
+/* Amis en pleine séance (couleur du thème) */
+@keyframes lvPulse { 0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), .7); } 70% { box-shadow: 0 0 0 7px rgba(var(--accent-rgb), 0); } 100% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0); } }
+@keyframes lvGlow { 50% { filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), .8)); } }
 .lv-dot, .fr-insess, .hh-live { display: inline-flex; align-items: center; gap: 5px; }
-.lv-dot i, .fr-insess i, .hh-live i, .squad-live.insess i { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex: none; animation: lvPulse 1.6s infinite; }
-.lv-dot { font-size: 11px; font-weight: 700; color: #f87171; text-transform: uppercase; letter-spacing: .04em; }
-.lv-card { padding: 4px 14px; }
-.lv-row { padding: 12px 0; }
-.lv-card .lv-row + .lv-row { border-top: 1px solid var(--line); }
-.lv-top { display: flex; align-items: center; gap: 10px; }
-.lv-av { border: 0; background: none; padding: 0; border-radius: 50%; box-shadow: 0 0 0 2px #ef4444; display: inline-flex; }
-.lv-t { flex: 1; min-width: 0; }
-.lv-t b { font-size: 16px; }
-.lv-t small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
-.lv-bar { height: 6px; border-radius: 3px; background: var(--card2); margin-top: 10px; overflow: hidden; }
-.lv-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #f97316, #ef4444); }
-.lv-x { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.lv-dot i, .fr-insess i, .hh-live i, .squad-live.insess i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex: none; animation: lvPulse 1.8s infinite; }
+.lv-bubbles { display: flex; gap: 14px; overflow-x: auto; padding: 4px 2px 10px; margin: 0 -2px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.lv-bubbles::-webkit-scrollbar { display: none; }
+.lv-b { flex: none; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 76px; border: 0; background: none; color: var(--text); font: inherit; padding: 0; }
+.lv-b b { font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lv-b small { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.lv-b:active { transform: scale(.94); }
+.lv-b.on b { color: var(--accent); }
+.lv-ring { position: relative; display: inline-grid; place-items: center; flex: none; }
+.lv-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lv-ring .lv-bg { fill: none; stroke: var(--line); stroke-width: 3.5; }
+.lv-ring .lv-fg { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; animation: lvGlow 2.4s ease-in-out infinite; }
+.lv-ring .lv-in { display: grid; place-items: center; }
+.lv-ring .lv-in .avatar { width: calc(100% - 14px) !important; height: calc(100% - 14px) !important; }
+.lv-ring .lv-in .av-fr .avatar { width: 52px !important; height: 52px !important; }
+.lv-ring > .avatar, .lv-ring .lv-in > .avatar { width: 52px; height: 52px; font-size: 26px; }
+.lv-pulse { position: absolute; right: 3px; bottom: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--bg); animation: lvPulse 1.8s infinite; }
+.lv-card { padding: 12px 14px; margin-top: 0; }
+.lv-det .lv-t { display: flex; align-items: center; gap: 10px; }
+.lv-det .lv-t b { font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lv-det .lv-t small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.lv-dot { font-size: 10px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.lv-x { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-top: 8px; }
+.lv-x .ic { width: 15px; height: 15px; color: var(--accent); }
 .lv-x b { color: var(--text); }
-.lv-rx { margin-top: 4px; }
-.fr-card.insess { box-shadow: 0 0 0 2px rgba(239,68,68,.75), 0 0 18px rgba(239,68,68,.25); }
-.fr-insess { position: absolute; top: 8px; left: 8px; z-index: 3; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #fff; background: rgba(239,68,68,.92); padding: 3px 7px 3px 6px; border-radius: 999px; }
-.fr-insess i { background: #fff; }
-.hh-live { color: #fca5a5; border-color: rgba(239,68,68,.5) !important; font: inherit; cursor: pointer; }
-.squad-live.insess { color: #fca5a5; }
+.lv-acts { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.lv-acts .lv-rx { flex: 1; min-width: 0; }
+.lv-acts .lv-rx .react-bar { margin-top: 0; }
+.lv-acts > .btn { margin: 0; flex: none; }
+.lv-det.card .lv-ring .lv-in .avatar { width: 34px !important; height: 34px !important; font-size: 18px; }
+.fr-card.insess { box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .7), 0 0 18px rgba(var(--accent-rgb), .22); }
+.fr-insess { position: absolute; top: 8px; left: 8px; z-index: 3; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); background: rgba(0,0,0,.55); border: 1px solid rgba(var(--accent-rgb), .55); padding: 2px 7px 2px 6px; border-radius: 999px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.hh-live { color: var(--accent); border-color: rgba(var(--accent-rgb), .5) !important; font: inherit; cursor: pointer; }
+.squad-live.insess { color: var(--text); }
 .squad-live.insess { display: flex; margin-bottom: 4px; }
