@@ -33,7 +33,7 @@ function buildProfileRaw() {
   return {
     v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, fr: myFr(), bn: typeof myBanner === 'function' ? myBanner() : null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [], nx: typeof myPlanForProfile === 'function' ? myPlanForProfile() : [], pg: typeof myProgramsForProfile === 'function' ? myProgramsForProfile() : [],
     goal: goalKey(), at: Date.now(), bw, ex, td: typeof myTotal === 'function' ? myTotal() : undefined,
-    s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
+    s: recent.map(s => { const K = typeof sessionKcal === 'function' ? sessionKcal(s) : null; return [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name, K ? K.total : 0, K ? K.c.min : 0]; }),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
   };
 }
@@ -98,7 +98,7 @@ function pProg(P, k, days = 90) {
 }
 function pStats(P, days = 30) {
   const t = today(), ss = P.s.filter(x => x[0] > t - days);
-  return { n: ss.length, vol: sum(ss.map(x => x[1])), sets: sum(ss.map(x => x[2])), prs: sum(ss.map(x => x[3] || 0)) };
+  return { n: ss.length, vol: sum(ss.map(x => x[1])), sets: sum(ss.map(x => x[2])), prs: sum(ss.map(x => x[3] || 0)), kcal: sum(ss.map(x => x[5] || 0)), cmin: sum(ss.map(x => x[6] || 0)), hasK: ss.some(x => x[5] != null) };
 }
 function pTotal(P) {
   const v = SBD.map(([k]) => pNow(P, k));
@@ -372,6 +372,8 @@ function viewCompare(f, peekCode) {
       ${row('Séances (30 j)', A.n, B.n)}
       ${row('Volume (30 j)', A.vol, B.vol, fmtK)}
       ${row('Records (30 j)', A.prs, B.prs)}
+      ${B.hasK ? row('Calories (30 j)', A.kcal, B.kcal, v => `≈ ${fmt(v)}`) : ''}
+      ${B.hasK && (A.cmin || B.cmin) ? row('Cardio (30 j)', A.cmin, B.cmin, v => `${fmt(v)} min`) : ''}
       ${tA || tB ? row('Total S+C+S', tA || null, tB || null, v => `${fmt(round(v, 0.5))} kg`) : ''}
       ${tA && tB && me.bw && f.bw ? row('Total ÷ poids', tA / me.bw, tB / f.bw, v => `${fmt(Math.round(v * 100) / 100)}×`) : ''}
       ${row('Poids de corps', me.bw, f.bw, v => `${fmt1(v)} kg`, false)}

@@ -304,7 +304,8 @@ function weekStats() {
   // minutes de cardio de la semaine (exercices cardio des séances)
   const from = dayN(thisW);
   const cardio = sum(state.sessions.filter(s => dayN(isoOf(s.start)) >= from).map(s => sum(s.exercises.filter(e => e.sets.some(x => x.u === 'min')).map(e => sum(e.sets.map(x => x.r || 0))))));
-  return { goal: goalN, now, streak, cardio };
+  const kcal = typeof sessionKcal === 'function' ? sum(state.sessions.filter(s => dayN(isoOf(s.start)) >= from).map(s => sessionKcal(s).total)) : 0;
+  return { goal: goalN, now, streak, cardio, kcal };
 }
 
 function viewOnboarding() { return viewOnboardingSteps(); }
@@ -323,6 +324,7 @@ function viewSummary(s) {
         <div><div class="big-num count" data-to="${sessionSets(s)}">${sessionSets(s)}</div><div class="muted">séries</div></div>
         <div><div class="big-num count" data-to="${Math.round(vol)}" data-f="k">${fmtK(vol)}</div><div class="muted">soulevés</div></div>
       </div>
+      ${typeof summaryKcalHtml === 'function' ? summaryKcalHtml(s) : ''}
       ${(() => { const G = ghostSession(s); if (!G || !G.old) return ''; const gv = sessionVolume(G.s); return gv ? `<div class="ghost-result ${vol >= gv ? 'win' : ''}">${ic('ghost')} ${vol >= gv ? 'Fantôme battu' : 'Le fantôme gagne cette fois'} : ${fmtK(vol)} contre ${fmtK(gv)} le ${fmtDate(G.s.start, { day: 'numeric', month: 'short' })} (${fmtPct((vol - gv) / gv)})</div>` : ''; })()}
       ${pvol ? `<div class="${vol >= pvol ? 'down' : 'up'}" style="text-align:center">Volume ${fmtPct((vol - pvol) / pvol)} vs la dernière ${esc(s.name)}</div>` : ''}
       ${summaryCompare(s)}
@@ -401,7 +403,7 @@ function viewSeanceIdle() {
   const g = goal(), ws = weekStats(), cyc = cycleInfo();
   const weekChips = `<div class="hh-chips"><button class="hh-week" data-action="tab" data-tab="progres">${ringSVG(ws.goal ? ws.now / ws.goal : 0, 34, '', '')}<span><b>${ws.now}/${ws.goal || '–'}</b> cette semaine</span></button>
     ${ws.streak ? `<span class="hh-chip fire">🔥 ${ws.streak} sem.</span>` : ''}
-    ${typeof noelChip === 'function' ? noelChip() + nyChip() : ''}${feteChip()}${typeof liveFriends === 'function' && liveFriends().length ? `<button class="hh-chip hh-live" data-action="tab" data-tab="amis"><i></i>${esc(liveFriends().map(f => f.name).slice(0, 2).join(', '))}${liveFriends().length > 2 ? ` +${liveFriends().length - 2}` : ''} en séance</button>` : ''}<span class="hh-chip">${g.icon} ${g.label}</span>${cyc ? `<span class="hh-chip">🔄 S${cyc.idx + 1}/${cyc.weeks}</span>` : ''}${ws.cardio ? `<span class="hh-chip">❤️ ${ws.cardio} min</span>` : ''}</div>`;
+    ${typeof noelChip === 'function' ? noelChip() + nyChip() : ''}${feteChip()}${typeof liveFriends === 'function' && liveFriends().length ? `<button class="hh-chip hh-live" data-action="tab" data-tab="amis"><i></i>${esc(liveFriends().map(f => f.name).slice(0, 2).join(', '))}${liveFriends().length > 2 ? ` +${liveFriends().length - 2}` : ''} en séance</button>` : ''}<span class="hh-chip">${g.icon} ${g.label}</span>${cyc ? `<span class="hh-chip">🔄 S${cyc.idx + 1}/${cyc.weeks}</span>` : ''}${ws.cardio ? `<span class="hh-chip">❤️ ${ws.cardio} min</span>` : ''}${ws.kcal ? `<button class="hh-chip hh-kc" data-action="tab" data-tab="progres">${ic('flame')} ≈ ${fmt(ws.kcal)} kcal</button>` : ''}</div>`;
 
   if (!state.programs.length) {
     h += weekChips + `<div class="card empty"><p>Aucun programme.</p>${Object.entries(TEMPLATES).map(([k, t]) => `<button class="btn" data-action="seed" data-t="${k}">${t.label}</button>`).join('')}</div>`;
@@ -554,7 +556,7 @@ function viewSeanceActive() {
     if (allDone && !ex.open && !rpePending && !ex.menu) {
       h += `<section class="card ex ex-compact" id="ex-${ei}" data-action="ex-open" data-ei="${ei}" role="button" tabindex="0" aria-label="${esc(ex.name)} terminé, ouvrir">
         <div class="ex-head"><h2>✅ ${esc(ex.name)}</h2><span class="muted">${ex.sets.some(s => s.pr) ? '🏆 ' : ''}${plural(ex.sets.length, 'série')} ›</span></div>
-        <div class="last">${setsStr(ex.sets)}</div>
+        <div class="last">${setsStr(ex.sets, ex.name)}</div>
         ${ui.lastFin === ei && kind === 'reps' ? `<div class="ex-quick-acts"><span class="muted">Finir en beauté ?</span>
           <button class="btn small" data-action="ex-drop" data-ei="${ei}">↘ Dégressive</button>
           <button class="btn small" data-action="ex-rp" data-ei="${ei}">⏸ Rest-pause</button>
@@ -584,7 +586,7 @@ function viewSeanceActive() {
       ${ex.superset && next ? `<div class="ss-label">⇄ Superset → enchaîne avec <b>${esc(next.name)}</b></div>` : ''}
       ${note ? `<div class="note" data-action="ex-note" data-ei="${ei}" role="button" tabindex="0">📝 ${esc(note)}</div>` : ''}
       ${!allDone ? coachBox(ex.presc, ei) : ''}
-      <div class="last">${ex.last ? `Dernière fois (${fmtDate(ex.last.date, { day: 'numeric', month: 'short' })}) : <b>${setsStr(ex.last.sets)}</b>` : 'Première fois sur cet exercice'}
+      <div class="last">${ex.last ? `Dernière fois (${fmtDate(ex.last.date, { day: 'numeric', month: 'short' })}) : <b>${setsStr(ex.last.sets, ex.name)}</b>` : 'Première fois sur cet exercice'}
         ${best ? ` · record 1RM ≈ <b>${fmt(round(best, 0.5))}</b>` : ''}</div>
       ${showWarm ? `<div class="warm">
           <div class="warm-head"><span>🔥 Échauffement${equipKind(ex.name) === 'halteres' ? ' <small class="muted">par haltère</small>' : ''}</span><button class="link" data-action="ex-warm" data-ei="${ei}">masquer</button></div>
@@ -621,7 +623,7 @@ function viewSeanceActive() {
 function setRowHTML(ex, ei, s, si, kind, isNext) {
   const id = `${ei}-${si}`;
   const inp = (f, mode, ph, unit, lbl) => `<label class="fld"><input data-field="${f}" data-ei="${ei}" data-si="${si}" inputmode="${mode}" enterkeyhint="next" value="${inVal(s[f])}" placeholder="${ph}" aria-label="${lbl}, série ${si + 1}"><span>${unit}</span></label>`;
-  const fields = kind === 'cardio' ? inp('r', 'numeric', '0', 'min', 'Minutes') + inp('km', 'decimal', '–', 'km', 'Distance') + inp('kcal', 'numeric', '–', 'kcal', 'Calories')
+  const fields = kind === 'cardio' ? inp('r', 'numeric', '0', 'min', 'Minutes') + inp('km', 'decimal', '–', 'km', 'Distance') + inp('kcal', 'numeric', typeof estKcal === 'function' && s.r ? String(estKcal(ex.name, s)) : '–', 'kcal', 'Calories')
     : kind === 'time' ? inp('w', 'decimal', '–', 'kg', 'Lest') + inp('r', 'numeric', '0', 's', 'Durée en secondes')
     : inp('w', 'decimal', '0', 'kg', 'Charge') + inp('r', 'numeric', '0', 'reps', 'Répétitions');
   const lbl = s.pr ? '🏆' : s.t === 'drop' ? '↘' : s.t === 'rp' ? 'RP' : si + 1;
@@ -1078,6 +1080,8 @@ function viewOverview() {
     <div class="seg mini-seg"><button class="${wc === 'vol' ? 'on' : ''}" data-action="wk-chart" data-c="vol">Volume (t)</button><button class="${wc === 'n' ? 'on' : ''}" data-action="wk-chart" data-c="n">Séances</button></div>
     ${wc === 'vol' ? bars(weeks.map(w => ({ label: w.label, v: Math.round(w.vol * 10) / 10 }))) : bars(weeks.map(w => ({ label: w.label, v: w.n })), { color: COLORS[1] })}</div>`;
 
+  if (typeof cardioCard === 'function') h += cardioCard();
+
   // Séries par muscle
   const counts = weeklyMuscleSets();
   const used = new Set(Object.keys(counts));
@@ -1113,10 +1117,10 @@ function sessionCard(s, compact) {
   const open = compact || ui.openSession === s.id;
   return `<div class="card sess-c${compact ? '' : ' tinted'}" id="s-${s.id}" style="--sc:${sessColor(s.name)}">
     <button class="hist-head" ${compact ? '' : `data-action="toggle-hist" data-id="${s.id}"`}>
-      <div><b>${esc(s.name)}</b>${nPR ? ` <span class="pill">🏆 ${nPR}</span>` : ''}<div class="muted">${fmtDate(s.start)} · ${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')}${vol ? ` · ${fmtK(vol)}` : ''}</div>${typeof sessReactsHtml === 'function' ? sessReactsHtml(s) : ''}</div>
+      <div><b>${esc(s.name)}</b>${nPR ? ` <span class="pill">🏆 ${nPR}</span>` : ''}<div class="muted">${fmtDate(s.start)} · ${fmtDur(s.end - s.start)} · ${plural(sessionSets(s), 'série')}${vol ? ` · ${fmtK(vol)}` : ''}${typeof sessionKcal === 'function' && sessionKcal(s).total ? ` · ${fmtKcal(sessionKcal(s).total, sessionKcal(s).est)}` : ''}</div>${typeof sessReactsHtml === 'function' ? sessReactsHtml(s) : ''}</div>
       ${compact ? '' : `<span class="muted">${open ? '▴' : '▾'}</span>`}
     </button>
-    ${open ? `<div class="hist-body">${s.exercises.map(e => `<div class="hist-ex" data-action="open-ex" data-name="${esc(e.name)}"><div>${esc(e.name)} <span class="muted">›</span></div><div class="muted">${setsStr(e.sets)}</div></div>`).join('')}
+    ${open ? `<div class="hist-body">${s.exercises.map(e => `<div class="hist-ex" data-action="open-ex" data-name="${esc(e.name)}"><div>${esc(e.name)} <span class="muted">›</span></div><div class="muted">${setsStr(e.sets, e.name)}</div></div>`).join('')}
       ${compact ? '' : `<div class="row" style="margin:8px 0 0"><button class="btn small primary" data-action="see-summary" data-id="${s.id}" style="flex:1">Résumé</button><button class="btn small" data-action="se-open" data-id="${s.id}" style="flex:1">Modifier</button><button class="btn small ghost danger" data-action="del-session" data-id="${s.id}" style="flex:1">Supprimer</button></div>`}</div>` : ''}
   </div>`;
 }
@@ -1367,6 +1371,7 @@ function programRepsFor(name) {
 }
 
 function viewExDetail(name) {
+  if (exKind(name) === 'cardio' && typeof cardioDetail === 'function') return cardioDetail(name);
   const H = exHistory(name);
   const back = `<button class="back" data-action="ex-back">‹ Exercices</button>`;
   if (!H.length) return back + `<div class="card empty"><p>Pas encore d'historique pour « ${esc(name)} ».</p></div>`;

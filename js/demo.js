@@ -35,6 +35,7 @@ const DEMO_PROGRAMS = [
 function buildDemoState() {
   const R = demoRng(27), rnd = (a, b) => a + R() * (b - a), pick = xs => xs[Math.floor(R() * xs.length)];
   const D = 864e5, td = today(), DAYS = 365;
+  const RC = demoRng(91);
   const programs = DEMO_PROGRAMS.map(([name, exs], i) => ({
     id: 'demo-p' + (i + 1), name,
     exercises: exs.map(([n, sets, reps, rest], j) => ({ id: `demo-e${i}${j}`, name: n, sets, reps, rest, superset: false })),
@@ -76,6 +77,13 @@ function buildDemoState() {
       }
       return { name: n, sets: out };
     });
+    // démo : du cardio en fin de séance (tirage à part pour ne pas changer le reste des données)
+    if (RC() < 0.42) {
+      const t = RC(), it = 2 + Math.floor(RC() * 3);
+      if (t < 0.5) { const m = Math.round(15 + RC() * 15); exercises.push({ name: 'Tapis de course', sets: [{ r: m, u: 'min', km: Math.round(m / (6.6 - 1.1 * f + RC() * 0.4) * 10) / 10, it }] }); }
+      else if (t < 0.8) { const m = Math.round(20 + RC() * 15); exercises.push({ name: 'Vélo', sets: [{ r: m, u: 'min', km: Math.round(m / 60 * (24 + 4 * f + RC() * 2) * 10) / 10, it }] }); }
+      else exercises.push({ name: 'Rameur', sets: [{ r: 8, u: 'min', it: 4 }, { r: 8, u: 'min', it: 5, kcal: Math.round(95 + RC() * 20) }] });
+    }
     const mins = Math.round(rnd(52, 88));
     sessions.push({ id: 'demo-s' + day, programId: prog.id, name: prog.name, start: +start, end: +start + mins * 6e4, exercises,
       readiness: R() < 0.7 ? { f: 1, txt: '' } : null });
@@ -111,7 +119,7 @@ function buildDemoState() {
         h.push([d, e, top, 6, v, 4]); vol += v; sets += 4; prs += pr ? 1 : 0;
       });
       vol += Math.round(rnd(2500, 5000)); sets += 10;
-      s.push([d, vol, sets, prs, pick(['Push', 'Pull', 'Legs', 'Haut du corps'])]);
+      { const cm = R() < 0.35 ? Math.round(15 + R() * 20) : 0; s.push([d, vol, sets, prs, pick(['Push', 'Pull', 'Legs', 'Haut du corps']), Math.round(bw * 4.5 * (60 - cm) / 60 + bw * 8 * cm / 60), cm]); }
     }
     const w = [];
     for (let d = dayN(mondayOf(isoFromDayN(td - 180))); d <= td; d += 7) w.push([d, r1(bw - 1 + 2 * (d - td + 180) / 180)]);

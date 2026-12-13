@@ -307,7 +307,7 @@ function liveStats() {
   const cardio = sum(a.exercises.filter(e => exKind(e.name) === 'cardio').map(e => sum(e.sets.filter(s => s.done).map(s => s.r || 0))));
   const prs = sum(a.exercises.map(e => e.sets.filter(s => s.pr).length));
   return `<div class="live-stats">
-    <span><b>${fmtK(vol)}</b> soulevés</span>${cardio ? `<span><b>${cardio}</b> min cardio</span>` : ''}
+    <span><b>${fmtK(vol)}</b> soulevés</span>${cardio ? `<span><b>${cardio}</b> min cardio</span>` : ''}${typeof sessionKcal === 'function' ? (() => { const K = sessionKcal({ id: 'live', start: a.start, end: Date.now(), exercises: a.exercises.map(e => ({ name: e.name, sets: e.sets.filter(s => s.done) })).filter(e => e.sets.length) }); return K.total ? `<span><b>≈ ${fmt(K.total)}</b> kcal</span>` : ''; })() : ''}
     <span>${left ? `fin <b>${end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h')}</b>` : '<b>✓</b> terminé'}</span>
     <span><b>${prs}</b> 🏆</span>
   </div>`;

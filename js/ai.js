@@ -53,7 +53,7 @@ function coachContext() {
   const n7 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 7).length, n28 = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 28).length;
   L.push(`Séances : ${n7} sur 7 jours, ${n28} sur 28 jours, ${state.sessions.length} au total. Objectif hebdo : ${state.settings.weeklyGoal || '–'}.`);
   [...state.sessions].slice(-8).reverse().forEach(s => {
-    L.push(`- ${fmtDate(s.start)} ${s.name} (${fmtDur(s.end - s.start)}) : ${s.exercises.map(e => `${e.name} ${setsStr(e.sets)}`).join(' ; ')}`);
+    L.push(`- ${fmtDate(s.start)} ${s.name} (${fmtDur(s.end - s.start)}) : ${s.exercises.map(e => `${e.name} ${setsStr(e.sets, e.name)}`).join(' ; ')}`);
   });
   const names = new Map();
   state.sessions.filter(s => dayN(isoOf(s.start)) > t - 90).forEach(s => s.exercises.forEach(e => names.set(keyEx(e.name), e.name)));

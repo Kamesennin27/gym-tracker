@@ -226,7 +226,7 @@ async function pullFollowers() {
 function activityFeed(limit = 12) {
   const t = today(), items = [];
   state.friends.forEach(f => (f.s || []).forEach(x => {
-    if (x[0] > t - 14) items.push({ f, day: x[0], vol: x[1], sets: x[2], prs: x[3] || 0, name: x[4] || 'une séance' });
+    if (x[0] > t - 14) items.push({ f, day: x[0], vol: x[1], sets: x[2], prs: x[3] || 0, name: x[4] || 'une séance', kc: x[5] || 0, cm: x[6] || 0 });
   }));
   return items.sort((a, b) => b.day - a.day).slice(0, limit);
 }
@@ -268,7 +268,7 @@ function socialFeedHtml() {
     lastDay = it.day;
     return `${head}<div class="tl-row${it.prs ? ' pr' : ''}">${avatar(it.f)}<div class="tl-body">
       <div><b>${esc(it.f.name)}</b> <span class="muted">a fait</span> <b>${esc(it.name)}</b></div>
-      <div class="tl-chips"><span>${plural(it.sets, 'série')}</span><span>${fmtK(it.vol)}</span>${it.prs ? `<span class="tl-pr">🏆 ${plural(it.prs, 'record')}</span>` : ''}</div>
+      <div class="tl-chips"><span>${plural(it.sets, 'série')}</span>${it.vol ? `<span>${fmtK(it.vol)}</span>` : ''}${it.cm ? `<span class="tl-cd">${ic('heart')} ${it.cm} min</span>` : ''}${it.kc ? `<span class="tl-kc">${ic('flame')} ≈ ${fmt(it.kc)} kcal</span>` : ''}${it.prs ? `<span class="tl-pr">🏆 ${plural(it.prs, 'record')}</span>` : ''}</div>
       ${reactBar(reactCode(it.f), it.day, it.name, it.prs)}</div></div>`;
   }).join('')}
     ${feed.length > 5 ? `<button class="btn small ghost more-btn" data-action="feed-more">${ui.feedAll ? 'Voir moins' : `Voir plus (${feed.length - 5})`}</button>` : ''}</div>`;

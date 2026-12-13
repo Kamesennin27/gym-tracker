@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '1.12.0';
+const APP_VERSION = '1.13.0';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -89,9 +89,9 @@ const fmtSec = n => n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2
 /** Intensité du cardio (test de la parole) : 1 récup → 5 max. */
 const CARDIO_IT = [null, ['Récup', 'très facile, tu pourrais chanter'], ['Facile', 'tu parles sans problème'], ['Modérée', 'phrases courtes'], ['Intense', 'quelques mots seulement'], ['Max', 'à fond, fractionné']];
 const itName = v => (CARDIO_IT[v] ? CARDIO_IT[v][0] : '');
-const setStr = s => s.u === 'min' ? `${s.r ?? '?'} min${s.km ? ` · ${fmt(s.km)} km` : ''}${s.kcal ? ` · ${s.kcal} kcal` : ''}${s.it ? ` · ${itName(s.it).toLowerCase()}` : ''}`
+const setStr = (s, name) => s.u === 'min' ? `${s.r ?? '?'} min${s.km ? ` · ${fmt(s.km)} km` : ''}${s.km && s.r && typeof paceStr === 'function' ? ` · ${paceStr(s.km, s.r, name)}` : ''}${s.kcal ? ` · ${s.kcal} kcal` : ''}${s.it ? ` · ${itName(s.it).toLowerCase()}` : ''}`
   : (s.t === 'drop' ? '↘' : s.t === 'rp' ? 'RP ' : '') + (s.u === 's' ? (s.w ? `+${fmt(s.w)} kg ` : '') + fmtSec(s.r ?? 0) : s.w ? `${fmt(s.w)}×${s.r ?? '?'}` : `${s.r ?? '?'} reps`) + (s.rpe ? `@${fmt(s.rpe)}` : '') + (s.pr ? ' 🏆' : '');
-const setsStr = sets => sets.map(setStr).join(sets.some(s => s.u === 'min') ? ' + ' : ' · ');
+const setsStr = (sets, name) => sets.map(x => setStr(x, name)).join(sets.some(s => s.u === 'min') ? ' + ' : ' · ');
 const volumeOf = sets => sum(sets.map(s => (s.u ? 0 : (s.w || 0) * (s.r || 0))));
 /** Volume d'un exercice : tractions, dips et pompes comptent aussi le poids du corps (pompes ≈ 65 %). */
 const BW_VOL_RE = /traction|pull-?up|chin-?up|\bdips?\b(?!.*(machine|assis))|\bpompes?\b|push-?up/i;
