@@ -190,16 +190,25 @@ Object.assign(actions, {
   'cd-chart'(d) { ui.cdChart = d.c; render(); },
 });
 
-/* ---------- « Quoi de neuf » : une fois après la mise à jour, avec un raccourci vers chaque nouveauté ---------- */
-const WN_VER = '1.13';
-function wnShow() {
+/* ---------- « Quoi de neuf » : tout ce que l'utilisateur n'a pas encore vu depuis sa dernière visite ---------- */
+// Chaque entrée : version où c'est arrivé, raccourci (to), icône, titre, description. Les plus récentes en haut.
+const WN_LOG = [
+  { v: '1.13.3', to: 'cadres', ic: () => avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: 'xf-diamant' }), t: 'Cadres d\'exploits retravaillés', d: 'Plus détaillés et animés : médaille, néon, éclairs, diamants…' },
+  { v: '1.13.0', to: 'cardio', ic: () => `<span class="wn-fl">${ic('flame')}</span>`, t: 'Cardio & calories', d: 'Calories estimées, allure, records, carte Cardio' },
+  { v: '1.12.0', to: 'banner', ic: () => bnHtml('neon'), t: 'Ta bannière', d: 'Choisis un décor pour ta fiche, vu par tes amis' },
+  { v: '1.12.0', to: 'cadres', ic: () => avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: 'xf-flammes' }), t: 'Cadres d\'exploits', d: '11 cadres à gagner en t\'entraînant' },
+  { v: '1.11.3', to: 'amis', ic: () => '<span class="wn-em">💬</span>', t: 'Réactions en direct', d: 'Les réactions de tes amis s\'affichent pendant ta séance' },
+  { v: '1.11.1', to: 'amis', ic: () => '<span class="wn-em">🟢</span>', t: 'En séance maintenant', d: 'Vois en direct qui s\'entraîne, avec sa progression' },
+  { v: '1.11.0', to: 'amis', ic: () => '<span class="wn-em">🔗</span>', t: 'Amis reliés tout seuls', d: 'Par message ou code : la synchro se fait automatiquement' },
+];
+function wnShow(since) {
+  const list = WN_LOG.filter(e => verOlder(since, e.v));
+  if (!list.length) return;
   document.querySelector('.wn')?.remove();
-  const it = (to, icn, t, d) => `<button class="wn-i" data-action="wn-go" data-to="${to}"><span class="wn-ic">${icn}</span><span><b>${t}</b><small>${d}</small></span><i>›</i></button>`;
+  const it = e => `<button class="wn-i" data-action="wn-go" data-to="${e.to}"><span class="wn-ic">${e.ic()}</span><span><b>${e.t}</b><small>${e.d}</small></span><i>›</i></button>`;
   const el = document.createElement('div'); el.className = 'wn';
-  el.innerHTML = `<div class="wn-c" role="dialog" aria-label="Quoi de neuf"><div class="wn-k">Mise à jour v${APP_VERSION}</div><b class="wn-t">Quoi de neuf ?</b>
-    ${it('banner', bnHtml('neon'), 'Ta bannière', 'Choisis un décor pour ta fiche, vu par tes amis')}
-    ${it('cadres', avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: 'xf-flammes' }), 'Cadres d\'exploits', '11 cadres à gagner en t\'entraînant')}
-    ${it('cardio', `<span class="wn-fl">${ic('flame')}</span>`, 'Cardio & calories', 'Calories estimées, allure, records, carte Cardio')}
+  el.innerHTML = `<div class="wn-c" role="dialog" aria-label="Quoi de neuf"><div class="wn-k">${since ? `Depuis ta dernière visite · v${APP_VERSION}` : `Mise à jour v${APP_VERSION}`}</div><b class="wn-t">Quoi de neuf ?</b>
+    <div class="wn-l">${list.map(it).join('')}</div>
     <button class="btn primary" data-action="wn-close" style="margin:12px 0 0">Super !</button></div>`;
   el.addEventListener('click', e => { if (e.target === el) actions['wn-close'](); });
   document.body.appendChild(el);
@@ -211,14 +220,19 @@ Object.assign(actions, {
     if (d.to === 'cadres') { actions['inv-open']({ f: 'tout' }); return; }
     if (d.to === 'banner') { ui.tab = 'amis'; ui.friend = null; ui.peek = null; ui.amisSetup = true; ui.bnPick = true; ui.emojiPick = false; render();
       setTimeout(() => document.querySelector('.prof-style')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
+    if (d.to === 'amis') { ui.tab = 'amis'; ui.friend = null; ui.peek = null; render(); return; }
     ui.tab = 'progres'; ui.progMode = 'vue'; ui.exDetail = null; render();
     setTimeout(() => document.querySelector('.cd-card')?.previousElementSibling?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   },
 });
 setTimeout(() => {
-  const st = state.settings, seen = st.wnSeen;
-  if (seen === WN_VER) return;
-  st.wnSeen = WN_VER; save();
-  if (DEMO || !state.sessions.length || state.active) return;   // nouvel utilisateur ou en pleine séance : pas d'annonce
-  wnShow();
+  const st = state.settings;
+  // dernière version vue : wnVer, sinon migration de l'ancien wnSeen ('1.13' = popup v1.13.1 déjà vue), sinon lastVer
+  let since = st.wnVer || (st.wnSeen === '1.13' ? '1.13.1' : st.lastVer || null);
+  if (!since && state.sessions.length) since = '1.10.3';      // utilisateur existant sans trace : tout depuis la 1.11
+  if (since && !verOlder(since, APP_VERSION)) return;
+  st.wnVer = APP_VERSION; st.lastVer = APP_VERSION; save();
+  if (DEMO || !state.sessions.length || !since) return;      // nouvel utilisateur : pas d'annonce
+  if (state.active) { st.wnVer = since; save(); return; }     // en pleine séance : on garde pour plus tard
+  wnShow(since);
 }, 2200);
