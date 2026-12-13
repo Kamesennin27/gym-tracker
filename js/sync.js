@@ -61,7 +61,7 @@ async function pushProfile() {
   if (pushing) return pushing;
   pushing = (async () => {
     try {
-      const P = buildProfile();
+      const L = liveInfo(), P = L ? { ...buildProfile(), lv: L } : buildProfile();
       await sb('/rest/v1/profiles?on_conflict=id', {
         method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify({ id: state.sync.code, data: P, updated_at: new Date().toISOString() }),
@@ -73,9 +73,66 @@ async function pushProfile() {
   return pushing;
 }
 
+/* ---------- En séance (visible par les amis) ---------- */
+/** Séance en cours, publiée dans la fiche : nom, depuis quand, séries faites, exercice en cours. */
+function liveInfo() {
+  const a = state.active; if (!a || !a.start) return null;
+  const done = sum(a.exercises.map(e => e.sets.filter(s => s.done).length)), tot = sum(a.exercises.map(e => e.sets.length));
+  const cur = a.exercises.find(e => e.sets.some(s => s.done)) && a.exercises.find(e => e.sets.some(s => !s.done));
+  return { t: a.start, n: String(a.name || 'Séance').slice(0, 40), d: done, tot, x: cur ? String(cur.name).slice(0, 40) : null, at: Date.now() };
+}
+/** Un ami est « en séance » si sa fiche le dit et qu'elle a bougé il y a moins de 25 min (sinon : appli fermée, séance oubliée). */
+const isLive = P => !!(P && P.lv && P.lv.at > Date.now() - 25 * 60e3 && P.lv.t > Date.now() - 5 * 3600e3);
+const liveFriends = () => state.friends.filter(isLive);
+// publication : au début / à la fin d'une séance tout de suite, puis au plus 1 fois par minute, et toutes les 5 min pendant les longs repos
+const liveSig = () => { const a = state.active; return a ? `${a.id}:${sum(a.exercises.map(e => e.sets.filter(s => s.done).length))}` : ''; };
+let liveSent = liveSig(), liveAt = 0;
+setInterval(() => {
+  if (DEMO || !syncOn() || document.visibilityState !== 'visible') return;
+  const sig = liveSig();
+  if (sig === liveSent) { if (sig && Date.now() - liveAt > 5 * 60e3) { liveAt = Date.now(); pushProfile(); } return; }
+  const flip = sig.split(':')[0] !== liveSent.split(':')[0];
+  if (flip || Date.now() - liveAt > 60e3) { liveSent = sig; liveAt = Date.now(); pushProfile(); }
+}, 10000);
+// hors de l'onglet Amis : un coup d'œil toutes les minutes pour savoir qui s'entraîne (accueil)
+const liveKey = () => liveFriends().map(f => f.id).join(',');
+setInterval(() => {
+  if (DEMO || !syncOn() || document.visibilityState !== 'visible' || ui.tab === 'amis' || state.active) return;
+  const before = liveKey();
+  pullFriends().then(() => { if (liveKey() !== before && ui.tab !== 'amis' && !state.active) render(); });
+}, 60000);
+
+/* ---------- Amis reliés automatiquement ---------- */
+// Ajouté par message, par code, ou nouveau code après une restauration : on retrouve sa fiche synchronisée
+// par son identifiant de profil (connu seulement de ceux qui ont reçu sa fiche).
+let lastFind = 0, findOff = false;
+async function relinkFriends() {
+  if (findOff || Date.now() - lastFind < 5 * 60e3) return false;
+  lastFind = Date.now();
+  const pids = state.friends.map(f => f.id).filter(x => x && String(x).length >= 8).slice(0, 50);
+  if (!pids.length) return false;
+  let rows;
+  try { rows = await sb('/rest/v1/rpc/find_profiles', { method: 'POST', body: JSON.stringify({ pids }) }) || []; }
+  catch (e) { if (/404|PGRST20/.test(e.message)) findOff = true; return false; }
+  const seen = new Set(state.sync.seenFollowers || []);
+  let ch = false;
+  rows.forEach(row => {
+    if (!row.data || row.id === state.sync.code) return;
+    const i = state.friends.findIndex(f => f.id === row.data.id); if (i < 0) return;
+    const f = state.friends[i];
+    if (f.syncCode === row.id) return;
+    if (f.syncCode && (row.data.at || 0) <= (f.at || 0)) return;   // le code actuel est déjà le plus récent
+    state.friends[i] = { ...row.data, syncCode: row.id, syncedAt: Date.now() };
+    seen.add(row.id); declareFollow(row.id); ch = true;
+    if (!f.syncCode) toast(`🔄 ${row.data.name} relié automatiquement : ses séances se mettent à jour`, 3500);
+  });
+  if (ch) { state.sync.seenFollowers = [...seen].slice(-200); save(); }
+  return ch;
+}
+
 async function pullFriends(silent = true) {
   if (DEMO || !syncOn() || !navigator.onLine) return false;
-  const added = await pullFollowers();
+  const added = !!((await pullFollowers()) | (await relinkFriends()));
   const codes = state.friends.filter(f => f.syncCode).map(f => f.syncCode);
   if (!codes.length) return added;
   try {

@@ -148,7 +148,7 @@ function viewAmis() {
   const has = state.friends.length > 0;
   let h = squadHero() + amisSetup(!has || ui.amisSetup || ui.emojiPick);
   if (has) {
-    h += friendsRail();
+    h += liveCard() + friendsRail();
     h += teamCard() + planGridCard() + contestsSection() + socialFeedHtml();
     h += viewRankings();
   } else {
@@ -174,6 +174,7 @@ function squadHero() {
       <div class="squad-t">${has ? `Ta team <span>· ${ps.length}</span>` : 'Entraînez-vous ensemble'}</div>
       <div class="squad-sub">${has ? (n ? `Cette semaine : <b>${plural(n, 'séance')}</b> · <b>${fmtK(vol)}</b>${prs ? ` · <b>${plural(prs, 'record')}</b> 🏆` : ''}` : 'Personne ne s\'est encore entraîné cette semaine. Lance le mouvement 💪')
         : 'Records, défis et classements entre potes'}</div>
+      ${liveFriends().length ? `<div class="squad-live insess"><i></i>${liveFriends().map(f => esc(f.name)).join(', ')} ${liveFriends().length > 1 ? 's\'entraînent' : 's\'entraîne'} en ce moment</div>` : ''}
       ${today0 ? `<div class="squad-live"><i></i>${today0 === 1 ? '1 personne s\'est entraînée' : `${today0} personnes se sont entraînées`} aujourd'hui</div>` : ''}
       <div class="squad-btns">
         <button class="btn small primary" data-action="amis-setup" data-open="1">＋ Ajouter un ami</button>
@@ -227,12 +228,32 @@ function sparkline(P, weeks = 8) {
   return `<svg class="mspark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
     <polygon points="0,${H} ${line} ${W},${H}" /><polyline points="${line}" /></svg>`;
 }
+/** « En séance maintenant » : nom de la séance, depuis quand, avancement, exercice en cours, et de quoi l'encourager. */
+function liveRow(f, solo) {
+  const L = f.lv, min = Math.max(1, Math.round((Date.now() - L.t) / 6e4)), pct = L.tot ? Math.min(100, Math.round(100 * L.d / L.tot)) : 0;
+  const rx = typeof reactBar === 'function' ? reactBar(reactCode(f), today(), L.n) : '';
+  return `<div class="${solo ? 'card ' : ''}lv-row">
+    <div class="lv-top">${solo ? '' : `<button class="lv-av" data-action="open-friend" data-id="${esc(f.id)}">${avatar(f)}</button>`}
+      <div class="lv-t"><b>${solo ? 'En séance' : esc(f.name)}</b> <span class="lv-dot"><i></i>${solo ? 'en direct' : 'en séance'}</span>
+        <small>${esc(L.n)} · depuis ${min < 60 ? `${min} min` : fmtDur(Date.now() - L.t)}${L.tot ? ` · ${L.d}/${L.tot} séries` : ''}</small></div></div>
+    ${L.tot ? `<div class="lv-bar"><i style="width:${pct}%"></i></div>` : ''}
+    ${L.x ? `<div class="lv-x">En ce moment : <b>${esc(L.x)}</b></div>` : ''}
+    ${rx ? `<div class="lv-rx">${rx}</div>` : ''}
+  </div>`;
+}
+function liveCard() {
+  const L = liveFriends();
+  if (!L.length) return '';
+  return `<span class="label">En séance maintenant</span><div class="card lv-card">${L.map(f => liveRow(f)).join('')}</div>`;
+}
 /** Carrousel des amis : une carte joueur chacun. */
 function friendsRail() {
   const cards = state.friends.map(f => {
     const fs = pStats(f), g = GOALS[f.goal] || GOALS.mixte, last = (f.s || []).reduce((m, x) => Math.max(m, x[0]), 0);
     const nx = nextLine(f).replace(/<[^>]+>/g, '').replace(/^\s*Prochaine : /, '').trim();
-    return `<button class="fr-card${pActive(f) ? ' live' : ''}" data-action="open-friend" data-id="${esc(f.id)}">
+    const L = isLive(f);
+    return `<button class="fr-card${pActive(f) ? ' live' : ''}${L ? ' insess' : ''}" data-action="open-friend" data-id="${esc(f.id)}">
+      ${L ? `<span class="fr-insess"><i></i>En séance</span>` : ''}
       <div class="fr-top">${avatar(f, 'big')}${streakChip(f)}</div>
       <b class="fr-name">${esc(f.name)}</b>
       <span class="fr-goal">${g.icon} ${g.label}</span>
@@ -328,6 +349,7 @@ function viewCompare(f, peekCode) {
       <div>${avatar(me)}<b>${esc(me.name)}</b></div><div class="vs">VS</div><div>${avatar(f)}<b>${esc(f.name)}</b></div>
     </div>
     <p class="muted" style="text-align:center;margin-top:-6px">Données de ${esc(f.name)} mises à jour ${daysAgo(f.at)}</p>
+    ${isLive(f) ? liveRow(f, true) : ''}
     ${!peekCode && !DEMO && !f.syncCode ? `<div class="card peek-card link-card"><p><b>${esc(f.name)} n'est pas relié par la synchro</b> : tu l'as ajouté avec un message, donc tu vois ses données de ce jour-là seulement. Demande-lui son <b>code ami</b> (Amis → Mon profil) pour voir ses séances se mettre à jour toutes seules.</p><button class="btn" data-action="friend-link" data-id="${esc(f.id)}">${ic('sync')} Entrer son code ami</button></div>` : ''}
     ${peekCode ? `<div class="card peek-card"><p>${esc(f.name)} a réagi aux séances de tes amis, mais n'est pas encore dans ta liste.</p>${addBtn}</div>` : ''}
     <div class="card">

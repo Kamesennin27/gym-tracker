@@ -437,3 +437,4 @@ Object.assign(actions, {
 });
 
 if (DEMO) demoReacts();
+if (DEMO && state.friends[0]) state.friends[0].lv = { t: Date.now() - 38 * 6e4, n: 'Pec / Triceps', d: 11, tot: 19, x: 'Développé incliné haltères', at: Date.now() - 90e3 };

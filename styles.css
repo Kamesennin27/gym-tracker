@@ -4407,3 +4407,27 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .se-it select { width: 100%; min-width: 0; height: 40px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; padding: 0 4px; -webkit-appearance: none; appearance: none; }
 .ex-menu .ex-kind { display: flex; gap: 6px; flex-basis: 100%; align-items: center; }
 .ex-menu .ex-kind::before { content: "Mesure"; font-size: 12px; color: var(--muted); margin-right: 2px; }
+/* Amis en pleine séance */
+@keyframes lvPulse { 0% { box-shadow: 0 0 0 0 rgba(239,68,68,.6); } 70% { box-shadow: 0 0 0 7px rgba(239,68,68,0); } 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); } }
+.lv-dot, .fr-insess, .hh-live { display: inline-flex; align-items: center; gap: 5px; }
+.lv-dot i, .fr-insess i, .hh-live i, .squad-live.insess i { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; flex: none; animation: lvPulse 1.6s infinite; }
+.lv-dot { font-size: 11px; font-weight: 700; color: #f87171; text-transform: uppercase; letter-spacing: .04em; }
+.lv-card { padding: 4px 14px; }
+.lv-row { padding: 12px 0; }
+.lv-card .lv-row + .lv-row { border-top: 1px solid var(--line); }
+.lv-top { display: flex; align-items: center; gap: 10px; }
+.lv-av { border: 0; background: none; padding: 0; border-radius: 50%; box-shadow: 0 0 0 2px #ef4444; display: inline-flex; }
+.lv-t { flex: 1; min-width: 0; }
+.lv-t b { font-size: 16px; }
+.lv-t small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+.lv-bar { height: 6px; border-radius: 3px; background: var(--card2); margin-top: 10px; overflow: hidden; }
+.lv-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #f97316, #ef4444); }
+.lv-x { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.lv-x b { color: var(--text); }
+.lv-rx { margin-top: 4px; }
+.fr-card.insess { box-shadow: 0 0 0 2px rgba(239,68,68,.75), 0 0 18px rgba(239,68,68,.25); }
+.fr-insess { position: absolute; top: 8px; left: 8px; z-index: 3; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: #fff; background: rgba(239,68,68,.92); padding: 3px 7px 3px 6px; border-radius: 999px; }
+.fr-insess i { background: #fff; }
+.hh-live { color: #fca5a5; border-color: rgba(239,68,68,.5) !important; font: inherit; cursor: pointer; }
+.squad-live.insess { color: #fca5a5; }
+.squad-live.insess { display: flex; margin-bottom: 4px; }
