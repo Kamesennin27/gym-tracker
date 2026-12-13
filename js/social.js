@@ -125,7 +125,7 @@ function avatar(P, cls = '') {
   // cadre de profil débloqué dans l'inventaire (visible par les amis)
   const fr = P && P.fr && typeof INV_FRAMES !== 'undefined' && INV_FRAMES[P.fr];
   const ps = fr && typeof XF_PS !== 'undefined' && XF_PS[P.fr];
-  return fr && !/\bxs\b/.test(cls) ? `<span class="av-fr fr-${P.fr}${ps ? ' fr-img' : ''} ${cls}"${ps ? ` style="--ps:${ps}"` : ''}>${a}<i class="av-frame" aria-hidden="true">${fr}</i></span>` : a;
+  return fr && !/\bxs\b/.test(cls) ? `<span class="av-fr fr-${P.fr}${ps ? ' fr-img' : ''} ${cls}"${ps ? ` style="${ps}"` : ''}>${a}<i class="av-frame" aria-hidden="true">${fr}</i></span>` : a;
 }
 const myFr = () => (state.settings.deco && state.settings.deco.profil) || null;
 

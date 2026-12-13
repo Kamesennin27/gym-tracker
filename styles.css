@@ -4565,7 +4565,7 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .bn-t.lk i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent); }
 .bn-un { position: relative; height: 112px; margin: 10px 0 8px; border-radius: 16px; overflow: hidden; box-shadow: 0 0 30px rgba(255, 220, 120, .35); animation: invFloat 2.4s ease-in-out infinite alternate; }
 /* v1.15 : cadres illustrés — photo réduite dans l'anneau, particules selon le thème */
-.av-fr.fr-img > .avatar { transform: scale(var(--ps, .78)); }
+.av-fr.fr-img > .avatar { box-shadow: none; border-color: transparent; -webkit-mask-image: radial-gradient(circle closest-side, #000 var(--mi, 72%), transparent var(--mo, 88%)); mask-image: radial-gradient(circle closest-side, #000 var(--mi, 72%), transparent var(--mo, 88%)); }
 .xfp-rise { animation: xfpRise 2.6s ease-out infinite; }
 @keyframes xfpRise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
 .xfp-fall { animation: xfpFall 5s linear infinite; }
