@@ -193,6 +193,7 @@ Object.assign(actions, {
 /* ---------- « Quoi de neuf » : tout ce que l'utilisateur n'a pas encore vu depuis sa dernière visite ---------- */
 // Chaque entrée : version où c'est arrivé, raccourci (to), icône, titre, description. Les plus récentes en haut.
 const WN_LOG = [
+  { v: '1.15.0', to: 'cadres', ic: () => avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: 'xf-flammes' }), t: 'Nouveaux cadres illustrés', d: 'Dragon, glace, cosmos, couronne… avec braises, flocons et étoiles animés' },
   { v: '1.14.0', to: 'banner', ic: () => bnHtml('volcan'), t: '8 bannières à gagner', d: 'Salle de fonte, podium, éclipse, volcan, Olympe… à débloquer en t\'entraînant' },
   { v: '1.13.3', to: 'cadres', ic: () => avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: 'xf-diamant' }), t: 'Cadres d\'exploits retravaillés', d: 'Plus détaillés et animés : médaille, néon, éclairs, diamants…' },
   { v: '1.13.0', to: 'cardio', ic: () => `<span class="wn-fl">${ic('flame')}</span>`, t: 'Cardio & calories', d: 'Calories estimées, allure, records, carte Cardio' },

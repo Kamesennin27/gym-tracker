@@ -124,7 +124,8 @@ function avatar(P, cls = '') {
   const a = im ? `<span class="avatar img ${cls}">${im}</span>` : `<span class="avatar ${cls}">${esc((P && P.emoji) || '💪')}</span>`;
   // cadre de profil débloqué dans l'inventaire (visible par les amis)
   const fr = P && P.fr && typeof INV_FRAMES !== 'undefined' && INV_FRAMES[P.fr];
-  return fr && !/\bxs\b/.test(cls) ? `<span class="av-fr fr-${P.fr} ${cls}">${a}<i class="av-frame" aria-hidden="true">${fr}</i></span>` : a;
+  const ps = fr && typeof XF_PS !== 'undefined' && XF_PS[P.fr];
+  return fr && !/\bxs\b/.test(cls) ? `<span class="av-fr fr-${P.fr}${ps ? ' fr-img' : ''} ${cls}"${ps ? ` style="--ps:${ps}"` : ''}>${a}<i class="av-frame" aria-hidden="true">${fr}</i></span>` : a;
 }
 const myFr = () => (state.settings.deco && state.settings.deco.profil) || null;
 
