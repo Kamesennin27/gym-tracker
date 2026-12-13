@@ -31,7 +31,7 @@ function buildProfileRaw() {
   const last7 = W.filter(w => dayN(w.date) > t - 7).map(w => w.kg);
   const bw = last7.length ? r1(sum(last7) / last7.length) : (W.length ? W[W.length - 1].kg : null);
   return {
-    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, fr: myFr(), ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [], nx: typeof myPlanForProfile === 'function' ? myPlanForProfile() : [], pg: typeof myProgramsForProfile === 'function' ? myProgramsForProfile() : [],
+    v: 1, id: state.profile.id, name: state.profile.name || 'Moi', emoji: state.profile.emoji || '💪', av: state.profile.avatar || null, fr: myFr(), bn: typeof myBanner === 'function' ? myBanner() : null, ver: APP_VERSION, wg: state.settings.weeklyGoal || 4, sx: state.profile.sex === 'F' ? 'F' : 'H', ct: typeof myContestsForProfile === 'function' ? myContestsForProfile() : [], nx: typeof myPlanForProfile === 'function' ? myPlanForProfile() : [], pg: typeof myProgramsForProfile === 'function' ? myProgramsForProfile() : [],
     goal: goalKey(), at: Date.now(), bw, ex, td: typeof myTotal === 'function' ? myTotal() : undefined,
     s: recent.map(s => [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name]),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
@@ -188,7 +188,7 @@ function squadHero() {
 function amisSetup(open) {
   const st = pStats(buildProfile());
   return `<div class="card amis-setup${open ? ' open' : ''}" id="amis-setup">
-    <button class="as-head" data-action="amis-setup" aria-expanded="${open}">
+    <button class="as-head${typeof myBanner === 'function' && myBanner() ? ' has-bn' : ''}" data-action="amis-setup" aria-expanded="${open}">${typeof myBanner === 'function' ? bnHtml(myBanner()) : ''}
       ${avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: myFr() })}
       <span><b>${esc(state.profile.name || 'Mon profil')}</b><small>Photo, pseudo, code ami et ajout d'amis</small></span>
       <i class="as-chev">›</i></button>
@@ -203,6 +203,10 @@ function amisSetup(open) {
       ${ui.emojiPick ? `<div class="av-pick-t">Choisis ta photo de profil</div><div class="av-grid">${AVATARS.map(id => `<button class="${state.profile.avatar === id ? 'on' : ''}" data-action="set-avatar" data-a="${id}">${avatarImg(id)}</button>`).join('')}</div>
         <div class="muted" style="font-size:12px;margin:10px 0 4px">ou un emoji</div>
         <div class="emoji-grid">${EMOJIS.map(e => `<button class="${!state.profile.avatar && state.profile.emoji === e ? 'on' : ''}" data-action="set-emoji" data-e="${e}">${e}</button>`).join('')}</div>` : ''}
+      ${typeof bannerPicker === 'function' ? `<div class="prof-style">
+        <button class="ps-btn${ui.bnPick ? ' on' : ''}" data-action="pick-banner"><span class="ps-bn">${bnHtml(myBanner()) || '<i>Aucune</i>'}</span><span><b>Bannière</b><small>${ui.bnPick ? 'Fermer' : 'Changer'}</small></span></button>
+        <button class="ps-btn" data-action="inv-open" data-f="profil"><span class="ps-fr">${avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: myFr() })}</span><span><b>Cadre</b><small>${myFr() && typeof invItem === 'function' && invItem(myFr()) ? esc(invItem(myFr()).name) : 'Choisir'}</small></span></button>
+      </div>${ui.bnPick ? bannerPicker() : ''}` : ''}
       ${syncCard()}
       <details class="manual-add"${syncOn() ? '' : ' open'}><summary>📨 Ajouter un ami avec un message ${helpLink('amis')}</summary>
       <div style="margin-top:10px">
@@ -264,8 +268,8 @@ function friendsRail() {
     const fs = pStats(f), g = GOALS[f.goal] || GOALS.mixte, last = (f.s || []).reduce((m, x) => Math.max(m, x[0]), 0);
     const nx = nextLine(f).replace(/<[^>]+>/g, '').replace(/^\s*Prochaine : /, '').trim();
     const L = isLive(f);
-    return `<button class="fr-card${pActive(f) ? ' live' : ''}${L ? ' insess' : ''}" data-action="open-friend" data-id="${esc(f.id)}">
-      ${L ? `<span class="fr-insess"><i></i>en séance</span>` : ''}
+    return `<button class="fr-card${pActive(f) ? ' live' : ''}${L ? ' insess' : ''}${f.bn && typeof BN_SVG !== 'undefined' && BN_SVG[f.bn] ? ' has-bn' : ''}" data-action="open-friend" data-id="${esc(f.id)}">
+      ${L ? `<span class="fr-insess"><i></i>en séance</span>` : ''}${typeof bnHtml === 'function' ? bnHtml(f.bn, 'fr-bn') : ''}
       <div class="fr-top">${avatar(f, 'big')}${streakChip(f)}</div>
       <b class="fr-name">${esc(f.name)}</b>
       <span class="fr-goal">${g.icon} ${g.label}</span>
@@ -357,7 +361,7 @@ function viewCompare(f, peekCode) {
 
   const addBtn = `<button class="btn" data-action="peek-add">${ic('users')} Ajouter ${esc(f.name)} en ami</button>`;
   let h = `<button class="back" data-action="${peekCode ? 'close-peek' : 'close-friend'}">‹ Amis</button>
-    <div class="vs-head vs-art" style="background-image:url(img/duo-dos.jpg)">
+    <div class="vs-head vs-art${typeof bnHtml === 'function' && (bnHtml(me.bn) || bnHtml(f.bn)) ? ' has-bn' : ''}" style="background-image:url(img/duo-dos.jpg)">${typeof bnHtml === 'function' ? bnHtml(me.bn, 'vs-a') + bnHtml(f.bn, 'vs-b') : ''}
       <div>${avatar(me)}<b>${esc(me.name)}</b></div><div class="vs">VS</div><div>${avatar(f)}<b>${esc(f.name)}</b></div>
     </div>
     <p class="muted" style="text-align:center;margin-top:-6px">Données de ${esc(f.name)} mises à jour ${daysAgo(f.at)}</p>
@@ -478,7 +482,7 @@ Object.assign(actions, {
   },
   'rank-mode'(d) { ui.rankRel = d.rel === '1'; render(); },
   'rank-ex'(d) { openExercise(pName(people().find(P => P.ex[d.k]), d.k)); },
-  'pick-emoji'() { ui.emojiPick = !ui.emojiPick; render(); },
+  'pick-emoji'() { ui.emojiPick = !ui.emojiPick; ui.bnPick = false; render(); },
   'amis-setup'(d) {
     ui.amisSetup = d.open ? true : !ui.amisSetup; if (!ui.amisSetup) ui.emojiPick = false;
     render();

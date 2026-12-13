@@ -4446,3 +4446,65 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .hh-live { color: var(--accent); border-color: rgba(var(--accent-rgb), .5) !important; font: inherit; cursor: pointer; }
 .squad-live.insess { color: var(--text); }
 .squad-live.insess { display: flex; margin-bottom: 4px; }
+
+/* ---------- v1.12 : bannières de fiche et cadres d'exploits ---------- */
+.bn { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.bn svg { width: 100%; height: 100%; display: block; }
+/* carte d'ami : la bannière en haut, fondue vers la carte */
+.fr-card.has-bn { overflow: hidden; background: var(--card); }
+.fr-card .fr-bn { bottom: auto; height: 74px; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
+.fr-card.has-bn > :not(.bn) { z-index: 1; }
+.fr-card.has-bn > :not(.bn):not(.fr-insess):not(.fr-sync) { position: relative; }
+.fr-card.has-bn > .fr-insess { z-index: 3; }
+.fr-card.has-bn .fr-top .avatar, .fr-card.has-bn .fr-top .av-fr { filter: drop-shadow(0 3px 8px rgba(0,0,0,.55)); }
+/* tête « Moi contre toi » : chaque moitié prend la bannière de son côté */
+.vs-art.has-bn { background-image: none !important; background: #0b0c0f; }
+.vs-art.has-bn::before { background: linear-gradient(180deg, rgba(5,6,7,.15), rgba(5,6,7,.55)); z-index: 1; }
+.vs-art > .bn { position: absolute; z-index: 0; }
+.vs-art > .bn.vs-a { right: 50%; -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent); mask-image: linear-gradient(90deg, #000 60%, transparent); }
+.vs-art > .bn.vs-b { left: 50%; -webkit-mask-image: linear-gradient(270deg, #000 60%, transparent); mask-image: linear-gradient(270deg, #000 60%, transparent); }
+.vs-art > :not(.bn) { z-index: 2; }
+/* mon profil */
+.as-head.has-bn { position: relative; overflow: hidden; border-radius: inherit; }
+.as-head.has-bn > .bn { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.25), #000 70%); mask-image: linear-gradient(90deg, rgba(0,0,0,.25), #000 70%); opacity: .85; }
+.as-head.has-bn > :not(.bn) { position: relative; }
+.as-head.has-bn small { color: rgba(255,255,255,.8); } .as-head.has-bn b { color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.prof-style { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 4px; }
+.ps-btn { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--card2, rgba(255,255,255,.04)); color: inherit; font: inherit; text-align: left; min-width: 0; }
+.ps-btn.on { border-color: var(--accent); }
+.ps-btn b { display: block; font-size: 14px; } .ps-btn small { display: block; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps-btn > span:last-child { min-width: 0; }
+.ps-bn { position: relative; flex: 0 0 48px; height: 34px; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.06); display: grid; place-items: center; }
+.ps-bn i { font-style: normal; font-size: 10px; color: var(--muted); }
+.ps-fr { flex: 0 0 auto; } .ps-fr .avatar { width: 34px; height: 34px; font-size: 18px; }
+.bn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 6px; }
+.bn-t { position: relative; height: 58px; border-radius: 12px; overflow: hidden; border: 2px solid transparent; background: rgba(255,255,255,.05); padding: 0; color: #fff; font: inherit; }
+.bn-t.on { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(var(--accent-rgb), .3); }
+.bn-t span:not(.bn) { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 4px 3px; font-size: 10.5px; font-weight: 700; background: linear-gradient(transparent, rgba(0,0,0,.65)); }
+.bn-t.none { display: grid; place-items: center; color: var(--muted); }
+.bn-t.none span { position: static; background: none; padding: 0; font-size: 12px; }
+.av-pick-t small { font-weight: 400; color: var(--muted); }
+/* collection : cadres d'exploits (visibles en gris tant qu'ils ne sont pas gagnés) + progression */
+.inv-t.lock.xp .inv-ic svg, .inv-det-lock.xp svg { filter: grayscale(1) opacity(.45); }
+.inv-det-lock.xp .av-fr, .inv-det-lock.xp .avatar { filter: grayscale(1); opacity: .55; }
+.xp-prog { display: block; width: 80%; height: 4px; margin: 3px auto 0; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; }
+.xp-prog i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.xp-prog.big { width: 70%; height: 7px; margin: 4px auto 2px; }
+.xp-n { font-size: 10.5px; color: var(--muted); }
+.inv-det .xp-n { display: block; font-size: 13px; text-align: center; margin-bottom: 6px; }
+/* animations des cadres d'exploits */
+.xf-flk { animation: xfFlk 5s infinite; }
+@keyframes xfFlk { 0%, 41%, 45%, 47%, 100% { opacity: 1; } 43% { opacity: .35; } 46% { opacity: .6; } }
+.xf-f { transform-box: fill-box; transform-origin: 50% 100%; animation: xfFlame 1.3s ease-in-out infinite alternate; }
+@keyframes xfFlame { from { transform: scale(.9, .82) skewX(-4deg); } to { transform: scale(1.05, 1.12) skewX(5deg); } }
+.xf-bolt { animation: xfBolt 3.3s infinite; }
+@keyframes xfBolt { 0%, 86%, 100% { opacity: .55; } 88%, 92% { opacity: 1; filter: drop-shadow(0 0 3px #93c5fd); } 90% { opacity: .2; } }
+.xf-spk { animation: xfSpk 1.8s ease-in-out infinite; }
+@keyframes xfSpk { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.xf-ecg { stroke-dasharray: 34 446; animation: xfEcg 2.6s linear infinite; }
+@keyframes xfEcg { to { stroke-dashoffset: -480; } }
+.xf-beat { transform-box: fill-box; transform-origin: center; animation: xfBeat 1.1s ease-in-out infinite; }
+@keyframes xfBeat { 0%, 40%, 100% { transform: scale(1); } 15% { transform: scale(1.25); } 28% { transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) { .xf-flk, .xf-f, .xf-bolt, .xf-spk, .xf-ecg, .xf-beat { animation: none !important; } }
+.xl-still .xf-ecg, .inv-t .xf-ecg, .inv-mini .xf-ecg, .inv-slot-ic .xf-ecg, .inv-det-lock .xf-ecg { display: none; }
+@media (prefers-reduced-motion: reduce) { .xf-ecg { display: none; } }

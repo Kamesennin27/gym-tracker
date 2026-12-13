@@ -218,8 +218,8 @@ function invUnlockFx(it) {
 const INV_ORDER = ['nouvelan', 'galette', 'chandeleur', 'valentin', 'carnaval', 'poisson', 'paques', 'muguet', 'memoire', 'ciel', 'mamans', 'papas', 'musique', 'juillet', 'ete', 'halloween', 'toussaint', 'noel'];
 const INV_SLOT_IC = { compagnon: '🐾', profil: '🖼️' };
 const invSrcKey = src => src === 'veillee' ? 'toussaint' : src;
-const invNameOf = k => (THEMES.find(x => x[0] === k) || [k, k])[1].replace(/ \(.*\)$/, '');
-const invColOf = k => (THEMES.find(x => x[0] === k) || [0, 0, '#888'])[2];
+const invNameOf = k => k === 'exploit' ? 'Exploits' : (THEMES.find(x => x[0] === k) || [k, k])[1].replace(/ \(.*\)$/, '');
+const invColOf = k => k === 'exploit' ? 'var(--accent)' : (THEMES.find(x => x[0] === k) || [0, 0, '#888'])[2];
 /** Jours avant la prochaine fenêtre du thème k (0 = en ce moment), et sa date. */
 function invNext(k) {
   const cs = typeof curSeason === 'function' ? curSeason() : null; if (cs && cs.k === k) return { d: 0 };
@@ -252,16 +252,16 @@ function invView() {
     return `<button class="inv-slot${f === sl ? ' on' : ''}${it ? '' : ' empty'}" data-action="inv-filter" data-f="${sl}"><span class="inv-slot-ic${it ? ' iv-' + it.id : ''}">${it ? invPic(it) : INV_SLOT_IC[sl]}</span><b>${INV_SLOTS[sl].replace(' · vu par tes amis', '')}</b><small>${it ? esc(it.name) : 'Vide'} · ${own}/${all}</small></button>`; }).join('');
   const chips = [['tout', 'Tout'], ['owned', 'Obtenus'], ['lock', 'À trouver'], ['new', 'Nouveaux']].map(([k, l]) => `<button class="chip${f === k ? ' on' : ''}" data-action="inv-filter" data-f="${k}">${l}</button>`).join('');
   const keep = it => f === 'tout' || (f === 'owned' && st.inv[it.id]) || (f === 'lock' && !st.inv[it.id]) || (f === 'new' && invIsNew(it.id)) || f === it.slot;
-  const order = INV_ORDER.map((k, i) => ({ k, i, nx: invNext(k) })).sort((a, b) => (a.nx ? a.nx.d : 999) - (b.nx ? b.nx.d : 999) || a.i - b.i).map(x => x.k);
+  const order = ['exploit', ...INV_ORDER.map((k, i) => ({ k, i, nx: invNext(k) })).sort((a, b) => (a.nx ? a.nx.d : 999) - (b.nx ? b.nx.d : 999) || a.i - b.i).map(x => x.k)];
   const groups = order.map(k => {
     const all = INV.filter(x => invSrcKey(x.src) === k), items = all.filter(keep); if (!items.length) return '';
     const got = all.filter(x => st.inv[x.id]).length, nx = invNext(k), live = nx && nx.d === 0;
     return `<section class="inv-g${live ? ' live' : ''}" style="--gc:${invColOf(k)}"><header><i></i><b>${invNameOf(k)}</b><span class="inv-g-n${got === all.length ? ' full' : ''}">${got === all.length ? '✓ ' : ''}${got}/${all.length}</span>${nx && got < all.length ? `<em>${invWhen(nx)}</em>` : ''}</header>
       <div class="inv-grid">${items.map(it => { const own = st.inv[it.id], on = st.deco[it.slot] === it.id;
-        return `<button class="inv-t${own ? '' : ' lock'}${on ? ' on' : ''}" data-action="inv-det" data-id="${it.id}">${invIsNew(it.id) ? '<span class="inv-nw">Nouveau</span>' : ''}${on ? '<span class="inv-on">Porté</span>' : ''}<span class="inv-ic iv-${it.id}">${own ? invPic(it) : INV_SVG[it.id]}</span><b>${own ? esc(it.name) : '???'}</b><small>${INV_SLOT_IC[it.slot]} ${INV_SLOTS[it.slot].replace(' · vu par tes amis', '')}</small></button>`; }).join('')}</div></section>`;
+        return `<button class="inv-t${own ? '' : ' lock'}${it.req ? ' xp' : ''}${on ? ' on' : ''}" data-action="inv-det" data-id="${it.id}">${invIsNew(it.id) ? '<span class="inv-nw">Nouveau</span>' : ''}${on ? '<span class="inv-on">Porté</span>' : ''}<span class="inv-ic iv-${it.id}">${own ? invPic(it) : INV_SVG[it.id]}</span><b>${own || it.req ? esc(it.name) : '???'}</b>${!own && it.req ? expProgHtml(it) : `<small>${INV_SLOT_IC[it.slot]} ${INV_SLOTS[it.slot].replace(' · vu par tes amis', '')}</small>`}</button>`; }).join('')}</div></section>`;
   }).join('');
   return `<div class="inv-head-c card"><svg class="inv-ring" viewBox="0 0 72 72"><circle cx="36" cy="36" r="${R}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/><circle cx="36" cy="36" r="${R}" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 36 36)"/><text x="36" y="41" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor">${Math.round(pct * 100)}%</text></svg>
-    <div><b>Ma collection</b><small>${n} objet${n > 1 ? 's' : ''} sur ${N} · un ou plusieurs à gagner à chaque fête du calendrier</small></div></div>
+    <div><b>Ma collection</b><small>${n} objet${n > 1 ? 's' : ''} sur ${N} · à gagner en t'entraînant (Exploits) et à chaque fête du calendrier</small></div></div>
     <span class="label">Équipé</span><div class="inv-slots">${slots}</div>
     <div class="inv-chips">${chips}${['tout', 'owned', 'lock', 'new'].includes(f) ? '' : `<button class="chip on" data-action="inv-filter" data-f="tout">${INV_SLOT_IC[f]} ${INV_SLOTS[f].replace(' · vu par tes amis', '')} ✕</button>`}</div>
     ${groups || '<div class="card empty"><p class="muted">Aucun objet ici pour l\'instant.</p></div>'}`;
@@ -283,9 +283,9 @@ function invDet(id) {
   el.innerHTML = `<div class="inv-det-c" role="dialog" aria-label="${esc(own ? it.name : 'Objet à trouver')}" style="--gc:${invColOf(k)}">
     <button class="inv-det-x" data-action="inv-det-close" aria-label="Fermer">✕</button>
     <div class="inv-det-k">${invNameOf(k)} · ${INV_SLOT_IC[it.slot]} ${INV_SLOTS[it.slot].replace(' · vu par tes amis', '')}</div>
-    ${own ? invMock(it) : `<div class="inv-det-lock"><span class="inv-ic">${INV_SVG[id]}</span></div>`}
-    <b class="inv-det-n">${own ? esc(it.name) : 'Objet mystère'}</b>
-    <p>${own ? esc(it.d) : 'Pour l\'obtenir : ' + esc(INV_SRC[it.src] || '') + '.'}</p>
+    ${own ? invMock(it) : `<div class="inv-det-lock${it.req ? ' xp' : ''}"><span class="inv-ic">${INV_SVG[id]}</span></div>`}
+    <b class="inv-det-n">${own || it.req ? esc(it.name) : 'Objet mystère'}</b>
+    <p>${own ? esc(it.d) : it.req ? `Pour l'obtenir : <b>${esc(it.req.t)}</b>.` : 'Pour l\'obtenir : ' + esc(INV_SRC[it.src] || '') + '.'}</p>${!own && it.req ? expProgHtml(it, true) : ''}
     <small class="muted">${own ? `Obtenu le ${date}${it.slot === 'profil' ? ' · tes amis le voient quand tu le portes' : ''}` : nx ? (nx.d === 0 ? '🎉 C\'est en ce moment : va voir l\'accueil !' : invWhen(nx)) : ''}</small>
     <div class="inv-det-b">${own ? `${it.slot === 'compagnon' && on ? '<button class="btn ghost" data-action="inv-call">Le faire venir</button>' : ''}<button class="btn ${on ? 'ghost' : 'primary'}" data-action="inv-wear" data-id="${id}">${on ? 'Le ranger' : 'Le porter'}</button>` : '<button class="btn ghost" data-action="inv-det-close">Fermer</button>'}</div></div>`;
   el.addEventListener('click', e => { if (e.target === el) actions['inv-det-close'](); });
@@ -508,7 +508,7 @@ Object.assign(actions, {
   'inv-filter'(d) { ui.invF = ui.invF === d.f ? 'tout' : d.f; if (typeof haptic === 'function') haptic(); render(); },
   'inv-call'() { actions['inv-det-close'](); setTimeout(() => invWalk('x'), 300); },
   'inv-close'() { const un = document.querySelector('.inv-un'); if (un) { un.classList.add('out'); setTimeout(() => un.remove(), 300); } setTimeout(invNewYear, 700); },
-  'inv-open'() { document.querySelector('.inv-un')?.remove(); ui.prevTab = ui.tab !== 'inventaire' ? ui.tab : ui.prevTab; ui.tab = 'inventaire'; ui.invF = 'tout'; render(); window.scrollTo(0, 0); },
+  'inv-open'(d) { document.querySelector('.inv-un')?.remove(); ui.prevTab = ui.tab !== 'inventaire' ? ui.tab : ui.prevTab; ui.tab = 'inventaire'; ui.invF = (d && d.f) || 'tout'; render(); window.scrollTo(0, 0); },
 });
 
 /* 1er janvier : la couronne (ou un autre objet du Nouvel An) arrive à l'ouverture de l'app */
