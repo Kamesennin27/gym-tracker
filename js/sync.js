@@ -207,6 +207,8 @@ Object.assign(actions, {
     state.sync = { ...(state.sync || {}), enabled: true, code: (state.sync && state.sync.code) || newFriendCode() };
     save(); render();
     await pushProfile();
+    // les amis déjà reliés par code apprennent qu'on est là (ils nous ajoutent automatiquement)
+    if (!state.sync.error) state.friends.filter(f => f.syncCode).forEach(f => declareFollow(f.syncCode));
     render();
     toast(state.sync.error ? '⚠️ ' + state.sync.error : 'Synchro activée ✅ Envoie ton code à tes amis', 3000);
   },

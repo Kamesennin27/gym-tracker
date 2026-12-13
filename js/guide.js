@@ -325,6 +325,7 @@ function guideSections() {
     ['faq', '❓ Questions fréquentes', `
       <p><b>La charge proposée est trop lourde.</b><br>Mets la charge réelle dans la série et note un RPE honnête : le coach s'ajuste dès la série suivante et la fois d'après.</p>
       <p><b>Ma machine est prise.</b><br>Menu ⋯ → <i>Remplacer</i>. L'historique de l'exercice de remplacement est repris.</p>
+      <p><b>Je ne vois pas les nouvelles séances d'un ami.</b><br>Sur sa carte, « non relié » veut dire qu'il a été ajouté avec un message : tu vois ses données de ce jour-là seulement. Ouvre sa fiche → <i>Entrer son code ami</i> (il le trouve dans Amis → Mon profil) : ses séances se mettront à jour toutes seules. La synchro doit être activée chez vous deux.</p>
       <p><b>Mon cardio s'affiche en reps et kilos.</b><br>Menu ⋯ → <i>Mesure</i> → <b>Cardio</b> : il passe en minutes (et km, kcal, intensité), et l'app s'en souvient pour les prochaines fois. Pour éviter ça, ajoute-le depuis l'onglet <b>Cardio</b> de « + Ajouter un exercice », ou avec « Autre activité cardio… ».</p>
       <p><b>Exercice au poids du corps (tractions, dips) ?</b><br>Laisse 0 kg : le coach fait progresser les reps. Au-delà du haut de la fourchette, ajoute du lest et note-le en kg.</p>
       <p><b>Haltères : quel poids noter ?</b><br>Le poids d'<b>un</b> haltère, toujours de la même façon pour garder des comparaisons justes.</p>

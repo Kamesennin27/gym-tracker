@@ -239,7 +239,7 @@ function friendsRail() {
       <div class="fr-stats"><span><b>${fs.n}</b>séances</span><span><b>${fs.prs}</b>records</span><span><b>${fmtK(fs.vol).replace(/\s?t$/, '')}</b>${/t$/.test(fmtK(fs.vol)) ? 'tonnes' : 'kg'}</span></div>
       ${sparkline(f)}
       <span class="fr-foot">${pActive(f) ? '<span class="fr-live" title="Entraîné ces 2 derniers jours"><i></i>Actif</span>' : ''}${last ? `Dernière séance ${daysAgoN(last)}` : 'Pas encore de séance'}${nx ? `<br>📅 ${esc(nx)}` : ''}</span>
-      ${f.syncCode ? '<span class="fr-sync" title="Synchro auto">🔄</span>' : ''}${verOlder(f.ver, '0.31.0') ? '<span class="fr-old">app pas à jour</span>' : ''}
+      ${f.syncCode ? '<span class="fr-sync" title="Synchro auto">🔄</span>' : !DEMO && syncOn() ? '<span class="fr-old">non relié</span>' : ''}${verOlder(f.ver, '0.31.0') ? '<span class="fr-old">app pas à jour</span>' : ''}
     </button>`;
   }).join('');
   return `<div class="friends-head"><span class="label">Mes amis · ${state.friends.length}</span><span class="muted" style="font-size:12px">30 derniers jours</span></div>
@@ -328,6 +328,7 @@ function viewCompare(f, peekCode) {
       <div>${avatar(me)}<b>${esc(me.name)}</b></div><div class="vs">VS</div><div>${avatar(f)}<b>${esc(f.name)}</b></div>
     </div>
     <p class="muted" style="text-align:center;margin-top:-6px">Données de ${esc(f.name)} mises à jour ${daysAgo(f.at)}</p>
+    ${!peekCode && !DEMO && !f.syncCode ? `<div class="card peek-card link-card"><p><b>${esc(f.name)} n'est pas relié par la synchro</b> : tu l'as ajouté avec un message, donc tu vois ses données de ce jour-là seulement. Demande-lui son <b>code ami</b> (Amis → Mon profil) pour voir ses séances se mettre à jour toutes seules.</p><button class="btn" data-action="friend-link" data-id="${esc(f.id)}">${ic('sync')} Entrer son code ami</button></div>` : ''}
     ${peekCode ? `<div class="card peek-card"><p>${esc(f.name)} a réagi aux séances de tes amis, mais n'est pas encore dans ta liste.</p>${addBtn}</div>` : ''}
     <div class="card">
       ${row('Séances (30 j)', A.n, B.n)}
@@ -378,7 +379,8 @@ function viewCompare(f, peekCode) {
 Object.assign(actions, {
   async 'share-profile'() {
     if (!state.profile.name) { toast('Choisis d\'abord un pseudo'); $('[data-profile=name]')?.focus(); return; }
-    const code = await encodeProfile(buildProfile());
+    // avec la synchro : le code ami voyage dans le message, l'ami est relié automatiquement
+    const code = await encodeProfile({ ...buildProfile(), ...(typeof syncOn === 'function' && syncOn() && state.sync.code ? { sc: state.sync.code } : {}) });
     const text = `💪 Mes progrès Gym Tracker (${state.profile.name})\nOuvre l'app → Amis → colle ce message :\n\n${code}`;
     if (navigator.share) {
       try { await navigator.share({ text }); return; } catch (e) { if (e.name === 'AbortError') return; }
@@ -401,10 +403,33 @@ Object.assign(actions, {
       const P = await decodeProfile($('#friend-code').value);
       if (P.id === state.profile.id) { toast("C'est ton propre code 😄"); return; }
       const i = state.friends.findIndex(f => f.id === P.id);
-      if (i >= 0) state.friends[i] = P; else state.friends.push(P);
+      // garde la synchro déjà en place (recoller un message ne doit pas couper les mises à jour auto)
+      const sc = (typeof cleanCode === 'function' && P.sc && cleanCode(P.sc).length === 10 ? cleanCode(P.sc) : null) || (i >= 0 && state.friends[i].syncCode) || null;
+      delete P.sc;
+      const F = sc ? { ...P, syncCode: sc } : P;
+      if (i >= 0) state.friends[i] = F; else state.friends.push(F);
       save(); ui.friend = P.id; render(); window.scrollTo(0, 0);
       toast(i >= 0 ? `${P.name} mis à jour ✅` : `${P.name} ajouté 🤝`);
+      if (sc && !DEMO && typeof syncOn === 'function' && syncOn()) { declareFollow(sc); pullFriends(true).then(ch => ch && render()); }
     } catch (e) { toast(e.message || 'Code invalide', 3000); }
+  },
+  async 'friend-link'(d) {
+    const f = state.friends.find(x => x.id === d.id); if (!f) return;
+    if (!syncOn()) { toast('Active d\'abord la synchro (Amis → Mon profil)', 3000); return; }
+    const c = await askPrompt(`Code ami de ${f.name} (10 caractères)`, '');
+    if (!c) return;
+    const code = cleanCode(c);
+    if (code.length !== 10) { toast('Code ami invalide (10 caractères)'); return; }
+    try {
+      const rows = await getProfiles([code]) || [];
+      if (!rows.length || !rows[0].data) { toast('Aucune fiche avec ce code', 3000); return; }
+      if (rows[0].data.id !== f.id && !await askConfirm(`Ce code est celui de « ${rows[0].data.name} ». Remplacer ${f.name} par cette fiche ?`, { okText: 'Remplacer' })) return;
+      const i = state.friends.findIndex(x => x.id === f.id);
+      state.friends[i] = { ...rows[0].data, syncCode: code, syncedAt: Date.now() };
+      save(); ui.friend = rows[0].data.id; render();
+      declareFollow(code);
+      toast(`${rows[0].data.name} relié 🔄 ses séances se mettront à jour toutes seules`, 3500);
+    } catch (e) { toast(e.message, 3000); }
   },
   'open-friend'(d) { ui.friend = d.id; ui.cmpEx = null; render(); window.scrollTo(0, 0); },
   'close-friend'() { ui.friend = null; render(); window.scrollTo(0, 0); },
