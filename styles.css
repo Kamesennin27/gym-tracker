@@ -4566,20 +4566,6 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .bn-un { position: relative; height: 112px; margin: 10px 0 8px; border-radius: 16px; overflow: hidden; box-shadow: 0 0 30px rgba(255, 220, 120, .35); animation: invFloat 2.4s ease-in-out infinite alternate; }
 /* v1.15 : cadres illustrés — photo réduite dans l'anneau, particules selon le thème */
 .av-fr.fr-img > .avatar { box-shadow: none; border-color: transparent; -webkit-mask-image: radial-gradient(circle closest-side, #000 var(--mi, 72%), transparent var(--mo, 88%)); mask-image: radial-gradient(circle closest-side, #000 var(--mi, 72%), transparent var(--mo, 88%)); }
-.xfp-rise { animation: xfpRise 2.6s ease-out infinite; }
-@keyframes xfpRise { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
-.xfp-fall { animation: xfpFall 5s linear infinite; }
-@keyframes xfpFall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 10% { opacity: 1; } 50% { transform: translate(6px, 62px) rotate(120deg); } 85% { opacity: 1; } 100% { transform: translate(-4px, 128px) rotate(260deg); opacity: 0; } }
-.xfp-tw { transform-box: fill-box; transform-origin: center; animation: xfpTw 2.2s ease-in-out infinite; }
-@keyframes xfpTw { 0%, 100% { transform: scale(.2); opacity: 0; } 50% { transform: scale(1); opacity: 1; } }
-.xfp-orb { transform-box: view-box; transform-origin: 64px 64px; animation: xfpOrb 6s linear infinite; }
-.xfp-orb.rev { animation-direction: reverse; }
-@keyframes xfpOrb { to { transform: rotate(360deg); } }
-.xfp-gl { animation: xfpGl 3s ease-in-out infinite; }
-.xfp-gl.fk { animation: xfpFk 1.6s ease-in-out infinite alternate; }
-.xfp-gl.hb { animation: xfpHb 1.4s ease-in-out infinite; }
-@keyframes xfpGl { 0%, 100% { opacity: .35; } 50% { opacity: .8; } }
-@keyframes xfpFk { 0% { opacity: .4; } 40% { opacity: .85; } 60% { opacity: .55; } 100% { opacity: .95; } }
-@keyframes xfpHb { 0%, 45%, 100% { opacity: .3; } 12% { opacity: .95; } 26% { opacity: .6; } }
+.av-frame svg.xf-big { position: absolute; left: -15.625%; top: -15.625%; width: 131.25%; height: 131.25%; }
 .xl-still .av-frame .xfp, .inv-t .av-frame .xfp, .inv-mini .av-frame .xfp, .inv-slot-ic .av-frame .xfp, .inv-det-lock .av-frame .xfp { display: none; }
-@media (prefers-reduced-motion: reduce) { .av-frame .xfp { display: none; } .xfp-gl { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .av-frame .xfp { display: none; } }
