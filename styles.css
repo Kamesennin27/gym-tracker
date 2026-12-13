@@ -4541,3 +4541,14 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .cd-empty { font-size: 13.5px; margin: 10px 0 0; }
 .cd-kmax { font-size: 13px; margin: 10px 0 0; }
 .cd-recs { margin-top: 0; }
+/* « Quoi de neuf » */
+.wn { position: fixed; inset: 0; z-index: 420; display: grid; place-items: center; padding: 20px; background: rgba(4, 6, 12, .72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: nycIn .3s ease-out; }
+.wn-c { width: min(360px, 100%); padding: 20px 16px 16px; border-radius: 24px; background: var(--card); border: 1px solid rgba(var(--accent-rgb), .45); box-shadow: 0 0 50px rgba(var(--accent-rgb), .2); text-align: center; animation: invPop .5s cubic-bezier(.3, 1.6, .5, 1); }
+.wn-k { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+.wn-t { display: block; font-size: 22px; margin: 4px 0 12px; }
+.wn-i { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 28px 10px 10px; margin-top: 8px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: inherit; font: inherit; text-align: left; }
+.wn-i > i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--muted); }
+.wn-i b { display: block; font-size: 15px; } .wn-i small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.3; }
+.wn-ic { position: relative; flex: 0 0 56px; height: 44px; border-radius: 12px; overflow: hidden; display: grid; place-items: center; }
+.wn-ic .av-fr, .wn-ic .avatar { width: 36px; height: 36px; font-size: 18px; }
+.wn-fl { width: 100%; height: 100%; display: grid; place-items: center; background: rgba(249, 115, 22, .2); color: #fb923c; } .wn-fl svg { width: 24px; height: 24px; }

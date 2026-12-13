@@ -189,3 +189,36 @@ function cardioDetail(name) {
 Object.assign(actions, {
   'cd-chart'(d) { ui.cdChart = d.c; render(); },
 });
+
+/* ---------- « Quoi de neuf » : une fois après la mise à jour, avec un raccourci vers chaque nouveauté ---------- */
+const WN_VER = '1.13';
+function wnShow() {
+  document.querySelector('.wn')?.remove();
+  const it = (to, icn, t, d) => `<button class="wn-i" data-action="wn-go" data-to="${to}"><span class="wn-ic">${icn}</span><span><b>${t}</b><small>${d}</small></span><i>›</i></button>`;
+  const el = document.createElement('div'); el.className = 'wn';
+  el.innerHTML = `<div class="wn-c" role="dialog" aria-label="Quoi de neuf"><div class="wn-k">Mise à jour v${APP_VERSION}</div><b class="wn-t">Quoi de neuf ?</b>
+    ${it('banner', bnHtml('neon'), 'Ta bannière', 'Choisis un décor pour ta fiche, vu par tes amis')}
+    ${it('cadres', avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: 'xf-flammes' }), 'Cadres d\'exploits', '11 cadres à gagner en t\'entraînant')}
+    ${it('cardio', `<span class="wn-fl">${ic('flame')}</span>`, 'Cardio & calories', 'Calories estimées, allure, records, carte Cardio')}
+    <button class="btn primary" data-action="wn-close" style="margin:12px 0 0">Super !</button></div>`;
+  el.addEventListener('click', e => { if (e.target === el) actions['wn-close'](); });
+  document.body.appendChild(el);
+}
+Object.assign(actions, {
+  'wn-close'() { document.querySelector('.wn')?.remove(); },
+  'wn-go'(d) {
+    document.querySelector('.wn')?.remove(); ui.summary = null;
+    if (d.to === 'cadres') { actions['inv-open']({ f: 'tout' }); return; }
+    if (d.to === 'banner') { ui.tab = 'amis'; ui.friend = null; ui.peek = null; ui.amisSetup = true; ui.bnPick = true; ui.emojiPick = false; render();
+      setTimeout(() => document.querySelector('.prof-style')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
+    ui.tab = 'progres'; ui.progMode = 'vue'; ui.exDetail = null; render();
+    setTimeout(() => document.querySelector('.cd-card')?.previousElementSibling?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  },
+});
+setTimeout(() => {
+  const st = state.settings, seen = st.wnSeen;
+  if (seen === WN_VER) return;
+  st.wnSeen = WN_VER; save();
+  if (DEMO || !state.sessions.length || state.active) return;   // nouvel utilisateur ou en pleine séance : pas d'annonce
+  wnShow();
+}, 2200);
