@@ -4405,3 +4405,5 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .focus-rpe .it-chips button { min-height: 84px; }
 .focus-rpe .it-chips b { font-size: 13px; }
 .se-it select { width: 100%; min-width: 0; height: 40px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; padding: 0 4px; -webkit-appearance: none; appearance: none; }
+.ex-menu .ex-kind { display: flex; gap: 6px; flex-basis: 100%; align-items: center; }
+.ex-menu .ex-kind::before { content: "Mesure"; font-size: 12px; color: var(--muted); margin-right: 2px; }

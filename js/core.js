@@ -5,7 +5,7 @@
    Les fichiers sont chargés dans l'ordre : core → coach → charts → social → app
    ========================================================= */
 
-const APP_VERSION = '1.10.0';
+const APP_VERSION = '1.10.1';
 /** Mode démo : un profil séparé avec un an de fausses données (voir demo.js). */
 const DEMO = (() => { try { return localStorage.getItem('gymtracker:mode') === 'demo'; } catch (e) { return false; } })();
 const KEY = DEMO ? 'gymtracker:demo' : 'gymtracker:v1';
@@ -77,12 +77,12 @@ const loadFor = (oneRM, reps) => oneRM / (1 + reps / 30);
 
 /* Types d'exercice : répétitions (par défaut), durée (gainage… en secondes) ou cardio (minutes, km, kcal).
    r porte les secondes / minutes ; s.u ('s' | 'min') l'indique sur chaque série enregistrée. */
-const CARDIO_RE = /(?<![a-zà-ÿ])(tapis|course [àa] pied|footing|jogging|running|v[ée]lo|v[ée]lo elliptique|bike|spinning|rameur|elliptique|corde [àa] sauter|stair ?master|escaliers?|marche|natation|cardio|hiit|airbike|assault bike)(?![a-zà-ÿ])/i;
+const CARDIO_RE = /(?<![a-zà-ÿ])(tapis|course( [àa] pied)?|courir|footing|jogging|running|run|sprints?|fractionn[ée]s?|v[ée]lo|v[ée]lo elliptique|bike|biking|cyclisme|spinning|rameur|elliptique|corde [àa] sauter|stair ?master|stepper|escaliers?|marche|natation|nage|aquagym|aquabike|cardio|hiit|tabata|airbike|assault bike|ski ?erg|boxe|kick ?boxing|zumba|danse|randonn[ée]e|rando|trottinette|roller|padel|tennis|badminton|squash|foot|football|basket|basketball|handball)(?![a-zà-ÿ])/i;
 const TIME_RE = /(?<![a-zà-ÿ])(gainage|planche|plank|chaise|wall ?sit|isom[ée]trique|suspension|dead ?hang|hollow|l-?sit|superman tenu)(?![a-zà-ÿ])/i;
 function exKind(name) {
   const k = typeof meta === 'function' ? meta(name).kind : null;
   if (k) return k;
-  return CARDIO_RE.test(name) ? 'cardio' : TIME_RE.test(name) ? 'time' : 'reps';
+  return CARDIO_RE.test(name) && !/fermier|farmer/i.test(name) ? 'cardio' : TIME_RE.test(name) ? 'time' : 'reps';
 }
 const unitOf = name => ({ cardio: 'min', time: 's' }[exKind(name)] || '');
 const fmtSec = n => n >= 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : `${n} s`;

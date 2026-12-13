@@ -489,7 +489,7 @@ function addExPanel() {
     <div class="alt-head">Ajouter un exercice</div>
     <div class="chips" style="margin-bottom:8px">${[...MUSCLES.filter(x => x !== 'Autre'), 'Cardio'].map(x => `<button class="chip${x === m ? ' on' : ''}" data-action="addex-muscle" data-m="${x}" aria-pressed="${x === m}">${x}</button>`).join('')}</div>
     ${[...map.values()].map(n => { const lp = lastPerf(n); return `<button class="alt" data-action="addex-pick" data-name="${esc(n)}"><b>${esc(n)}</b>${lp ? `<span class="muted">dernier : ${setsStr(lp.sets.slice(0, 3))}</span>` : ''}</button>`; }).join('')}
-    <div class="row"><button class="btn small ghost" data-action="addex-custom">Autre (nom libre)…</button><button class="btn small ghost" data-action="addex-cancel">Annuler</button></div>
+    <div class="row"><button class="btn small ghost" data-action="addex-custom">${m === 'Cardio' ? 'Autre activité cardio…' : 'Autre (nom libre)…'}</button><button class="btn small ghost" data-action="addex-cancel">Annuler</button></div>
   </div>`;
 }
 function replaceEx(ei, name) {
@@ -573,6 +573,7 @@ function viewSeanceActive() {
       ${ex.menu ? `<div class="ex-menu">
           ${a.exercises.length > 1 ? `<button class="btn small ghost" data-action="ex-reorder">↕ Réorganiser</button>` : ''}
           <button class="btn small ghost" data-action="ex-rename" data-ei="${ei}">Remplacer</button>
+          <div class="ex-kind" role="group" aria-label="Mesure">${[['reps', 'Reps + kg'], ['time', 'Durée'], ['cardio', 'Cardio']].map(([k, l]) => `<button class="chip${kind === k ? ' on' : ''}" data-action="ex-kind" data-ei="${ei}" data-k="${k}" aria-pressed="${kind === k}">${l}</button>`).join('')}</div>
           <button class="btn small ghost" data-action="ex-note" data-ei="${ei}">📝 Note</button>
           ${kind === 'reps' ? `<button class="btn small ghost" data-action="ex-plates" data-ei="${ei}">🔘 Disques ${plates ? 'on' : 'off'}</button>` : ''}
           ${next ? `<button class="btn small ghost" data-action="ex-ss" data-ei="${ei}">⇄ Superset ${ex.superset ? 'on' : 'off'}</button>` : ''}
@@ -1687,9 +1688,11 @@ function beginSession(pid) {
   ui.checkin = { pid, sel: { sleep: 1, energy: 1, sore: 1 } };
   render(); window.scrollTo(0, 0);
 }
-function addActiveExercise(name) {
+function addActiveExercise(name, kind) {
+  if (kind && exKind(name) !== kind) setMeta(name, { kind });
   const pr = presetFor(name, false);
-  state.active.exercises.push(makeActiveEx({ name, sets: pr.sets, reps: pr.reps, rest: pr.rest }, null, state.active.exercises));
+  // cardio / durée : objectif tiré de la dernière fois (pas les 3 × 8-12 de la muscu)
+  state.active.exercises.push(makeActiveEx(exKind(name) === 'reps' ? { name, sets: pr.sets, reps: pr.reps, rest: pr.rest } : { name, rest: pr.rest }, null, state.active.exercises));
   ui.addEx = false; save();
   if (ui.focus) ui.focusEi = state.active.exercises.length - 1;
   render(); if (!ui.focus) scrollToEx(state.active.exercises.length - 1);
@@ -1827,7 +1830,22 @@ Object.assign(actions, {
   'ex-replace-cancel'(d) { activeEx(d).replace = false; render(); },
   'addex-muscle'(d) { ui.addMuscle = d.m; render(); },
   'addex-pick'(d) { addActiveExercise(d.name); },
-  async 'addex-custom'() { const name = (await askPrompt("Nom de l'exercice") || '').trim(); if (name) addActiveExercise(name); },
+  async 'addex-custom'() {
+    const cardio = ui.addMuscle === 'Cardio';
+    const name = (await askPrompt(cardio ? 'Nom de l\'activité cardio (ex. Course, Stepper, Boxe…)' : "Nom de l'exercice") || '').trim();
+    if (name) addActiveExercise(name, cardio ? 'cardio' : null);
+  },
+  /** Change la mesure d'un exercice en cours (reps / durée / cardio) et le reconstruit. */
+  async 'ex-kind'(d) {
+    const ei = +d.ei, ex = activeEx(d), k = d.k;
+    if (exKind(ex.name) === k) return;
+    if (ex.sets.some(s => s.done) && !await askConfirm('Les séries déjà validées de cet exercice seront effacées. Continuer ?', { okText: 'Changer', danger: true })) return;
+    setMeta(ex.name, { kind: k });
+    const pr = presetFor(ex.name, false);
+    state.active.exercises[ei] = makeActiveEx(k === 'reps' ? { name: ex.name, sets: pr.sets, reps: pr.reps, rest: ex.rest || pr.rest, superset: ex.superset } : { name: ex.name, rest: ex.rest, superset: ex.superset }, null, state.active.exercises.slice(0, ei));
+    save(); render(); scrollToEx(ei);
+    toast(k === 'cardio' ? `${ex.name} se note maintenant en minutes` : k === 'time' ? `${ex.name} se note maintenant en durée` : `${ex.name} se note maintenant en reps et kilos`, 2500);
+  },
   'addex-cancel'() { ui.addEx = false; render(); },
   async 'toggle-set'(d) {
     const ei = +d.ei, si = +d.si, ex = activeEx(d), s = ex.sets[si];
