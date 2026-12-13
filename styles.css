@@ -4558,3 +4558,9 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 @media (prefers-reduced-motion: reduce) { .xf-arc { animation: none !important; } }
 .wn-l { max-height: min(56vh, 420px); overflow-y: auto; margin: 0 -4px; padding: 0 4px; -webkit-overflow-scrolling: touch; }
 .wn-em { font-size: 24px; line-height: 1; }
+.bn-t.lk .bn { filter: grayscale(.85) brightness(.45); }
+.bn-t.lk em { position: absolute; top: 4px; right: 5px; font-style: normal; font-size: 12px; }
+.bn-t.lk span:not(.bn) { padding-top: 6px; line-height: 1.15; }
+.bn-t.lk small { display: block; font-size: 9px; font-weight: 600; opacity: .8; }
+.bn-t.lk i { position: absolute; left: 0; bottom: 0; height: 2px; background: var(--accent); }
+.bn-un { position: relative; height: 112px; margin: 10px 0 8px; border-radius: 16px; overflow: hidden; box-shadow: 0 0 30px rgba(255, 220, 120, .35); animation: invFloat 2.4s ease-in-out infinite alternate; }
