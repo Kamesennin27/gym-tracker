@@ -22,7 +22,10 @@ const fmtCode = c => (c ? `${c.slice(0, 4)}-${c.slice(4, 8)}-${c.slice(8)}` : ''
 const cleanCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 
 /* ---------- Accès HTTP ---------- */
-async function sbAuth() {
+let authing = null;
+// une seule connexion à la fois : deux rafraîchissements simultanés du même jeton peuvent faire perdre le compte
+function sbAuth() { return authing || (authing = sbAuth1().finally(() => { authing = null; })); }
+async function sbAuth1() {
   state.sync = state.sync || { enabled: false };
   const a = state.sync.auth;
   if (a && a.exp > Date.now() + 60e3) return a.access;
@@ -56,7 +59,7 @@ const getProfiles = codes => sb('/rest/v1/rpc/get_profiles', { method: 'POST', b
 
 /* ---------- Publication / lecture ---------- */
 let pushing = null;
-async function pushProfile() {
+async function pushProfile(retry = false) {
   if (DEMO || !syncOn() || !navigator.onLine) return;
   if (pushing) return pushing;
   pushing = (async () => {
@@ -66,11 +69,26 @@ async function pushProfile() {
         method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
         body: JSON.stringify({ id: state.sync.code, data: P, updated_at: new Date().toISOString() }),
       });
-      state.sync.pushedAt = Date.now(); state.sync.error = null; save();
-    } catch (e) { state.sync.error = e.message; save(); }
+      state.sync.pushedAt = Date.now(); state.sync.error = null; state.sync.pushErr = null; save();
+    } catch (e) {
+      // la fiche appartient à un ancien compte (restauration, import, nouveau téléphone, connexion perdue) :
+      // elle ne peut plus être mise à jour → nouveau code ami, et les amis basculent dessus tout seuls
+      if (!retry && /\b(401|403)\b|row-level|42501|violates/i.test(e.message)) { pushing = null; return rekey(); }
+      state.sync.error = state.sync.pushErr = e.message; save();
+    }
     finally { pushing = null; }
   })();
   return pushing;
+}
+async function rekey() {
+  const old = state.sync.code;
+  state.sync.code = newFriendCode(); state.sync.pushedAt = 0; save();
+  await pushProfile(true);
+  if (state.sync.pushErr) return;
+  state.friends.filter(f => f.syncCode).forEach(f => declareFollow(f.syncCode));   // ils te retrouvent avec le nouveau code
+  console.warn('code ami renouvelé', old, '→', state.sync.code);
+  toast('🔄 Synchro réparée : ton code ami a changé, tes amis te retrouvent automatiquement', 4000);
+  if (ui.tab === 'amis') render();
 }
 
 /* ---------- En séance (visible par les amis) ---------- */
@@ -146,7 +164,7 @@ async function pullFriends(silent = true) {
       if (row.data.at !== before) changed = true;
     });
     if (await pullReactions()) changed = true;
-    state.sync.pulledAt = Date.now(); state.sync.error = null; save();
+    state.sync.pulledAt = Date.now(); state.sync.error = state.sync.pushErr || null; save();
     if (!silent && changed) toast('Amis mis à jour 🔄');
     return changed;
   } catch (e) { state.sync.error = e.message; save(); return false; }
