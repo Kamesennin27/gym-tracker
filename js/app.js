@@ -516,6 +516,14 @@ function rpeRow(ei, si) {
   </div>`;
 }
 
+/** Intensité d'un bloc de cardio, juste après l'avoir validé (comme le RPE en muscu). */
+function itRow(ei, si) {
+  return `<div class="rpe-row it-row" id="it-${ei}">
+    <div class="rpe-q">Intensité ? <span class="muted">(test de la parole)</span></div>
+    <div class="it-chips">${[1, 2, 3, 4, 5].map(v => `<button data-action="set-it" data-ei="${ei}" data-si="${si}" data-v="${v}" class="it-${v}" aria-label="${CARDIO_IT[v][0]} : ${CARDIO_IT[v][1]}"><b>${CARDIO_IT[v][0]}</b><small>${CARDIO_IT[v][1]}</small></button>`).join('')}</div>
+  </div>`;
+}
+
 function viewSeanceActive() {
   const a = state.active, rest0 = state.settings.defaultRest, cyc = cycleInfo();
   const total = sum(a.exercises.map(e => e.sets.length));
@@ -623,7 +631,8 @@ function setRowHTML(ex, ei, s, si, kind, isNext) {
       <button class="check" data-action="toggle-set" data-ei="${ei}" data-si="${si}" aria-label="${s.done ? 'Annuler la' : 'Valider la'} série ${si + 1}" aria-pressed="${!!s.done}">✓</button>
     </div>
     ${isNext && kind === 'time' ? chronoRow(ex, ei, si) : isNext && kind === 'reps' ? stepperRow(ei, si) : ''}
-    ${state.settings.askRPE && kind === 'reps' && s.done && s.rpe == null && ex.lastDone === si ? rpeRow(ei, si) : ''}`;
+    ${state.settings.askRPE && kind === 'reps' && s.done && s.rpe == null && ex.lastDone === si ? rpeRow(ei, si) : ''}
+    ${kind === 'cardio' && s.done && s.it == null && ex.lastDone === si ? itRow(ei, si) : ''}`;
 }
 
 /* ---------- Programmes ---------- */
@@ -1831,7 +1840,7 @@ Object.assign(actions, {
     }
     s.done = !s.done;
     if (s.done && state.active) state.active.lastAt = Date.now();
-    if (!s.done) { delete s.rpe; ex.lastDone = null; }
+    if (!s.done) { delete s.rpe; delete s.it; ex.lastDone = null; }
     recomputePR(ex);
     if (s.done) { ex.lastDone = si; ui.justDone = `${ei}-${si}`; if (ex.sets.every(x => x.done)) { ui.lastFin = ei; ex.open = false; } }
     save();
@@ -1852,6 +1861,13 @@ Object.assign(actions, {
     if (target === -1 && !s.pr) toast('Toutes les séries sont faites 💪 Touche « Terminer »', 3000);
     if (ui.focus) window.scrollTo(0, 0);
     else if (state.settings.askRPE && kind === 'reps') scrollToSel(`#rpe-${ei}`); else scrollToEx(target);
+  },
+  'set-it'(d) {
+    const ei = +d.ei, ex = activeEx(d), s = ex.sets[+d.si];
+    s.it = +d.v; haptic();
+    const target = nextTarget(ei);
+    if (ui.focus && target >= 0) ui.focusEi = target;
+    save(); render();
   },
   'set-rpe'(d) {
     const ei = +d.ei, ex = activeEx(d), s = ex.sets[+d.si];
@@ -1915,7 +1931,7 @@ Object.assign(actions, {
   async finish() {
     const a = state.active;
     const exs = a.exercises
-      .map(e => ({ name: e.name, ...(e.z ? { z: e.z } : {}), sets: e.sets.filter(s => s.done).map(({ w, r, p, rpe, pr, t, u, km, kcal }) => ({ w, r, ...(p != null && !u ? { p } : {}), ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}) })) }))
+      .map(e => ({ name: e.name, ...(e.z ? { z: e.z } : {}), sets: e.sets.filter(s => s.done).map(({ w, r, p, rpe, pr, t, u, km, kcal, it }) => ({ w, r, ...(p != null && !u ? { p } : {}), ...(rpe ? { rpe } : {}), ...(pr ? { pr: true } : {}), ...(t ? { t } : {}), ...(u ? { u } : {}), ...(km ? { km } : {}), ...(kcal ? { kcal } : {}), ...(it ? { it } : {}) })) }))
       .filter(e => e.sets.length);
     if (!exs.length) {
       if (await askConfirm('Aucune série validée. Abandonner la séance ?')) { state.active = null; stopTimer(); releaseWakeLock(); save(); render(); }

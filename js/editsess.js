@@ -39,9 +39,12 @@ function viewSessEdit() {
         <button class="icon-sm" data-action="se-del-ex" data-ei="${ei}" aria-label="Retirer l'exercice">✕</button></div>
       ${e.sets.map((x, si) => `<div class="se-set">
         <span class="sn">${x.t === 'drop' ? '↘' : x.t === 'rp' ? 'RP' : si + 1}</span>
-        <label class="fld"><input data-se="w" data-ei="${ei}" data-si="${si}" inputmode="decimal" value="${inVal(x.w)}" placeholder="0"><span>kg</span></label>
-        <label class="fld"><input data-se="r" data-ei="${ei}" data-si="${si}" inputmode="numeric" value="${inVal(x.r)}" placeholder="0"><span>reps</span></label>
-        <label class="fld se-rpe"><input data-se="rpe" data-ei="${ei}" data-si="${si}" inputmode="decimal" value="${inVal(x.rpe)}" placeholder="–"><span>RPE</span></label>
+        ${x.u === 'min' ? `<label class="fld"><input data-se="r" data-ei="${ei}" data-si="${si}" inputmode="numeric" value="${inVal(x.r)}" placeholder="0"><span>min</span></label>
+        <label class="fld"><input data-se="km" data-ei="${ei}" data-si="${si}" inputmode="decimal" value="${inVal(x.km)}" placeholder="–"><span>km</span></label>
+        <label class="fld se-it"><select data-se="it" data-ei="${ei}" data-si="${si}" aria-label="Intensité"><option value="">Intensité</option>${[1, 2, 3, 4, 5].map(v => `<option value="${v}"${x.it === v ? ' selected' : ''}>${CARDIO_IT[v][0]}</option>`).join('')}</select></label>`
+        : `<label class="fld"><input data-se="w" data-ei="${ei}" data-si="${si}" inputmode="decimal" value="${inVal(x.w)}" placeholder="0"><span>kg</span></label>
+        <label class="fld"><input data-se="r" data-ei="${ei}" data-si="${si}" inputmode="numeric" value="${inVal(x.r)}" placeholder="0"><span>${x.u === 's' ? 's' : 'reps'}</span></label>
+        <label class="fld se-rpe"><input data-se="rpe" data-ei="${ei}" data-si="${si}" inputmode="decimal" value="${inVal(x.rpe)}" placeholder="–"><span>RPE</span></label>`}
         <button class="icon-sm" data-action="se-del-set" data-ei="${ei}" data-si="${si}" aria-label="Supprimer la série">−</button>
       </div>`).join('')}
       <button class="btn small ghost" data-action="se-add-set" data-ei="${ei}" style="margin:8px 0 0">+ Série</button>
@@ -65,7 +68,8 @@ Object.assign(actions, {
   },
   'se-add-set'(d) {
     const e = ui.sessEdit.draft.exercises[+d.ei], last = e.sets[e.sets.length - 1];
-    e.sets.push({ w: last ? last.w : null, r: last ? last.r : null, done: true });
+    const u = last ? last.u : { cardio: 'min', time: 's' }[exKind(e.name)];
+    e.sets.push({ w: last ? last.w : null, r: last ? last.r : null, ...(u ? { u } : {}), ...(last && last.it ? { it: last.it } : {}), done: true });
     ui.sessEdit.dirty = true; render();
   },
   'se-del-set'(d) { ui.sessEdit.draft.exercises[+d.ei].sets.splice(+d.si, 1); ui.sessEdit.dirty = true; render(); },
@@ -77,7 +81,8 @@ Object.assign(actions, {
   async 'se-add-ex'() {
     const n = await askPrompt('Nom de l\'exercice', '');
     if (!n || !n.trim()) return;
-    ui.sessEdit.draft.exercises.push({ name: n.trim().slice(0, 60), sets: [{ w: null, r: null, done: true }] });
+    const u = { cardio: 'min', time: 's' }[exKind(n.trim())];
+    ui.sessEdit.draft.exercises.push({ name: n.trim().slice(0, 60), sets: [{ w: null, r: null, ...(u ? { u } : {}), done: true }] });
     ui.sessEdit.dirty = true; render();
     setTimeout(() => { const c = document.querySelectorAll('.se-ex'); if (c.length) c[c.length - 1].scrollIntoView({ block: 'center' }); }, 60);
   },
@@ -106,11 +111,21 @@ document.addEventListener('input', e => {
   ui.sessEdit.dirty = true;
   if (f === 'name') S.name = t.value;
   else if (f === 'exname') ex.name = t.value;
-  else if (set && (f === 'w' || f === 'rpe')) set[f] = num(t.value);
+  else if (set && (f === 'w' || f === 'rpe' || f === 'km')) set[f] = num(t.value);
+  else if (set && f === 'it') { const v = int(t.value); if (v >= 1 && v <= 5) set.it = v; else delete set.it; }
   else if (set && f === 'r') set.r = int(t.value);
   else if (f === 'date' || f === 'time' || f === 'dur') {
     const dur = S.end - S.start, date = ($('[data-se=date]') || {}).value || isoOf(S.start), tm = ($('[data-se=time]') || {}).value || '12:00';
     const st = new Date(`${date}T${tm}:00`).getTime();
     if (Number.isFinite(st)) { S.start = st; const m = int(($('[data-se=dur]') || {}).value); S.end = st + (m > 0 ? m * 6e4 : dur); }
   }
+});
+// iOS : un menu déroulant peut ne déclencher que « change »
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.tagName !== 'SELECT' || !t.dataset || t.dataset.se !== 'it' || !ui.sessEdit) return;
+  const ex = ui.sessEdit.draft.exercises[+t.dataset.ei], set = ex && ex.sets[+t.dataset.si];
+  if (!set) return;
+  const v = int(t.value); if (v >= 1 && v <= 5) set.it = v; else delete set.it;
+  ui.sessEdit.dirty = true;
 });

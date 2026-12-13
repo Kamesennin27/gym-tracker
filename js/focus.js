@@ -27,7 +27,9 @@ function viewFocus() {
   const si = ex.sets.findIndex(s => !s.done), s = ex.sets[si];
   const total = sum(a.exercises.map(e => e.sets.length)), done = sum(a.exercises.map(e => e.sets.filter(x => x.done).length));
   const lastDone = ex.lastDone != null ? ex.sets[ex.lastDone] : null;
-  const pendingRpe = state.settings.askRPE && lastDone && lastDone.done && lastDone.rpe == null;
+  const isCardio = exKind(ex.name) === 'cardio';
+  const pendingRpe = !isCardio && state.settings.askRPE && lastDone && lastDone.done && lastDone.rpe == null && exKind(ex.name) === 'reps';
+  const pendingIt = isCardio && lastDone && lastDone.done && lastDone.it == null;
   const plates = usesPlates(ex.name);
   const next = a.exercises[ei + 1];
 
@@ -36,11 +38,14 @@ function viewFocus() {
     <div class="focus-top">
       <button class="icon-sm" data-action="focus-nav" data-d="-1" ${ei === 0 ? 'disabled' : ''} aria-label="Exercice précédent">‹</button>
       <div class="focus-title"><b>${esc(ex.name)}</b>
-        <span class="muted">Exercice ${ei + 1}/${a.exercises.length}${s ? ` · série ${si + 1}/${ex.sets.length}` : ''}${ex.superset && next ? ' · ⇄ superset' : ''}</span></div>
+        <span class="muted">Exercice ${ei + 1}/${a.exercises.length}${s ? ` · ${isCardio ? 'bloc' : 'série'} ${si + 1}/${ex.sets.length}` : ''}${ex.superset && next ? ' · ⇄ superset' : ''}</span></div>
       <button class="icon-sm" data-action="focus-nav" data-d="1" ${ei === a.exercises.length - 1 ? 'disabled' : ''} aria-label="Exercice suivant">›</button>
     </div>`;
 
-  if (pendingRpe) {
+  if (pendingIt) {
+    h += `<div class="focus-rpe">${itRow(ei, ex.lastDone)}</div>
+      <p class="muted" style="text-align:center">Bloc ${ex.lastDone + 1} : ${setStr(lastDone)}</p>`;
+  } else if (pendingRpe) {
     h += `<div class="focus-rpe">${rpeRow(ei, ex.lastDone)}</div>
       <p class="muted" style="text-align:center">Série ${ex.lastDone + 1} : ${setStr(lastDone)}</p>`;
   } else if (s) {
@@ -55,20 +60,20 @@ function viewFocus() {
       h += bigCtl(ei, si, 'r', s.r, 'reps', '1');
     }
     if (plates && s.w) h += `<div class="focus-plates">${plateSVG(s.w, true)}<div class="muted">Par côté : <b>${platesStr(s.w)}</b></div></div>`;
-    h += `<button class="btn primary focus-go" data-action="toggle-set" data-ei="${ei}" data-si="${si}">✓ Série ${si + 1} faite</button>`;
+    h += `<button class="btn primary focus-go" data-action="toggle-set" data-ei="${ei}" data-si="${si}">✓ ${isCardio ? 'Bloc' : 'Série'} ${si + 1} fait${isCardio ? '' : 'e'}</button>`;
   } else {
     const nt = nextTarget(ei);
     h += `<div class="card empty"><p style="font-size:20px">✅ ${esc(ex.name)} terminé</p>
-      <div class="row" style="margin:0 0 12px"><button class="btn" data-action="ex-drop" data-ei="${ei}" style="flex:1">↘ Dégressive</button><button class="btn" data-action="ex-rp" data-ei="${ei}" style="flex:1">⏸ Rest-pause</button></div>
+      ${exKind(ex.name) === 'reps' ? `<div class="row" style="margin:0 0 12px"><button class="btn" data-action="ex-drop" data-ei="${ei}" style="flex:1">↘ Dégressive</button><button class="btn" data-action="ex-rp" data-ei="${ei}" style="flex:1">⏸ Rest-pause</button></div>` : ''}
       ${nt >= 0 ? `<button class="btn primary big" data-action="focus-goto" data-ei="${nt}">Suivant : ${esc(a.exercises[nt].name)} ›</button>`
         : `<button class="btn primary big" data-action="finish">Terminer la séance 🎉</button>`}</div>`;
   }
 
   h += `<div class="fchips">${ex.sets.map((x, i) => `<span class="fchip${x.done ? ' done' : ''}${i === si ? ' cur' : ''}">${x.pr ? '🏆 ' : ''}${x.u ? setStr({ ...x, pr: false }) : (x.w ? fmt(x.w) + '×' : '') + (x.r ?? '?')}${x.rpe ? `<small>@${fmt(x.rpe)}</small>` : ''}</span>`).join('')}</div>
     <div class="row">
-      <button class="btn small ghost" data-action="add-set" data-ei="${ei}">+ Série</button>
-      <button class="btn small ghost" data-action="ex-drop" data-ei="${ei}">↘ Dégr.</button>
-      <button class="btn small ghost" data-action="rest-now" data-ei="${ei}">⏱ Repos</button>
+      <button class="btn small ghost" data-action="add-set" data-ei="${ei}">+ ${isCardio ? 'Bloc' : 'Série'}</button>
+      ${exKind(ex.name) === 'reps' ? `<button class="btn small ghost" data-action="ex-drop" data-ei="${ei}">↘ Dégr.</button>` : ''}
+      ${isCardio ? '' : `<button class="btn small ghost" data-action="rest-now" data-ei="${ei}">⏱ Repos</button>`}
       <button class="btn small ghost" data-action="focus-off" style="flex:1">Vue liste</button>
     </div>
   </div>`;

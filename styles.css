@@ -4394,3 +4394,14 @@ button.rw-av:disabled, button.mr-p:disabled { cursor: default; opacity: 1; }
 button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transform: scale(.92); }
 .peek-card p { margin: 0 0 10px; font-size: 14px; color: var(--muted); }
 .peek-card .btn, .peek-card + .card ~ .btn[data-action="peek-add"] { width: 100%; }
+/* Intensité du cardio */
+.it-chips { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.it-chips button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 58px; padding: 6px 2px; border-radius: 10px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font: inherit; }
+.it-chips b { font-size: 12px; letter-spacing: -.02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.it-chips small { font-size: 9.5px; line-height: 1.15; color: var(--muted); text-align: center; }
+.it-chips button::before { content: ""; width: 26px; height: 4px; border-radius: 2px; background: var(--itc); margin-bottom: 3px; }
+.it-chips .it-1 { --itc: #60a5fa; } .it-chips .it-2 { --itc: #4ade80; } .it-chips .it-3 { --itc: #facc15; } .it-chips .it-4 { --itc: #fb923c; } .it-chips .it-5 { --itc: #ef4444; }
+.it-chips button:active { transform: scale(.94); }
+.focus-rpe .it-chips button { min-height: 84px; }
+.focus-rpe .it-chips b { font-size: 13px; }
+.se-it select { width: 100%; min-width: 0; height: 40px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: 14px; padding: 0 4px; -webkit-appearance: none; appearance: none; }
