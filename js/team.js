@@ -99,6 +99,10 @@ function notifyNewReactions() {
   if (fresh.length) {
     if (ui.tab !== 'amis') state.reactUnread = (state.reactUnread || 0) + fresh.length;
     else setTimeout(() => reactReveal(fresh.length), 700);   // déjà sur Amis : les effets se jouent tout de suite
+    if (state.active && document.visibilityState === 'visible') {   // en pleine séance : l'effet se joue tout de suite au milieu de l'écran
+      const R = { left: innerWidth / 2 - 30, top: innerHeight * .4, width: 60, height: 60 };
+      fresh.slice(0, 3).forEach((s, i) => setTimeout(() => reactFx(s.split('|').slice(-2)[0], R, null, i > 0), 300 + i * 700));
+    }
     const [k, e, n] = fresh[0].split('|').slice(1), who = fresh.length > 1 ? `${n} et ${fresh.length - 1} autre${fresh.length > 2 ? 's' : ''}` : n;
     toast(`${e} ${who} ${fresh.length > 1 ? 'ont' : 'a'} réagi à ta séance ${fresh[0].split('|')[1]}`, 3500);
     hapticPattern('set');
@@ -435,6 +439,12 @@ Object.assign(actions, {
     }
   },
 });
+
+// pendant ta séance, tes amis peuvent t'encourager en direct : on regarde les nouvelles réactions toutes les 20 s
+setInterval(() => {
+  if (DEMO || !state.active || !syncOn() || reactsOff || document.visibilityState !== 'visible' || ui.tab === 'amis') return;
+  pullReactions().then(ch => { if (ch && ui.tab === 'amis') render(); });
+}, 20000);
 
 if (DEMO) demoReacts();
 if (DEMO && state.friends[0]) state.friends[0].lv = { t: Date.now() - 38 * 6e4, n: 'Pec / Triceps', d: 11, tot: 19, x: 'Développé incliné haltères', at: Date.now() - 90e3 };
