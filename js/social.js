@@ -128,6 +128,17 @@ function avatar(P, cls = '') {
   return fr && !/\bxs\b/.test(cls) ? `<span class="av-fr fr-${P.fr}${ps ? ' fr-img' : ''} ${cls}"${ps ? ` style="${ps}"` : ''}>${a}<i class="av-frame" aria-hidden="true">${fr}</i></span>` : a;
 }
 const myFr = () => (state.settings.deco && state.settings.deco.profil) || null;
+/** Petite pile d'avatars (« +N » au-delà de max) : sert à regrouper les « pas encore » en une ligne. */
+function avPile(Ps, max = 4) {
+  const shown = Ps.slice(0, Ps.length > max ? max - 1 : max), more = Ps.length - shown.length;
+  return `<span class="av-pile" aria-hidden="true">${shown.map((P, i) => `<span class="ap" style="z-index:${9 - i}">${avatar(P, 'xs')}</span>`).join('')}${more > 0 ? `<i>+${more}</i>` : ''}</span>`;
+}
+/** « Toi, Lucas et Mehdi » / « Lucas, Mehdi, Sarah et 5 autres » (prénoms échappés, en début de ligne). */
+function whoNames(Ps, max = 3) {
+  const n = Ps.map((P, i) => (P.me ? (i ? 'toi' : 'Toi') : esc(P.name)));
+  if (n.length > max) return `${n.slice(0, max).join(', ')} et ${plural(n.length - max, 'autre')}`;
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} et ${n[n.length - 1]}` : n.join('');
+}
 
 function goalPicker() {
   return `<div class="goal-pick">${Object.entries(GOALS).map(([k, g]) => `

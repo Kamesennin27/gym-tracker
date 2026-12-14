@@ -197,6 +197,7 @@ Object.assign(actions, {
 /* ---------- « Quoi de neuf » : tout ce que l'utilisateur n'a pas encore vu depuis sa dernière visite ---------- */
 // Chaque entrée : version où c'est arrivé, raccourci (to), icône, titre, description. Les plus récentes en haut.
 const WN_LOG = [
+  { v: '1.19.0', to: 'amis', ic: () => `<span class="wn-fl">${ic('users')}</span>`, t: 'Amis plus lisibles', d: 'Ce qui bouge en premier : les « pas encore » et plannings inconnus tiennent en une ligne. Côté Corps, l\'arrivée estimée ne promet plus une date dans 10 ans' },
   { v: '1.18.0', to: 'seance', ic: () => `<span class="wn-fl">${ic('chartup')}</span>`, t: 'Accueil et Progrès plus clairs', d: 'La séance du jour en premier, un sommaire dans Progrès, et le RPE de la dernière fois sous chaque série (« plus facile » compte comme un progrès)' },
   { v: '1.17.0', to: 'seance', ic: () => `<span class="wn-fl">${ic('dumbbell')}</span>`, t: 'La dernière fois, série par série', d: 'Ton chiffre de la dernière fois sous chaque série et l\'écart après validation (+1 rep, +2,5 kg…), coach plus lisible, minuteur plus clair' },
   { v: '1.16.0', to: 'bilan', ic: () => `<span class="wn-fl wn-tr">${ic('trophy')}</span>`, t: 'Bilan de séance tout neuf', d: 'Anneau de volume, records dorés, courbes par exercice, muscles travaillés, et un tableau de bord pendant la séance' },

@@ -1287,7 +1287,7 @@ function viewOverview() {
   if (wgi && wgi.cur != null) h += `<button class="card wg-mini" data-action="tab" data-tab="poids">
       <span>🎯 ${MODE_LABEL[wgi.mode]} · <b>${fmt1(wgi.cur)} → ${fmt1(wgi.G.target)} kg</b></span>
       <span class="wg-bar small"><span style="width:${(wgi.pct * 100).toFixed(0)}%"></span></span>
-      <span class="muted" style="font-size:13px">${wgi.reached ? 'Objectif atteint 🎉' : `${fmt1(Math.abs(wgi.remaining))} kg restants${wgi.tr ? ` · ${wgi.tr.perWeek > 0 ? '+' : '−'}${fmt(Math.abs(Math.round(wgi.tr.perWeek * 100) / 100))} kg/sem` : ''}`}</span></button>`;
+      <span class="muted" style="font-size:13px">${wgi.reached ? 'Objectif atteint 🎉' : `${fmt1(Math.abs(wgi.remaining))} kg restants${wgi.tr ? ` · ${fmtW(wgi.tr.perWeek)}` : ''}`}</span></button>`;
   h += levelsCard();
   const wy = new Date().getFullYear();
   if (state.sessions.some(s => new Date(s.start).getFullYear() === wy)) h += `<button class="btn wr-open-btn" data-action="wrapped-open" data-y="${wy}">${ic('sparkles')} Mon bilan ${wy}</button>`;
@@ -1712,11 +1712,14 @@ function weightGoalInfo(W = sortedWeights()) {
     pace = mode === 'maintien' ? (Math.abs(tr.perWeek) <= hi ? 'ok' : 'drift')
       : v < 0 ? 'wrong' : v < lo * 0.7 ? 'slow' : v > hi * 1.3 ? 'fast' : 'ok';
   }
-  const eta = tr && !reached && tr.perWeek * remaining > 0 ? Math.round(t + remaining / (tr.perWeek / 7)) : null;
+  let eta = tr && !reached && tr.perWeek * remaining > 0 ? Math.round(t + remaining / (tr.perWeek / 7)) : null;
+  if (eta != null && eta - t > 730) eta = null;   // rythme quasi nul : une date dans 10 ans ne veut rien dire
   const need = G.date && !reached ? remaining / Math.max(1, (dayN(G.date) - t) / 7) : null;
   return { G, cur, mode, dir, pct, remaining, reached, tr, lo, hi, pace, eta, need };
 }
 const MODE_LABEL = { prise: '📈 Prise de masse', perte: '📉 Sèche', maintien: '⚖️ Maintien' };
+/** Rythme de poids lisible : « +0,25 kg/sem », « ≈ 0 kg/sem » quand c'est quasi plat. */
+const fmtW = v => Math.abs(v) < 0.01 ? '≈ 0 kg/sem' : `${v > 0 ? '+' : '−'}${fmt(Math.abs(Math.round(v * 100) / 100))} kg/sem`;
 function weightGoalCard(W) {
   const I = weightGoalInfo(W);
   if (!I || ui.goalEdit) {
@@ -1741,7 +1744,6 @@ function weightGoalCard(W) {
     perte: { slow: 'enlève ~200 kcal par jour ou bouge un peu plus', fast: 'remonte un peu les calories pour garder ta force et ton muscle', wrong: 'vise un léger déficit calorique' },
     maintien: { drift: 'ajuste légèrement tes apports pour revenir vers ta cible' },
   }[I.mode];
-  const fmtW = v => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${fmt(Math.abs(Math.round(v * 100) / 100))} kg/sem`;
   return `<span class="label">🎯 Objectif de poids</span>
     <div class="card wgoal art-card${I.reached ? ' reached' : ''}">${art('shaker', 'faint')}
       <div class="ex-head"><div><div class="muted" style="font-size:13px">${MODE_LABEL[I.mode]}</div><b style="font-size:20px">${fmt1(I.G.start)} → ${fmt1(I.G.target)} kg</b></div>
@@ -1751,9 +1753,9 @@ function weightGoalCard(W) {
       ${I.reached ? `<p style="margin:10px 0 0"><b>🎯 Objectif atteint !</b> <span class="muted">Fixe-toi le suivant ou passe en maintien.</span></p>`
         : `<div class="wg-grid">
           <div><small>Reste</small><b>${fmt1(Math.abs(I.remaining))} kg</b></div>
-          <div><small>Ton rythme</small><b>${I.tr ? fmtW(I.tr.perWeek) : '–'}</b></div>
+          <div><small>Ton rythme · 4 sem.</small><b>${I.tr ? fmtW(I.tr.perWeek) : '–'}</b></div>
           <div><small>Conseillé</small><b>${I.mode === 'maintien' ? 'stable' : `${fmt(Math.round(I.lo * 10) / 10)}–${fmt(Math.round(I.hi * 10) / 10)}`}</b></div>
-          <div><small>${I.G.date ? 'Rythme nécessaire' : 'Arrivée estimée'}</small><b>${I.G.date ? (I.need != null ? fmtW(I.need) : '–') : I.eta ? fmtDay(I.eta, { day: 'numeric', month: 'short', year: '2-digit' }) : '–'}</b></div>
+          <div><small>${I.G.date ? 'Rythme nécessaire' : 'Arrivée estimée'}</small><b>${I.G.date ? (I.need != null ? fmtW(I.need) : '–') : I.eta ? fmtDay(I.eta, { day: 'numeric', month: 'short', year: '2-digit' }) : I.tr ? '<span class="wg-na">pas à ce rythme</span>' : '–'}</b></div>
         </div>
         ${I.pace ? `<p class="${paceTxt[I.pace][0]}" style="margin:10px 0 0;font-size:14px">${paceTxt[I.pace][1]}${advice && advice[I.pace] ? ` : ${advice[I.pace]}.` : '.'}</p>`
           : '<p class="muted" style="font-size:13px;margin:10px 0 0">Le rythme s\'affichera après ~1 semaine de pesées régulières.</p>'}

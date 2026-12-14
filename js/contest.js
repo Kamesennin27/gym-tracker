@@ -111,14 +111,17 @@ const myContestsForProfile = () => (state.contests || []).filter(c => c.to >= to
 function contestCardHtml(c, ps) {
   const T = CONTEST_TYPES[c.type], R = contestRank(c, ps), t = today();
   const ended = c.to < t, left = c.to - t, top = R[0] && R[0].v != null && (!R[1] || R[1].v == null || R[1].v < R[0].v) ? R[0] : null;
-  const medals = ['🥇', '🥈', '🥉'];
+  const medals = ['🥇', '🥈', '🥉'], wait = R.filter(x => x.v == null);   // 2 « pas encore » ou plus : une seule ligne
   return `<div class="card contest${c.auto ? ' duel' : ''}${ended ? ' ended' : ''}">
     <div class="ct-head"><span class="ct-ic">${ic(T.icon)}</span>
       <div style="flex:1;min-width:0"><div class="ct-k">${c.auto ? 'Défi de la semaine' : `Concours${c.byName ? ' lancé par ' + esc(c.byName) : ''}`}</div>
         <b class="ct-t">${esc(c.name)}</b><div class="muted" style="font-size:13px">${c.ch ? `Même défi pour tout le monde · max de reps en une série${c.ch.pct ? ` à ${Math.round(c.ch.pct.H * 100)} % du poids de corps` : ''}` : `${T.name} · ${T.short}`}</div></div>
       ${!c.auto && c.by === state.profile.id && !ended ? `<button class="icon-sm" data-action="contest-del" data-id="${esc(c.id)}" aria-label="Annuler">✕</button>` : ''}
       ${!c.auto && c.by !== state.profile.id ? `<button class="icon-sm" data-action="contest-hide" data-id="${esc(c.id)}" aria-label="Masquer">✕</button>` : ''}</div>
-    ${R.map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v != null ? medals[i] || i + 1 : '·'}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}${ended && top && top.P === x.P ? ` ${ic('crown')}` : ''}</span><b>${x.v != null ? (T.detail ? T.detail(x.P, c.ex, c.from, c.to, c.name) : T.fmt(x.v)) : '<span class="muted" style="font-weight:500">pas encore</span>'}</b></div>`).join('')}
+    ${(wait.length > 1 ? R.filter(x => x.v != null) : R).map((x, i) => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v != null ? medals[i] || i + 1 : '·'}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.name)}${ended && top && top.P === x.P ? ` ${ic('crown')}` : ''}</span><b>${x.v != null ? (T.detail ? T.detail(x.P, c.ex, c.from, c.to, c.name) : T.fmt(x.v)) : '<span class="muted" style="font-weight:500">pas encore</span>'}</b></div>`).join('')}
+    ${wait.length > 1 ? `<div class="wait-row">${avPile(wait.map(x => x.P))}<span>${wait.length === R.length
+      ? (ended ? '<b>Personne n\'a participé</b>' : `<b>Personne n'a encore de score</b><small>${wait.length} participants · ouvre le bal !</small>`)
+      : `<b>${ended ? 'Sans score' : 'Pas encore'}</b><small>${whoNames(wait.map(x => x.P))}</small>`}</span></div>` : ''}
     ${c.ch && !ended ? `<div class="ct-bw"><span class="muted">${esc(c.ch.rule)}${c.ch.pct ? ` Charge : ${Math.round(c.ch.pct.H * 100)} % de ton poids de corps (${Math.round(c.ch.pct.F * 100)} % pour les femmes)${(() => { const me = ps.find(P => P.me), L = me && challengeLoad(c.ch, me); return L ? `, soit <b style="color:var(--text)">${fmt(L)} kg</b> pour toi` : ', note ton poids pour la calculer'; })()}.` : ''}</span>
       <button class="btn small primary" data-action="duel-add" data-name="${esc(c.name)}">Faire le défi</button></div>
       <div class="ct-next muted">Semaine prochaine : <b>${esc(challengeAt(c.from + 7).name)}</b></div>` : ''}
@@ -236,7 +239,8 @@ function planGridCard() {
   // séances du jour choisi : qui fait quoi, et qui fait la même chose
   const names = ps.map((P, i) => { const c = st(i, D); return c.done || c.plan || null; });
   const norm = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-  const rows = ps.map((P, i) => {
+  const ORD = { done: 0, plan: 1, rest: 2, none: 3, na: 4 };
+  const items = ps.map((P, i) => {
     const c = st(i, D), n = names[i];
     const twins = n ? ps.filter((Q, k) => k !== i && names[k] && norm(names[k]) === norm(n)) : [];
     const [cls, icon, txt] = c.done ? ['done', ic('tick'), `<b>${esc(c.done)}</b><small>faite ✅</small>`]
@@ -244,21 +248,25 @@ function planGridCard() {
       : c.rest ? ['rest', ic('moon'), '<b>Repos</b><small>récupération</small>']
       : c.na ? ['na', '?', `<b>Pas partagé</b><small>planning inconnu</small>`]
       : ['none', '·', '<b>Rien de prévu</b><small>jour libre</small>'];
-    return `<div class="pw-row ${cls}${P.me ? ' me' : ''}">${avatar(P)}<span class="pw-who">${esc(P.me ? 'Toi' : P.name)}</span>
-      <span class="pw-st">${txt}</span>${twins.length ? `<span class="pw-twin" title="Même séance que ${esc(twins.map(Q => Q.me ? 'toi' : Q.name).join(', '))}">🤝</span>` : ''}<span class="pw-ic">${icon}</span></div>`;
-  }).join('');
+    return { P, i, cls, html: `<div class="pw-row ${cls}${P.me ? ' me' : ''}">${avatar(P)}<span class="pw-who">${esc(P.me ? 'Toi' : P.name)}</span>
+      <span class="pw-st">${txt}</span>${twins.length ? `<span class="pw-twin" title="Même séance que ${esc(twins.map(Q => Q.me ? 'toi' : Q.name).join(', '))}">🤝</span>` : ''}<span class="pw-ic">${icon}</span></div>` };
+  });
+  // toi d'abord, puis faite > prévue > repos > rien ; les plannings inconnus (2 ou plus) tiennent en une ligne
+  const unk = items.filter(x => x.cls === 'na' && !x.P.me), grp = unk.length > 1;
+  const rows = items.filter(x => !grp || !unk.includes(x)).sort((a, b) => !!b.P.me - !!a.P.me || ORD[a.cls] - ORD[b.cls] || a.i - b.i).map(x => x.html).join('')
+    + (grp ? `<div class="pw-row na pw-unk">${avPile(unk.map(x => x.P))}<span class="pw-st"><b>${unk.length} plannings inconnus</b><small>${whoNames(unk.map(x => x.P))}</small></span><span class="pw-ic">?</span></div>` : '');
   const together = ps.filter((P, i) => trains(i, D)).length;
   const sameGroups = {}; names.forEach((n, i) => { if (n) (sameGroups[norm(n)] = sameGroups[norm(n)] || []).push(i); });
   const same = Object.values(sameGroups).find(g => g.length > 1);
   const tip = same ? `🤝 ${same.map(i => ps[i].me ? 'Toi' : esc(ps[i].name)).join(' et ')} : même séance <b>${esc(names[same[0]])}</b>, entraînez-vous ensemble !`
     : together > 1 ? `💪 ${together} d'entre vous s'entraînent ce jour-là : l'occasion d'y aller ensemble.`
-    : together === 1 ? 'Une seule personne s\'entraîne ce jour-là.' : 'Journée calme pour toute la team.';
+    : together === 1 ? 'Une seule personne s\'entraîne ce jour-là.' : unk.length ? 'Rien de prévu dans les plannings partagés.' : 'Journée calme pour toute la team.';
   return `<span class="label">Planning de la semaine</span>
   <div class="card plan-week">
     <div class="pw-strip">${strip}</div>
     <div class="pw-tip">${tip}</div>
     <div class="pw-list">${rows}</div>
-    ${shared.some(s => !s) ? '<div class="muted" style="font-size:12px;margin-top:8px">« Pas partagé » : l\'ami doit mettre l\'app à jour et avoir un cycle.</div>' : ''}
+    ${shared.some(s => !s) ? '<div class="muted" style="font-size:12px;margin-top:8px">Pour partager son planning, un ami doit avoir la dernière version de l\'app et un cycle en cours.</div>' : ''}
   </div>`;
 }
 
@@ -274,10 +282,11 @@ function viewDefis() {
       const b = h.reduce((a, x) => (x[3] > a[3] ? x : a));
       return { P, v: b[3], d: b[0], w: b[2] };
     });
-    const top = Math.max(...R.map(x => x.v || 0));
+    const top = Math.max(...R.map(x => x.v || 0)), none = R.filter(x => !x.v);
     return `<div class="card df-rec"><div class="df-rec-h"><b>${esc(ch.name)}</b><span class="muted">${ch.pct ? `${Math.round(ch.pct.H * 100)} % du poids` : 'poids du corps'}</span></div>
-      ${R.map(x => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v && x.v === top ? ic('crown') : ''}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.me ? 'Moi' : x.P.name)}</span>
-        <b>${x.v ? `${plural(x.v, 'rep')}<small class="rel-kg">${x.w ? fmt(x.w) + ' kg · ' : ''}${fmtDay(x.d, { day: 'numeric', month: 'short' })}</small>` : '<span class="muted" style="font-weight:500">–</span>'}</b></div>`).join('')}</div>`;
+      ${(none.length > 1 ? R.filter(x => x.v) : R).map(x => `<div class="rank-row${x.P.me ? ' me' : ''}"><span>${x.v && x.v === top ? ic('crown') : ''}</span>${avatar(x.P)}<span class="rank-name">${esc(x.P.me ? 'Moi' : x.P.name)}</span>
+        <b>${x.v ? `${plural(x.v, 'rep')}<small class="rel-kg">${x.w ? fmt(x.w) + ' kg · ' : ''}${fmtDay(x.d, { day: 'numeric', month: 'short' })}</small>` : '<span class="muted" style="font-weight:500">–</span>'}</b></div>`).join('')}
+      ${none.length > 1 ? `<div class="wait-row">${avPile(none.map(x => x.P))}<span>${none.length === R.length ? '<b>Personne ne l\'a encore fait</b>' : `<b>Pas encore de record</b><small>${whoNames(none.map(x => x.P))}</small>`}</span></div>` : ''}</div>`;
   }).join('');
   // semaines passées
   const weeks = [];
