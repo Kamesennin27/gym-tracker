@@ -2,7 +2,7 @@
    Stratégie « stale-while-revalidate » : on sert le cache tout de suite,
    puis on met à jour en arrière-plan (la nouvelle version s'affiche au lancement suivant).
    Change CACHE si tu ajoutes/renommes des fichiers. */
-const CACHE = 'gym-tracker-v268';
+const CACHE = 'gym-tracker-v269';
 const ASSETS = [
   './',
   './index.html',
@@ -103,7 +103,7 @@ const ASSETS = [
   './js/charts.js',
   './js/fx.js',
   './js/social.js',
-  './js/sync.js',
+  './js/liaison.js',
   './js/body.js',
   './js/guide.js',
   './js/focus.js',
@@ -114,7 +114,7 @@ const ASSETS = [
   './js/motiv.js', './js/nouvelan.js', './js/halloween.js', './js/toussaint.js', './js/surprises.js', './js/inventaire.js', './js/fetes.js', './js/fetes-art.js', './js/exploits.js', './js/cardio.js', './img/fr/lierre.webp', './img/fr/amethyste.webp', './img/fr/cyber.webp', './img/fr/aile.webp', './img/fr/lune.webp', './img/fr/cosmos.webp', './img/fr/dragon.webp', './img/fr/glace.webp', './img/fr/crane.webp', './img/fr/couronne.webp', './img/fr/legende.webp', './js/goals.js', './js/team.js', './js/mascot.js',
   './js/contest.js',
   './js/onboard.js',
-  './js/share.js',
+  './js/envoi.js',
   './js/editsess.js',
   './js/records.js',
   './js/cycle.js',
