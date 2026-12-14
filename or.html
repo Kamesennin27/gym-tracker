@@ -66,6 +66,8 @@
   </nav>
 
   <div id="toast" class="toast" aria-live="polite"></div>
+  <script>/* fichiers qui n'ont pas pu se charger (réseau filtré, coupure…) : l'app doit démarrer quand même */
+    window.__gtMissing = []; addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT') window.__gtMissing.push((t.src || '').split('/').pop()); }, true);</script>
   <script>window.FORCE_THEME = 'or';</script>
   <script src="js/core.js"></script>
   <script src="js/glyphs.js"></script>
@@ -78,6 +80,17 @@
   <script src="js/fx.js"></script>
   <script src="js/social.js"></script>
   <script src="js/sync.js"></script>
+  <script>/* synchro indisponible (sync.js bloqué) : versions vides, pour que tout le reste fonctionne */
+    if (typeof pushProfile === 'undefined') (function (w) {
+      var no = function () {}, later = function () { return Promise.resolve(null); }, none = function () { return []; }, id = function (x) { return x || ''; };
+      Object.assign(w, { CODE_ALPHA: '', syncConfigured: function () { return false; }, syncOn: function () { return false; }, newFriendCode: id, fmtCode: id, cleanCode: id,
+        sbAuth: later, sb: function () { return Promise.reject(new Error('Synchro indisponible')); }, getProfiles: function () { return Promise.resolve([]); }, pushProfile: later, rekey: later,
+        liveInfo: function () { return null; }, isLive: function () { return false; }, liveFriends: none, liveSig: id, relinkFriends: later, pullFriends: later,
+        addFriendByCode: function () { if (w.toast) toast('Synchro indisponible sur ce réseau'); return Promise.resolve(null); }, declareFollow: later, pullFollowers: later,
+        activityFeed: none, syncCard: function () { return '<div class="card"><b>Synchro indisponible</b><p class="muted">Un fichier de l\'app a été bloqué par ce réseau (wifi du travail ?). Essaie en 4G.</p></div>'; },
+        socialFeedHtml: function () { return ''; }, syncTick: no, cleanKey: id, fmtKey: id, newRecoveryKey: id, keyHash: later, backupPayload: function () { return {}; },
+        cloudBackup: later, cloudRestore: later, cloudCard: function () { return ''; } });
+    })(window);</script>
   <script src="js/body.js"></script>
   <script src="js/guide.js"></script>
   <script src="js/focus.js"></script>
@@ -107,5 +120,6 @@
   <script src="js/seance2.js"></script>
   <script src="js/demo.js"></script>
   <script src="js/app.js"></script>
+  <script>setTimeout(function () { var m = window.__gtMissing || []; if (m.length && window.toast) toast('⚠️ Non chargé : ' + m.join(', ') + '. Réseau filtré ? Essaie en 4G.', 6000); }, 1500);</script>
 </body>
 </html>
