@@ -74,6 +74,17 @@ function makeActiveEx(px, ready, before) {
 // Compatibilité avec une séance démarrée dans une version précédente
 const exReps = ex => ex.reps || (ex.targetReps ? { min: ex.targetReps, max: ex.targetReps } : null);
 const exBest = ex => ex.histBest != null ? ex.histBest : (ex.histBest = bestE1RM(ex.name));
+/** Compteur du flash record : de l'ancien record (historique + séries faites avant celle-ci) au nouveau. */
+function prCount(ex, si) {
+  const s = ex.sets[si]; if (!s) return null;
+  if (exKind(ex.name) === 'time') {
+    let b = exHistory(ex.name).reduce((m, h) => Math.max(m, ...h.sets.map(x => x.r || 0)), 0);
+    ex.sets.forEach((x, i) => { if (i < si && x.done) b = Math.max(b, x.r || 0); });
+    return b > 0 ? { from: b, to: s.r || 0, f: v => fmtSec(Math.round(v)), label: 'Maintien record' } : null;
+  }
+  let b = exBest(ex); ex.sets.forEach((x, i) => { if (i < si && x.done) b = Math.max(b, e1rm(x)); });
+  return b > 0 ? { from: round(b, 0.5), to: round(e1rm(s), 0.5), unit: 'kg', label: '1RM estimé' } : null;
+}
 
 /** Une série est un record si elle bat le meilleur 1RM estimé historique (et les records précédents de la séance). */
 function recomputePR(ex) {
@@ -120,6 +131,17 @@ function scrollToSel(sel) {
   requestAnimationFrame(() => { const el = document.querySelector(sel); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
 }
 const scrollToEx = j => { if (j >= 0) scrollToSel(`#ex-${j} .set.next, #ex-${j}`); };
+/** Cible de défilement d'un exercice (module de mouvement s'il est là). */
+const exTarget = j => typeof moExTarget === 'function' ? moExTarget(j) : (j >= 0 && document.getElementById('ex-' + j)) || null;
+/** Après une série : la série suivante du même exercice, sinon l'exercice suivant. */
+const afterSetTarget = (ei, j) => j === ei ? document.querySelector(`#ex-${ei} .set.next`) || exTarget(j) : exTarget(j);
+/** Rendu animé : les blocs glissent à leur nouvelle place et la page suit (rendu simple si le module manque). */
+function softRender(target) {
+  if (typeof smoothRender === 'function') return smoothRender(target);
+  render();
+  const t = typeof target === 'function' ? target() : null, el = t && (t.nodeType ? t : t.el);
+  if (el) requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+}
 
 /* ---------- Minuteur de repos ---------- */
 let timerEnd = 0, timerTotal = 0, timerFired = true, actx = null;
@@ -220,11 +242,14 @@ function render() {
     const order = ['seance', 'programmes', 'progres', 'amis', 'poids', 'reglages', 'guide'];
     const dir = render.tab && render.tab !== ui.tab ? (order.indexOf(ui.tab) > order.indexOf(render.tab) ? 'from-r' : 'from-l') : '';
     view.classList.remove('enter', 'from-r', 'from-l'); void view.offsetWidth;
-    view.classList.add('enter'); if (dir) view.classList.add(dir);
+    view.style.setProperty('--ent', '0s'); render.enterAt = performance.now();
+    // pendant une transition d'écran, la page arrive d'un bloc (pas de cascade en plus du glissement)
+    const vt = !!document.documentElement.dataset.nav;
+    view.classList.add('enter'); view.classList.toggle('vt', vt); if (dir && !vt) view.classList.add(dir);
     // on retire la classe une fois l'apparition finie, sinon chaque nouveau rendu rejoue le fondu de toute la page
-    clearTimeout(render.enterT); render.enterT = setTimeout(() => view.classList.remove('enter', 'from-r', 'from-l'), 900);
+    clearTimeout(render.enterT); render.enterT = setTimeout(() => view.classList.remove('enter', 'from-r', 'from-l', 'vt'), 900);
     render.key = key; render.tab = ui.tab;
-  }
+  } else if (view.classList.contains('enter')) view.style.setProperty('--ent', `-${((performance.now() - render.enterAt) / 1000).toFixed(3)}s`);
   try {
   $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' || ui.tab === 'inventaire' ? `<button class="back" data-action="tab" data-tab="${ui.tab === 'inventaire' ? 'reglages' : ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]() + (!state.active && typeof xmasScene === 'function' ? (state.settings.theme === 'noel' ? xmasScene() : state.settings.theme === 'kawaii' ? kawaiiScene() : state.settings.theme === 'nouvelan' && typeof nyScene === 'function' ? nyScene() : state.settings.theme === 'halloween' && typeof hwScene === 'function' ? hwScene() : state.settings.theme === 'toussaint' && typeof tsScene === 'function' ? tsScene() : typeof ftScene === 'function' ? ftScene() : '') : '');
   } catch (err) { console.error(err); crashScreen(err); }
@@ -233,7 +258,12 @@ function render() {
   iconify($('#view'));
   if (typeof xmasDress === 'function') xmasDress($('#view'));
   a11yPass($('#view'));
-  if (ui.justDone) { const el = document.getElementById('set-' + ui.justDone); if (el) el.classList.add('pop'); ui.justDone = null; }
+  if (ui.justDone) {
+    const el = document.getElementById('set-' + ui.justDone), [jei, jsi] = ui.justDone.split('-');
+    if (el) el.classList.add('pop');
+    const dot = document.querySelector(`#ex-${jei} .ex-dots i:nth-child(${+jsi + 1})`); if (dot) dot.classList.add('pop');
+    ui.justDone = null;
+  }
   { const fr = document.querySelector('#view .feed-rail'); if (fr && ui.feedX) { fr.scrollLeft = ui.feedX; feedDots(fr); } }
   if (ui.tab === 'progres' && ui.progMode === 'vue') buildToc();
   if (ui.countUp) { countUp(); ui.countUp = false; }
@@ -278,12 +308,23 @@ function nextInfo() {
   const lbl = s.t === 'drop' ? 'Dégressive' : s.t === 'rp' ? 'Rest-pause' : `${kind === 'cardio' ? 'Bloc' : 'Série'} ${si + 1}/${ex.sets.length}`;
   return `<span class="tn-k">Prochaine · ${esc(ex.name)}</span><b class="tn-v">${lbl} · ${what}</b>`;
 }
-/** Anime les nombres .count (data-to) de 0 à leur valeur. */
+/** Anime les nombres .count (data-to) de 0 à leur valeur : data-d = départ (ms), data-t = durée (ms).
+ *  data-ring : l'anneau du bilan (.sr, data-ref = un tour complet) avance avec le chiffre. */
+const srArc = (c, v) => { if (c) { c.setAttribute('stroke-dashoffset', (SR_C * (1 - v)).toFixed(2)); c.style.visibility = v > .004 ? '' : 'hidden'; } };
 function countUp() {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.count').forEach(el => {
-    const to = +el.dataset.to, f = el.dataset.f, t0 = performance.now(), D = 900;
-    const show = v => { el.textContent = f === 'k' ? fmtK(v) : f === 'kn' ? fmtKn(v, to) : f === 'dur' ? fmtDur(v) : fmt(Math.round(v)); };
-    const step = t => { const p = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - p, 3); show(to * e); if (p < 1) requestAnimationFrame(step); };
+    const to = +el.dataset.to, f = el.dataset.f, D = +el.dataset.t || 900, t0 = performance.now() + (+el.dataset.d || 0);
+    const ring = el.dataset.ring != null ? el.closest('.sr') : null, ref = ring ? +ring.dataset.ref || to : 0;
+    const fg = ring && ring.querySelector('.sr-fg'), ov = ring && ring.querySelector('.sr-ov');
+    const show = v => {
+      el.textContent = f === 'k' ? fmtK(v) : f === 'kn' ? fmtKn(v, to) : f === 'dur' ? fmtDur(v) : fmt(Math.round(v));
+      if (ring) { const fr = ref ? v / ref : 1; srArc(fg, Math.min(1, fr)); srArc(ov, Math.min(1, Math.max(0, fr - 1))); }
+    };
+    const end = () => { show(to); el.classList.add('counted'); if (ring) ring.classList.add('done'); };
+    if (still) return end();
+    show(0);
+    const step = t => { const p = Math.max(0, Math.min(1, (t - t0) / D)), e = 1 - Math.pow(1 - p, 3); if (p < 1) { show(to * e); requestAnimationFrame(step); } else end(); };
     requestAnimationFrame(step);
   });
 }
@@ -321,10 +362,10 @@ function viewOnboarding() { return viewOnboardingSteps(); }
 /* ---------- Bilan de séance ---------- */
 const SR_R = 42, SR_C = 2 * Math.PI * SR_R;
 /** Anneau du bilan : un tour complet = la dernière fois ; au-delà, un arc doré repart du haut. */
-function sumRing(frac, inner, go) {
+function sumRing(frac, inner, go, ref) {
   const f = Math.max(0, frac || 0), main = Math.min(1, f), over = Math.min(1, Math.max(0, f - 1));
   const arc = (v, cls) => `<circle cx="50" cy="50" r="${SR_R}" class="${cls}" stroke-dasharray="${SR_C.toFixed(2)}" stroke-dashoffset="${(SR_C * (1 - v)).toFixed(2)}"/>`;
-  return `<div class="sr${f >= 1 ? ' beat' : ''}${go ? ' go' : ''}"><svg viewBox="0 0 100 100" aria-hidden="true">
+  return `<div class="sr${f >= 1 ? ' beat' : ''}${go ? ' go' : ''}"${ref ? ` data-ref="${Math.round(ref)}"` : ''}><svg viewBox="0 0 100 100" aria-hidden="true">
       <defs><linearGradient id="srG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="sr-s1"/><stop offset="1" class="sr-s2"/></linearGradient></defs>
       <circle cx="50" cy="50" r="${SR_R}" class="sr-bg"/><g transform="rotate(-90 50 50)">${arc(main, 'sr-fg')}${over > 0.004 ? arc(over, 'sr-ov') : ''}</g></svg>
     <div class="sr-in">${inner}</div></div>`;
@@ -354,26 +395,28 @@ function viewSummary(s) {
   const prog = state.programs.find(p => p.id === s.programId);
 
   // anneau : le volume contre la dernière fois (ou la durée pour une séance sans charges)
-  const inner = vol ? `<b class="sr-v count" data-to="${Math.round(vol)}" data-f="kn">${fmtKn(vol)}</b><span class="sr-u">${vol >= 10000 ? 'tonnes' : 'kg'} soulevés</span>
+  const inner = vol ? `<b class="sr-v count" data-to="${Math.round(vol)}" data-f="kn" data-d="380" data-t="1500" data-ring>${fmtKn(vol)}</b><span class="sr-u">${vol >= 10000 ? 'tonnes' : 'kg'} soulevés</span>
       ${dv != null ? `<span class="sr-d ${dv >= 0 ? 'p' : 'm'}">${dv >= 0 ? '▲' : '▼'} ${fmtPct(dv).replace(/^[+−-]/, '')}</span>` : '<span class="sr-d">1re fois</span>'}`
-    : `<b class="sr-v count" data-to="${dur}" data-f="dur">${fmtDur(dur)}</b><span class="sr-u">d'effort</span>`;
+    : `<b class="sr-v count" data-to="${dur}" data-f="dur" data-d="380" data-t="1500" data-ring>${fmtDur(dur)}</b><span class="sr-u">d'effort</span>`;
   const side = [
     dv != null ? `<div class="sh-l ${dv >= 0 ? 'p' : 'm'}">${ic(dv >= 0 ? 'up' : 'down')}<span><b>${fmtPct(dv)} de volume</b><small>vs la dernière ${esc(s.name)}, le ${short(prev.start)}</small></span></div>` : '',
     volRec ? `<div class="sh-l gold">${ic('crown')}<span><b>Record de volume</b><small>ta plus grosse ${esc(s.name)} sur ${same.length + 1} séances</small></span></div>` : '',
     gv ? `<div class="sh-l ghost${vol >= gv ? ' p' : ''}">${ic('ghost')}<span><b>${vol >= gv ? 'Fantôme battu' : 'Le fantôme gagne'}</b><small>${fmtK(gv)} le ${short(G.s.start)} · <span class="nw">${fmtPct((vol - gv) / gv)}</span></small></span></div>` : '',
   ].filter(Boolean);
   if (!side.length) side.push(`<div class="sh-l">${ic('sparkles')}<span><b>${prev || !s.programId ? 'Séance enregistrée' : 'Première fois'}</b><small>${prev || !s.programId ? 'elle compte pour tes courbes et ton coach' : `c'est ta référence pour la prochaine ${esc(s.name)}`}</small></span></div>`);
-  const tile = (cls, icon, v, l) => `<div class="sht ${cls}"><span class="sht-ic">${ic(icon)}</span><b>${v}</b><small>${l}</small></div>`;
-  const tiles = tile('c-time', 'timer', `<span class="count" data-to="${dur}" data-f="dur">${fmtDur(dur)}</span>`, 'durée')
-    + tile('c-sets', 'check', `<span class="count" data-to="${sessionSets(s)}">${sessionSets(s)}</span>`, plural(sessionSets(s), 'série').replace(/^\d+\s/, ''))
-    + (K.total ? tile('c-kcal', 'flame', `<span class="count" data-to="${Math.round(K.total)}">${fmt(Math.round(K.total))}</span>`, 'kcal') : tile('c-kcal', 'bolt', `<span class="count" data-to="${reps}">${reps}</span>`, 'reps'))
-    + tile('c-pr' + (nPR ? ' on' : ''), 'trophy', nPR, nPR > 1 ? 'records' : 'record');
+  // tuiles : chacune arrive à son tour (--d) et son chiffre monte juste après
+  const tile = (cls, icon, v, l, i) => `<div class="sht ${cls}" style="--d:${(0.62 + i * 0.09).toFixed(2)}s"><span class="sht-ic">${ic(icon)}</span><b>${v}</b><small>${l}</small></div>`;
+  const cnt = (to, i, f) => `<span class="count" data-to="${to}"${f ? ` data-f="${f}"` : ''} data-d="${700 + i * 90}" data-t="800">${f === 'dur' ? fmtDur(to) : fmt(to)}</span>`;
+  const tiles = tile('c-time', 'timer', cnt(dur, 0, 'dur'), 'durée', 0)
+    + tile('c-sets', 'check', cnt(sessionSets(s), 1), plural(sessionSets(s), 'série').replace(/^\d+\s/, ''), 1)
+    + (K.total ? tile('c-kcal', 'flame', cnt(Math.round(K.total), 2), 'kcal', 2) : tile('c-kcal', 'bolt', cnt(reps, 2), 'reps', 2))
+    + tile('c-pr' + (nPR ? ' on' : ''), 'trophy', nPR, nPR > 1 ? 'records' : 'record', 3);
 
   let h = `<div class="card summary shero${go ? ' go' : ''}"><div class="sh-bg" style="background-image:url(img/${programArt(prog)}.jpg)"></div>${typeof mochiStk === 'function' ? mochiStk('cheer', 'sum') : ''}
       <div class="sh-k">${ic('check')} ${ui.summaryOld ? 'Résumé de séance' : 'Séance terminée'}</div>
       <div class="sh-name">${esc(s.name)}</div>
       <div class="sh-date">${fmtDate(s.start)} · ${hm(s.start)} → ${hm(s.end)}</div>
-      <div class="sh-main">${sumRing(vol ? (pvol ? vol / pvol : 1) : 1, inner, go)}<div class="sh-side">${side.join('')}</div></div>
+      <div class="sh-main">${sumRing(vol ? (pvol ? vol / pvol : 1) : 1, inner, go, vol ? pvol || vol : dur)}<div class="sh-side">${side.join('')}</div></div>
       <div class="sh-tiles">${tiles}</div>
     </div>`;
 
@@ -857,7 +900,7 @@ function setRowHTML(ex, ei, s, si, kind, isNext) {
     <div class="set ${kind}${s.done ? ' done' : ''}${isNext ? ' next' : ''}${cap ? ' has-last' : ''}" id="set-${id}">
       <span class="sn" aria-label="Série ${si + 1}">${lbl}${s.rpe ? `<small>@${fmt(s.rpe)}</small>` : ''}</span>
       ${fields}
-      <button class="check" data-action="toggle-set" data-ei="${ei}" data-si="${si}" aria-label="${s.done ? 'Annuler la' : 'Valider la'} série ${si + 1}" aria-pressed="${!!s.done}">✓</button>${cap}
+      <button class="check" data-action="toggle-set" data-ei="${ei}" data-si="${si}" aria-label="${s.done ? 'Annuler la' : 'Valider la'} série ${si + 1}" aria-pressed="${!!s.done}"><svg class="ic ic-tick ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></button>${cap}
     </div>
     ${isNext && kind === 'time' ? chronoRow(ex, ei, si) : isNext && kind === 'reps' ? stepperRow(ei, si) : ''}
     ${state.settings.askRPE && kind === 'reps' && s.done && s.rpe == null && ex.lastDone === si ? rpeRow(ei, si) : ''}
@@ -2044,7 +2087,7 @@ Object.assign(actions, {
     ex.sets.push({ w: Math.max(0, round((ref.w || 0) * 0.8, stepFor(ex.name, (ref.w || 0) * 0.8))), r: ref.r, done: false, t: 'drop' });
     ex.open = true; if (ui.lastFin === +d.ei) ui.lastFin = null;
     if (ref.done) stopTimer();   // on enchaîne tout de suite
-    save(); render(); scrollToEx(+d.ei); toast('↘ Dégressive : −20 %, enlève des disques et enchaîne sans repos', 2800);
+    save(); softRender(() => exTarget(+d.ei)); toast('↘ Dégressive : −20 %, enlève des disques et enchaîne sans repos', 2800);
   },
   'ex-rp'(d) {
     const ex = activeEx(d), ref = [...ex.sets].reverse().find(s => s.w || s.r) || ex.sets[ex.sets.length - 1];
@@ -2052,7 +2095,7 @@ Object.assign(actions, {
     ex.sets.push({ w: ref.w, r: Math.max(2, Math.round((ref.r || 6) / 3)), done: false, t: 'rp' });
     ex.open = true; if (ui.lastFin === +d.ei) ui.lastFin = null;
     if (ref.done) startTimer(20);
-    save(); render(); scrollToEx(+d.ei); toast('⏸ Rest-pause : 20 s de pause puis max de reps', 2800);
+    save(); softRender(() => exTarget(+d.ei)); toast('⏸ Rest-pause : 20 s de pause puis max de reps', 2800);
   },
   'ex-replace-with'(d) { replaceEx(+d.ei, d.name); },
   async 'ex-replace-custom'(d) {
@@ -2094,24 +2137,24 @@ Object.assign(actions, {
     recomputePR(ex);
     if (s.done) { ex.lastDone = si; ui.justDone = `${ei}-${si}`; if (ex.sets.every(x => x.done)) { ui.lastFin = ei; ex.open = false; } }
     save();
-    if (!s.done) { render(); return; }
+    if (!s.done) { softRender(); return; }
     const next = state.active.exercises[ei + 1], nxtSet = ex.sets[si + 1];
     const chained = ex.superset && next && next.sets.some(x => !x.done);
     if (nxtSet && !nxtSet.done && nxtSet.t === 'drop') { stopTimer(); toast('↘ Enlève des disques et enchaîne !'); }
     else if (nxtSet && !nxtSet.done && nxtSet.t === 'rp') startTimer(20);
     else if (chained) { stopTimer(); toast(`⇄ Enchaîne : ${next.name}`); }
     else if (kind !== 'cardio') startTimer(ex.rest || state.settings.defaultRest);
-    if (s.pr) { prFlash('NOUVEAU RECORD', kind === 'time' ? `${ex.name} · ${setStr({ ...s, pr: false })}` : `${ex.name} · ${fmt(s.w)} kg × ${s.r} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); hapticPattern('pr'); }
+    if (s.pr) { prFlash('NOUVEAU RECORD', kind === 'time' ? `${ex.name} · ${setStr({ ...s, pr: false })}` : `${ex.name} · ${fmt(s.w)} kg × ${s.r}`, prCount(ex, si)); confetti(); hapticPattern('pr'); }
     else hapticPattern('set');
     if (typeof hwSetGlow === 'function') hwSetGlow(ei, si);
     const target = nextTarget(ei);
     ui.nextEi = target >= 0 ? target : null;
     if (ui.focus && !state.settings.askRPE && target >= 0) ui.focusEi = target;
-    render();
+    // la page va au choix du RPE (ou à la suite) dans le même mouvement que les blocs, seulement si c'est caché
+    softRender(() => ui.focus ? null : state.settings.askRPE && kind === 'reps' && document.getElementById(`rpe-${ei}`) || afterSetTarget(ei, target));
     if (target === -1 && !s.pr) toast('Toutes les séries sont faites 💪 Touche « Terminer »', 3000);
     else if (ui.focus && !s.pr) { const D = setDelta(s, lastSetFor(ex, si), kind, lightEx(ex)); if (D && D.cls === 'up') toast(`${D.txt} vs la dernière fois 💪`, 2200); }
     if (ui.focus) window.scrollTo(0, 0);
-    else if (state.settings.askRPE && kind === 'reps') scrollToSel(`#rpe-${ei}`); else scrollToEx(target);
   },
   'ex-cmp'() { ui.exCmp = !ui.exCmp; render(); },
   'toc-go'(d) {
@@ -2125,7 +2168,7 @@ Object.assign(actions, {
     s.it = +d.v; haptic();
     const target = nextTarget(ei);
     if (ui.focus && target >= 0) ui.focusEi = target;
-    save(); render();
+    save(); softRender(() => ui.focus ? null : afterSetTarget(ei, target));
   },
   'set-rpe'(d) {
     const ei = +d.ei, ex = activeEx(d), s = ex.sets[+d.si];
@@ -2135,35 +2178,35 @@ Object.assign(actions, {
     const nw = autoregulate(ex, s);
     const target = nextTarget(ei);
     if (ui.focus && target >= 0) ui.focusEi = target;
-    save(); render();
+    save(); softRender(() => ui.focus ? null : afterSetTarget(ei, target));
     if (nw) toast(+d.v <= 6 && nw > s.w ? `Trop facile → séries suivantes à ${fmt(nw)} kg (+${Math.round((nw / s.w - 1) * 100)} %) ⏫` : `RPE ${d.v} → séries suivantes à ${fmt(nw)} kg ${nw > s.w ? '⬆️' : '⬇️'}`, 3200);
-    else if (s.pr && !wasPR) { prFlash('NOUVEAU RECORD', `${ex.name} · 1RM ≈ ${fmt(round(e1rm(s), 0.5))} kg`); confetti(); }
-    if (ui.focus) window.scrollTo(0, 0); else scrollToEx(target);
+    else if (s.pr && !wasPR) { prFlash('NOUVEAU RECORD', `${ex.name} · ${fmt(s.w)} kg × ${s.r} @${fmt(s.rpe)}`, prCount(ex, +d.si)); confetti(); }
+    if (ui.focus) window.scrollTo(0, 0);
   },
   'add-set'(d) {
     const ex = activeEx(d), prev = ex.sets[ex.sets.length - 1], rr = exReps(ex);
     const u = unitOf(ex.name);
-    ex.sets.push({ w: prev ? prev.w : null, r: prev ? prev.r : (rr ? rr.min : null), ...(u ? { u } : {}), done: false }); save(); render();
+    ex.sets.push({ w: prev ? prev.w : null, r: prev ? prev.r : (rr ? rr.min : null), ...(u ? { u } : {}), done: false }); save(); softRender();
   },
   async 'del-set'(d) {
     const ex = activeEx(d); if (!ex.sets.length) return;
     if (ex.sets[ex.sets.length - 1].done && !await askConfirm('Supprimer cette série validée ?')) return;
-    ex.sets.pop(); recomputePR(ex); save(); render();
+    ex.sets.pop(); recomputePR(ex); save(); softRender();
   },
   'rest-now'(d) { startTimer(activeEx(d).rest || state.settings.defaultRest); },
-  'ex-menu'(d) { const ex = activeEx(d); ex.menu = !ex.menu; render(); },
-  'ex-open'(d) { const ex = activeEx(d); ex.open = !ex.open; render(); },
+  'ex-menu'(d) { const ex = activeEx(d); ex.menu = !ex.menu; softRender(); },
+  'ex-open'(d) { const ex = activeEx(d), ei = +d.ei; ex.open = !ex.open; softRender(() => ex.open ? { el: document.getElementById('ex-' + ei), alignTop: true } : null); },
   'ex-warm'(d) {
     const ex = activeEx(d), ei = +d.ei, a = state.active;
     const firstOfMuscle = !a.exercises.slice(0, ei).some(e => muscleOf(e.name) === muscleOf(ex.name));
     const shown = ex.warm != null ? ex.warm : (isCompound(ex.name) && firstOfMuscle && !ex.sets.some(s => s.done));
-    ex.warm = !shown; save(); render();
+    ex.warm = !shown; save(); softRender();
   },
   'warm-done'(d) {
     const ex = activeEx(d), wi = +d.wi;
     ex.wd = ex.wd || [];
     ex.wd = ex.wd.includes(wi) ? ex.wd.filter(x => x !== wi) : [...ex.wd, wi];
-    save(); render();
+    save(); softRender();
   },
   'ex-move'(d) {
     const exs = state.active.exercises, i = +d.ei, j = i + +d.dir;
@@ -2205,11 +2248,12 @@ Object.assign(actions, {
     state.active = null; stopTimer(); hideToast(); releaseWakeLock(); save();
     ui.summaryBadges = checkBadges();
     checkGoals();
-    setTimeout(checkStreakTier, 1400);
+    setTimeout(checkStreakTier, 2600);
     pushProfile(); cloudBackup(true);
-    ui.tab = 'seance'; ui.summary = a.id; ui.summaryOld = false; ui.focusEi = null; ui.nextEi = null; ui.countUp = true; render(); window.scrollTo(0, 0);
+    ui.tab = 'seance'; ui.summary = a.id; ui.summaryOld = false; ui.focusEi = null; ui.nextEi = null; ui.countUp = true;
+    if (typeof navGo === 'function') navGo('up', () => { render(); window.scrollTo(0, 0); }); else { render(); window.scrollTo(0, 0); }
     if (typeof nyCork === 'function' && curTheme() === 'nouvelan') nyCork();
-    if (ui.summaryBadges.length || exs.some(e => e.sets.some(x => x.pr))) confetti();
+    if (ui.summaryBadges.length || exs.some(e => e.sets.some(x => x.pr))) setTimeout(confetti, 1500);
   },
   'close-summary'() {
     const back = ui.summaryOld && ui.summaryBack;
@@ -2300,7 +2344,7 @@ Object.assign(actions, {
   async 'theme-link-copy'() { try { await navigator.clipboard.writeText(themeLink()); toast('Lien copié : colle-le dans tes Notes'); } catch (e) { await askPrompt('Ton lien :', themeLink()); } },
   'toggle-snow'() { state.settings.snow = state.settings.snow === false; save(); applyTheme(); render(); },
   'toggle-fxsound'() { state.settings.fxSound = state.settings.fxSound === false; save(); render(); },
-  'fx-preview'() { unlockAudio(); prFlash('NOUVEAU RECORD', 'Développé couché · 100 kg × 3'); confetti(); hapticPattern('pr'); },
+  'fx-preview'() { unlockAudio(); prFlash('NOUVEAU RECORD', 'Développé couché · 100 kg × 3', { from: 105, to: 110, unit: 'kg', label: '1RM estimé' }); confetti(); hapticPattern('pr'); },
   'set-mode'(d) { state.settings.mode = d.m; save(); applyTheme(); haptic(); render(); },
   'set-theme'(d) {
     const s = state.settings;
@@ -2445,7 +2489,10 @@ document.addEventListener('click', e => {
   if (/^(tab|help|ai-open|prog-mode|close-summary|open-friend|close-friend)$/.test(act)) hideToast();
   if (/^(set-rpe|step|timer-|start|ck-go|focus-|warm-done|add-set|rest-now|tab$|finish)/.test(act)) haptic();
   const fn = actions[act];
-  if (fn) fn(b.dataset, b, e);
+  if (!fn) return;
+  // changement d'écran : transition (l'ancienne page part pendant que la nouvelle arrive)
+  const nk = typeof navKind === 'function' ? navKind(act, b.dataset) : null;
+  if (nk) navGo(nk, () => fn(b.dataset, b, e)); else fn(b.dataset, b, e);
 });
 
 document.addEventListener('input', e => {

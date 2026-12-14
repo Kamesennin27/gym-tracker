@@ -567,10 +567,6 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(var(--accent-rgb),
 @keyframes view-in { from { opacity: 0; transform: translateY(10px); } }
 
 /* Validation d'une série */
-.set.pop { animation: pop .42s cubic-bezier(.2, 1.4, .4, 1); }
-.set.pop .check { animation: check-pop .42s cubic-bezier(.2, 1.4, .4, 1); }
-@keyframes pop { 0% { transform: scale(.97); background: rgba(var(--accent-rgb), .45); } 100% { transform: none; } }
-@keyframes check-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.15); } 100% { transform: none; } }
 .set.done .check { box-shadow: 0 0 14px rgba(var(--accent-rgb), .45); }
 .set.next { box-shadow: 0 0 0 2px var(--accent) inset, 0 0 16px rgba(var(--accent-rgb), .18); }
 
@@ -619,7 +615,7 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(var(--accent-rgb),
 .prog-row:active { transform: scale(.98); }
 
 /* Bilan */
-.summary { border-color: rgba(var(--accent-rgb), .45); box-shadow: 0 0 30px rgba(var(--accent-rgb), .12); animation: view-in .35s; }
+.summary { border-color: rgba(var(--accent-rgb), .45); box-shadow: 0 0 30px rgba(var(--accent-rgb), .12); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -737,15 +733,16 @@ body { background: radial-gradient(120% 60% at 50% -10%, rgba(var(--accent-rgb),
 
 /* Apparition en cascade */
 #view.enter { animation: none; }
-#view.enter > * { animation: rise .42s cubic-bezier(.2, .8, .2, 1) both; }
-#view.enter > *:nth-child(2) { animation-delay: .04s; } #view.enter > *:nth-child(3) { animation-delay: .08s; }
-#view.enter > *:nth-child(4) { animation-delay: .12s; } #view.enter > *:nth-child(5) { animation-delay: .16s; }
-#view.enter > *:nth-child(6) { animation-delay: .2s; }  #view.enter > *:nth-child(n+7) { animation-delay: .24s; }
+/* --ent : temps déjà écoulé si la page est redessinée pendant l'apparition (elle continue au lieu de recommencer) */
+#view.enter > * { animation: rise .42s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--d, 0s) + var(--ent, 0s)); }
+#view.enter > *:nth-child(2) { --d: .04s; } #view.enter > *:nth-child(3) { --d: .08s; }
+#view.enter > *:nth-child(4) { --d: .12s; } #view.enter > *:nth-child(5) { --d: .16s; }
+#view.enter > *:nth-child(6) { --d: .2s; }  #view.enter > *:nth-child(n+7) { --d: .24s; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
 
 /* Barres qui se remplissent */
-#view.enter .progress > div, #view.enter .wg-bar > div, #view.enter .mfill, #view.enter .lvl-bar span.full { animation: grow-x .9s cubic-bezier(.2, .8, .2, 1) both .15s; transform-origin: left; }
-#view.enter .bar { animation: grow-y .8s cubic-bezier(.2, .8, .2, 1) both .15s; transform-origin: bottom; }
+#view.enter .progress > div, #view.enter .wg-bar > div, #view.enter .mfill, #view.enter .lvl-bar span.full { animation: grow-x .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--ent, 0s)); transform-origin: left; }
+#view.enter .bar { animation: grow-y .8s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.15s + var(--ent, 0s)); transform-origin: bottom; }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes grow-y { from { transform: scaleY(0); } }
 
@@ -808,7 +805,7 @@ body::before { content: ''; position: fixed; z-index: -1; pointer-events: none; 
 
 /* Chiffres arrondis, façon Apple Fitness */
 .big-num, .timer-time, .goal-num, .goal-ring .gr-t, .big-val input, .fld input, .code-box b, .hero-name, .session-name,
-.summary-title, .pr-t, .rm-row, .vs-a, .vs-b, .wg-grid b, .ws-n, .mval {
+.summary-title, .pr-t, .rm-row, .vs-a, .vs-b, .wg-grid b, .ws-n, .mval, .pk-num {
   font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; }
 
 /* Cartes en relief */
@@ -925,7 +922,7 @@ body::before { content: ''; position: fixed; z-index: -1; pointer-events: none; 
 .recov-row b { text-align: right; font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif; }
 .recov-bar { height: 8px; border-radius: 4px; background: var(--card2); overflow: hidden; }
 .recov-bar div { height: 100%; border-radius: 4px; }
-#view.enter .recov-bar div { animation: grow-x .9s cubic-bezier(.2, .8, .2, 1) both .2s; transform-origin: left; }
+#view.enter .recov-bar div { animation: grow-x .9s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.2s + var(--ent, 0s)); transform-origin: left; }
 
 /* v0.18.1 — personnage */
 .anat { width: 100%; max-height: 260px; overflow: visible; }
@@ -4605,9 +4602,7 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .sr-fg { fill: none; stroke: url(#srG); stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 0 4px rgba(var(--accent-rgb), .55)); }
 .sr-ov { fill: none; stroke: #facc15; stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .75)); }
 .sr-s1 { stop-color: var(--accent); } .sr-s2 { stop-color: var(--accent-2, var(--accent)); }
-.sr.go .sr-fg { animation: srFill 1.3s cubic-bezier(.2, .8, .2, 1) .15s both; }
-.sr.go .sr-ov { animation: srFill .9s cubic-bezier(.2, .8, .2, 1) 1.35s both; }
-@keyframes srFill { from { stroke-dashoffset: 263.89; } }
+
 .sr-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .sr-v { font: 900 30px/1 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .sr-u { font-size: 11px; color: var(--muted); margin-top: 3px; }
@@ -5181,3 +5176,167 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .pk-contract .seg.pkc-seg button:not(.on) { color: rgba(255, 255, 255, .62) !important; background: transparent !important; box-shadow: none !important; }
 .pk-lk.wait .pk-lk-i { border-style: dashed; border-color: #a1a1aa; color: var(--muted); }
 #pk-sec { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 72px); }
+
+/* =========================================================
+   v1.21 — Finitions : mouvement
+   ========================================================= */
+/* rendus en douceur (js/motion.js) */
+.mo-host { position: relative; isolation: isolate; }
+.mo-framed { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+.mo-frame { position: absolute; z-index: -1; pointer-events: none; box-sizing: border-box; }
+/* ce qui se replie passe sous les blocs qui glissent à sa place */
+.mo-ghost { position: absolute !important; margin: 0 !important; box-sizing: border-box; pointer-events: none; z-index: -1; }
+/* remis dans la page le temps de se replier : ses animations d'entrée ne doivent pas se rejouer */
+.mo-ghost, .mo-ghost *, .mo-ghost *::before, .mo-ghost *::after { animation: none !important; transition: none !important; }
+
+/* valider une série : le bouton se remplit depuis le centre, la coche se trace, une onde part, un reflet traverse la ligne */
+.check { position: relative; display: grid; place-items: center; }
+.check .ck { fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; position: relative; z-index: 1; }
+.set.done .check .ck { stroke-width: 2.7; }
+.set.pop .check { background: transparent; animation: ckPress .52s cubic-bezier(.2, 1.4, .4, 1); }
+.set.pop .check::before { content: ''; position: absolute; inset: -2px; border-radius: inherit; background: var(--accent); animation: ckFill .36s cubic-bezier(.2, .8, .2, 1) both; }
+.set.pop .check::after { content: ''; position: absolute; inset: -2px; border-radius: 14px; border: 2px solid var(--accent); pointer-events: none; animation: ckRing .7s cubic-bezier(.2, .8, .2, 1) .05s both; }
+.set.pop .check .ck { stroke-dasharray: 21; animation: ckDraw .32s cubic-bezier(.65, 0, .35, 1) .14s both; }
+#view .set.pop { background-image: linear-gradient(105deg, transparent 38%, rgba(var(--accent-rgb), .32) 50%, transparent 62%); background-size: 260% 100%; background-repeat: no-repeat; animation: setSweep .8s cubic-bezier(.4, 0, .2, 1) .1s both; }
+@keyframes ckPress { 0% { transform: scale(.84); } 55% { transform: scale(1.07); } 100% { transform: none; } }
+@keyframes ckFill { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(80% at 50% 50%); } }
+@keyframes ckRing { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.5, 1.7); } }
+@keyframes ckDraw { from { stroke-dashoffset: 21; } to { stroke-dashoffset: 0; } }
+@keyframes setSweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+.ex-dots i.pop { animation: dotPop .55s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes dotPop { 0% { transform: scale(0); } 55% { transform: scale(1.8); } 100% { transform: none; } }
+/* le minuteur de repos monte depuis le bas au lieu d'apparaître d'un coup */
+.timer:not(.hidden):not(.over) { animation: tmIn .45s cubic-bezier(.2, .8, .2, 1); }
+@keyframes tmIn { from { translate: 0 100%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .set.pop .check, .set.pop .check::before, .set.pop .check::after, .set.pop .check .ck, #view .set.pop, .ex-dots i.pop, .timer:not(.hidden):not(.over) { animation: none; }
+  .set.pop .check::after { display: none; }
+}
+
+/* battre un record : lettres qui tombent, reflet, chiffre qui monte de l'ancien record au nouveau, écart qui apparaît */
+.pr-box { position: relative; }
+.pr-box::after { content: ''; position: absolute; top: -10%; bottom: -10%; left: -70%; width: 45%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16), transparent); transform: skewX(-18deg); animation: prGlint 1.1s ease-in-out .55s both; }
+@keyframes prGlint { from { left: -70%; } to { left: 140%; } }
+.pr-flash .pr-lt { white-space: nowrap; }
+.pr-flash .pr-lt span { display: inline-block; animation: prL .5s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: calc(.16s + var(--i) * .03s); }
+@keyframes prL { from { opacity: 0; transform: translateY(18px) scale(.3) rotate(-10deg); } }
+.pr-flash .pr-t > .ic, .pr-flash .pr-t > .gl, .pr-flash .pr-t > svg { animation: prIc .6s cubic-bezier(.2, 1.6, .4, 1) .08s both; }
+@keyframes prIc { from { opacity: 0; transform: scale(0) rotate(-45deg); } }
+.pr-flash.has-n .pr-t { font-size: 23px; }
+.pr-n { margin-top: 4px; line-height: 1; color: #facc15; text-shadow: 0 0 26px rgba(250, 204, 21, .45); animation: fade-in .3s .3s both; }
+.pr-n b { display: inline-block; font: 900 58px/1 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.pr-n small { font-size: 21px; font-weight: 800; margin-left: 5px; color: #fde68a; }
+.pr-flash.done .pr-n b { animation: prPunch .55s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes prPunch { 35% { transform: scale(1.16); filter: brightness(1.35); } }
+.pr-k { display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 24px; margin-top: 6px; font-size: 13px; color: #cbd5d1; }
+.pr-up { padding: 3px 10px; border-radius: 999px; background: rgba(var(--accent-rgb), .18); color: var(--accent); font-weight: 800; opacity: 0; transform: scale(.4); }
+.pr-flash.done .pr-up { animation: prUp .5s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+@keyframes prUp { to { opacity: 1; transform: none; } }
+.pr-flash .pr-d { font-size: 13.5px; font-weight: 600; color: #cbd5d1; margin: 8px 14px 0; }
+@media (prefers-reduced-motion: reduce) {
+  .pr-box::after, .pr-flash .pr-lt span, .pr-flash .pr-t > .ic, .pr-flash .pr-t > .gl, .pr-n, .pr-flash.done .pr-n b { animation: none; }
+  .pr-up, .pr-flash.done .pr-up { animation: none; opacity: 1; transform: none; }
+}
+
+/* bilan de séance, juste après la séance (.go) : en-tête, puis l'anneau et le gros chiffre ensemble, les tuiles une à une, les records */
+.shero.go > .sh-k, .shero.go > .sh-name, .shero.go > .sh-date { animation: shUp .5s cubic-bezier(.2, .8, .2, 1) both; }
+.shero.go > .sh-k { animation-delay: .1s; } .shero.go > .sh-name { animation-delay: .18s; } .shero.go > .sh-date { animation-delay: .26s; }
+@keyframes shUp { from { opacity: 0; transform: translateY(10px); } }
+.shero.go .sr { animation: srIn .65s cubic-bezier(.2, 1.3, .4, 1) .28s both; }
+@keyframes srIn { from { opacity: 0; transform: scale(.72) rotate(-24deg); } }
+.shero.go .sh-l { animation: shlIn .5s cubic-bezier(.2, .8, .2, 1) both; }
+.shero.go .sh-l:nth-child(1) { animation-delay: .5s; } .shero.go .sh-l:nth-child(2) { animation-delay: .62s; } .shero.go .sh-l:nth-child(3) { animation-delay: .74s; }
+@keyframes shlIn { from { opacity: 0; transform: translateX(18px); } }
+.shero.go .sht { animation: shtIn .55s cubic-bezier(.2, 1.4, .4, 1) both; animation-delay: var(--d, .6s); }
+@keyframes shtIn { from { opacity: 0; transform: translateY(12px) scale(.86); } }
+/* le chiffre arrive : il tape, le halo s'allume, l'écart avec la dernière fois apparaît */
+.shero.go .sr .sr-d { animation: srdIn .5s cubic-bezier(.2, 1.6, .4, 1) 1.8s both; }
+@keyframes srdIn { from { opacity: 0; transform: scale(.4); } }
+.sr.go.done .sr-v { animation: prPunch .6s cubic-bezier(.2, 1.6, .4, 1); }
+.sr.go.done::before { animation: srGlow 1.1s ease-out; }
+@keyframes srGlow { 35% { transform: scale(1.3); filter: brightness(1.9); } }
+.shero.go ~ .spr-grid .spr { animation-delay: calc(1.45s + var(--i, 0) * .12s); }
+.shero.go ~ .sum-bdg .sbd { animation-delay: 1.9s; }
+@media (prefers-reduced-motion: reduce) {
+  .shero.go > *, .shero.go .sr, .shero.go .sh-l, .shero.go .sht, .shero.go .sr .sr-d, .sr.go.done .sr-v, .sr.go.done::before { animation: none; }
+}
+
+/* verdicts du pacte : maillons allumés un à un des deux bouts vers le milieu, puis la flamme grandit et le chiffre bascule */
+.pk-fx.chain-on .pk-chain .pkl { animation: pkLit .32s ease both; animation-delay: calc(.32s + var(--k, 0) * .075s); }
+.pk-fx.chain-on .pk-chain .pkl.e { animation-name: pkLitE; }
+.pk-fx.chain-on .pk-chain .pkl.m { transform-box: fill-box; transform-origin: center; animation: pkLit .32s ease both, pkLinkPop .55s cubic-bezier(.2, 1.7, .4, 1) both; animation-delay: .62s, .62s; }
+@keyframes pkLit { from { stroke: #52525b; } }
+@keyframes pkLitE { from { fill: #3f3f46; } }
+@keyframes pkLinkPop { 40% { transform: scale(1.35); filter: brightness(1.8) drop-shadow(0 0 6px #fbbf24); } }
+.pk-fx.grow .pk-fx-duo .pk-flw { animation: pkGrow .6s cubic-bezier(.2, .9, .3, 1.3) .15s both; }
+.pk-flw .pk-fl-old, .pk-flw .pk-fl-new { position: absolute; inset: 0; }
+.pk-flw .pk-fl-old .pk-fl, .pk-flw .pk-fl-new .pk-fl { width: 100%; height: 100%; }
+.pk-fx.grow .pk-fl-old { transform-origin: 50% 92%; animation: pkFlOld .3s ease-in .95s both; }
+.pk-fx.grow .pk-fl-new { transform-origin: 50% 92%; animation: pkFlNew .75s cubic-bezier(.2, 1.5, .4, 1) 1s both; }
+@keyframes pkFlOld { to { opacity: 0; transform: scale(.55); } }
+@keyframes pkFlNew { from { opacity: 0; transform: scale(.35); } 55% { opacity: 1; transform: scale(1.14); } }
+.pk-fx.grow .pk-flw::before { content: ''; position: absolute; left: 50%; top: 58%; width: 130px; height: 130px; margin: -65px 0 0 -65px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(253, 224, 71, .75), rgba(249, 115, 22, .35) 55%, transparent); animation: pkBurst .8s ease-out 1s both; }
+@keyframes pkBurst { from { opacity: 0; transform: scale(.2); } 30% { opacity: 1; } to { opacity: 0; transform: scale(1.6); } }
+.pk-num.flip { height: 26px; overflow: hidden; line-height: 26px; }
+.pk-num.flip span { display: block; }
+.pk-num.flip .o { animation: pkNumOut .3s ease-in 1s both; }
+.pk-num.flip .n { position: absolute; left: 0; right: 0; top: 0; animation: pkNumIn .55s cubic-bezier(.2, 1.6, .4, 1) 1.08s both; }
+@keyframes pkNumOut { to { opacity: 0; transform: translateY(-100%); } }
+@keyframes pkNumIn { from { opacity: 0; transform: translateY(100%); } }
+.pk-fx.grow .pk-fx-t { animation: pkTxt .5s cubic-bezier(.2, 1.4, .4, 1) 1.1s both; }
+.pk-fx.grow .pk-fx-c p { animation: pkTxt .45s ease 1.25s both; }
+.pk-fx.grow .pk-fx-b { animation: pkTxt .45s ease 1.4s both; }
+@keyframes pkTxt { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pk-fx .pk-chain .pkl, .pk-fx.grow .pk-fl-old, .pk-fx.grow .pk-fl-new, .pk-fx.grow .pk-flw::before, .pk-num.flip span, .pk-fx.grow .pk-fx-t, .pk-fx.grow .pk-fx-c p, .pk-fx.grow .pk-fx-b { animation: none !important; }
+  .pk-fx.grow .pk-fl-old, .pk-num.flip .o { display: none; }
+}
+
+/* transitions entre écrans (View Transitions) : la barre du haut, les onglets et le minuteur restent en place */
+.topbar { view-transition-name: topbar; }
+.tabbar { view-transition-name: tabbar; }
+.tabbar button.active svg.ti { view-transition-name: tab-pill; }
+#timer { view-transition-name: rest-timer; }
+#live-pill { view-transition-name: live-pill; }
+#view.enter.vt > * { animation: none; }
+::view-transition-group(*) { animation-duration: .38s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+::view-transition-group(tab-pill) { animation-duration: .42s; animation-timing-function: cubic-bezier(.3, 1.25, .4, 1); }
+/* onglets : la page glisse dans le sens de l'onglet choisi */
+html[data-nav="tab-r"]::view-transition-old(root) { animation: vtOutL .24s cubic-bezier(.4, 0, 1, 1) both; }
+html[data-nav="tab-r"]::view-transition-new(root) { animation: vtInR .4s cubic-bezier(.2, .8, .2, 1) .04s both; }
+html[data-nav="tab-l"]::view-transition-old(root) { animation: vtOutR .24s cubic-bezier(.4, 0, 1, 1) both; }
+html[data-nav="tab-l"]::view-transition-new(root) { animation: vtInL .4s cubic-bezier(.2, .8, .2, 1) .04s both; }
+@keyframes vtOutL { to { opacity: 0; transform: translateX(-40px); } }
+@keyframes vtOutR { to { opacity: 0; transform: translateX(40px); } }
+@keyframes vtInR { from { opacity: 0; transform: translateX(56px); } }
+@keyframes vtInL { from { opacity: 0; transform: translateX(-56px); } }
+/* page de détail : elle arrive de la droite par-dessus, la page d'avant recule et s'assombrit ; au retour, l'inverse */
+html[data-nav="push"]::view-transition-old(root) { animation: vtBack .44s cubic-bezier(.2, .8, .2, 1) both; }
+html[data-nav="push"]::view-transition-new(root) { animation: vtPush .44s cubic-bezier(.2, .8, .2, 1) both; box-shadow: -18px 0 40px rgba(0, 0, 0, .45); }
+html[data-nav="pop"]::view-transition-old(root) { z-index: 1; animation: vtPopOut .38s cubic-bezier(.3, 0, .2, 1) both; box-shadow: -18px 0 40px rgba(0, 0, 0, .45); }
+html[data-nav="pop"]::view-transition-new(root) { animation: vtFwd .38s cubic-bezier(.3, 0, .2, 1) both; }
+@keyframes vtPush { from { transform: translateX(100%); } }
+@keyframes vtBack { to { transform: translateX(-24%); filter: brightness(.55); } }
+@keyframes vtPopOut { to { transform: translateX(100%); } }
+@keyframes vtFwd { from { transform: translateX(-24%); filter: brightness(.55); } }
+/* sous-onglets : fondu */
+html[data-nav="fade"]::view-transition-old(root) { animation: vtFadeOut .16s ease both; }
+html[data-nav="fade"]::view-transition-new(root) { animation: vtFadeIn .28s ease .06s both; }
+@keyframes vtFadeOut { to { opacity: 0; } }
+@keyframes vtFadeIn { from { opacity: 0; } }
+/* fin de séance : le bilan monte par-dessus la séance */
+html[data-nav="up"]::view-transition-old(root) { animation: vtSink .52s cubic-bezier(.2, .85, .25, 1) both; }
+html[data-nav="up"]::view-transition-new(root) { animation: vtRise .52s cubic-bezier(.2, .85, .25, 1) both; box-shadow: 0 -18px 40px rgba(0, 0, 0, .5); }
+@keyframes vtSink { to { transform: scale(.92); filter: brightness(.4); } }
+@keyframes vtRise { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* Quoi de neuf v1.21 : tuile « Plus fluide, plus vivant » */
+.wn-fl.wn-sp { background: rgba(var(--accent-rgb), .16); }
+.wn-fl.wn-sp .ic { color: var(--accent); animation: wnTw 2.6s ease-in-out infinite; }
+@keyframes wnTw { 0%, 70%, 100% { transform: none; } 80% { transform: scale(1.18) rotate(-8deg); } 90% { transform: scale(.96) rotate(4deg); } }

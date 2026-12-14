@@ -159,9 +159,10 @@ function pkFlame(lv, out = false, cls = '') {
 }
 /** Chaîne entre les deux : a = côté gauche (toi), b = côté droit (l'ami), m = maillon du milieu. */
 function pkChain(cls = '') {
+  // --k : ordre d'allumage, des deux bouts vers le maillon du milieu
   let s = '';
-  for (let i = 0; i < 4; i++) { const x = 24 + i * 24; s += `<rect class="pkl e ${i < 2 ? 'a' : 'b'}" x="${x - 7}" y="10.3" width="14" height="3.4" rx="1.7"/>`; }
-  for (let i = 0; i < 5; i++) { const x = 12 + i * 24; s += `<ellipse class="pkl ${i < 2 ? 'a' : i > 2 ? 'b' : 'm'}" cx="${x}" cy="12" rx="9.4" ry="5.6"/>`; }
+  for (let i = 0; i < 4; i++) { const x = 24 + i * 24; s += `<rect class="pkl e ${i < 2 ? 'a' : 'b'}" style="--k:${i < 2 ? 1 + i * 2 : 1 + (3 - i) * 2}" x="${x - 7}" y="10.3" width="14" height="3.4" rx="1.7"/>`; }
+  for (let i = 0; i < 5; i++) { const x = 12 + i * 24; s += `<ellipse class="pkl ${i < 2 ? 'a' : i > 2 ? 'b' : 'm'}" style="--k:${Math.min(i, 4 - i) * 2}" cx="${x}" cy="12" rx="9.4" ry="5.6"/>`; }
   return `<svg class="pk-chain ${cls}" viewBox="0 0 120 24" aria-hidden="true">${s}</svg>`;
 }
 const PK_SHIELD = '<svg class="pk-shd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 4.4 5.3v5.9c0 5 3.3 8.9 7.6 10.4 4.3-1.5 7.6-5.4 7.6-10.4V5.3z"/><path class="pk-shd-x" d="M12 5.5 7.3 7.3v3.9c0 3.3 2 5.8 4.7 6.9 2.7-1.1 4.7-3.6 4.7-6.9V7.3z" fill="none"/></svg>';
@@ -493,12 +494,16 @@ function pkFx(kind, V, w) {
     if (w.s === 'broken') { k = `Semaine ${w.i + 1} ratée`; t = 'La flamme s\'est éteinte'; d = `${miss} et le bouclier était déjà utilisé. Le pacte continue : rallumez-la dès cette semaine !`; out = true; lv = 0; }
   }
   if (kind === 'end') { cls += V.ok ? ' won' : ''; k = 'Fin du pacte'; t = V.ok ? 'Pacte tenu 🏅' : 'Pacte terminé'; d = V.ok ? `${V.held}/${p.wk} semaines, et la flamme ne s'est jamais éteinte. Cadre exclusif « Chaîne de fer » débloqué !` : `${V.held}/${p.wk} semaines tenues avec ${name}. Remettez ça : la prochaine fois, la flamme tiendra.`; lv = V.ok ? Math.max(V.streak, 1) : V.streak; btn = V.ok ? 'Fier de nous !' : 'OK'; }
+  // la chaîne s'allume maillon par maillon, puis la flamme passe de son ancien niveau au nouveau
+  const grow = kind === 'signed' || (kind === 'week' && w.s === 'ok'), from = kind === 'signed' ? 0 : Math.max(0, lv - 1);
+  const flame = grow ? `<div class="pk-fl-old" aria-hidden="true">${pkFlame(from)}</div><div class="pk-fl-new">${pkFlame(lv)}</div>${kind !== 'signed' ? `<b class="pk-num flip">${from ? `<span class="o" aria-hidden="true">${from}</span>` : ''}<span class="n">${lv}</span></b>` : ''}`
+    : `${pkFlame(lv, out)}${lv && kind !== 'signed' ? `<b class="pk-num">${lv}</b>` : ''}`;
   const el = document.createElement('div');
-  el.className = `pk-fx ${cls}`;
+  el.className = `pk-fx ${cls}${grow ? ' grow' : ''}${out ? '' : ' chain-on'}`;
   el.innerHTML = `<div class="pk-fx-c" role="dialog" aria-modal="true" aria-label="${esc(k)}">
     <div class="pk-fx-rays"></div>
     <div class="pk-fx-k">${k}</div>
-    <div class="pk-fx-duo">${avatar(me, 'xs pk-av big')}<div class="pk-mid">${pkChain(out ? 'out' : 'lit')}<div class="pk-flw">${pkFlame(lv, out)}${lv && kind !== 'signed' ? `<b class="pk-num">${lv}</b>` : ''}</div></div>${avatar(F, 'xs pk-av big')}</div>
+    <div class="pk-fx-duo">${avatar(me, 'xs pk-av big')}<div class="pk-mid">${pkChain(out ? 'out' : 'lit')}<div class="pk-flw">${flame}</div></div>${avatar(F, 'xs pk-av big')}</div>
     ${kind === 'week' && w.s === 'shield' ? `<div class="pk-fx-shd">${PK_SHIELD}<svg class="pk-crack" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 3.4 10.6 8.2l2.6 2.5-2.5 3.9 1.7 2.5-1.2 3.4"/></svg></div>` : ''}
     <b class="pk-fx-t">${t}</b><p>${d}</p>
     <div class="pk-fx-b">${kind === 'end' ? `<button class="btn ghost" data-action="pk-share" data-id="${esc(p.id)}">${ic('share')} Partager</button>` : ''}<button class="btn primary" data-action="pk-fx-close" data-unlock="${kind === 'end' && V.ok ? 1 : ''}">${btn}</button></div></div>`;
@@ -508,10 +513,10 @@ function pkFx(kind, V, w) {
   if (typeof tone === 'function' && typeof fxSoundOn === 'function' && fxSoundOn() && typeof actx !== 'undefined' && actx) {
     try {
       if (out || (w && w.s === 'shield')) [[392, 0], [330, 0.18], [262, 0.36]].forEach(([f, at]) => tone(f, at, 0.5, { type: 'triangle', vol: 0.16 }));
-      else [[523.3, 0], [659.3, 0.12], [784, 0.24], [1046.5, 0.4], [1318.5, 0.55]].forEach(([f, at]) => tone(f, at, 0.6, { type: 'triangle', vol: 0.17 }));
+      else [[523.3, 0], [659.3, 0.12], [784, 0.24], [1046.5, 0.4], [1318.5, 0.55]].forEach(([f, at]) => tone(f, at + (grow ? 0.9 : 0), 0.6, { type: 'triangle', vol: 0.17 }));
     } catch (e) { /* pas de son */ }
   }
-  if (!out && !(w && w.s === 'shield') && typeof confetti === 'function') setTimeout(confetti, 450);
+  if (!out && !(w && w.s === 'shield') && typeof confetti === 'function') setTimeout(confetti, grow ? 1100 : 450);
 }
 /** Après chaque rendu : contrat à signer, et les grands moments à annoncer (une seule fois chacun). */
 function pkAfterRender() {

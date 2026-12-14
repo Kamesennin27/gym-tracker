@@ -169,18 +169,31 @@ Object.assign(actions, {
 });
 
 /* ---------- Flash « nouveau record » ---------- */
-function prFlash(title, detail) {
-  const th = curTheme();
+/** opt (facultatif) : { from, to, f, unit, label } — le chiffre monte de l'ancien record au nouveau, puis l'écart apparaît. */
+function prFlash(title, detail, opt) {
+  const th = curTheme(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   prSound();
   const el = document.createElement('div');
-  el.className = `pr-flash fx-${th}`;
+  el.className = `pr-flash fx-${th}${opt ? ' has-n' : ''}`;
   const img = th === 'kawaii' && typeof mochiSVG === 'function'
     ? `<div class="pr-img pr-mochi">${mochiSVG(/OBJECTIF|COMPLET/.test(title) ? 'cheer' : 'trophy', 168)}</div>`
     : '<div class="pr-img" style="background-image:url(img/flex.jpg)"></div>';
-  el.innerHTML = `<div class="pr-box">${img}
-    <div class="pr-t">${th === 'vert' || !FX_EMOJI[th] ? ic('trophy') : (typeof gly === 'function' && gly(FX_EMOJI[th])) || iconHTML(FX_EMOJI[th])} ${esc(title)}</div><div class="pr-d">${iconHTML(detail)}</div></div>`;
+  // les lettres du titre tombent une à une
+  const letters = [...String(title)].map((c, i) => c === ' ' ? ' ' : `<span style="--i:${i}">${esc(c)}</span>`).join('');
+  const f = opt && (opt.f || (v => fmt(round(v, 0.5)))), up = opt && opt.to - opt.from > 1e-6 && opt.from > 0;
+  const num = opt ? `<div class="pr-n"><b class="pr-v">${f(still ? opt.to : opt.from)}</b>${opt.unit ? `<small>${esc(opt.unit)}</small>` : ''}</div>
+    <div class="pr-k">${esc(opt.label || '')}${up ? `<span class="pr-up">+${f(opt.to - opt.from)}${opt.unit ? ' ' + esc(opt.unit) : ''}</span>` : ''}</div>` : '';
+  el.innerHTML = `<div class="pr-box" role="status">${img}
+    <div class="pr-t">${th === 'vert' || !FX_EMOJI[th] ? ic('trophy') : (typeof gly === 'function' && gly(FX_EMOJI[th])) || iconHTML(FX_EMOJI[th])} <span class="pr-lt" aria-label="${esc(title)}">${letters}</span></div>${num}<div class="pr-d">${iconHTML(detail)}</div></div>`;
   el.addEventListener('click', () => el.remove());
   document.body.appendChild(el);
-  setTimeout(() => el.classList.add('out'), 1700);
-  setTimeout(() => el.remove(), 2200);
+  if (opt && !still) {
+    // de l'ancien record au nouveau, en ralentissant à l'arrivée, puis le chiffre « tape » et l'écart s'affiche
+    const v = el.querySelector('.pr-v'), t0 = performance.now() + 420, D = 1000;
+    const step = t => { const p = Math.max(0, Math.min(1, (t - t0) / D)), e = 1 - Math.pow(1 - p, 4); v.textContent = f(opt.from + (opt.to - opt.from) * e); if (p < 1) requestAnimationFrame(step); else el.classList.add('done'); };
+    requestAnimationFrame(step);
+  } else el.classList.add('done');
+  const hold = opt ? 2500 : 1700;
+  setTimeout(() => el.classList.add('out'), hold);
+  setTimeout(() => el.remove(), hold + 500);
 }
