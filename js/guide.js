@@ -59,7 +59,7 @@ function guideSections() {
         <li><b>Encadré vert 🎯</b> : la charge et les reps du jour, déjà pré-remplies dans les séries.</li>
         <li><b>Série surlignée en vert</b> = celle à faire. Après ✓, l'app défile toute seule vers la suivante.</li>
         <li><b>Gestes</b> : glisse une série vers la <b>droite pour la valider</b>, vers la <b>gauche pour la supprimer</b> (avec Annuler).</li>
-        <li><b>Stats en direct</b> sous la barre de progression : volume soulevé (tractions, dips et pompes comptent ton poids de corps), heure de fin estimée et minutes restantes, records du jour.</li>
+        <li><b>Tableau de bord</b> en haut : anneau des séries faites, chrono qui défile, heure de fin estimée, volume soulevé (tractions, dips et pompes comptent ton poids de corps) et calories. Un trophée doré sur l'anneau compte les records du jour ; l'anneau devient doré quand tout est fait. L'exercice en cours est entouré, et ses pastilles montrent les séries faites (dorées pour un record).</li>
         <li><b>Saisie rapide</b> : la charge et les reps que tu tapes sur une série se recopient sur les séries suivantes. Si c'est la même chose, un seul appui sur ✓ suffit.</li>
         <li><b>Première fois sur un exercice</b> : le coach propose une charge de départ estimée d'après un mouvement proche que tu fais déjà (ou ton poids de corps). Ajuste après la 1re série si besoin.</li>
         <li><b>Reprise après une pause</b> : après 10 jours sans un exercice, la charge baisse de 10 % (10 à 17 jours), 15 % (18 à 27 jours) ou 20 % (4 semaines et plus), toujours d'au moins un cran. Si la reprise était facile (RPE 7 ou moins, ou 3 reps de plus que prévu), la séance suivante revient directement à ta charge d'avant.</li>
@@ -73,7 +73,7 @@ function guideSections() {
         <li><b>Échauffement</b> : proposé sur le premier exercice de chaque muscle, barre, haltères (charge par haltère) ou machine.</li>
         <li><b>Retour haptique</b> : une vibration courte à chaque série, une salve pour un record, une double pour la fin du repos.</li>
         <li><b>Historique express</b> : touche le nom d'un exercice pour voir ta courbe et tes 5 dernières séances.</li>
-        <li><b>Bilan de fin de séance</b> : les séries par muscle de la semaine face à ta zone idéale, et ce que le coach te proposera la prochaine fois.</li>
+        <li><b>Bilan de fin de séance</b> : un anneau compare ton volume à la dernière fois (au-delà de 100 %, un arc doré repart du haut), avec la durée, les séries, les calories et les records. Puis tes records en cartes dorées, chaque exercice avec sa progression et sa courbe, la silhouette des muscles travaillés (touche un muscle pour le détail), les séries par muscle de la semaine face à ta zone idéale, et ce que le coach te proposera la prochaine fois.</li>
         <li><b>Boutons − / +</b> sous la série à faire : ±${fmt(state.settings.increment || 2.5)} kg ou ±1 rep sans ouvrir le clavier. Les séries suivantes identiques suivent automatiquement.</li>
         <li><b>🎯 Mode focus</b> : une seule série à l'écran, chiffres géants et gros boutons. Parfait téléphone posé sur le banc. L'app passe toute seule à la série et à l'exercice suivants.</li>
         <li><b>Toucher un champ</b> sélectionne la valeur : tape directement la nouvelle.</li>

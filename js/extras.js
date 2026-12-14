@@ -297,19 +297,33 @@ document.addEventListener('touchend', () => {
 });
 
 /* =========================================================
-   Stats de séance en direct
+   Tableau de bord de la séance en cours : anneau des séries,
+   chrono, fin prévue, volume et calories
    ========================================================= */
+const fmtElapsed = ms => { const t = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = t % 60; return `${h ? `${h}:${String(m).padStart(2, '0')}` : m}:${String(s).padStart(2, '0')}`; };
 function liveStats() {
   const a = state.active;
+  const total = sum(a.exercises.map(e => e.sets.length)), done = sum(a.exercises.map(e => e.sets.filter(s => s.done).length));
   const vol = sum(a.exercises.map(e => exVolume({ name: e.name, sets: e.sets.filter(s => s.done) })));
   const left = sum(a.exercises.map(e => e.sets.filter(s => !s.done).length * ((e.rest || state.settings.defaultRest) + 45)));
   const end = new Date(Date.now() + left * 1000);
   const cardio = sum(a.exercises.filter(e => exKind(e.name) === 'cardio').map(e => sum(e.sets.filter(s => s.done).map(s => s.r || 0))));
   const prs = sum(a.exercises.map(e => e.sets.filter(s => s.pr).length));
-  return `<div class="live-stats">
-    <span><b>${fmtK(vol)}</b> soulevés</span>${cardio ? `<span><b>${cardio}</b> min cardio</span>` : ''}${typeof sessionKcal === 'function' ? (() => { const K = sessionKcal({ id: 'live', start: a.start, end: Date.now(), exercises: a.exercises.map(e => ({ name: e.name, sets: e.sets.filter(s => s.done) })).filter(e => e.sets.length) }); return K.total ? `<span><b>≈ ${fmt(K.total)}</b> kcal</span>` : ''; })() : ''}
-    <span>${left ? `fin <b>${end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h')}</b>` : '<b>✓</b> terminé'}</span>
-    <span><b>${prs}</b> 🏆</span>
+  const K = typeof sessionKcal === 'function' ? sessionKcal({ id: 'live', start: a.start, end: Date.now(), exercises: a.exercises.map(e => ({ name: e.name, sets: e.sets.filter(s => s.done) })).filter(e => e.sets.length) }) : { total: 0 };
+  const r = 34, C = 2 * Math.PI * r, frac = total ? done / total : 0, all = total > 0 && done === total;
+  const tile = (cls, icon, v, l, id) => `<div class="lt ${cls}"><span class="lt-ic">${ic(icon)}</span><span class="lt-t"><b${id ? ` id="${id}"` : ''}>${v}</b><small>${l}</small></span></div>`;
+  return `<div class="live-hud${all ? ' all' : ''}">
+    <div class="lh-ring" role="progressbar" aria-label="Séries faites" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="${r}" class="lh-bg"/><circle cx="40" cy="40" r="${r}" class="lh-fg" transform="rotate(-90 40 40)" stroke-dasharray="${C.toFixed(2)}" stroke-dashoffset="${(C * (1 - frac)).toFixed(2)}"/></svg>
+      <div class="lh-c"><b>${done}<small>/${total}</small></b><span>séries</span></div>
+      ${prs ? `<span class="lh-pr" aria-label="${plural(prs, 'record')}">${ic('trophy')}${prs}</span>` : ''}
+    </div>
+    <div class="lh-grid">
+      ${tile('c-time', 'timer', fmtElapsed(Date.now() - a.start), '<i class="lh-live"></i>en cours', 'elapsed')}
+      ${tile('c-end', 'clock', left ? end.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h') : '✓', left ? 'fin prévue' : 'tout est fait')}
+      ${vol || !cardio ? tile('c-vol', 'dumbbell', fmtK(vol), 'soulevés') : tile('c-card', 'heart', `${cardio} min`, 'cardio')}
+      ${tile('c-kcal', 'flame', K.total ? `≈ ${fmt(K.total)}` : '0', 'kcal')}
+    </div>
   </div>`;
 }
 
