@@ -80,9 +80,8 @@ function guideSections() {
         <li><b>Minuteur circulaire</b> : il démarre après chaque ✓ et affiche la série suivante (« Prochaine : 80 kg × 8 »). L'anneau passe à l'orange dans les 5 dernières secondes. Il bipe à la fin si l'app est à l'écran et que le téléphone n'est pas en silencieux.</li>
         <li><b>Exercices terminés</b> : ils se replient en une ligne pour limiter le défilement. Touche-les pour les rouvrir (ajouter une série, une dégressive…).</li>
         <li><b>🔥 Échauffement</b> : affiché d'office sur le premier gros exercice de chaque muscle. Coche les lignes au fur et à mesure.</li>
-        <li><b>🔘 Disques dessinés</b> : la barre avec les disques à mettre de chaque côté, aux couleurs olympiques (règle ta barre et tes disques dans ⚙︎).</li>
         <li><b>⇄ Superset</b> : pas de repos entre les deux exercices liés ; le repos part après le dernier.</li>
-        <li><b>Menu ⋯</b> : déplacer, <b>remplacer</b> (l'app propose les exercices du même muscle avec ton historique), noter un réglage 📝, <b>mesure</b> (Reps + kg, Durée ou Cardio en minutes), disques, superset, progression, retirer.</li>
+        <li><b>Menu ⋯</b> : déplacer, <b>remplacer</b> (l'app propose les exercices du même muscle avec ton historique), noter un réglage 📝, <b>mesure</b> (Reps + kg, Durée ou Cardio en minutes), superset, progression, retirer.</li>
         <li><b>↘ Dégressive</b> (menu ⋯) : série ajoutée à −20 %, sans repos. <b>⏸ Rest-pause</b> : 20 s de pause puis max de reps. Pour finir un muscle en fin d'exercice.</li>
         <li><b>+ Ajouter un exercice</b> : choisis un muscle, puis un exercice de la bibliothèque ou de ton historique.</li>
         <li><b>+ Série / − Série</b> pour ajuster le nombre de séries à la volée.</li>

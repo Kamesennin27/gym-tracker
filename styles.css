@@ -240,8 +240,6 @@ main { padding: 12px 16px; max-width: 640px; margin: 0 auto; }
 
 .set.next { box-shadow: 0 0 0 2px var(--accent) inset; }
 .set .sn { font-size: 15px; }
-.plates { margin-top: 8px; font-size: 15px; color: var(--muted); }
-.plates b { color: var(--text); }
 .warm { background: rgba(251, 146, 60, .1); border: 1px solid rgba(251, 146, 60, .3); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
 .warm-row { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
 .warm-row .muted { font-size: 14px; }
@@ -426,10 +424,6 @@ textarea.txt { resize: vertical; font-size: 15px; font-family: ui-monospace, mon
 .st-grp button:active { background: var(--accent); color: var(--accent-ink); }
 .st-grp span { text-align: center; color: var(--muted); font-size: 13px; }
 
-/* Disques */
-.plates { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.plates-svg { display: block; flex: none; }
-.focus-plates { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px 0 12px; }
 
 /* Panneaux de choix d'exercice */
 .alt-panel { background: var(--bg); border-radius: 12px; padding: 10px; margin: 10px 0; }

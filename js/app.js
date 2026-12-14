@@ -564,9 +564,6 @@ function shortName(n) {
 }
 
 /* ---------- Séance : en cours ---------- */
-function platesLine(w) {
-  return `${plateSVG(w)}<span>🔘 Par côté : <b>${platesStr(w) || '–'}</b></span>`;
-}
 function stepperRow(ei, si) {
   return `<div class="stepper">
     <div class="st-grp"><button data-action="step" data-ei="${ei}" data-si="${si}" data-f="w" data-d="-1" aria-label="Moins de charge">−</button><span>${fmt(stepFor(state.active.exercises[ei].name, state.active.exercises[ei].sets[si].w))} kg</span><button data-action="step" data-ei="${ei}" data-si="${si}" data-f="w" data-d="1" aria-label="Plus de charge">+</button></div>
@@ -643,7 +640,6 @@ function viewSeanceActive() {
     const inSS = (ex.superset && next) || (prev && prev.superset);
     const nextIdx = ex.sets.findIndex(s => !s.done);
     const nextSet = ex.sets[nextIdx];
-    const plates = kind === 'reps' && usesPlates(ex.name);
     const best = kind === 'reps' ? exBest(ex) : 0;
     const note = meta(ex.name).note;
     const allDone = ex.sets.length && nextIdx === -1;
@@ -676,7 +672,6 @@ function viewSeanceActive() {
           <button class="btn small ghost" data-action="ex-rename" data-ei="${ei}">Remplacer</button>
           <div class="ex-kind" role="group" aria-label="Mesure">${[['reps', 'Reps + kg'], ['time', 'Durée'], ['cardio', 'Cardio']].map(([k, l]) => `<button class="chip${kind === k ? ' on' : ''}" data-action="ex-kind" data-ei="${ei}" data-k="${k}" aria-pressed="${kind === k}">${l}</button>`).join('')}</div>
           <button class="btn small ghost" data-action="ex-note" data-ei="${ei}">📝 Note</button>
-          ${kind === 'reps' ? `<button class="btn small ghost" data-action="ex-plates" data-ei="${ei}">🔘 Disques ${plates ? 'on' : 'off'}</button>` : ''}
           ${next ? `<button class="btn small ghost" data-action="ex-ss" data-ei="${ei}">⇄ Superset ${ex.superset ? 'on' : 'off'}</button>` : ''}
           <button class="btn small ghost" data-action="ex-progress" data-ei="${ei}">📈 Progression</button>
           <button class="btn small ghost danger" data-action="ex-remove" data-ei="${ei}">Retirer</button>
@@ -690,13 +685,12 @@ function viewSeanceActive() {
       ${showWarm ? `<div class="warm">
           <div class="warm-head"><span>🔥 Échauffement${equipKind(ex.name) === 'halteres' ? ' <small class="muted">par haltère</small>' : ''}</span><button class="link" data-action="ex-warm" data-ei="${ei}">masquer</button></div>
           ${warm.length ? `<div class="warm-chips">${warm.map((w, wi) => `<button class="warm-row${ex.wd && ex.wd.includes(wi) ? ' done' : ''}" data-action="warm-done" data-ei="${ei}" data-wi="${wi}" aria-pressed="${!!(ex.wd && ex.wd.includes(wi))}">
-              <span class="wchk" aria-hidden="true">${ex.wd && ex.wd.includes(wi) ? '✓' : ''}</span><span class="wr-t"><b>${fmt(w.w)} kg × ${w.r}</b>${plates ? `<span class="muted">${platesStr(w.w)}</span>` : ''}</span></button>`).join('')}</div>`
+              <span class="wchk" aria-hidden="true">${ex.wd && ex.wd.includes(wi) ? '✓' : ''}</span><span class="wr-t"><b>${fmt(w.w)} kg × ${w.r}</b></span></button>`).join('')}</div>`
             : '<div class="muted">Indique la charge de travail pour calculer l\'échauffement.</div>'}
         </div>` : ''}
       ${head ? `<div class="set-cols ${kind}"><span></span>${head}<span></span></div>` : ''}
       <div class="sets">${ex.sets.map((s, si) => setRowHTML(ex, ei, s, si, kind, si === nextIdx)).join('')}
       </div>
-      ${plates && nextSet && nextSet.w ? `<div class="plates" id="plates-${ei}">${platesLine(nextSet.w)}</div>` : ''}
       ${kind === 'reps' ? `<div class="row ex-acts">
         <button class="btn small" data-action="add-set" data-ei="${ei}">+ Série</button>
         <button class="btn small" data-action="ex-drop" data-ei="${ei}">↘ Dégressive</button>
@@ -1755,11 +1749,9 @@ function viewReglages() {
       <div class="setting"><span>Partager mes programmes avec mes amis <small class="muted" style="display:block">ils peuvent les voir et les copier</small></span><input type="checkbox" data-sbool="sharePrograms" ${st.sharePrograms !== false ? 'checked' : ''}></div>
       <div class="setting"><span>Garder l'écran allumé en séance</span><input type="checkbox" data-sbool="keepAwake" ${st.keepAwake ? 'checked' : ''}></div>
     </div>
-    <span class="label">Disques</span>
+    <span class="label">Barre</span>
     <div class="card">
       <div class="setting"><span>Poids de la barre (kg)</span><input data-sfield="bar" inputmode="decimal" value="${inVal(st.bar)}"></div>
-      <div class="setting col"><span>Disques disponibles (kg, séparés par des espaces)</span>
-        <input class="txt" data-sfield="plates" value="${esc(st.plates.map(inVal).join(' '))}"></div>
     </div>
     ${cloudCard()}
     <span class="label">Sauvegarde fichier</span>
@@ -2042,7 +2034,6 @@ Object.assign(actions, {
     if (v == null) return;
     setMeta(ex.name, { note: v.trim() }); render();
   },
-  'ex-plates'(d) { const ex = activeEx(d); setMeta(ex.name, { plates: !usesPlates(ex.name) }); render(); },
   'ex-ss'(d) { const ex = activeEx(d); ex.superset = !ex.superset; save(); render(); },
   'ex-progress'(d) { const ex = activeEx(d); ex.menu = false; openExercise(ex.name); },
   'ex-remove'(d) {
@@ -2329,8 +2320,6 @@ document.addEventListener('input', e => {
     });
     if (s.done) recomputePR(ex);
     save();
-    const pl = document.getElementById('plates-' + ei), nextSet = ex.sets.find(x => !x.done);
-    if (pl && nextSet) pl.innerHTML = platesLine(nextSet.w);
   } else if (d.profile) {
     state.profile[d.profile] = t.value.trim(); save();
   } else if (d.pfield || d.xfield) {

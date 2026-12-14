@@ -408,20 +408,6 @@ function equipKind(name) {
 /** Pas de charge : haltères de 1 en 1 sous 10 kg puis de 2 en 2 ; sinon le réglage (2,5 kg par défaut). */
 const stepFor = (name, w) => (name && equipKind(name) === 'halteres' ? (w != null && w < 10 ? 1 : 2) : state.settings.increment || 2.5);
 
-function platesFor(w) {
-  const { bar, plates } = state.settings;
-  if (w == null || w < bar) return null;
-  let side = (w - bar) / 2;
-  const list = [];
-  [...plates].sort((a, b) => b - a).forEach(p => { while (side >= p - 1e-9) { list.push(p); side -= p; } });
-  return { list, approx: side > 0.01 };
-}
-function platesStr(w) {
-  const p = platesFor(w);
-  if (!p) return null;
-  return (p.list.length ? p.list.map(fmt).join(' + ') : 'barre seule') + (p.approx ? ' (≈)' : '');
-}
-
 /* ---------- Stagnation ---------- */
 /** Vrai si les 3 dernières séances n'ont pas battu le meilleur 1RM estimé d'avant. */
 function plateauOf(name, H) {

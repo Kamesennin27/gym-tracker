@@ -30,7 +30,6 @@ function viewFocus() {
   const isCardio = exKind(ex.name) === 'cardio';
   const pendingRpe = !isCardio && state.settings.askRPE && lastDone && lastDone.done && lastDone.rpe == null && exKind(ex.name) === 'reps';
   const pendingIt = isCardio && lastDone && lastDone.done && lastDone.it == null;
-  const plates = usesPlates(ex.name);
   const next = a.exercises[ei + 1];
 
   let h = `<div class="focus"><div class="focus-bg" style="background-image:url(img/tete-casque.jpg)"></div>
@@ -59,7 +58,6 @@ function viewFocus() {
       h += bigCtl(ei, si, 'w', s.w, 'kg', `${fmt(stepFor(ex.name, s.w))} kg`);
       h += bigCtl(ei, si, 'r', s.r, 'reps', '1');
     }
-    if (plates && s.w) h += `<div class="focus-plates">${plateSVG(s.w, true)}<div class="muted">Par côté : <b>${platesStr(s.w)}</b></div></div>`;
     h += `<button class="btn primary focus-go" data-action="toggle-set" data-ei="${ei}" data-si="${si}">✓ ${isCardio ? 'Bloc' : 'Série'} ${si + 1} fait${isCardio ? '' : 'e'}</button>`;
   } else {
     const nt = nextTarget(ei);

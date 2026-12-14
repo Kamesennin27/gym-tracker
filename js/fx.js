@@ -1,33 +1,9 @@
 'use strict';
 
 /* =========================================================
-   Visuels : disques dessinés, confettis, silhouette musculaire,
+   Visuels : confettis, silhouette musculaire,
    calendrier d'activité, info-bulles des graphiques.
    ========================================================= */
-
-/* ---------- Disques ---------- */
-// couleur, hauteur, épaisseur (codes couleur des disques olympiques)
-const PLATE_STYLE = {
-  25: ['#dc2626', 64, 11], 20: ['#2563eb', 60, 10], 15: ['#eab308', 54, 9], 10: ['#16a34a', 46, 8],
-  5: ['#e5e7eb', 36, 6], 2.5: ['#334155', 28, 5], 1.25: ['#9ca3af', 22, 4], 0.5: ['#9ca3af', 18, 3],
-};
-function plateSVG(w, big) {
-  const p = platesFor(w);
-  if (!p || !p.list.length) return '';
-  const H = big ? 84 : 54, k = H / 68;
-  let x = 30;
-  const plates = p.list.map(pl => {
-    const [c, h, wd] = PLATE_STYLE[pl] || ['#9ca3af', 18 + pl * 1.6, 4];
-    const hh = h * k, ww = wd * k * 1.5;
-    const r = `<rect x="${x.toFixed(1)}" y="${((H - hh) / 2).toFixed(1)}" width="${ww.toFixed(1)}" height="${hh.toFixed(1)}" rx="2" fill="${c}" stroke="rgba(0,0,0,.45)"/>`;
-    x += ww + 1.5;
-    return r;
-  }).join('');
-  const W = Math.max(x + 26, 110);
-  return `<svg class="plates-svg" viewBox="0 0 ${W.toFixed(0)} ${H}" style="height:${H}px;width:${(W / H * H).toFixed(0)}px" aria-hidden="true">
-    <rect x="0" y="${H / 2 - 3}" width="${W - 2}" height="6" rx="3" fill="#6b7280"/>
-    <rect x="22" y="${H / 2 - 8}" width="6" height="16" rx="2" fill="#a1a1aa"/>${plates}</svg>`;
-}
 
 /* ---------- Confettis (propres à chaque thème) ---------- */
 // Noël : flocons et cadeaux ; Kawaii : cœurs qui montent ; Or : pièces ; etc. Vert : confettis classiques.
