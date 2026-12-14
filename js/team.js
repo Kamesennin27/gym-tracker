@@ -92,7 +92,8 @@ async function pullReactions() {
 /** Petit message quand quelqu'un réagit à une de tes séances (une seule fois par réaction). */
 function notifyNewReactions() {
   const mine = REACTS[DEMO ? 'me' : state.sync.code] || {}, sigs = [];
-  Object.entries(mine).forEach(([k, a]) => a.forEach(r => { if (!r.m) sigs.push(`${k}|${r.e}|${r.n}`); }));
+  Object.entries(mine).forEach(([k, a]) => { if (/^pacte\|/.test(k)) return; a.forEach(r => { if (!r.m) sigs.push(`${k}|${r.e}|${r.n}`); }); });
+  if (typeof pkNudgeCheck === 'function') pkNudgeCheck(mine);
   const seen = state.reactSeen;
   state.reactSeen = sigs.slice(0, 300);
   if (!seen) { save(); return; }          // première lecture : on mémorise sans notifier
@@ -369,6 +370,7 @@ function demoReacts() {
   REACTS.me = {};
   last.forEach((s, i) => { REACTS.me[sessKey(dayN(isoOf(s.start)), s.name)] = [{ e: '🔥', n: 'Lucas', em: '🐺' }, ...(i !== 1 ? [{ e: '👊', n: 'Mehdi', em: '🦁' }] : [])]; });
   state.friends.forEach(f => (f.s || []).slice(-2).forEach(x => { (REACTS[f.id] = REACTS[f.id] || {})[sessKey(x[0], x[4])] = [{ e: '💪', n: f.id === 'demo-f1' ? 'Mehdi' : 'Lucas', em: '🦁' }, { e: '🔥', n: 'Ewen', em: '🦊', c: 'DEMOEWEN00', av: AVATARS[6] || null }]; }));
+  if ((state.pacts || []).some(p => p.id === 'pkdemo1')) REACTS.me[`pacte|pkdemo1|${today()}`] = [{ e: '👊', n: 'Lucas', em: '🐺' }];
   state.reactSeen = [];
   state.reactUnread = 2;
 }

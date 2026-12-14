@@ -35,6 +35,7 @@ function buildProfileRaw() {
     goal: goalKey(), at: Date.now(), bw, ex, td: typeof myTotal === 'function' ? myTotal() : undefined,
     s: recent.map(s => { const K = typeof sessionKcal === 'function' ? sessionKcal(s) : null; return [dayN(isoOf(s.start)), Math.round(sessionVolume(s)), sessionSets(s), sessionPRs(s), s.name, K ? K.total : 0, K ? K.c.min : 0]; }),
     w: [...wk.entries()].sort((a, b) => a[0] - b[0]).map(([k, xs]) => [k, r1(sum(xs) / xs.length)]),
+    pa: typeof pkPublish === 'function' ? pkPublish() : undefined,
   };
 }
 
@@ -151,6 +152,8 @@ function goalPicker() {
 const verOlder = (a, v) => { if (!a) return true; const p = s => String(s).split('.').map(Number); const x = p(a), y = p(v); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) < (y[i] || 0); } return false; };
 function viewAmis() {
   if (ui.amisView === 'defis') return viewDefis();
+  if (ui.amisView === 'pacte' && typeof viewPacte === 'function') return viewPacte();
+  if (ui.amisView === 'pacte-new' && typeof viewPacteNew === 'function') return viewPacteNew();
   if (ui.peek) return viewCompare(ui.peek.P, ui.peek.code);
   if (ui.friend) {
     const f = state.friends.find(x => x.id === ui.friend);
@@ -161,6 +164,7 @@ function viewAmis() {
   let h = squadHero() + amisSetup(!has || ui.amisSetup || ui.emojiPick);
   if (has) {
     h += liveCard() + friendsRail();
+    if (typeof pkSection === 'function') h += pkSection();
     h += teamCard() + planGridCard() + contestsSection() + socialFeedHtml();
     h += viewRankings();
   } else {
@@ -378,6 +382,7 @@ function viewCompare(f, peekCode) {
     </div>
     <p class="muted" style="text-align:center;margin-top:-6px">Données de ${esc(f.name)} mises à jour ${daysAgo(f.at)}</p>
     ${isLive(f) ? liveRow(f, true) : ''}
+    ${!peekCode && typeof pkFriendRow === 'function' ? pkFriendRow(f) : ''}
     ${!peekCode && !DEMO && !f.syncCode ? `<div class="card peek-card link-card"><p><b>${esc(f.name)} n'est pas relié par la synchro</b> : tu l'as ajouté avec un message, donc tu vois ses données de ce jour-là seulement. Demande-lui son <b>code ami</b> (Amis → Mon profil) pour voir ses séances se mettre à jour toutes seules.</p><button class="btn" data-action="friend-link" data-id="${esc(f.id)}">${ic('sync')} Entrer son code ami</button></div>` : ''}
     ${peekCode ? `<div class="card peek-card"><p>${esc(f.name)} a réagi aux séances de tes amis, mais n'est pas encore dans ta liste.</p>${addBtn}</div>` : ''}
     <div class="card">

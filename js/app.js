@@ -240,6 +240,7 @@ function render() {
   if (typeof maybeTour === 'function') maybeTour();
   if (ui.tab === 'poids' && ui.bodyMode === 'photos') fillPhotos();
   if (ui.tab === 'progres' && ui.progMode === 'exos' && !ui.exDetail && ui.exQ) exFilter();
+  if (typeof pkAfterRender === 'function') pkAfterRender();
 }
 
 /** Contrôles avant de valider une série : valeurs absurdes, charge oubliée. */
@@ -545,6 +546,7 @@ function viewSeanceIdle() {
         </div>
         ${weekStrip()}
       </div>`;
+    if (typeof pkHome === 'function') h += pkHome();
     h += feedRail(feed);
     h += (typeof xmGift === 'function' ? xmGift() : '') + recoveryCard();
     h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;

@@ -140,6 +140,7 @@ function buildDemoState() {
   return hydrate({
     profile: { id: 'demo-me', name: 'Démo', emoji: '🔥', avatar: 'a2', goal: 'mixte', sex: 'H', hist: { y: 1, pw: 4, at: Date.now() } },
     programs, sessions, weights, measures, friends, exMeta: {},
+    pacts: typeof pkDemoSeed === 'function' ? pkDemoSeed(sessions, friends, td) : [],
     settings: { ...defaultSettings(), weeklyGoal: 5 },
     plan: { cycle, mode: 'ordre', anchor: { i: (ci % cycle.length), at: Date.now() } },
     weightGoal: { target: 80, date: null, start: weights[0].kg, startDate: weights[0].date },

@@ -197,6 +197,7 @@ Object.assign(actions, {
 /* ---------- « Quoi de neuf » : tout ce que l'utilisateur n'a pas encore vu depuis sa dernière visite ---------- */
 // Chaque entrée : version où c'est arrivé, raccourci (to), icône, titre, description. Les plus récentes en haut.
 const WN_LOG = [
+  { v: '1.20.0', to: 'pacte', ic: () => `<span class="wn-fl wn-pk">${ic('chain')}</span>`, t: 'Pacte à deux', d: 'Choisis un pote, signez un contrat de 4 à 8 semaines. Chaque semaine tenue par vous deux fait grandir votre flamme ; si l\'un lâche, elle s\'éteint. À la clé : le cadre « Chaîne de fer »' },
   { v: '1.19.0', to: 'amis', ic: () => `<span class="wn-fl">${ic('users')}</span>`, t: 'Amis plus lisibles', d: 'Ce qui bouge en premier : les « pas encore » et plannings inconnus tiennent en une ligne. Côté Corps, l\'arrivée estimée ne promet plus une date dans 10 ans' },
   { v: '1.18.0', to: 'seance', ic: () => `<span class="wn-fl">${ic('chartup')}</span>`, t: 'Accueil et Progrès plus clairs', d: 'La séance du jour en premier, un sommaire dans Progrès, et le RPE de la dernière fois sous chaque série (« plus facile » compte comme un progrès)' },
   { v: '1.17.0', to: 'seance', ic: () => `<span class="wn-fl">${ic('dumbbell')}</span>`, t: 'La dernière fois, série par série', d: 'Ton chiffre de la dernière fois sous chaque série et l\'écart après validation (+1 rep, +2,5 kg…), coach plus lisible, minuteur plus clair' },
@@ -231,6 +232,8 @@ Object.assign(actions, {
     if (d.to === 'banner') { ui.tab = 'amis'; ui.friend = null; ui.peek = null; ui.amisSetup = true; ui.bnPick = true; ui.emojiPick = false; render();
       setTimeout(() => document.querySelector('.prof-style')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
     if (d.to === 'amis') { ui.tab = 'amis'; ui.friend = null; ui.peek = null; render(); return; }
+    if (d.to === 'pacte') { ui.tab = 'amis'; ui.friend = null; ui.peek = null; ui.amisView = null; ui.amisSetup = false; render();
+      setTimeout(() => document.getElementById('pk-sec')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
     if (d.to === 'seance') { ui.tab = 'seance'; ui.summary = null; render(); window.scrollTo(0, 0); return; }
     if (d.to === 'bilan') { const last = state.sessions[state.sessions.length - 1]; if (last && !state.active) { ui.tab = 'seance'; actions['see-summary']({ id: last.id }); ui.summaryBack = null; ui.countUp = true; render(); } else { ui.tab = 'seance'; render(); } return; }
     ui.tab = 'progres'; ui.progMode = 'vue'; ui.exDetail = null; render();

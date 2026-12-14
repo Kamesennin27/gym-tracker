@@ -236,6 +236,19 @@ function guideSections() {
       <p class="tip">💡 « Actif » en vert sur la carte d'un ami : il s'est entraîné ces 2 derniers jours. En haut, dans ta team, les actifs ont un halo vert qui respire doucement derrière leur photo.</p>
       <p class="tip">💡 L'étiquette « app pas à jour » à côté d'un ami signifie qu'il doit mettre son app à jour pour profiter des nouveautés.</p>
 `],
+    ['pacte', '🔗 Pacte à deux', `
+      <p>Un contrat entre toi et un pote, pour vous pousser l'un l'autre. Il faut la synchro et un ami relié par son code.</p>
+      <ul>
+        <li><b>Proposer</b> : Amis → « Sceller un pacte » (ou depuis la fiche d'un ami). Choisis la durée (4, 6 ou 8 semaines), <b>ton</b> nombre de séances par semaine (l'app te montre ta moyenne), et si tu veux un objectif bonus (un record ou un poids). Maintiens le bouton pour signer.</li>
+        <li><b>Accepter</b> : la proposition s'affiche sur l'accueil et dans Amis. Ton ami fixe son rythme, toi le tien : chacun s'engage sur ce qu'il peut tenir. Signé avant jeudi, le pacte commence cette semaine ; sinon le lundi suivant.</li>
+        <li><b>La flamme</b> : une semaine compte quand <b>vous tenez tous les deux</b> votre nombre de séances (lundi → dimanche, muscu ou cardio). Chaque semaine tenue d'affilée fait grandir la flamme : Braise, Étincelle, Flamme, Brasier, Fournaise, Volcan, Soleil, Supernova.</li>
+        <li><b>Le bouclier</b> : il sauve une semaine ratée, une seule fois par pacte. La semaine ratée suivante éteint la flamme : vous repartez de zéro, mais le pacte continue.</li>
+        <li><b>La carte du pacte</b> (accueil et Amis) : vos deux photos avec l'anneau de la semaine, la chaîne et la flamme, les jours d'entraînement de chacun (toi en haut, ton ami en bas), et une phrase du type « Lucas a fait sa séance aujourd'hui. À toi ! ». Elle passe au rouge quand il ne reste plus assez de jours.</li>
+        <li><b>Relancer</b> : sur la page du pacte, « Relancer » envoie un 👊 à ton ami (une fois par jour). Il le voit sur sa carte.</li>
+        <li><b>Fin</b> : si la flamme ne s'est jamais éteinte, le pacte est <b>tenu</b> et tu gagnes le cadre exclusif « Chaîne de fer ». Le bouton « Remettre ça » relance un pacte avec le même ami.</li>
+        <li><b>Abandonner</b> : en bas de la page du pacte. La flamme s'éteint pour vous deux et ton ami le voit.</li>
+      </ul>
+      <p class="tip">💡 Un seul pacte à la fois. Vise un rythme que tu tiens même les semaines chargées : la régularité à deux compte plus qu'une semaine record.</p>`],
     ['corps', '🧍 Corps : poids, mensurations, photos', `
       <p><b>Poids</b></p>
       <ul>
