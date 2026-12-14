@@ -58,6 +58,8 @@ function viewFocus() {
       h += bigCtl(ei, si, 'w', s.w, 'kg', `${fmt(stepFor(ex.name, s.w))} kg`);
       h += bigCtl(ei, si, 'r', s.r, 'reps', '1');
     }
+    const L = lastSetFor(ex, si);
+    if (L) { const D = setDelta(s, L, kind, lightEx(ex)); h += `<div class="focus-last">Dernière fois sur cette série : <b>${lastTxt(L, kind)}</b>${D ? ` <i class="sl-d goal">${D.txt === '= pareil' ? 'à égaler' : 'objectif ' + D.txt}</i>` : ''}</div>`; }
     h += `<button class="btn primary focus-go" data-action="toggle-set" data-ei="${ei}" data-si="${si}">✓ ${isCardio ? 'Bloc' : 'Série'} ${si + 1} fait${isCardio ? '' : 'e'}</button>`;
   } else {
     const nt = nextTarget(ei);

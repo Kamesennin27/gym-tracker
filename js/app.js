@@ -161,7 +161,7 @@ function updateTimerUI() {
   updateLivePill();
   const el = $('#timer'), now = Date.now();
   if (!timerEnd || now - timerEnd > 5000) {
-    el.classList.add('hidden'); el.classList.remove('over'); document.body.classList.remove('has-timer');
+    el.classList.add('hidden'); el.classList.remove('over', 'soon', 'ending'); document.body.classList.remove('has-timer');
     return;
   }
   el.classList.remove('hidden'); document.body.classList.add('has-timer');
@@ -171,13 +171,15 @@ function updateTimerUI() {
     $('#timer-time').textContent = 'GO';
     if (!timerFired) countdownTick(0);
     $('#ring-fg').style.strokeDashoffset = RING_C;
-    el.classList.remove('ending');
+    el.classList.remove('ending', 'soon', 'long');
     if (!timerFired) { timerFired = true; beep(); hapticPattern('rest'); }
   } else {
     el.classList.remove('over');
     $('#timer-time').textContent = fmtClock(rem);
     $('#ring-fg').style.strokeDashoffset = RING_C * (1 - Math.min(1, (timerEnd - now) / (timerTotal * 1000)));
     el.classList.toggle('ending', rem <= 5);
+    el.classList.toggle('soon', rem <= 10 && rem > 5);
+    el.classList.toggle('long', rem >= 600);
     countdownTick(rem);
   }
 }
@@ -227,7 +229,7 @@ function render() {
   $('#view').innerHTML = (ui.tab === 'guide' || ui.tab === 'coachia' || ui.tab === 'inventaire' ? `<button class="back" data-action="tab" data-tab="${ui.tab === 'inventaire' ? 'reglages' : ui.prevTab || 'seance'}">‹ Retour</button>` : '') + VIEWS[ui.tab]() + (!state.active && typeof xmasScene === 'function' ? (state.settings.theme === 'noel' ? xmasScene() : state.settings.theme === 'kawaii' ? kawaiiScene() : state.settings.theme === 'nouvelan' && typeof nyScene === 'function' ? nyScene() : state.settings.theme === 'halloween' && typeof hwScene === 'function' ? hwScene() : state.settings.theme === 'toussaint' && typeof tsScene === 'function' ? tsScene() : typeof ftScene === 'function' ? ftScene() : '') : '');
   } catch (err) { console.error(err); crashScreen(err); }
   updateTimerUI();
-  $('#timer-next').innerHTML = iconHTML(nextInfo());
+  { const tn = $('#timer-next'), h = nextInfo(); if (tn.dataset.h !== h) { tn.innerHTML = h; tn.dataset.h = h; iconify(tn); } }
   iconify($('#view'));
   if (typeof xmasDress === 'function') xmasDress($('#view'));
   a11yPass($('#view'));
@@ -261,14 +263,17 @@ async function checkSetValues(ex, s, ei, si) {
   return true;
 }
 
+/** Minuteur de repos : l'exercice qui vient, puis la série à faire en gros (« Série 2/4 · 95 kg × 8 »). */
 function nextInfo() {
   const a = state.active;
-  if (!a) return 'Repos';
+  if (!a) return '<span class="tn-k">Repos</span>';
   const exs = a.exercises;
   let ei = ui.nextEi != null && exs[ui.nextEi] && exs[ui.nextEi].sets.some(s => !s.done) ? ui.nextEi : exs.findIndex(e => e.sets.some(s => !s.done));
-  if (ei < 0) return 'Séance terminée 💪';
-  const s = exs[ei].sets.find(x => !x.done);
-  return `Prochaine : ${exs[ei].name} · ${s.w ? fmt(s.w) + ' kg × ' : ''}${s.r ?? '?'}`;
+  if (ei < 0) return '<span class="tn-k">Toutes les séries sont faites</span><b class="tn-v">Séance terminée 💪</b>';
+  const ex = exs[ei], si = ex.sets.findIndex(x => !x.done), s = ex.sets[si], kind = exKind(ex.name);
+  const what = kind === 'cardio' ? `${s.r ?? '?'} min` : kind === 'time' ? `${s.w ? `+${fmt(s.w)} kg · ` : ''}${fmtSec(s.r ?? 0)}` : s.w ? `${fmt(s.w)} kg × ${s.r ?? '?'}` : `${s.r ?? '?'} reps`;
+  const lbl = s.t === 'drop' ? 'Dégressive' : s.t === 'rp' ? 'Rest-pause' : `${kind === 'cardio' ? 'Bloc' : 'Série'} ${si + 1}/${ex.sets.length}`;
+  return `<span class="tn-k">Prochaine · ${esc(ex.name)}</span><b class="tn-v">${lbl} · ${what}</b>`;
 }
 /** Anime les nombres .count (data-to) de 0 à leur valeur. */
 function countUp() {
@@ -597,13 +602,24 @@ function replaceEx(ei, name) {
   save(); render(); scrollToEx(ei);
 }
 
+/** Phrase courte du coach : la 1re phrase, sans les précisions entre parenthèses ni les ajouts « · … ». */
+function coachShort(why) {
+  const full = String(why || '').trim();
+  let t = full.split(' · ')[0].replace(/\s*\((?:puis |[^)]{26,})[^)]*\)/g, '').trim();
+  const m = t.match(/^(.+?[.!?])(?=\s+[A-ZÀ-Ý0-9])/);
+  if (m) t = m[1];
+  if (!/[.!?…]$/.test(t)) t += '.';
+  return t;
+}
 function coachBox(P, ei) {
   if (!P) return '';
   const alts = P.alts && ei != null ? `<div class="pain-alts">${P.alts.map(n => `<button class="chip" data-action="ex-replace-with" data-ei="${ei}" data-name="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : '';
   const [cls, lbl] = KIND_TAG[P.kind] || KIND_TAG.keep;
+  const full = String(P.why || '').trim(), short = coachShort(full), more = short.replace(/\.$/, '') !== full.replace(/\.$/, '');
   return `<div class="coach">
-    <div class="coach-top"><span class="tag ${cls}">${lbl}</span><span>🎯 <b>${P.unit === 'min' ? `${P.reps} min` : P.unit === 's' ? `${P.w ? `+${fmt(P.w)} kg · ` : ''}${fmtSec(P.reps)}` : P.w != null ? `${fmt(P.w)} kg × ${P.reps}` : `${P.reps} reps`}</b> ${helpLink('coach')}</span></div>
-    <div class="coach-why" data-action="coach-more">${esc(P.why)}</div>${alts}</div>`;
+    <div class="coach-top"><span class="tag ${cls}">${lbl}</span><span>🎯 <b>${P.unit === 'min' ? `${P.reps} min` : P.unit === 's' ? `${P.w ? `+${fmt(P.w)} kg · ` : ''}${fmtSec(P.reps)}` : P.w != null ? `${fmt(P.w)} kg × ${P.reps}` : `${P.reps} reps`}</b> ${more ? '<button class="help" data-action="coach-more" aria-label="Le détail du coach">?</button>' : helpLink('coach')}</span></div>
+    <div class="coach-why${more ? ' has-more' : ''}"${more ? ' data-action="coach-more" role="button" tabindex="0"' : ''}>${esc(short)}${more ? ' <span class="cw-more">détail ›</span>' : ''}</div>
+    ${more ? `<div class="coach-full" data-action="coach-more">${esc(full)} <button class="link" data-action="help" data-s="coach">Comment marche le coach ›</button></div>` : ''}${alts}</div>`;
 }
 
 function rpeRow(ei, si) {
@@ -651,7 +667,7 @@ function viewSeanceActive() {
     if (allDone && !ex.open && !rpePending && !ex.menu) {
       h += `<section class="card ex ex-compact" id="ex-${ei}" data-action="ex-open" data-ei="${ei}" role="button" tabindex="0" aria-label="${esc(ex.name)} terminé, ouvrir">
         <div class="ex-head"><h2>✅ ${esc(ex.name)}</h2><span class="muted">${ex.sets.some(s => s.pr) ? '🏆 ' : ''}${plural(ex.sets.length, 'série')} ›</span></div>
-        <div class="last">${setsStr(ex.sets, ex.name)}</div>
+        <div class="last">${setsStr(ex.sets, ex.name)}${(D => D ? ` <i class="sl-d ${D.cls}">${D.txt}</i>` : '')(exDelta(ex, kind))}</div>
         ${ui.lastFin === ei && kind === 'reps' ? `<div class="ex-quick-acts"><span class="muted">Finir en beauté ?</span>
           <button class="btn small" data-action="ex-drop" data-ei="${ei}">↘ Dégressive</button>
           <button class="btn small" data-action="ex-rp" data-ei="${ei}">⏸ Rest-pause</button>
@@ -680,8 +696,7 @@ function viewSeanceActive() {
       ${ex.superset && next ? `<div class="ss-label">⇄ Superset → enchaîne avec <b>${esc(next.name)}</b></div>` : ''}
       ${note ? `<div class="note" data-action="ex-note" data-ei="${ei}" role="button" tabindex="0">📝 ${esc(note)}</div>` : ''}
       ${!allDone ? coachBox(ex.presc, ei) : ''}
-      <div class="last">${ex.last ? `Dernière fois (${fmtDate(ex.last.date, { day: 'numeric', month: 'short' })}) : <b>${setsStr(ex.last.sets, ex.name)}</b>` : 'Première fois sur cet exercice'}
-        ${best ? ` · record 1RM ≈ <b>${fmt(round(best, 0.5))}</b>` : ''}</div>
+      <div class="last">${lastLineHTML(ex, kind, best)}</div>
       ${showWarm ? `<div class="warm">
           <div class="warm-head"><span>🔥 Échauffement${equipKind(ex.name) === 'halteres' ? ' <small class="muted">par haltère</small>' : ''}</span><button class="link" data-action="ex-warm" data-ei="${ei}">masquer</button></div>
           ${warm.length ? `<div class="warm-chips">${warm.map((w, wi) => `<button class="warm-row${ex.wd && ex.wd.includes(wi) ? ' done' : ''}" data-action="warm-done" data-ei="${ei}" data-wi="${wi}" aria-pressed="${!!(ex.wd && ex.wd.includes(wi))}">
@@ -713,6 +728,67 @@ function viewSeanceActive() {
 }
 
 /** Une ligne de série selon le type d'exercice. */
+/* ---------- La dernière fois, série par série ---------- */
+/** Série de la dernière séance au même rang (séries normales : dégressives et rest-pause à part). */
+function lastSetFor(ex, si) {
+  const s = ex.sets[si];
+  if (!ex.last || !s || s.t || exKind(ex.name) === 'cardio') return null;
+  const k = ex.sets.slice(0, si).filter(x => !x.t).length;
+  return ex.last.sets.filter(x => !x.t)[k] || null;
+}
+const lastTxt = (L, kind) => kind === 'time' ? `${L.w ? `+${fmt(L.w)} kg · ` : ''}${fmtSec(L.r ?? 0)}` : L.w ? `${fmt(L.w)} × ${L.r ?? '?'}` : `${L.r ?? '?'} reps`;
+/** Séance allégée exprès (deload, reprise, douleur) : on montre l'écart sans le juger. */
+const lightEx = ex => !!(ex.presc && /deload|pain/.test(ex.presc.kind || ''));
+/** Écart d'une série avec la même série la dernière fois. cls : up (mieux), eq (pareil), dn (en dessous). */
+function setDelta(s, L, kind, light) {
+  if (!L || s.r == null) return null;
+  const dw = Math.round(((s.w || 0) - (L.w || 0)) * 100) / 100, dr = (s.r || 0) - (L.r || 0), sg = v => v > 0 ? '+' : '−';
+  const parts = [];
+  if (Math.abs(dw) >= 0.25) parts.push(`${sg(dw)}${fmt(Math.abs(dw))} kg`);
+  if (dr) parts.push(kind === 'time' ? `${sg(dr)}${Math.abs(dr)} s` : `${sg(dr)}${plural(Math.abs(dr), 'rep')}`);
+  if (!parts.length) return { txt: '= pareil', cls: 'eq' };
+  let cls;
+  if (light) cls = 'eq';
+  else if (kind === 'time' || !s.w || !L.w) cls = (dw > 0 && dr >= 0) || (dr > 0 && dw >= 0) ? 'up' : (dw < 0 && dr <= 0) || (dr < 0 && dw <= 0) ? 'dn' : 'eq';
+  else if (dw > 0 && (s.p == null || s.r >= s.p)) cls = 'up';   // charge montée et objectif du coach tenu
+  else { const a = e1rm({ w: s.w, r: s.r }), b = e1rm({ w: L.w, r: L.r }); cls = a > b * 1.004 ? 'up' : a < b * 0.996 ? 'dn' : 'eq'; }
+  return { txt: parts.join(' · '), cls };
+}
+/** Petite ligne sous une série : son chiffre de la dernière fois, et l'écart (objectif avant, résultat après). */
+function setCapHTML(ex, si, kind, isNext) {
+  const s = ex.sets[si], L = lastSetFor(ex, si);
+  if (!L) return '';
+  const D = s.done || isNext ? setDelta(s, L, kind, lightEx(ex)) : null;
+  const pill = !D ? '' : s.done ? `<i class="sl-d ${D.cls}">${D.txt}</i>` : `<i class="sl-d goal">${D.cls === 'eq' && D.txt === '= pareil' ? 'à égaler' : 'objectif ' + D.txt}</i>`;
+  return `<div class="set-last"><span>dernière fois <b>${lastTxt(L, kind)}</b>${L.rpe && !pill ? `<small>@${fmt(L.rpe)}</small>` : ''}</span>${pill}</div>`;
+}
+/** Exercice terminé face à la dernière fois : reps gagnées (mêmes charges) ou force estimée. */
+function exDelta(ex, kind) {
+  if (!ex.last || kind === 'cardio') return null;
+  const C = ex.sets.filter(s => s.done && !s.t), L = ex.last.sets.filter(s => !s.t), n = Math.min(C.length, L.length);
+  if (!n) return null;
+  const light = lightEx(ex);
+  let dr = 0, same = true;
+  for (let i = 0; i < n; i++) { if ((C[i].w || 0) !== (L[i].w || 0)) same = false; dr += (C[i].r || 0) - (L[i].r || 0); }
+  if (same) return !dr ? { txt: '= la dernière fois', cls: 'eq' }
+    : { txt: `${dr > 0 ? '+' : '−'}${kind === 'time' ? Math.abs(dr) + ' s' : plural(Math.abs(dr), 'rep')} vs la dernière fois`, cls: light ? 'eq' : dr > 0 ? 'up' : 'dn' };
+  if (kind === 'time') return null;
+  const best = A => Math.max(...A.map(x => e1rm({ w: x.w, r: x.r })));
+  const bC = best(C), bL = best(L);
+  if (!bC || !bL) return null;
+  const pct = Math.round((bC / bL - 1) * 100);
+  return pct ? { txt: `${pct > 0 ? '+' : '−'}${Math.abs(pct)} % de force vs la dernière fois`, cls: light ? 'eq' : pct > 0 ? 'up' : 'dn' } : { txt: '= force de la dernière fois', cls: 'eq' };
+}
+/** Ligne « Dernière fois » de l'exercice : la date, et ce qui n'apparaît pas déjà série par série. */
+function lastLineHTML(ex, kind, best) {
+  if (!ex.last) return `Première fois sur cet exercice${best ? ` · record 1RM ≈ <b>${fmt(round(best, 0.5))}</b>` : ''}`;
+  const when = fmtDate(ex.last.date, { weekday: 'short', day: 'numeric', month: 'short' });
+  if (kind === 'cardio') return `Dernière fois (${when}) : <b>${setsStr(ex.last.sets, ex.name)}</b>`;
+  const shown = ex.sets.filter(s => !s.t).length, LW = ex.last.sets.filter(s => !s.t);
+  const rest = [...LW.slice(shown), ...ex.last.sets.filter(s => s.t)];
+  return `Dernière fois le <b>${when}</b>${rest.length ? ` · en plus : <b>${setsStr(rest, ex.name)}</b>` : ''}${best ? ` · record 1RM ≈ <b>${fmt(round(best, 0.5))}</b>` : ''}`;
+}
+
 function setRowHTML(ex, ei, s, si, kind, isNext) {
   const id = `${ei}-${si}`;
   const inp = (f, mode, ph, unit, lbl) => `<label class="fld"><input data-field="${f}" data-ei="${ei}" data-si="${si}" inputmode="${mode}" enterkeyhint="next" value="${inVal(s[f])}" placeholder="${ph}" aria-label="${lbl}, série ${si + 1}"><span>${unit}</span></label>`;
@@ -720,11 +796,12 @@ function setRowHTML(ex, ei, s, si, kind, isNext) {
     : kind === 'time' ? inp('w', 'decimal', '–', 'kg', 'Lest') + inp('r', 'numeric', '0', 's', 'Durée en secondes')
     : inp('w', 'decimal', '0', 'kg', 'Charge') + inp('r', 'numeric', '0', 'reps', 'Répétitions');
   const lbl = s.pr ? '🏆' : s.t === 'drop' ? '↘' : s.t === 'rp' ? 'RP' : si + 1;
+  const cap = setCapHTML(ex, si, kind, isNext);
   return `
-    <div class="set ${kind}${s.done ? ' done' : ''}${isNext ? ' next' : ''}" id="set-${id}">
+    <div class="set ${kind}${s.done ? ' done' : ''}${isNext ? ' next' : ''}${cap ? ' has-last' : ''}" id="set-${id}">
       <span class="sn" aria-label="Série ${si + 1}">${lbl}${s.rpe ? `<small>@${fmt(s.rpe)}</small>` : ''}</span>
       ${fields}
-      <button class="check" data-action="toggle-set" data-ei="${ei}" data-si="${si}" aria-label="${s.done ? 'Annuler la' : 'Valider la'} série ${si + 1}" aria-pressed="${!!s.done}">✓</button>
+      <button class="check" data-action="toggle-set" data-ei="${ei}" data-si="${si}" aria-label="${s.done ? 'Annuler la' : 'Valider la'} série ${si + 1}" aria-pressed="${!!s.done}">✓</button>${cap}
     </div>
     ${isNext && kind === 'time' ? chronoRow(ex, ei, si) : isNext && kind === 'reps' ? stepperRow(ei, si) : ''}
     ${state.settings.askRPE && kind === 'reps' && s.done && s.rpe == null && ex.lastDone === si ? rpeRow(ei, si) : ''}
@@ -1974,6 +2051,7 @@ Object.assign(actions, {
     if (ui.focus && !state.settings.askRPE && target >= 0) ui.focusEi = target;
     render();
     if (target === -1 && !s.pr) toast('Toutes les séries sont faites 💪 Touche « Terminer »', 3000);
+    else if (ui.focus && !s.pr) { const D = setDelta(s, lastSetFor(ex, si), kind, lightEx(ex)); if (D && D.cls === 'up') toast(`${D.txt} vs la dernière fois 💪`, 2200); }
     if (ui.focus) window.scrollTo(0, 0);
     else if (state.settings.askRPE && kind === 'reps') scrollToSel(`#rpe-${ei}`); else scrollToEx(target);
   },
@@ -2320,6 +2398,8 @@ document.addEventListener('input', e => {
     });
     if (s.done) recomputePR(ex);
     save();
+    const kd = exKind(ex.name);
+    ex.sets.forEach((x, i) => { const row = document.getElementById(`set-${ei}-${i}`), c = row && row.querySelector('.set-last'); if (c) c.outerHTML = setCapHTML(ex, i, kd, row.classList.contains('next')); });
   } else if (d.profile) {
     state.profile[d.profile] = t.value.trim(); save();
   } else if (d.pfield || d.xfield) {

@@ -77,7 +77,9 @@ function guideSections() {
         <li><b>Boutons − / +</b> sous la série à faire : ±${fmt(state.settings.increment || 2.5)} kg ou ±1 rep sans ouvrir le clavier. Les séries suivantes identiques suivent automatiquement.</li>
         <li><b>🎯 Mode focus</b> : une seule série à l'écran, chiffres géants et gros boutons. Parfait téléphone posé sur le banc. L'app passe toute seule à la série et à l'exercice suivants.</li>
         <li><b>Toucher un champ</b> sélectionne la valeur : tape directement la nouvelle.</li>
-        <li><b>Minuteur circulaire</b> : il démarre après chaque ✓ et affiche la série suivante (« Prochaine : 80 kg × 8 »). L'anneau passe à l'orange dans les 5 dernières secondes. Il bipe à la fin si l'app est à l'écran et que le téléphone n'est pas en silencieux.</li>
+        <li><b>Minuteur circulaire</b> : il démarre après chaque ✓ et affiche l'exercice qui vient puis la série à faire en gros (« Série 2/4 · 80 kg × 8 »). L'anneau passe à l'orange dans les 10 dernières secondes, puis au rouge dans les 5 dernières. Il bipe à la fin si l'app est à l'écran et que le téléphone n'est pas en silencieux.</li>
+        <li><b>La dernière fois, série par série</b> : sous chaque série, ce que tu as fait au même rang la dernière fois. Sur la série à faire, l'objectif face à elle (« objectif +1 rep », « à égaler ») ; une fois validée, l'écart réel : <b>+1 rep</b>, <b>+2,5 kg</b>, <b>= pareil</b>… Exercice terminé : le total (« +2 reps vs la dernière fois »). Pendant une semaine allégée (deload, reprise), les écarts restent neutres.</li>
+        <li><b>Encadré du coach</b> : une phrase courte pour l'objectif du jour. Touche-la (ou le ?) pour le détail complet.</li>
         <li><b>Exercices terminés</b> : ils se replient en une ligne pour limiter le défilement. Touche-les pour les rouvrir (ajouter une série, une dégressive…).</li>
         <li><b>🔥 Échauffement</b> : affiché d'office sur le premier gros exercice de chaque muscle. Coche les lignes au fur et à mesure.</li>
         <li><b>⇄ Superset</b> : pas de repos entre les deux exercices liés ; le repos part après le dernier.</li>

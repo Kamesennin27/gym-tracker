@@ -92,7 +92,7 @@ function openReorder(title, names) {
 }
 
 Object.assign(actions, {
-  'coach-more'(d, el) { el.classList.toggle('open'); },
+  'coach-more'(d, el) { const box = el.closest('.coach'); (box || el).classList.toggle('open'); },
   'chrono-go'(d) { unlockAudio(); stopTimer(); ui.chrono = { ei: +d.ei, si: +d.si, t0: Date.now() + 3000 }; render(); },
   'chrono-cancel'() { ui.chrono = null; render(); },
   'chrono-stop'() {
