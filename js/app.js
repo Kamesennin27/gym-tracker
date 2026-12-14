@@ -234,6 +234,8 @@ function render() {
   if (typeof xmasDress === 'function') xmasDress($('#view'));
   a11yPass($('#view'));
   if (ui.justDone) { const el = document.getElementById('set-' + ui.justDone); if (el) el.classList.add('pop'); ui.justDone = null; }
+  { const fr = document.querySelector('#view .feed-rail'); if (fr && ui.feedX) { fr.scrollLeft = ui.feedX; feedDots(fr); } }
+  if (ui.tab === 'progres' && ui.progMode === 'vue') buildToc();
   if (ui.countUp) { countUp(); ui.countUp = false; }
   if (typeof maybeTour === 'function') maybeTour();
   if (ui.tab === 'poids' && ui.bodyMode === 'photos') fillPhotos();
@@ -524,8 +526,9 @@ function viewSeanceIdle() {
     const doneToday = state.sessions.some(s => isoOf(s.start) === td0);
     const restToday = pr && pr.get(td0) === 'rest';
     const resting = restToday && !doneToday;
-    h += (typeof nyCard === 'function' ? nyCard() + hwCard() : '') + (typeof tsCard === 'function' ? tsCard() : '') + (typeof ftCard === 'function' ? ftCard() : '') + streakCard() + (typeof mcCard === 'function' ? mcCard() : '') + wrappedCard();
-    h += balanceNudge() + recapCard() + backupNudge() + measureNudge();
+    // la séance du jour d'abord ; blason, bilan, conseils… regroupés juste dessous, dans une rangée à faire défiler
+    const feed = [typeof nyCard === 'function' ? nyCard() : '', typeof hwCard === 'function' ? hwCard() : '', typeof tsCard === 'function' ? tsCard() : '', typeof ftCard === 'function' ? ftCard() : '',
+      streakCard(), typeof mcCard === 'function' ? mcCard() : '', wrappedCard(), balanceNudge(), recapCard(), backupNudge(), measureNudge()].filter(x => x && x.trim());
     h += `<div class="home-hero hero art-card${resting ? ' rest' : ''}${doneToday ? ' done' : ''}" style="--sc:${sessColor(np.name)}">
         ${art(resting ? 'repos' : programArt(np))}
         ${state.settings.theme === 'noel' ? xmasLights(7, 'xl-card') + xmasHang(HERO_ORNS) : state.settings.theme === 'kawaii' ? xmasLights(7, 'xl-card', KW_COLORS) + kwHang(KW_HERO_ORNS) : state.settings.theme === 'nouvelan' && typeof nyHang === 'function' ? nyBunting(6, 'nyb-card') + nyHang() : state.settings.theme === 'halloween' && typeof hwHang === 'function' ? hwHero() : ''}
@@ -535,13 +538,14 @@ function viewSeanceIdle() {
           <div class="hh-name">${esc(np.name)}</div>
           ${resting ? `<div class="hero-why">${esc(pr.why.get(td0) || '')}. Tu peux quand même lancer la séance si tu te sens prêt.</div>` : ''}
           <div class="hh-meta"><span>${ic('dumbbell')} ${plural(np.exercises.length, 'exercice')}</span><span>⏱ ~${estMinutes(np)} min</span><span>${nl ? 'dernière ' + daysAgo(nl.start) : 'jamais faite'}</span></div>
-          <div class="hero-ex">${np.exercises.slice(0, 6).map(e => `<span>${esc(e.name)}</span>`).join('')}${np.exercises.length > 6 ? `<span>+${np.exercises.length - 6}</span>` : ''}</div>
+          <div class="hero-ex">${np.exercises.map(e => `<span>${esc(e.name)}</span>`).join('')}</div>
           ${painBanner(np)}
           <button class="btn ${resting || doneToday ? '' : 'primary glow'} big hh-go" data-action="start" data-id="${np.id}">${resting || doneToday ? 'Lancer quand même' : 'Commencer 💪'}</button>
           ${cy ? `<div class="hero-after">Ensuite : ${cy.after.map(id => esc(state.programs.find(p => p.id === id).name)).join(' → ')}</div>` : ''}
         </div>
         ${weekStrip()}
       </div>`;
+    h += feedRail(feed);
     h += (typeof xmGift === 'function' ? xmGift() : '') + recoveryCard();
     h += `<button class="card ai-cta" data-action="ai-open"><span class="ai-cta-ic">${ic('ai')}</span><div style="flex:1;text-align:left"><b>Coach IA</b><div class="muted" style="font-size:13px">Pose une question sur ton entraînement : il connaît tes données</div></div><span class="muted">›</span></button>`;
     const others = state.programs.filter((p, i) => i !== nextIdx && p.exercises.length);
@@ -557,6 +561,44 @@ function viewSeanceIdle() {
   if (s && !sum_) h += `<span class="label">Dernière séance</span>${sessionCard(s, true)}`;
   return h;
 }
+
+/** Cartes d'info de l'accueil en rangée qui défile (une seule : affichée telle quelle). */
+function feedRail(F) {
+  if (!F.length) return '';
+  if (F.length === 1) return F[0];
+  return `<span class="label">À la une <small class="muted">· ${F.length}</small></span><div class="feed"><div class="feed-rail">${F.map(c => `<div class="fr-slot">${c}</div>`).join('')}</div>
+    <div class="feed-dots" aria-hidden="true">${F.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div></div>`;
+}
+function feedDots(r) {
+  const sl = r.querySelector('.fr-slot'); if (!sl) return;
+  const i = Math.round(r.scrollLeft / (sl.offsetWidth + 10));
+  r.parentElement.querySelectorAll('.feed-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+}
+document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('feed-rail')) { ui.feedX = t.scrollLeft; feedDots(t); } }, true);
+
+/* ---------- Progrès → Vue : sommaire collant (un bouton par section, celle à l'écran en surbrillance) ---------- */
+const TOC_NAMES = [[/mouvements cl/i, 'Mouvements'], [/^records/i, 'Records'], [/caps/i, 'Caps'], [/équilibre/i, 'Équilibre'], [/niveaux/i, 'Niveaux'],
+  [/semaine par semaine/i, 'Volume'], [/cardio/i, 'Cardio'], [/séries par muscle/i, 'Muscles'], [/stagnation/i, 'Stagnations'], [/objectif et/i, 'Objectif']];
+const tocName = t => { t = t.replace(/\s+/g, ' ').replace(/\?/g, '').trim(); const m = TOC_NAMES.find(([re]) => re.test(t)); return m ? m[1] : t.split(' · ')[0].split(' ').slice(0, 2).join(' '); };
+function buildToc() {
+  const toc = document.getElementById('pv-toc'); if (!toc) return;
+  const L = [...document.querySelectorAll('#view > .label')];
+  if (L.length < 3) { toc.remove(); return; }
+  const tb = document.querySelector('.topbar');
+  document.documentElement.style.setProperty('--tb-h', (tb ? tb.offsetHeight : 60) + 'px');
+  toc.innerHTML = L.map((l, i) => { l.id = 'pv-s' + i; return `<button class="pv-c" data-action="toc-go" data-i="${i}">${esc(tocName(l.textContent))}</button>`; }).join('');
+  tocSpy();
+}
+function tocSpy() {
+  const toc = document.getElementById('pv-toc'); if (!toc || !toc.children.length) return;
+  const lim = toc.getBoundingClientRect().bottom + 24;
+  let cur = 0; document.querySelectorAll('#view > .label[id^="pv-s"]').forEach((l, i) => { if (l.getBoundingClientRect().top <= lim) cur = i; });
+  if (toc.dataset.cur === String(cur)) return;
+  toc.dataset.cur = cur;
+  [...toc.children].forEach((c, i) => c.classList.toggle('on', i === cur));
+  const c = toc.children[cur]; if (c) toc.scrollTo({ left: Math.max(0, c.offsetLeft - 16), behavior: 'smooth' });
+}
+window.addEventListener('scroll', () => { if (ui.tab === 'progres' && ui.progMode === 'vue') tocSpy(); }, { passive: true });
 
 /** Nom de séance abrégé pour les petites cases : « Haut A », « Pec/Tri », « Jamb. ». */
 function shortName(n) {
@@ -739,19 +781,28 @@ function lastSetFor(ex, si) {
 const lastTxt = (L, kind) => kind === 'time' ? `${L.w ? `+${fmt(L.w)} kg · ` : ''}${fmtSec(L.r ?? 0)}` : L.w ? `${fmt(L.w)} × ${L.r ?? '?'}` : `${L.r ?? '?'} reps`;
 /** Séance allégée exprès (deload, reprise, douleur) : on montre l'écart sans le juger. */
 const lightEx = ex => !!(ex.presc && /deload|pain/.test(ex.presc.kind || ''));
-/** Écart d'une série avec la même série la dernière fois. cls : up (mieux), eq (pareil), dn (en dessous). */
+/** Écart d'une série avec la même série la dernière fois, RPE compris (mêmes reps plus facilement = progrès).
+ *  cls : up (mieux), eq (pareil), dn (en dessous). */
 function setDelta(s, L, kind, light) {
   if (!L || s.r == null) return null;
   const dw = Math.round(((s.w || 0) - (L.w || 0)) * 100) / 100, dr = (s.r || 0) - (L.r || 0), sg = v => v > 0 ? '+' : '−';
+  const both = kind !== 'time' && s.rpe != null && L.rpe != null, de = both ? Math.round((s.rpe - L.rpe) * 10) / 10 : 0;
   const parts = [];
   if (Math.abs(dw) >= 0.25) parts.push(`${sg(dw)}${fmt(Math.abs(dw))} kg`);
   if (dr) parts.push(kind === 'time' ? `${sg(dr)}${Math.abs(dr)} s` : `${sg(dr)}${plural(Math.abs(dr), 'rep')}`);
-  if (!parts.length) return { txt: '= pareil', cls: 'eq' };
+  if (!parts.length && !de) return { txt: '= pareil', cls: 'eq' };
+  if (!parts.length) return { txt: `${de < 0 ? 'plus facile' : 'plus dur'} · RPE ${sg(de)}${fmt(Math.abs(de))}`, cls: light ? 'eq' : de < 0 ? 'up' : 'dn' };
+  if (de) parts.push(`RPE ${sg(de)}${fmt(Math.abs(de))}`);
   let cls;
   if (light) cls = 'eq';
-  else if (kind === 'time' || !s.w || !L.w) cls = (dw > 0 && dr >= 0) || (dr > 0 && dw >= 0) ? 'up' : (dw < 0 && dr <= 0) || (dr < 0 && dw <= 0) ? 'dn' : 'eq';
-  else if (dw > 0 && (s.p == null || s.r >= s.p)) cls = 'up';   // charge montée et objectif du coach tenu
-  else { const a = e1rm({ w: s.w, r: s.r }), b = e1rm({ w: L.w, r: L.r }); cls = a > b * 1.004 ? 'up' : a < b * 0.996 ? 'dn' : 'eq'; }
+  else if (kind === 'time') cls = (dw > 0 && dr >= 0) || (dr > 0 && dw >= 0) ? 'up' : (dw < 0 && dr <= 0) || (dr < 0 && dw <= 0) ? 'dn' : 'eq';
+  else if (dw > 0 && (s.p == null || s.r >= s.p) && de <= 1) cls = 'up';   // charge montée et objectif du coach tenu
+  else {
+    // force estimée, avec les reps gardées en réserve si le RPE est noté des deux côtés ; au poids du corps : reps + réserve
+    const sc = x => x.w ? e1rm({ w: x.w, r: x.r, rpe: both ? x.rpe : undefined }) : (x.r || 0) + (both ? 10 - x.rpe : 0);
+    const A = sc(s), B = sc(L);
+    cls = A > B * 1.004 ? 'up' : A < B * 0.996 ? 'dn' : 'eq';
+  }
   return { txt: parts.join(' · '), cls };
 }
 /** Petite ligne sous une série : son chiffre de la dernière fois, et l'écart (objectif avant, résultat après). */
@@ -760,7 +811,7 @@ function setCapHTML(ex, si, kind, isNext) {
   if (!L) return '';
   const D = s.done || isNext ? setDelta(s, L, kind, lightEx(ex)) : null;
   const pill = !D ? '' : s.done ? `<i class="sl-d ${D.cls}">${D.txt}</i>` : `<i class="sl-d goal">${D.cls === 'eq' && D.txt === '= pareil' ? 'à égaler' : 'objectif ' + D.txt}</i>`;
-  return `<div class="set-last"><span>dernière fois <b>${lastTxt(L, kind)}</b>${L.rpe && !pill ? `<small>@${fmt(L.rpe)}</small>` : ''}</span>${pill}</div>`;
+  return `<div class="set-last"><span>dernière fois <b>${lastTxt(L, kind)}</b>${L.rpe ? `<small>@${fmt(L.rpe)}</small>` : ''}</span>${pill}</div>`;
 }
 /** Exercice terminé face à la dernière fois : reps gagnées (mêmes charges) ou force estimée. */
 function exDelta(ex, kind) {
@@ -770,6 +821,9 @@ function exDelta(ex, kind) {
   const light = lightEx(ex);
   let dr = 0, same = true;
   for (let i = 0; i < n; i++) { if ((C[i].w || 0) !== (L[i].w || 0)) same = false; dr += (C[i].r || 0) - (L[i].r || 0); }
+  const rp = A => A.slice(0, n).every(x => x.rpe != null) ? sum(A.slice(0, n).map(x => x.rpe)) / n : null, eC = rp(C), eL = rp(L);
+  if (same && !dr && eC != null && eL != null && Math.abs(eC - eL) >= 0.5)
+    return { txt: `mêmes reps, ${eC < eL ? 'plus facile' : 'plus dur'} (RPE ${eC < eL ? '−' : '+'}${fmt(Math.round(Math.abs(eC - eL) * 10) / 10)})`, cls: light ? 'eq' : eC < eL ? 'up' : 'dn' };
   if (same) return !dr ? { txt: '= la dernière fois', cls: 'eq' }
     : { txt: `${dr > 0 ? '+' : '−'}${kind === 'time' ? Math.abs(dr) + ' s' : plural(Math.abs(dr), 'rep')} vs la dernière fois`, cls: light ? 'eq' : dr > 0 ? 'up' : 'dn' };
   if (kind === 'time') return null;
@@ -1064,7 +1118,7 @@ function viewProgres() {
       <button class="${ui.progMode === 'exos' ? 'on' : ''}" data-action="prog-mode" data-m="exos">Exercices</button>
       <button class="${ui.progMode === 'badges' ? 'on' : ''}" data-action="prog-mode" data-m="badges">Badges</button>
     </div>`;
-  if (ui.progMode === 'vue') return progHero() + seg + viewOverview();
+  if (ui.progMode === 'vue') return progHero() + seg + '<nav class="pv-toc" id="pv-toc" aria-label="Sommaire de la page"></nav>' + viewOverview();
   if (ui.progMode === 'badges') return seg + viewBadges();
   if (ui.progMode === 'exos') return seg + (ui.exDetail ? viewExDetail(ui.exDetail) : viewExList());
   if (ui.progMode === 'seances') return seg + viewSeances();
@@ -1252,15 +1306,15 @@ function viewOverview() {
 
   if (typeof cardioCard === 'function') h += cardioCard();
 
-  // Séries par muscle
-  const counts = weeklyMuscleSets();
+  // Séries par muscle : 7 derniers jours glissants (une semaine calendaire serait vide le lundi)
+  const counts = weeklyMuscleSets(isoFromDayN(today() - 6));
   const used = new Set(Object.keys(counts));
   state.programs.forEach(p => p.exercises.forEach(e => used.add(muscleOf(e.name))));
   const [lo, hi] = weeklyZone();
   const muscles = MUSCLES.filter(m => m !== 'Autre' && used.has(m));
   if (muscles.length) {
     const max = Math.max(hi * 1.3, ...muscles.map(m => counts[m] || 0));
-    h += `<span class="label">Séries par muscle · cette semaine ${helpLink('progres')}</span><div class="card">
+    h += `<span class="label">Séries par muscle · 7 derniers jours ${helpLink('progres')}</span><div class="card">
       ${bodyMap(counts)}
       <p class="muted" style="font-size:14px">Zone verte = ${lo} à ${hi} séries par semaine (objectif ${g.label}, volume ${vol().label.toLowerCase()}). Touche un muscle pour le détail.</p>
       ${muscles.map(m => {
@@ -1582,11 +1636,11 @@ function viewExDetail(name) {
       ? CTX.map(([t, c], l) => ({ label: t, pts: HP.filter(x => (x.pf || 0) === l).map(x => ({ x: x.day, y: x.best })), color: c })).filter(S => S.pts.length)
       : [{ label: 'Moi · max estimé', pts: HP.map(x => ({ x: x.day, y: x.best })), color: COLORS[0] }];
     series.push({ label: 'charge max', kind: 'dots', pts: HP.map(x => ({ x: x.day, y: x.top })), color: '#9aa3b2' });
-    state.friends.forEach((f, i) => {
-      const fh = pHist(f, k).filter(x => x[0] > from);
-      if (fh.length) series.push({ label: f.name, pts: fh.map(x => ({ x: x[0], y: x[1] })), color: COLORS[(i + 1) % COLORS.length] });
-    });
-    h += `<span class="label">Courbe</span><div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}
+    // les amis : sur demande seulement (7 courbes d'un coup rendaient la tienne illisible)
+    const fr = state.friends.map((f, i) => ({ f, i, fh: pHist(f, k).filter(x => x[0] > from) })).filter(x => x.fh.length);
+    if (ui.exCmp) fr.forEach(({ f, i, fh }) => series.push({ label: f.name, pts: fh.map(x => ({ x: x[0], y: x[1] })), color: COLORS[(i + 1) % COLORS.length] }));
+    const cmpBtn = fr.length ? `<button class="btn small ghost ex-cmp" data-action="ex-cmp" aria-pressed="${!!ui.exCmp}">${ic('users')} ${ui.exCmp ? 'Masquer mes amis' : `Comparer avec mes amis (${fr.length})`}</button>` : '';
+    h += `<span class="label">Courbe</span><div class="card">${periodSeg()}${chart({ series, aria: 'Progression' }) || '<p class="muted">Pas assez de données sur cette période.</p>'}${cmpBtn}
       ${F ? `<div class="exh-fc"><span class="muted">Au rythme actuel (${F.tr.perWeek >= 0 ? '+' : '−'}${fmt(Math.abs(Math.round(F.tr.perWeek * 10) / 10))} kg/sem)</span><div>${forecastLine(F)}</div></div>` : ''}
       <p class="muted" style="font-size:12px;margin:6px 0 0">${CL ? `Une courbe par contexte : ${muscleOf(name).toLowerCase()} frais ou déjà travaillés par les exercices d'avant. Les tendances comparent des séances faites dans les mêmes conditions. ` : ''}Touche la courbe pour lire les valeurs.</p></div>`;
     if (typeof coachTrackHtml === 'function') h += coachTrackHtml(name);
@@ -2054,6 +2108,13 @@ Object.assign(actions, {
     else if (ui.focus && !s.pr) { const D = setDelta(s, lastSetFor(ex, si), kind, lightEx(ex)); if (D && D.cls === 'up') toast(`${D.txt} vs la dernière fois 💪`, 2200); }
     if (ui.focus) window.scrollTo(0, 0);
     else if (state.settings.askRPE && kind === 'reps') scrollToSel(`#rpe-${ei}`); else scrollToEx(target);
+  },
+  'ex-cmp'() { ui.exCmp = !ui.exCmp; render(); },
+  'toc-go'(d) {
+    const el = document.getElementById('pv-s' + d.i), toc = document.getElementById('pv-toc'); if (!el) return;
+    // décalage une fois le sommaire collé sous la barre du haut (pas sa position actuelle, encore dans le flux en haut de page)
+    const off = (document.querySelector('.topbar')?.offsetHeight || 60) + (toc ? toc.offsetHeight : 48) + 6;
+    window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - off, behavior: 'smooth' });
   },
   'set-it'(d) {
     const ei = +d.ei, ex = activeEx(d), s = ex.sets[+d.si];

@@ -51,7 +51,7 @@ function guideSections() {
         <li><b>La grande carte du haut</b> = ta séance du jour, à la couleur du programme : exercices, durée estimée, dernière fois, puis le gros bouton <b>Commencer</b>. Les jours de repos, le bouton devient « Lancer quand même ».</li>
         <li><b>Les pastilles</b> au-dessus : séances faites cette semaine sur ton objectif (touche-la pour Progrès), série de semaines 🔥, objectif, semaine du cycle, cardio.</li>
         <li><b>La bande des 7 jours</b> en bas de la carte : ✓ = séance faite, 🌙 = repos ; touche un jour pour le voir en détail.</li>
-        <li>Au-dessus : tes séries, défis et alertes (équilibre, bilan de la semaine, sauvegarde, mesures). En dessous : la <b>Récupération</b> avec tes muscles (« Détail par muscle » pour la liste), puis le Coach IA.</li>
+        <li><b>À la une</b>, juste en dessous : ton blason, le bilan de la semaine, les alertes (équilibre, sauvegarde, mesures) et les cartes de saison, en une rangée à faire glisser (les points indiquent où tu en es). Puis la <b>Récupération</b> avec tes muscles (« Détail par muscle » pour la liste), et le Coach IA.</li>
         <li><b>Autres séances</b> : fais glisser les cartes de couleur pour lancer un autre programme ou une <b>Séance libre</b>.</li>
       </ul>`],
     ['seance', '🏋️ Pendant la séance', `
@@ -202,10 +202,11 @@ function guideSections() {
         <li><b>Séances</b> : tes stats (7 et 30 jours, durée moyenne, records), la régularité, le calendrier et tes séances rangées par mois, avec une couleur par type de séance.</li>
         <li><b>Badges</b> : l'anneau montre ta collection, ton dernier badge et le prochain à viser.</li>
         <li><b>Régularité</b> : calendrier des 6 derniers mois, une case par jour, plus c'est vert plus le volume est gros.</li>
-        <li><b>Graphiques</b> : touche une courbe pour lire la valeur exacte, choisis la période (1M, 3M, 6M, 1A, Tout).</li>
+        <li><b>Sommaire</b> en haut de la Vue : un bouton par section (Mouvements, Records, Caps, Équilibre, Niveaux…). Il reste collé en haut pendant que tu fais défiler et montre où tu en es.</li>
+        <li><b>Graphiques</b> : touche une courbe pour lire la valeur exacte, choisis la période (1M, 3M, 6M, 1A, Tout). Sur la fiche d'un exercice, ta courbe est seule par défaut : « Comparer avec mes amis » ajoute les leurs.</li>
         <li><b>Volume par semaine</b> (tonnes soulevées) et <b>séances par semaine</b> : la régularité est le premier moteur de progrès.</li>
-        <li><b>Silhouette</b> : chaque muscle est coloré selon tes séries de la semaine (gris = rien, vert = dans la zone, jaune = beaucoup). Touche un muscle pour le détail.</li>
-        <li><b>Séries par muscle</b> : la zone verte est le volume hebdomadaire recommandé pour ton objectif. En dessous = sous-entraîné, au-dessus ⚠ = risque de mal récupérer.</li>
+        <li><b>Silhouette</b> : chaque muscle est coloré selon tes séries des 7 derniers jours (gris = rien, vert = dans la zone, jaune = beaucoup). Touche un muscle pour le détail.</li>
+        <li><b>Séries par muscle</b> (7 derniers jours glissants, pour ne pas repartir de zéro chaque lundi) : la zone verte est le volume hebdomadaire recommandé pour ton objectif. En dessous = sous-entraîné, au-dessus ⚠ = risque de mal récupérer.</li>
         <li><b>Stagnations</b> : exercices sans record depuis 3 séances. Si beaucoup bloquent en même temps, fais une semaine de deload.</li>
         <li><b>Séances</b> : calendrier du mois et détail de chaque séance (20 à la fois, « Voir plus » pour les anciennes). <b>Exercices</b> : la liste avec une fiche par exercice.</li>
         <li><b>Prochains caps</b> : au rythme de tes 4 derniers mois, la date estimée du prochain palier (« 100 kg vers le 22 février ») et du niveau suivant. C'est un cap, pas une promesse : les gains ralentissent avec le temps.</li>

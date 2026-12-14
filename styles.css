@@ -4760,8 +4760,8 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 /* ========== v1.17 : la dernière fois série par série, coach lisible, minuteur ========== */
 .set.has-last { row-gap: 2px; }
 .set.has-last > .sn, .set.has-last > .check { grid-row: span 2; }
-.set-last { grid-column: 2 / 4; display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--muted); padding: 0 2px 2px; white-space: nowrap; }
-.set-last > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.set-last { grid-column: 2 / 4; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; font-size: 12px; color: var(--muted); padding: 0 2px 2px; }
+.set-last > span { white-space: nowrap; }
 .set-last b { color: var(--text); opacity: .85; font-weight: 700; }
 .set-last small { font-size: 10.5px; margin-left: 2px; opacity: .8; }
 .sl-d { font-style: normal; font-weight: 800; font-size: 11.5px; line-height: 1.5; border-radius: 999px; padding: 0 8px; flex: none; white-space: nowrap; }
@@ -4808,3 +4808,29 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 :root[data-mode="light"] .timer.soon .timer-time { color: #ea580c; }
 :root[data-mode="light"] .timer.ending .ring-fg { stroke: #dc2626; }
 :root[data-mode="light"] .timer.ending .timer-time { color: #dc2626; }
+
+/* ========== v1.18 : accueil recentré ========== */
+.feed { margin: 0 0 14px; }
+.feed-rail { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; padding: 2px 16px 2px; scroll-padding: 0 16px; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.feed-rail::-webkit-scrollbar { display: none; }
+.fr-slot { flex: 0 0 calc(100% - 30px); scroll-snap-align: start; display: flex; min-width: 0; }
+.fr-slot > * { flex: 1; margin: 0 !important; min-width: 0; }
+.feed-dots { display: flex; justify-content: center; gap: 6px; margin-top: 9px; }
+.feed-dots i { width: 6px; height: 6px; border-radius: 3px; background: var(--line); transition: width .2s, background .2s; }
+.feed-dots i.on { width: 16px; background: var(--accent); }
+.home-hero .hero-ex { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; padding-right: 28px; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 40px), transparent); }
+.home-hero .hero-ex::-webkit-scrollbar { display: none; }
+.home-hero .hero-ex span { flex: none; white-space: nowrap; }
+
+/* Progrès → Vue : sommaire collant */
+.pv-toc { position: sticky; top: var(--tb-h, 60px); z-index: 6; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 6px; padding: 8px 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.pv-toc:empty { display: none; }
+.pv-toc::-webkit-scrollbar { display: none; }
+.pv-c { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--muted); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.pv-c.on { background: rgba(var(--accent-rgb), .16); border-color: rgba(var(--accent-rgb), .55); color: var(--accent); }
+#view > .label[id^="pv-s"] { scroll-margin-top: 120px; }
+
+/* Fiche exercice : légende qui passe à la ligne, bouton « comparer avec mes amis » */
+.legend { flex-wrap: wrap; row-gap: 4px; }
+.legend > span { white-space: nowrap; }
+.ex-cmp { margin-top: 10px; width: 100%; }

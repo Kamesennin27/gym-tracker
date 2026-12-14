@@ -128,9 +128,13 @@ function cardioCard() {
     weeks.push({ label: fmtDay(from, { day: 'numeric', month: 'numeric' }), min: sum(C.map(c => c.min)), km: sum(C.map(c => c.km)), kc: sum(C.map(c => c.kcal)), tot: sum(ss.map(s => sessionKcal(s).total)) });
   }
   const any = state.sessions.some(s => s.exercises.some(isCardioEx));
-  const W = weeks[7], P = weeks[6];
+  const t = today();
+  // tuiles : 7 derniers jours glissants, comparés aux 7 d'avant (une semaine calendaire serait vide le lundi)
+  const win = from => { const ss = state.sessions.filter(s => { const d = dayN(isoOf(s.start)); return d >= from && d < from + 7; }), C = ss.map(cardioOf);
+    return { min: sum(C.map(c => c.min)), km: sum(C.map(c => c.km)), kc: sum(C.map(c => c.kcal)), tot: sum(ss.map(s => sessionKcal(s).total)) }; };
+  const W = win(t - 6), P = win(t - 13);
   const mode = ui.cdChart || 'min';
-  const t = today(), recent = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 30);
+  const recent = state.sessions.filter(s => dayN(isoOf(s.start)) > t - 30);
   // intensité (30 j) en minutes
   const itMin = [0, 0, 0, 0, 0, 0];
   recent.forEach(s => s.exercises.forEach(e => { if (isCardioEx(e)) e.sets.forEach(x => { if (x.u === 'min') itMin[x.it || 0] += +x.r || 0; }); }));
@@ -143,8 +147,8 @@ function cardioCard() {
   const diff = (a, b) => (b ? `<span class="${a >= b ? 'pos' : 'neg'}">${a >= b ? '+' : '−'}${fmt(Math.abs(a - b))}</span>` : '');
   return `<span class="label">Cardio & calories</span><div class="card cd-card">
     <div class="cd-tiles">
-      <div class="cd-t kc"><small>Cette semaine</small><b>${fmt(W.tot)}<i>kcal</i></b><span>≈ muscu + cardio${P.tot ? ` · ${diff(W.tot, P.tot)}` : ''}</span></div>
-      <div class="cd-t"><small>Cardio</small><b>${W.min}<i>min</i></b><span>${W.km ? `${fmt(Math.round(W.km * 10) / 10)} km · ` : ''}${fmt(W.kc)} kcal</span></div>
+      <div class="cd-t kc"><small>7 derniers jours</small><b>${fmt(W.tot)}<i>kcal</i></b><span>≈ muscu + cardio${P.tot ? ` · ${diff(W.tot, P.tot)}` : ''}</span></div>
+      <div class="cd-t"><small>Cardio · 7 jours</small><b>${W.min}<i>min</i></b><span>${W.km ? `${fmt(Math.round(W.km * 10) / 10)} km · ` : ''}${fmt(W.kc)} kcal</span></div>
     </div>
     <div class="seg mini-seg"><button class="${mode === 'min' ? 'on' : ''}" data-action="cd-chart" data-c="min">Minutes cardio</button><button class="${mode === 'kc' ? 'on' : ''}" data-action="cd-chart" data-c="kc">Calories (total)</button></div>
     ${mode === 'kc' ? bars(weeks.map(w => ({ label: w.label, v: w.tot })), { color: '#f97316', vFmt: v => (v >= 1000 ? fmt1(v / 1000) + 'k' : fmt(v)) }) : bars(weeks.map(w => ({ label: w.label, v: w.min })), { color: '#ef4444' })}
@@ -193,6 +197,7 @@ Object.assign(actions, {
 /* ---------- « Quoi de neuf » : tout ce que l'utilisateur n'a pas encore vu depuis sa dernière visite ---------- */
 // Chaque entrée : version où c'est arrivé, raccourci (to), icône, titre, description. Les plus récentes en haut.
 const WN_LOG = [
+  { v: '1.18.0', to: 'seance', ic: () => `<span class="wn-fl">${ic('chartup')}</span>`, t: 'Accueil et Progrès plus clairs', d: 'La séance du jour en premier, un sommaire dans Progrès, et le RPE de la dernière fois sous chaque série (« plus facile » compte comme un progrès)' },
   { v: '1.17.0', to: 'seance', ic: () => `<span class="wn-fl">${ic('dumbbell')}</span>`, t: 'La dernière fois, série par série', d: 'Ton chiffre de la dernière fois sous chaque série et l\'écart après validation (+1 rep, +2,5 kg…), coach plus lisible, minuteur plus clair' },
   { v: '1.16.0', to: 'bilan', ic: () => `<span class="wn-fl wn-tr">${ic('trophy')}</span>`, t: 'Bilan de séance tout neuf', d: 'Anneau de volume, records dorés, courbes par exercice, muscles travaillés, et un tableau de bord pendant la séance' },
   { v: '1.15.0', to: 'cadres', ic: () => avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: 'xf-flammes' }), t: 'Nouveaux cadres illustrés', d: 'Dragon, glace, cosmos, couronne… avec braises, flocons et étoiles animés' },

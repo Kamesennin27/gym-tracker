@@ -163,8 +163,8 @@ Object.assign(actions, {
       ${lines.slice(1).map(([col, t], i) => `<circle cx="${bx + 11}" cy="${33 + i * 15}" r="3.5" fill="${col}"/><text x="${bx + 19}" y="${37 + i * 15}" style="fill:var(--text)">${esc(t)}</text>`).join('')}`;
   },
   'muscle-info'(d) {
-    const v = weeklyMuscleSets()[d.m] || 0, [lo, hi] = weeklyZone();
-    toast(`${d.m} : ${plural(v, 'série')} cette semaine (zone ${lo}–${hi})`, 2600);
+    const v = weeklyMuscleSets(isoFromDayN(today() - 6))[d.m] || 0, [lo, hi] = weeklyZone();
+    toast(`${d.m} : ${plural(v, 'série')} sur les 7 derniers jours (zone ${lo}–${hi})`, 2600);
   },
 });
 
