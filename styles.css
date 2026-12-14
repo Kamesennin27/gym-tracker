@@ -4566,6 +4566,6 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 .bn-un { position: relative; height: 112px; margin: 10px 0 8px; border-radius: 16px; overflow: hidden; box-shadow: 0 0 30px rgba(255, 220, 120, .35); animation: invFloat 2.4s ease-in-out infinite alternate; }
 /* v1.15 : cadres illustrés — photo réduite dans l'anneau, particules selon le thème */
 .av-fr.fr-img > .avatar { box-shadow: none; border-color: transparent; -webkit-mask-image: radial-gradient(circle closest-side, #000 var(--mi, 72%), transparent var(--mo, 88%)); mask-image: radial-gradient(circle closest-side, #000 var(--mi, 72%), transparent var(--mo, 88%)); }
-.av-frame svg.xf-big { position: absolute; left: -15.625%; top: -15.625%; width: 131.25%; height: 131.25%; }
+.av-frame svg.xf-big { position: absolute !important; left: -15.625% !important; top: -15.625% !important; width: 131.25% !important; height: 131.25% !important; max-width: none !important; max-height: none !important; margin: 0 !important; }
 .xl-still .av-frame .xfp, .inv-t .av-frame .xfp, .inv-mini .av-frame .xfp, .inv-slot-ic .av-frame .xfp, .inv-det-lock .av-frame .xfp { display: none; }
 @media (prefers-reduced-motion: reduce) { .av-frame .xfp { display: none; } }
