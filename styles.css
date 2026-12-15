@@ -4441,6 +4441,7 @@ button.rw-av:not(:disabled):active, button.mr-p:not(:disabled):active { transfor
 /* ---------- v1.12 : bannières de fiche et cadres d'exploits ---------- */
 .bn { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .bn svg { width: 100%; height: 100%; display: block; }
+.bn.bn-pic img { width: 100%; height: 100%; display: block; object-fit: cover; }
 /* carte d'ami : la bannière en haut, fondue vers la carte */
 .fr-card.has-bn { overflow: hidden; background: var(--card); }
 .fr-card .fr-bn { bottom: auto; height: 74px; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }

@@ -197,6 +197,7 @@ Object.assign(actions, {
 /* ---------- « Quoi de neuf » : tout ce que l'utilisateur n'a pas encore vu depuis sa dernière visite ---------- */
 // Chaque entrée : version où c'est arrivé, raccourci (to), icône, titre, description. Les plus récentes en haut.
 const WN_LOG = [
+  { v: '1.22.0', to: 'banner', ic: () => bnHtml('lune'), t: '8 bannières illustrées', d: 'Lune de sang, Nuit de sakura, Nébuleuse, Éruption, Cimes glacées, Grande vague, Temple perdu, Feu spectral : à mettre en haut de ta fiche' },
   { v: '1.21.0', to: 'bilan', ic: () => `<span class="wn-fl wn-sp">${ic('sparkles')}</span>`, t: 'Plus fluide, plus vivant', d: 'La coche qui se remplit quand tu valides une série, ton record qui grimpe en direct, un bilan qui se construit sous tes yeux, la flamme du pacte qui grandit, et des glissements d\'un écran à l\'autre' },
   { v: '1.20.0', to: 'pacte', ic: () => `<span class="wn-fl wn-pk">${ic('chain')}</span>`, t: 'Pacte à deux', d: 'Choisis un pote, signez un contrat de 4 à 8 semaines. Chaque semaine tenue par vous deux fait grandir votre flamme ; si l\'un lâche, elle s\'éteint. À la clé : le cadre « Chaîne de fer »' },
   { v: '1.19.0', to: 'amis', ic: () => `<span class="wn-fl">${ic('users')}</span>`, t: 'Amis plus lisibles', d: 'Ce qui bouge en premier : les « pas encore » et plannings inconnus tiennent en une ligne. Côté Corps, l\'arrivée estimée ne promet plus une date dans 10 ans' },
