@@ -2,7 +2,7 @@
    Stratégie « stale-while-revalidate » : on sert le cache tout de suite,
    puis on met à jour en arrière-plan (la nouvelle version s'affiche au lancement suivant).
    Change CACHE si tu ajoutes/renommes des fichiers. */
-const CACHE = 'gym-tracker-v278';
+const CACHE = 'gym-tracker-v279';
 const ASSETS = [
   './',
   './index.html',
@@ -120,7 +120,7 @@ const ASSETS = [
   './js/health.js',
   './js/ai.js',
   './js/aiprog.js',
-  './js/motiv.js', './js/nouvelan.js', './js/halloween.js', './js/toussaint.js', './js/surprises.js', './js/inventaire.js', './js/fetes.js', './js/fetes-art.js', './js/exploits.js', './js/cardio.js', './img/fr/lierre.webp', './img/fr/amethyste.webp', './img/fr/cyber.webp', './img/fr/aile.webp', './img/fr/lune.webp', './img/fr/cosmos.webp', './img/fr/dragon.webp', './img/fr/glace.webp', './img/fr/crane.webp', './img/fr/couronne.webp', './img/fr/legende.webp', './js/goals.js', './js/team.js', './js/mascot.js',
+  './js/motiv.js', './js/nouvelan.js', './js/halloween.js', './js/toussaint.js', './js/surprises.js', './js/inventaire.js', './js/fetes.js', './js/fetes-art.js', './js/exploits.js', './js/cardio.js', './img/fr/lierre.webp', './img/fr/amethyste.webp', './img/fr/cyber.webp', './img/fr/aile.webp', './img/fr/lune.webp', './img/fr/cosmos.webp', './img/fr/dragon.webp', './img/fr/glace.webp', './img/fr/crane.webp', './img/fr/couronne.webp', './img/fr/legende.webp', './img/fr/ronces.webp', './img/fr/givre.webp', './img/fr/ombrefeu.webp', './img/fr/archange.webp', './img/fr/orbite.webp', './img/fr/rose.webp', './img/fr/jardin.webp', './img/fr/horloge.webp', './img/fr/quantique.webp', './img/fr/sakura.webp', './img/fr/demon.webp', './js/goals.js', './js/team.js', './js/mascot.js',
   './js/contest.js', './js/pacte.js',
   './js/onboard.js',
   './js/envoi.js',
