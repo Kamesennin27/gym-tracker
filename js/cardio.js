@@ -197,6 +197,7 @@ Object.assign(actions, {
 /* ---------- « Quoi de neuf » : tout ce que l'utilisateur n'a pas encore vu depuis sa dernière visite ---------- */
 // Chaque entrée : version où c'est arrivé, raccourci (to), icône, titre, description. Les plus récentes en haut.
 const WN_LOG = [
+  { v: '1.24.0', to: 'banner', ic: () => bnHtml('olympe'), t: 'Bannières à gagner illustrées', d: 'Olympe, Cité néon, Aurore polaire, Château écarlate… les 8 bannières à gagner sont maintenant de vraies illustrations' },
   { v: '1.23.0', to: 'cadres', ic: () => avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: 'xf-sakura' }), t: '11 nouveaux cadres à gagner', d: 'Sakura, Archange, Orbite céleste, Dragon écarlate, Maître du temps, Démon de la fonte… avec pétales, flocons et braises animés' },
   { v: '1.22.0', to: 'banner', ic: () => bnHtml('lune'), t: '8 bannières illustrées', d: 'Lune de sang, Nuit de sakura, Nébuleuse, Éruption, Cimes glacées, Grande vague, Temple perdu, Feu spectral : à mettre en haut de ta fiche' },
   { v: '1.21.0', to: 'bilan', ic: () => `<span class="wn-fl wn-sp">${ic('sparkles')}</span>`, t: 'Plus fluide, plus vivant', d: 'La coche qui se remplit quand tu valides une série, ton record qui grimpe en direct, un bilan qui se construit sous tes yeux, la flamme du pacte qui grandit, et des glissements d\'un écran à l\'autre' },

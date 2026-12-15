@@ -284,7 +284,7 @@ function friendsRail() {
     const fs = pStats(f), g = GOALS[f.goal] || GOALS.mixte, last = (f.s || []).reduce((m, x) => Math.max(m, x[0]), 0);
     const nx = nextLine(f).replace(/<[^>]+>/g, '').replace(/^\s*Prochaine : /, '').trim();
     const L = isLive(f);
-    return `<button class="fr-card${pActive(f) ? ' live' : ''}${L ? ' insess' : ''}${f.bn && typeof BN_SVG !== 'undefined' && BN_SVG[f.bn] ? ' has-bn' : ''}" data-action="open-friend" data-id="${esc(f.id)}">
+    return `<button class="fr-card${pActive(f) ? ' live' : ''}${L ? ' insess' : ''}${typeof bnId === 'function' && bnId(f.bn) ? ' has-bn' : ''}" data-action="open-friend" data-id="${esc(f.id)}">
       ${L ? `<span class="fr-insess"><i></i>en séance</span>` : ''}${typeof bnHtml === 'function' ? bnHtml(f.bn, 'fr-bn') : ''}
       <div class="fr-top">${avatar(f, 'big')}${streakChip(f)}</div>
       <b class="fr-name">${esc(f.name)}</b>
