@@ -123,7 +123,8 @@ export function plan(work: Work, now = new Date()) {
     const seen = Math.max(...O.subs.map((s) => Date.parse(s.seen) || 0));
     const inApp = t - seen < RULES.inAppMin * 60e3;
     const quiet = L.h >= RULES.quietFrom || L.h < RULES.quietTo;
-    const real = (O.sends || []).filter((s) => !(s.kinds.length && s.kinds.every((k) => k === "test")));
+    // les essais et les commentaires ne comptent pas dans les 3 par jour ni dans les 45 min
+    const real = (O.sends || []).filter((s) => !(s.kinds.length && s.kinds.every((k) => k === "test" || k === "comment")));
     const today = real.filter((s) => localNow(new Date(s.at), tz).day === L.day);
     const doneToday = new Set(today.flatMap((s) => s.kinds));
     const last = real.length ? Math.max(...real.map((s) => Date.parse(s.at))) : 0;
@@ -152,7 +153,7 @@ export function plan(work: Work, now = new Date()) {
       }
     }
 
-    const tests: Ev[] = [], normal: Ev[] = [];
+    const tests: Ev[] = [], normal: Ev[] = [], free: Ev[] = [];
     for (const e of evs) {
       if (e.kind === "test") { tests.push(e); continue; }
       if (!on(prefs, PREF[e.kind])) { out.events.push({ id: e.id!, st: "off" }); continue; }
@@ -163,7 +164,7 @@ export function plan(work: Work, now = new Date()) {
         else out.events.push({ id: e.id!, st: "defer", due: new Date(t + until8).toISOString() });
         continue;
       }
-      normal.push(e);
+      (e.kind === "comment" ? free : normal).push(e);   // commentaires : sans limite (mais jamais la nuit)
     }
     const items = [...normal, ...syn];
     let send: Ev[] = [];
@@ -174,7 +175,7 @@ export function plan(work: Work, now = new Date()) {
         normal.forEach((e) => out.events.push({ id: e.id!, st: "defer", due }));
       } else send = items;
     }
-    send = [...send, ...tests];
+    send = [...send, ...free, ...tests];
     if (!send.length) continue;
     const fresh = send.filter((e) => SOCIAL.has(e.kind)).length;
     out.msgs.push({ owner: O.owner, subs: O.subs, items: send, badge: fresh ? O.unseen + fresh : 0 });

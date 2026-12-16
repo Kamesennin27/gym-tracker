@@ -11,7 +11,7 @@
 const NT_DEF = { r: 1, c: 1, p: 1, a: 1, s: 0, g: 0, h: 18 };
 const NT_TYPES = [
   ['r', '🔥', 'Réactions à tes séances', 'regroupées : une seule notif même si toute la team réagit'],
-  ['c', '💬', 'Commentaires et réponses', 'sur tes séances, et quand quelqu\'un te répond'],
+  ['c', '💬', 'Commentaires et réponses', 'sur tes séances et quand on te répond : toujours envoyés, sauf la nuit'],
   ['p', '👊', 'Pacte à deux', 'relances de ton binôme, signature, et le week-end s\'il te manque une séance'],
   ['a', '👋', 'Nouveaux amis', 'quand quelqu\'un t\'ajoute'],
   ['s', '💪', 'Rappel les jours de séance prévue', 'seulement si tu ne t\'es pas encore entraîné'],
