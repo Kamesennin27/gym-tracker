@@ -131,9 +131,10 @@ function reactBar(code, day, name, prs = 0) {
   all.forEach(r => { const id = r.m ? '\u0000moi' : r.n, P = ppl.get(id) || { ...r, es: [] }; P.es.push(r.e); ppl.set(id, P); });
   const who = all.length ? `<div class="react-who"><span class="rw-stack">${[...ppl.values()].slice(0, 5).map(r => `<${r.m ? 'span' : `button${rxProfAttr(r)}`} class="rw-av">${r.m ? avatar({ av: state.profile.avatar, emoji: state.profile.emoji }, 'xs') : reactorAv(r)}<em>${rxIcon(r.es[r.es.length - 1])}</em></${r.m ? 'span' : 'button'}>`).join('')}</span>
     <span class="rw-txt">${whoText(all)}</span></div>` : '';
-  if (open) return `<div class="react-bar open" data-rid="${esc(id)}">${REACT_EMOJIS.map(e => btn(e, ' pick')).join('')}<button class="react close" data-action="react-open" data-id="${esc(id)}" aria-label="Fermer">✕</button></div>${who}`;
+  if (open) return `<div class="react-bar open" data-rid="${esc(id)}">${REACT_EMOJIS.map(e => btn(e, ' pick')).join('')}<button class="react close" data-action="react-open" data-id="${esc(id)}" aria-label="Fermer">✕</button></div>${who}${typeof cmPeek === 'function' ? cmPeek(code, k) : ''}`;
+  const cm = typeof cmBtn === 'function' ? [cmBtn(code, k), cmPeek(code, k)] : ['', ''];
   return `<div class="react-bar" data-rid="${esc(id)}">${G.map(([e]) => btn(e)).join('')}
-    <button class="react add${G.length ? '' : ' empty'}" data-action="react-open" data-id="${esc(id)}" aria-label="Ajouter une réaction">${G.length ? '＋' : `${prs ? '👏 Féliciter' : '＋ Réagir'}`}</button></div>${who}`;
+    <button class="react add${G.length ? '' : ' empty'}" data-action="react-open" data-id="${esc(id)}" aria-label="Ajouter une réaction">${G.length ? '＋' : `${prs ? '👏 Féliciter' : '＋ Réagir'}`}</button>${cm[0]}</div>${who}${cm[1]}`;
 }
 /** « Lucas, toi et 2 autres » */
 function whoText(all) {
@@ -379,12 +380,12 @@ function reactBadge() {
   const b = document.querySelector('.tabbar button[data-tab="amis"]');
   if (!b) return;
   if (ui.tab === 'amis' && state.reactUnread) { const n = state.reactUnread; state.reactUnread = 0; save(); setTimeout(() => reactReveal(n), 450); }
-  const n = state.reactUnread || 0;
+  const n = (state.reactUnread || 0) + (typeof cmUnread === 'function' ? cmUnread() : 0);
   let el = b.querySelector('.tab-badge');
   if (!n) { if (el) el.remove(); return; }
   if (!el) { el = document.createElement('span'); el.className = 'tab-badge'; b.appendChild(el); }
   el.textContent = n > 9 ? '9+' : n;
-  b.setAttribute('aria-label', `Amis, ${n} nouvelle${n > 1 ? 's' : ''} réaction${n > 1 ? 's' : ''}`);
+  b.setAttribute('aria-label', `Amis, ${n} nouveauté${n > 1 ? 's' : ''}`);
 }
 
 Object.assign(actions, {

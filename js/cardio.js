@@ -197,6 +197,7 @@ Object.assign(actions, {
 /* ---------- « Quoi de neuf » : tout ce que l'utilisateur n'a pas encore vu depuis sa dernière visite ---------- */
 // Chaque entrée : version où c'est arrivé, raccourci (to), icône, titre, description. Les plus récentes en haut.
 const WN_LOG = [
+  { v: '1.26.0', to: 'amis', ic: () => `<span class="wn-fl wn-sp">${ic('chat')}</span>`, t: 'Commentaires et réponses', d: 'Sous chaque séance, touche « Commenter » : félicite ton pote, chambre-le, et il peut te répondre. Les discussions sur tes séances sont en haut d\'Amis' },
   { v: '1.25.0', to: 'notifs', ic: () => `<span class="wn-fl wn-sp">${ic('bell')}</span>`, t: 'Notifications, sans spam', d: 'Réactions de ta team, relances de ton binôme, nouveaux amis : tu choisis lesquelles. 3 max par jour, jamais la nuit, rien quand l\'app est ouverte' },
   { v: '1.24.0', to: 'banner', ic: () => bnHtml('olympe'), t: 'Bannières à gagner illustrées', d: 'Olympe, Cité néon, Aurore polaire, Château écarlate… les 8 bannières à gagner sont maintenant de vraies illustrations' },
   { v: '1.23.0', to: 'cadres', ic: () => avatar({ av: state.profile.avatar, emoji: state.profile.emoji, fr: 'xf-sakura' }), t: '11 nouveaux cadres à gagner', d: 'Sakura, Archange, Orbite céleste, Dragon écarlate, Maître du temps, Démon de la fonte… avec pétales, flocons et braises animés' },

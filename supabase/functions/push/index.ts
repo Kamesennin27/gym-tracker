@@ -101,10 +101,10 @@ type Owner = { owner: string; subs: Sub[]; sends: { at: string; kinds: string[] 
 export type Work = { keys: { pub: string; priv: JsonWebKey } | null; events: Ev[]; owners: Owner[] };
 
 // réglage qui commande chaque type : r réactions, p relances et pacte, a nouveaux amis, s rappel de séance, g amis à la salle
-const PREF: Record<string, string> = { react: "r", nudge: "p", invite: "p", signed: "p", pk: "p", friend: "a", remind: "s", gym: "g" };
-const DEF: Record<string, boolean> = { r: true, p: true, a: true, s: false, g: false };
+const PREF: Record<string, string> = { react: "r", comment: "c", nudge: "p", invite: "p", signed: "p", pk: "p", friend: "a", remind: "s", gym: "g" };
+const DEF: Record<string, boolean> = { r: true, c: true, p: true, a: true, s: false, g: false };
 const on = (prefs: Record<string, unknown>, k: string) => (prefs && prefs[k] != null ? !!Number(prefs[k]) : DEF[k]);
-const SOCIAL = new Set(["react", "nudge", "invite", "signed", "friend", "gym"]);
+const SOCIAL = new Set(["react", "comment", "nudge", "invite", "signed", "friend", "gym"]);
 
 export function plan(work: Work, now = new Date()) {
   const t = now.getTime();
@@ -187,7 +187,7 @@ export function plan(work: Work, now = new Date()) {
 }
 
 /* ---------- Le texte ---------- */
-const PRIO = ["invite", "signed", "nudge", "pk", "remind", "react", "friend", "gym", "test"];
+const PRIO = ["invite", "signed", "nudge", "comment", "pk", "remind", "react", "friend", "gym", "test"];
 const names = (l: string[]) => {
   const u = [...new Set(l.filter(Boolean))];
   return u.length <= 1 ? (u[0] || "Un ami") : u.length === 2 ? `${u[0]} et ${u[1]}` : `${u[0]}, ${u[1]} et ${u.length - 2} autre${u.length > 3 ? "s" : ""}`;
@@ -203,6 +203,13 @@ export function compose(items: Ev[], badge: number) {
         const em = [...new Set(L.map((e) => String(e.info?.e || "")))].join("").slice(0, 12) || "🔥";
         const ss = [...new Set(L.map((e) => String(e.info?.n || "")).filter(Boolean))];
         return { k, go: "amis", t: `${em} ${who} ${many ? "ont" : "a"} réagi à ${ss.length > 1 ? "tes séances" : "ta séance"}`, b: ss.length === 1 ? `${ss[0]} : ça fait plaisir 💪` : "Ouvre l'app pour voir qui t'encourage." };
+      }
+      case "comment": {
+        // toucher la notif ouvre la discussion (le dernier message)
+        const go = "c" + Math.max(0, ...L.map((e) => Number(e.info?.id) || 0));
+        const ss = [...new Set(L.map((e) => String(e.info?.n || "")).filter(Boolean))], rep = L.every((e) => e.info?.r);
+        if (L.length === 1) return { k, go, t: rep ? `↩️ ${who} t'a répondu` : `💬 ${who} a commenté ${i0.n ? `ta séance ${i0.n}` : "ta séance"}`, b: `« ${String(i0.t || "").replace(/\s+/g, " ").trim()} »` };
+        return { k, go, t: `💬 ${who} ${many ? "ont" : "a"} écrit`, b: `${L.length} nouveaux messages${ss.length === 1 ? ` sur ${ss[0]}` : ""}. Ouvre la discussion pour répondre.` };
       }
       case "nudge": return { k, go: "pacte", t: `👊 ${who} te ${many ? "relancent" : "relance"}`, b: "Votre pacte compte sur toi : une séance et la flamme continue." };
       case "invite": return { k, go: "pacte", t: `🤝 ${who} te propose un pacte à deux`, b: `${Number(i0.wk) || 6} semaines ensemble. Ouvre l'app pour signer (ou refuser).` };

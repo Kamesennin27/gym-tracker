@@ -8,9 +8,10 @@
    - Aucune donnée privée dans la notif : prénoms, emoji et nom de séance, comme dans l'app.
    ========================================================= */
 
-const NT_DEF = { r: 1, p: 1, a: 1, s: 0, g: 0, h: 18 };
+const NT_DEF = { r: 1, c: 1, p: 1, a: 1, s: 0, g: 0, h: 18 };
 const NT_TYPES = [
   ['r', '🔥', 'Réactions à tes séances', 'regroupées : une seule notif même si toute la team réagit'],
+  ['c', '💬', 'Commentaires et réponses', 'sur tes séances, et quand quelqu\'un te répond'],
   ['p', '👊', 'Pacte à deux', 'relances de ton binôme, signature, et le week-end s\'il te manque une séance'],
   ['a', '👋', 'Nouveaux amis', 'quand quelqu\'un t\'ajoute'],
   ['s', '💪', 'Rappel les jours de séance prévue', 'seulement si tu ne t\'es pas encore entraîné'],
@@ -118,6 +119,7 @@ function ntClearBadge() { try { if (navigator.clearAppBadge) navigator.clearAppB
 function ntGo(go) {
   if (!go || state.active && go !== 'seance') { if (state.active) ui.tab = 'seance'; return; }
   ui.friend = null; ui.peek = null; ui.amisView = null;
+  if (/^c\d+$/.test(go)) { ui.tab = 'amis'; if (typeof cmGoTo === 'function') cmGoTo(+go.slice(1)); return; }
   if (go === 'pacte' || go === 'amis') {
     ui.tab = 'amis';
     const V = go === 'pacte' && typeof pkCurrent === 'function' ? pkCurrent() : null;

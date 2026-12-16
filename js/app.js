@@ -1387,7 +1387,7 @@ function sessionCard(s, compact) {
   return `<div class="card sess-c${compact ? '' : ' tinted'}" id="s-${s.id}" style="--sc:${sessColor(s.name)}">
     <button class="hist-head" ${compact ? '' : `data-action="toggle-hist" data-id="${s.id}"`}>
       <div><b>${esc(s.name)}</b>${nPR ? ` <span class="pill hs-pr">🏆 ${nPR}</span>` : ''}<div class="muted hs-date">${fmtDate(s.start)} · ${new Date(s.start).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }).replace(':', 'h')}</div>
-        <div class="hs-stats"><span>${ic('timer')}${fmtDur(s.end - s.start)}</span><span>${ic('check')}${plural(sessionSets(s), 'série')}</span>${vol ? `<span>${ic('dumbbell')}${fmtK(vol)}</span>` : ''}${typeof sessionKcal === 'function' && sessionKcal(s).total ? `<span>${ic('flame')}${fmt(Math.round(sessionKcal(s).total))} kcal</span>` : ''}</div>${typeof sessReactsHtml === 'function' ? sessReactsHtml(s) : ''}</div>
+        <div class="hs-stats"><span>${ic('timer')}${fmtDur(s.end - s.start)}</span><span>${ic('check')}${plural(sessionSets(s), 'série')}</span>${vol ? `<span>${ic('dumbbell')}${fmtK(vol)}</span>` : ''}${typeof sessionKcal === 'function' && sessionKcal(s).total ? `<span>${ic('flame')}${fmt(Math.round(sessionKcal(s).total))} kcal</span>` : ''}</div>${typeof sessReactsHtml === 'function' ? sessReactsHtml(s) : ''}${typeof sessCommentsHtml === 'function' ? sessCommentsHtml(s) : ''}</div>
       ${compact ? '' : `<span class="muted">${open ? '▴' : '▾'}</span>`}
     </button>
     ${open ? `<div class="hist-body">${s.exercises.map(e => `<div class="hist-ex" data-action="open-ex" data-name="${esc(e.name)}"><div>${esc(e.name)} <span class="muted">›</span></div><div class="muted">${setsStr(e.sets, e.name)}</div></div>`).join('')}

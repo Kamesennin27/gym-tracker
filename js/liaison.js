@@ -164,6 +164,7 @@ async function pullFriends(silent = true) {
       if (row.data.at !== before) changed = true;
     });
     if (await pullReactions()) changed = true;
+    if (typeof pullComments === 'function' && await pullComments()) changed = true;
     state.sync.pulledAt = Date.now(); state.sync.error = state.sync.pushErr || null; save();
     if (!silent && changed) toast('Amis mis à jour 🔄');
     return changed;
@@ -259,7 +260,7 @@ function syncCard() {
 
 function socialFeedHtml() {
   if (!state.friends.length) return '';
-  let h = typeof myReactsHtml === 'function' ? myReactsHtml() : '';
+  let h = (typeof cmInboxHtml === 'function' ? cmInboxHtml() : '') + (typeof myReactsHtml === 'function' ? myReactsHtml() : '');
   const feed = activityFeed(20), shown = ui.feedAll ? feed : feed.slice(0, 5);
   if (!feed.length) return h;
   let lastDay = null;
