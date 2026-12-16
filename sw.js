@@ -2,7 +2,7 @@
    Stratégie « stale-while-revalidate » : on sert le cache tout de suite,
    puis on met à jour en arrière-plan (la nouvelle version s'affiche au lancement suivant).
    Change CACHE si tu ajoutes/renommes des fichiers. */
-const CACHE = 'gym-tracker-v280';
+const CACHE = 'gym-tracker-v281';
 const ASSETS = [
   './',
   './index.html',
@@ -121,7 +121,7 @@ const ASSETS = [
   './js/ai.js',
   './js/aiprog.js',
   './js/motiv.js', './js/nouvelan.js', './js/halloween.js', './js/toussaint.js', './js/surprises.js', './js/inventaire.js', './js/fetes.js', './js/fetes-art.js', './js/exploits.js', './js/cardio.js', './img/fr/lierre.webp', './img/fr/amethyste.webp', './img/fr/cyber.webp', './img/fr/aile.webp', './img/fr/lune.webp', './img/fr/cosmos.webp', './img/fr/dragon.webp', './img/fr/glace.webp', './img/fr/crane.webp', './img/fr/couronne.webp', './img/fr/legende.webp', './img/fr/ronces.webp', './img/fr/givre.webp', './img/fr/ombrefeu.webp', './img/fr/archange.webp', './img/fr/orbite.webp', './img/fr/rose.webp', './img/fr/jardin.webp', './img/fr/horloge.webp', './img/fr/quantique.webp', './img/fr/sakura.webp', './img/fr/demon.webp', './js/goals.js', './js/team.js', './js/mascot.js',
-  './js/contest.js', './js/pacte.js',
+  './js/contest.js', './js/pacte.js', './js/notifs.js',
   './js/onboard.js',
   './js/envoi.js',
   './js/editsess.js',
@@ -183,4 +183,31 @@ self.addEventListener('fetch', e => {
       return network;
     })
   );
+});
+
+/* ---------- Notifications push ----------
+   Le serveur envoie une notif « déclarative » : sur iOS 18.4+, l'iPhone l'affiche tout seul.
+   Avant (iOS 16.4 à 18.3), c'est ce service worker qui l'affiche à partir du même contenu. */
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { notification: { title: 'Gym Tracker', body: e.data ? e.data.text() : '' } }; }
+  const n = d.notification || d;
+  if (!n || !n.title) return;
+  const badge = Number(n.app_badge || d.app_badge || 0);
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(n.title, { body: n.body || '', tag: n.tag || 'gt', lang: n.lang || 'fr', dir: n.dir || 'ltr', silent: !!n.silent,
+      icon: './icons/icon-192.png', badge: './icons/icon-192.png', data: { url: n.navigate || './' } }),
+    badge && self.navigator.setAppBadge ? self.navigator.setAppBadge(badge).catch(() => {}) : null,
+  ]));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope);
+  const go = url.searchParams.get('go');
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    const c = list.find(w => w.url.startsWith(self.registration.scope));
+    if (c) { c.postMessage({ gt: 'go', go }); return c.focus(); }
+    return self.clients.openWindow(url.href);
+  }));
 });

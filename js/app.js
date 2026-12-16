@@ -1916,6 +1916,7 @@ function viewReglages() {
       <b>${histDone() && histBonus() ? `+${histBonus()}` : ''}</b></div></div>
     <span class="label">Objectif</span>${goalPicker()}
     <span class="label">Volume ${helpLink('volume')}</span>${volumePicker()}<p class="muted" style="font-size:14px;margin-top:-4px">${vol().desc}</p>
+    ${typeof ntCard === 'function' ? ntCard() : ''}
     <span class="label">Séance</span>
     <div class="card">
       <div class="setting"><span>Repos par défaut (s)</span><input data-sfield="defaultRest" inputmode="numeric" value="${st.defaultRest}"></div>

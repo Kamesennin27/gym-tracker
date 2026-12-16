@@ -164,6 +164,7 @@ function viewAmis() {
   let h = squadHero() + amisSetup(!has || ui.amisSetup || ui.emojiPick);
   if (has) {
     h += liveCard() + friendsRail();
+    if (typeof ntAmisCard === 'function') h += ntAmisCard();
     if (typeof pkSection === 'function') h += pkSection();
     h += teamCard() + planGridCard() + contestsSection() + socialFeedHtml();
     h += viewRankings();

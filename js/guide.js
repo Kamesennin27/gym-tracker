@@ -244,11 +244,24 @@ function guideSections() {
         <li><b>La flamme</b> : une semaine compte quand <b>vous tenez tous les deux</b> votre nombre de séances (lundi → dimanche, muscu ou cardio). Chaque semaine tenue d'affilée fait grandir la flamme : Braise, Étincelle, Flamme, Brasier, Fournaise, Volcan, Soleil, Supernova.</li>
         <li><b>Le bouclier</b> : il sauve une semaine ratée, une seule fois par pacte. La semaine ratée suivante éteint la flamme : vous repartez de zéro, mais le pacte continue.</li>
         <li><b>La carte du pacte</b> (accueil et Amis) : vos deux photos avec l'anneau de la semaine, la chaîne et la flamme, les jours d'entraînement de chacun (toi en haut, ton ami en bas), et une phrase du type « Lucas a fait sa séance aujourd'hui. À toi ! ». Elle passe au rouge quand il ne reste plus assez de jours.</li>
-        <li><b>Relancer</b> : sur la page du pacte, « Relancer » envoie un 👊 à ton ami (une fois par jour). Il le voit sur sa carte.</li>
+        <li><b>Relancer</b> : sur la page du pacte, « Relancer » envoie un 👊 à ton ami (une fois par jour). Il le voit sur sa carte, et reçoit une notification s'il les a activées.</li>
         <li><b>Fin</b> : si la flamme ne s'est jamais éteinte, le pacte est <b>tenu</b> et tu gagnes le cadre exclusif « Chaîne de fer ». Le bouton « Remettre ça » relance un pacte avec le même ami.</li>
         <li><b>Abandonner</b> : en bas de la page du pacte. La flamme s'éteint pour vous deux et ton ami le voit.</li>
       </ul>
       <p class="tip">💡 Un seul pacte à la fois. Vise un rythme que tu tiens même les semaines chargées : la régularité à deux compte plus qu'une semaine record.</p>`],
+    ['notifs', '🔔 Notifications (sans spam)', `
+      <p>L'app peut te prévenir quand ça compte : un pote réagit à ta séance, ton binôme te relance, quelqu'un t'ajoute. Elles s'activent dans <i>Réglages → Notifications</i> (ou depuis la carte dans Amis).</p>
+      <ul>
+        <li><b>Sur iPhone</b> : il faut l'app installée sur l'écran d'accueil (Safari → Partager → « Sur l'écran d'accueil ») et iOS 16.4 ou plus. Il faut aussi la synchro entre amis.</li>
+        <li><b>Tu choisis lesquelles</b> : réactions à tes séances, pacte à deux (relances, signature, et le samedi ou le dimanche s'il te manque des séances pour tenir la semaine, seulement si c'est encore jouable), nouveaux amis, rappel les jours de séance prévue (à partir de l'heure que tu choisis, seulement si tu ne t'es pas encore entraîné), un ami arrive à la salle (une fois par jour au plus). Les deux derniers sont coupés au départ.</li>
+        <li><b>Anti-spam</b> : jamais plus de 3 notifications par jour, au moins 45 minutes entre deux, et tout ce qui arrive en même temps est regroupé dans une seule (« Lucas et Mehdi ont réagi à ta séance »). Les réactions attendent 10 minutes pour être regroupées.</li>
+        <li><b>La nuit</b> (22 h – 8 h) : rien. Les nouvelles de tes amis attendent 8 h ; « à la salle » et les rappels, devenus inutiles, sont abandonnés.</li>
+        <li><b>App ouverte</b> : pas de notification pour ce que tu vois déjà. La pastille sur l'icône s'efface à l'ouverture.</li>
+        <li><b>Toucher une notification</b> ouvre directement le bon écran : le pacte, Amis ou ta séance.</li>
+        <li><b>Notif d'essai</b> : le bouton dans Réglages en envoie une (3 par jour au plus). Verrouille l'iPhone pour la voir arriver dans la minute.</li>
+        <li><b>Vie privée</b> : la notification contient seulement un prénom, un emoji ou un nom de séance, comme dans l'app. Aucune photo, aucun poids.</li>
+      </ul>
+      <p class="tip">💡 Tu ne reçois rien ? Vérifie Réglages de l'iPhone → Notifications → Gym Tracker, et que le mode Concentration ne les bloque pas.</p>`],
     ['corps', '🧍 Corps : poids, mensurations, photos', `
       <p><b>Poids</b></p>
       <ul>
