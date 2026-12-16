@@ -47,7 +47,7 @@ const ntRpc = (fn, body = {}) => sb('/rest/v1/rpc/' + fn, { method: 'POST', body
 /** Abonne ce téléphone (permission déjà accordée) et l'enregistre sur le serveur. */
 async function ntSubscribe() {
   const pub = await ntRpc('push_vapid');
-  if (!pub) throw new Error('serveur pas encore prêt');
+  if (!pub) throw new Error('le serveur prépare ses clés, réessaie dans une minute');
   const reg = await navigator.serviceWorker.ready;
   let sub = await reg.pushManager.getSubscription();
   // clé du serveur changée (ou abonnement d'une autre app) : on repart de zéro
@@ -81,7 +81,9 @@ async function ntEnable() {
     const t = await ntRpc('push_test').catch(() => false);
     toast(t ? '🔔 Activé ! Une notif d\'essai arrive dans la minute' : '🔔 Notifications activées', 3500);
   } catch (e) {
-    toast('⚠️ Activation impossible : ' + (e.message || e), 4000);
+    const m = String(e.message || e);
+    // fonctions absentes de la base : le SQL des notifications n'est pas encore installé côté Supabase
+    toast(/404|Could not find the function|schema cache/i.test(m) ? '⚠️ Le serveur des notifications n\'est pas encore installé. Réessaie plus tard.' : '⚠️ Activation impossible : ' + m, 4500);
   } finally { ntBusy = false; render(); }
 }
 async function ntDisable() {

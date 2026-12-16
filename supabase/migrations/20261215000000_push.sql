@@ -319,3 +319,6 @@ do $$ begin
   if exists (select 1 from cron.job where jobname = 'gym-push') then perform cron.unschedule('gym-push'); end if;
 end $$;
 select cron.schedule('gym-push', '* * * * *', 'select public.push_kick()');
+
+-- l'app voit tout de suite les nouvelles fonctions
+notify pgrst, 'reload schema';
