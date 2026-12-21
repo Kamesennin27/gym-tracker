@@ -19,7 +19,7 @@ const AI_SUGGESTIONS = [
 /* ---------- Résumé des données envoyé à l'IA ---------- */
 function coachContext() {
   const L = [], t = today(), g = goal();
-  L.push(`Profil : ${state.profile.name || 'anonyme'}, objectif ${g.label} (RPE cible ${fmt(targetRPE())}), volume ${vol().label.toLowerCase()} (zone ${weeklyZone().join('–')} séries/muscle/semaine).`);
+  L.push(`Profil : objectif ${g.label} (RPE cible ${fmt(targetRPE())}), volume ${vol().label.toLowerCase()} (zone ${weeklyZone().join('–')} séries/muscle/semaine).`);
   const bw = bodyweightNow();
   if (bw) {
     const tr = weightTrend(), wg = weightGoalInfo();
