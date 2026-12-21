@@ -220,7 +220,7 @@ function storageUsage() {
   out.total = out.main + out.demo + out.other + out.copies.reduce((a, c) => a + c.n, 0);
   return out;
 }
-const fmtMo = n => `${(n / 1048576).toLocaleString('fr-FR', { maximumFractionDigits: n < 1048576 ? 2 : 1 })} Mo`;
+const fmtMo = n => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024)).toLocaleString('fr-FR')} Ko` : `${(n / 1048576).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} Mo`);
 /* Un autre onglet / fenêtre de l'app a enregistré : on relit (sinon la prochaine écriture d'ici effacerait la sienne). */
 window.addEventListener('storage', e => {
   if (e.key !== KEY || e.newValue == null || e.newValue === lastSaved) return;

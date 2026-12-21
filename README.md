@@ -57,7 +57,14 @@ npm test               # coach, calculs, stockage, sauvegarde cloud, parcours de
 npm run test:sql       # migrations sur un PostgreSQL local (variables PGHOST/PGPORT/PGUSER)
 ```
 
-Les tests ouvrent la vraie app dans Chromium ; aucune requête ne part vers Supabase (tout est simulé). Les tests SQL créent une base jetable, appliquent toutes les migrations, puis testent chaque retour arrière de `supabase/rollbacks/`. GitHub Actions (« Contrôles ») lance tout à chaque push et pull request.
+Les tests ouvrent la vraie app dans Chromium ; aucune requête ne part vers Supabase (tout est simulé ou local).
+
+```bash
+tests/integration/get-postgrest.sh   # télécharge PostgREST 12.2 (empreinte vérifiée)
+npm run test:int                     # la vraie app ↔ vrai PostgREST ↔ PostgreSQL local avec toutes les migrations
+```
+
+Les tests d'intégration créent une base jetable avec les droits par défaut de Supabase et vérifient les règles RLS réelles, deux téléphones en concurrence, la coupure réseau, l'ancienne version de l'app et le transfert d'identité. L'authentification anonyme y est imitée (jetons signés localement, vérifiés par PostgREST). Les tests SQL créent une base jetable, appliquent toutes les migrations, puis testent chaque retour arrière de `supabase/rollbacks/`. GitHub Actions (« Contrôles ») lance tout à chaque push et pull request.
 
 ## Bon à savoir sur iOS
 
@@ -88,4 +95,6 @@ La clé publiable est publique par conception. La sécurité vient des règles R
 - **Sauvegarde cloud** : automatique, versionnée. Si deux téléphones écrivent en même temps, rien n'est écrasé : la sauvegarde se met en pause et l'utilisateur choisit la version à garder. La version précédente reste toujours restaurable (Réglages → Sauvegarde cloud → Versions sauvegardées).
 - **Nouveau téléphone** : Réglages → Sauvegarde cloud → Restaurer, avec la clé de récupération (16 caractères).
 - **Données locales illisibles** : une copie brute est gardée sous `gymtracker:v1:corrompu:<date>` et l'app propose de restaurer la sauvegarde.
+- **Nouveau téléphone, garder son code ami** : après la restauration cloud, l'app PROPOSE de récupérer l'identité sociale (code ami, commentaires, réactions, ajouts d'amis). Un secret de 256 bits voyage dans la sauvegarde cloud (jamais dans l'export) ; le serveur n'en garde que l'empreinte (`profile_claims`). 5 tentatives par heure et par compte, 10 échecs par heure bloquent le code 1 h ; après un transfert, 7 jours pendant lesquels seul l'ancien propriétaire peut reprendre son code et le nouveau ne peut pas changer le secret. Rien n'est jamais supprimé ; chaque transfert est journalisé (`identity_transfers`). Annuler un transfert à la main : réaffecter `owner` dans `profiles`, `follows`, `reactions`, `comments` d'après ce journal.
+- **Stockage plein** : alerte persistante (exporter, espace, réessayer) ; Réglages → Espace de stockage montre la place prise et les copies de secours (effacées seulement à la demande).
 - **Retour arrière d'une migration** : exécuter le fichier correspondant de `supabase/rollbacks/` (lire son en-tête : ce qui est perdu y est indiqué).

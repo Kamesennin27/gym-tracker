@@ -184,7 +184,7 @@ test("espace de stockage : affiché, copies de secours jamais effacées sans dem
   assert.equal(await page.evaluate(() => localStorage.getItem('gymtracker:v1:corrompu:1797840000000')), '{"abîmé', 'copie gardée au démarrage');
   await page.evaluate(() => { ui.tab = 'reglages'; render(); });
   const t = await page.locator('.storage-card').innerText();
-  assert.match(t, /Tes données/); assert.match(t, /Mo/); assert.match(t, /Copies de secours/);
+  assert.match(t, /Tes données/); assert.match(t, /[0-9] (Ko|Mo)/); assert.match(t, /Copies de secours/);
   page.on('dialog', d => d.accept());
   await page.locator('[data-action="storage-del"]').evaluate(b => b.click());
   await page.waitForFunction(() => !localStorage.getItem('gymtracker:v1:corrompu:1797840000000'));
