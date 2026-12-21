@@ -96,7 +96,7 @@ const TOUR = [
   { tab: 'seance', sel: '.recov-card', t: 'Ta récupération', d: 'Rouge = muscle encore fatigué, vert = prêt. Touche un muscle pour signaler une gêne : les séances s\'adaptent.' },
   { tab: 'seance', sel: '.tabbar [data-tab=programmes]', t: 'Programmes', d: 'Tes séances, ton cycle avec tes jours de repos, et la création de programme par l\'IA.' },
   { tab: 'seance', sel: '.tabbar [data-tab=progres]', t: 'Progrès', d: 'Tes courbes, records, niveaux de force et prochains objectifs. L\'app te prévient si tu stagnes.' },
-  { tab: 'seance', sel: '.tabbar [data-tab=amis]', t: 'Amis', d: 'Active la synchro, ajoute tes potes avec leur code ami, et affrontez-vous au défi de la semaine.' },
+  { tab: 'seance', sel: '.tabbar [data-tab=amis]', t: 'Amis', d: 'Active la synchro, ajoute tes potes avec leur code ami, et lancez-vous des concours quand vous voulez.' },
   { tab: 'seance', sel: '.tabbar [data-tab=poids]', t: 'Corps', d: 'Poids, objectif, composition corporelle, mensurations et photos de progression.' },
   { tab: 'seance', sel: '.top-actions [data-action=ai-open]', t: 'Coach IA', d: 'Pose-lui tes questions : il connaît tes vraies séances. Le « ? » à côté ouvre le mode d\'emploi complet.' },
 ];

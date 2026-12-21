@@ -359,7 +359,7 @@ async function pullFollowers() {
   return added > 0;
 }
 
-/* ---------- Fil d'activité & défi de la semaine ---------- */
+/* ---------- Fil d'activité ---------- */
 function activityFeed(limit = 12) {
   const t = today(), items = [];
   state.friends.forEach(f => (f.s || []).forEach(x => {
