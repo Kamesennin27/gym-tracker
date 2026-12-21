@@ -88,7 +88,18 @@ Ensuite, ouvrir http://localhost:8000.
 | `sw.js` | Service worker (cache hors ligne) |
 | `manifest.webmanifest` | Nom, icônes, mode plein écran |
 
-**Mises à jour** : le service worker sert d'abord la version en cache, puis la met à jour en arrière-plan. Après un déploiement, il faut fermer puis rouvrir l'app (parfois deux fois) pour voir la nouvelle version. Si tu ajoutes ou renommes un fichier, ajoute-le à `ASSETS` dans `sw.js` et incrémente `CACHE`.
+**Mises à jour** : chaque version est précachée en entier dans son propre cache (`CACHE` dans `sw.js`) et vérifiée (le `core.js` reçu doit porter la même version). La nouvelle version attend que l'app soit fermée ou en arrière-plan ; l'ancienne reste en réserve. Si la nouvelle ne démarre pas en 8 secondes, l'app revient seule à la précédente. Si tu ajoutes ou renommes un fichier, ajoute-le à `ASSETS`, change `CACHE` et garde `VERSION` = `APP_VERSION` = version de `package.json`.
+
+### Tests et contrôles
+
+```bash
+npm ci                 # installe Playwright (une seule fois)
+node tools/check.mjs   # cohérence : syntaxe, scripts, thèmes, versions, cache, migrations, secrets
+npm test               # coach, calculs, stockage, sauvegarde cloud, parcours de séance, service worker
+npm run test:sql       # migrations sur un PostgreSQL local (variables PGHOST/PGPORT/PGUSER)
+```
+
+Les tests ouvrent la vraie app dans Chromium ; aucune requête ne part vers Supabase (tout est simulé). Les tests SQL créent une base jetable, appliquent toutes les migrations, puis testent chaque retour arrière de `supabase/rollbacks/`. GitHub Actions (« Contrôles ») lance tout à chaque push et pull request.
 
 ## Bon à savoir sur iOS
 

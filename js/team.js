@@ -80,7 +80,7 @@ async function pullReactions() {
   if (DEMO || !syncOn() || !navigator.onLine) return false;
   const codes = [state.sync.code, ...state.friends.map(f => f.syncCode).filter(Boolean)];
   let rows;
-  try { rows = await sb('/rest/v1/rpc/get_reactions', { method: 'POST', body: JSON.stringify({ ids: codes }) }) || []; reactsOff = false; }
+  try { rows = await sb('/rest/v1/rpc/get_reactions', { method: 'POST', body: JSON.stringify({ ids: codes }), retry: true }) || []; reactsOff = false; }
   catch (e) { reactsOff = /404|PGRST20/.test(e.message); return false; }
   const m = {};
   rows.forEach(r => { const a = ((m[r.target_code] = m[r.target_code] || {})[r.sess_key] = m[r.target_code][r.sess_key] || []); a.push({ e: r.emoji, n: r.from_name, em: r.from_emoji, m: !!r.mine, ...(r.from_code ? { c: r.from_code, av: r.from_av || null, fr: r.from_fr || null } : {}) }); });
@@ -405,7 +405,7 @@ Object.assign(actions, {
       if (!rows.length || !rows[0].data) { toast('Profil introuvable', 2500); return; }
       ui.peek = { code: d.c, P: { ...rows[0].data, syncCode: undefined } };
       ui.friend = null; render(); window.scrollTo(0, 0);
-    } catch (e) { toast(e.message, 3000); }
+    } catch (e) { toast(userMsg(e, 'sync'), 3500); }
   },
   'close-peek'() { ui.peek = null; render(); window.scrollTo(0, 0); },
   async 'peek-add'() {
@@ -438,7 +438,7 @@ Object.assign(actions, {
       // on annule l'affichage
       if (adding) { const j = list.findIndex(r => r.e === e && r.m); if (j >= 0) list.splice(j, 1); } else list.push({ e, n: state.profile.name, m: true });
       if (/23514|check constraint/i.test(err.message)) toast(`${RX[e] ? RX[e].name : e} : réaction pas encore activée sur le serveur (mise à jour SQL à faire)`, 4000);
-      else if (/404|PGRST20/.test(err.message)) { reactsOff = true; toast('Réactions pas encore activées sur le serveur', 3000); } else toast(navigator.onLine ? err.message : 'Hors ligne : réessaie plus tard', 3000);
+      else if (/404|PGRST20/.test(err.message)) { reactsOff = true; toast('Réactions pas encore activées sur le serveur', 3000); } else toast(userMsg(err, 'sync'), 3000);
       render();
     }
   },

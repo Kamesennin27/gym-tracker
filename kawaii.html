@@ -73,6 +73,7 @@
   <script src="js/glyphs.js"></script>
   <script src="js/icons.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/errors.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/library.js"></script>
   <script src="js/coach.js"></script>
@@ -125,5 +126,7 @@
   <script src="js/demo.js"></script>
   <script src="js/app.js"></script>
   <script>setTimeout(function () { var m = window.__gtMissing || []; if (m.length && window.toast) toast('⚠️ Non chargé : ' + m.join(', ') + '. Réseau filtré ? Essaie en 4G.', 6000); }, 1500);</script>
+  <script>/* garde-fou des mises à jour : si l'app n'a pas pu démarrer, le service worker revient à la version précédente */
+    setTimeout(function () { if (window.__gtBooted) return; try { var c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage({ gt: 'boot-fail', missing: window.__gtMissing }); } catch (e) { /* rien */ } }, 8000);</script>
 </body>
 </html>

@@ -124,18 +124,68 @@ function hapticPattern(kind) {
   P.t.forEach(ms => (ms ? setTimeout(haptic, ms) : haptic()));
 }
 
-/* ---------- Mise à jour disponible ---------- */
+/* ---------- Mises à jour (voir sw.js) ----------
+   Une nouvelle version s'installe en entier en arrière-plan, puis ATTEND. On l'active à un moment sûr :
+   - au lancement de l'app (la page vient de s'ouvrir : un rechargement ne coûte rien) ;
+   - quand l'app passe en arrière-plan, hors séance ;
+   - ou quand on touche « Nouvelle version prête ».
+   L'activation recharge la page d'un coup : jamais d'ancien code avec de nouveaux fichiers. */
+const SWU = { reg: null, asked: false, checkedAt: 0 };
+function swWaiting() { return SWU.reg && SWU.reg.waiting && navigator.serviceWorker.controller ? SWU.reg.waiting : null; }
+/** Active la version en attente ; la page se recharge quand elle a pris la main. */
+function swApplyUpdate() {
+  const w = swWaiting(); if (!w) return false;
+  SWU.asked = true; w.postMessage({ gt: 'skip' });
+  return true;
+}
+function swUpdateBar() {
+  if (document.querySelector('.update-bar') || !swWaiting()) return;
+  const bar = document.createElement('button');
+  bar.className = 'update-bar';
+  bar.innerHTML = ic('sparkles') + ' <b>Nouvelle version prête</b> · touche pour l\'installer';
+  bar.addEventListener('click', () => { if (!swApplyUpdate()) location.reload(); });
+  document.body.appendChild(bar);
+}
+function swOnUpdate() {
+  if (!swWaiting()) return;
+  const fresh = performance.now() < 15000;   // l'app vient de s'ouvrir
+  if ((fresh || document.hidden) && !(typeof state !== 'undefined' && state.active && !document.hidden)) swApplyUpdate();
+  else swUpdateBar();
+}
 if ('serviceWorker' in navigator) {
-  let hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController) { hadController = true; return; }       // 1ʳᵉ installation : rien à signaler
-    if (document.querySelector('.update-bar')) return;
-    const bar = document.createElement('button');
-    bar.className = 'update-bar';
-    bar.innerHTML = ic('sparkles') + ' <b>Nouvelle version prête</b> · touche pour l\'installer';
-    bar.addEventListener('click', () => location.reload());
-    document.body.appendChild(bar);
+    if (SWU.asked) { SWU.asked = false; location.reload(); return; }   // c'est nous qui l'avons demandé
+    if (!SWU.reg) return;                                               // toute première installation : rien à signaler
+    swUpdateBar();                                                      // activée ailleurs (autre onglet)
   });
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (!e.data || e.data.gt !== 'rolled') return;
+    // la nouvelle version n'a pas démarré : le service worker est revenu à la précédente, on la recharge (une fois)
+    try { if (sessionStorage.getItem('gt-rolled')) return; sessionStorage.setItem('gt-rolled', '1'); } catch (err) { /* rien */ }
+    location.reload();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (!SWU.reg) return;
+    if (document.hidden) { if (swWaiting() && !(typeof state !== 'undefined' && state.active)) swApplyUpdate(); return; }
+    if (Date.now() - SWU.checkedAt > 30 * 60e3) { SWU.checkedAt = Date.now(); SWU.reg.update().catch(() => { /* hors ligne */ }); }
+  });
+}
+/** Enregistre le service worker et suit les mises à jour (appelé à la fin du démarrage). */
+function swRegister() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    SWU.reg = reg; SWU.checkedAt = Date.now();
+    if (reg.waiting) swOnUpdate();
+    reg.addEventListener('updatefound', () => {
+      const w = reg.installing; if (!w) return;
+      w.addEventListener('statechange', () => { if (w.state === 'installed') swOnUpdate(); });
+    });
+  }).catch(() => { /* hors HTTPS */ });
+}
+/** Démarrage réussi : la version est confirmée (le service worker la garde comme version fiable). */
+function bootOk() {
+  window.__gtBooted = true;
+  try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; if (c) c.postMessage({ gt: 'ok', v: APP_VERSION }); } catch (e) { /* rien */ }
 }
 
 /* ---------- Filet de sécurité ---------- */
@@ -150,5 +200,8 @@ function crashScreen(err) {
     <button class="btn primary" onclick="ui.tab='seance';ui.friend=null;ui.exDetail=null;ui.editing=null;render()">Retour à l'accueil</button>
   </div>`;
 }
-window.addEventListener('error', e => { if (e.message && !/Script error/.test(e.message)) toast('⚠️ ' + e.message.slice(0, 80), 3500); });
-window.addEventListener('unhandledrejection', e => { const m = e.reason && e.reason.message; if (m) toast('⚠️ ' + m.slice(0, 80), 3500); });
+// erreurs imprévues : détail dans la console, message clair à l'écran (au plus un toutes les 5 s)
+let lastErrToast = 0;
+function errToast(msg) { if (Date.now() - lastErrToast < 5000) return; lastErrToast = Date.now(); toast('⚠️ ' + msg, 3500); }
+window.addEventListener('error', e => { if (!e.message || /Script error/.test(e.message)) return; console.error(e.error || e.message); errToast(ERR_TXT.unknown); });
+window.addEventListener('unhandledrejection', e => { const r = e.reason; if (!r) return; console.error(r); errToast(userMsg(r)); });

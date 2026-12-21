@@ -154,7 +154,7 @@ Object.assign(actions, {
     try {
       localStorage.setItem('gymtracker:demo', JSON.stringify(buildDemoState()));
       localStorage.setItem('gymtracker:mode', 'demo');
-    } catch (e) { toast('⚠️ Impossible de créer la démo : ' + e.message, 4000); return; }
+    } catch (e) { toast('⚠️ Impossible de créer la démo : stockage du téléphone plein ou indisponible.', 4000); return; }
     location.reload();
   },
   async 'demo-off'() {

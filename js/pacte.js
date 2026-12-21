@@ -584,7 +584,7 @@ Object.assign(actions, {
       await sb('/rest/v1/reactions', { method: 'POST', headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
         body: JSON.stringify({ target_code: F.syncCode, sess_key: pkNudgeKey(p, today()), from_code: state.sync.code, emoji: '👊' }) });
       toast(`👊 Relance envoyée à ${F.name}`);
-    } catch (e) { p.nud = null; save(); render(); toast(navigator.onLine ? e.message : 'Hors ligne : réessaie plus tard', 3000); }
+    } catch (e) { p.nud = null; save(); render(); toast(userMsg(e, 'sync'), 3000); }
   },
   async 'pk-share'(d) {
     const p = pkAll().find(x => x.id === d.id), V = p && pkView(p); if (!V || !V.F) return;

@@ -1,0 +1,19 @@
+{
+  "name": "gym-tracker",
+  "version": "1.27.0",
+  "private": true,
+  "description": "PWA de suivi de musculation. Aucune étape de build : ce fichier ne sert qu'aux contrôles et aux tests.",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "test": "node --test --test-concurrency=2 \"tests/unit/*.test.mjs\" \"tests/e2e/*.test.mjs\" && npm run test:sw",
+    "test:sw": "node --test tests/sw/update.test.mjs",
+    "test:sql": "node tests/sql/run.mjs",
+    "test:all": "npm run check && npm test && npm run test:sql"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -79,7 +79,7 @@ async function aiProgGenerate() {
     else { const P = cleanPlan(r.program); if (P) A.plan = P; else A.error = 'Programme incomplet, réessaie en précisant ta demande.'; }
   } catch (e) {
     const m = String(e.message || '');
-    A.error = /429/.test(m) ? 'Limite de questions IA atteinte pour aujourd\'hui.' : /404/.test(m) ? 'Fonction « coach » pas encore déployée sur Supabase.' : 'IA indisponible pour le moment : ' + m.slice(0, 80);
+    A.error = /429/.test(m) ? 'Limite de questions IA atteinte pour aujourd\'hui.' : /404/.test(m) ? 'Fonction « coach » pas encore déployée sur Supabase.' : 'IA indisponible pour le moment. ' + userMsg(e);
   }
   A.busy = false; save(); render();
   window.scrollTo({ top: 0, behavior: 'smooth' });

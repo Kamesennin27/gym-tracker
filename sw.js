@@ -1,9 +1,24 @@
-/* Service worker : rend l'app utilisable hors connexion.
-   Stratégie « stale-while-revalidate » : on sert le cache tout de suite,
-   puis on met à jour en arrière-plan (la nouvelle version s'affiche au lancement suivant).
-   Change CACHE si tu ajoutes/renommes des fichiers. */
-const CACHE = 'gym-tracker-v284';
+/* Service worker : rend l'app utilisable hors connexion, et met à jour sans jamais mélanger deux versions.
+
+   - Chaque version a SON cache (CACHE), rempli en entier avant d'être utilisée : si un seul fichier
+     manque, ou si le serveur renvoie encore un ancien js/core.js (cache réseau pas à jour), l'installation
+     échoue et l'ancienne version continue de tourner, intacte.
+   - Les fichiers sont servis UNIQUEMENT depuis le cache de la version active : aucune mise à jour
+     fichier par fichier en arrière-plan (c'était la cause des mélanges entre versions).
+   - La nouvelle version attend ; l'app la déclenche à un moment sûr (au lancement, ou app en arrière-plan
+     hors séance, ou appui sur « Nouvelle version prête »), puis recharge la page d'un coup.
+   - Le cache de la version précédente est gardé : si la nouvelle ne démarre pas (garde-fou dans
+     index.html), on revient automatiquement à l'ancienne.
+   - Les données (localStorage, IndexedDB) ne sont jamais touchées par ce fichier.
+
+   À chaque mise en ligne : changer CACHE, et VERSION = APP_VERSION de js/core.js (vérifié par tools/check.mjs). */
+const VERSION = '1.27.0';
+const CACHE = 'gym-tracker-v285';
+const META = 'gym-tracker-meta';          // petit cache d'état : version en cours, version de secours
+const META_KEY = './__gt-meta__';
 const ASSETS = [
+  './icons/icon-192-noel.png',   // logo du haut des thèmes Noël et Kawaii
+  './icons/icon-192-kawaii.png',
   './',
   './index.html',
   './img/streak/t1.webp',
@@ -105,6 +120,7 @@ const ASSETS = [
   './js/glyphs.js',
   './js/icons.js',
   './js/config.js',
+  './js/errors.js',
   './js/ui.js',
   './js/library.js',
   './js/coach.js',
@@ -156,33 +172,97 @@ const ASSETS = [
   './img/duo-proche.jpg',
 ];
 
+/* ---------- État (version servie, version de secours) ---------- */
+async function readMeta() {
+  try { const r = await (await caches.open(META)).match(META_KEY); return r ? await r.json() : {}; } catch (e) { return {}; }
+}
+async function writeMeta(m) { await (await caches.open(META)).put(META_KEY, new Response(JSON.stringify(m), { headers: { 'Content-Type': 'application/json' } })); servingP = null; }
+let servingP = null;
+/** Cache à servir : celui de cette version, ou la version de secours après un retour arrière. */
+function serving() {
+  return servingP || (servingP = readMeta().then(m => (m.cur === CACHE && m.rolled && m.prev ? m.prev : CACHE)));
+}
+const verNum = k => { const m = /^gym-tracker-v(\d+)$/.exec(k); return m ? +m[1] : -1; };
+
+/* ---------- Installation : tout ou rien ---------- */
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    await caches.delete(CACHE);                                   // reste d'une installation ratée : on repart de zéro
+    const c = await caches.open(CACHE);
+    try {
+      await Promise.all(ASSETS.map(async u => {
+        // adresse unique par version : aucun cache réseau (CDN, navigateur) ne peut renvoyer un vieux fichier
+        const res = await fetch(new Request(u + (u.includes('?') ? '&' : '?') + '__v=' + CACHE, { cache: 'reload' }));
+        if (!res.ok) throw new Error(`précache ${u} : ${res.status}`);
+        await c.put(u, res);
+      }));
+      const core = await c.match('./js/core.js');
+      if (!core || !(await core.text()).includes(`APP_VERSION = '${VERSION}'`)) throw new Error('js/core.js ne correspond pas à la version ' + VERSION);
+    } catch (err) {
+      await caches.delete(CACHE);                                 // rien d'incomplet ne reste ; l'ancienne version continue
+      throw err;
+    }
+    // toute première installation : rien à protéger, on s'active tout de suite
+    if (!self.registration.active) await self.skipWaiting();
+  })());
 });
 
+/* ---------- Activation : on garde la version précédente comme secours ---------- */
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const m = await readMeta(), keys = await caches.keys();
+    let prev;
+    if (m.cur && m.cur !== CACHE) prev = m.rolled ? m.prev : (m.good === m.cur ? m.cur : m.prev);
+    else if (m.cur === CACHE) prev = m.prev;                     // réactivation de la même version
+    else prev = keys.filter(k => k !== CACHE && verNum(k) >= 0).sort((a, b) => verNum(b) - verNum(a))[0];   // ancienne app sans état
+    if (!keys.includes(prev)) prev = null;
+    await writeMeta({ cur: CACHE, ver: VERSION, prev: prev || null, good: m.cur === CACHE ? m.good || null : null, rolled: m.cur === CACHE ? !!m.rolled : false, at: Date.now() });
+    await Promise.all(keys.filter(k => k !== CACHE && k !== prev && k !== META).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
+/* ---------- Messages de l'app ---------- */
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.gt === 'skip') { self.skipWaiting(); return; }
+  if (d.gt === 'ok') {                                           // l'app a démarré correctement avec cette version
+    e.waitUntil(readMeta().then(m => (m.cur === CACHE && !m.rolled && m.good !== CACHE ? writeMeta({ ...m, good: CACHE }) : null)));
+    return;
+  }
+  if (d.gt === 'boot-fail') {                                    // l'app n'a pas démarré : retour à la version précédente
+    e.waitUntil(readMeta().then(async m => {
+      // pas de secours, déjà revenu en arrière, ou version qui a déjà fonctionné ici (le souci vient d'ailleurs) : on ne fait rien
+      if (m.cur !== CACHE || m.rolled || !m.prev || m.good === CACHE || !(await caches.has(m.prev))) return;
+      await writeMeta({ ...m, rolled: true, rolledAt: Date.now() });
+      const list = await self.clients.matchAll({ type: 'window' });
+      list.forEach(c => c.postMessage({ gt: 'rolled' }));
+    }));
+  }
+});
+
+/* ---------- Réponses : uniquement depuis le cache de la version servie ---------- */
+const PRE = new Set(ASSETS.map(u => new URL(u, self.location).href));
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  const themed = new URL(req.url).pathname.match(/\/(vert|rouge|glace|or|violet|noel|kawaii)\.html$/);
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin || url.pathname.endsWith('/sw.js')) return;
+  const themed = url.pathname.match(/\/(vert|rouge|glace|or|violet|noel|kawaii)\.html$/);
   const key = req.mode === 'navigate' ? (themed ? `./${themed[1]}.html` : './index.html') : req;
-  e.respondWith(
-    caches.open(CACHE).then(async cache => {
-      const cached = await cache.match(key, { ignoreSearch: true });
-      const network = fetch(req.url, { cache: 'no-cache' })
-        .then(res => { if (res.ok) cache.put(key, res.clone()); return res; })
-        .catch(() => cached || Response.error());
-      if (cached) { e.waitUntil(network.catch(() => {})); return cached; }
-      return network;
-    })
-  );
+  e.respondWith((async () => {
+    const c = await caches.open(await serving());
+    const hit = await c.match(key, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      // fichier hors liste (rare) : gardé pour le hors-ligne, dans le cache de cette version seulement
+      if (res.ok && res.type === 'basic' && !PRE.has(url.origin + url.pathname)) c.put(req, res.clone()).catch(() => {});
+      return res;
+    } catch (err) {
+      return (req.mode === 'navigate' && await c.match('./index.html')) || Response.error();
+    }
+  })());
 });
 
 /* ---------- Notifications push ----------

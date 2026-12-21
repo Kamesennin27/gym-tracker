@@ -80,6 +80,6 @@ Object.assign(actions, {
       if (!await askConfirm(`Importer ${o.p.length > 1 ? `${o.p.length} programmes` : `« ${o.p[0].n} »`}${o.from ? ` de ${o.from}` : ''} ?\n\n${o.p.map(c => `${c.n} : ${c.x.length} exercices`).join('\n')}`, { okText: 'Importer' })) return;
       const n = o.p.map(c => importProgram(c, o.from)).filter(Boolean).length;
       save(); render(); toast(`${plural(n, 'programme')} importé${n > 1 ? 's' : ''}`, 3000);
-    } catch (e) { toast(e.message, 3500); }
+    } catch (e) { toast(userMsg(e), 3500); }
   },
 });

@@ -12,7 +12,7 @@ let CMS = {}, cmsOff = false;   // { code: { clé: [{ id, b, r, to, at, c, n, em
 const cmOn = () => !cmsOff && (DEMO || syncOn());
 const cmThread = (code, k) => (CMS[code] || {})[k] || [];
 const cmTid = (code, k) => `${code}|${k}`;
-const cmRpc = (fn, body) => sb('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(body) });
+const cmRpc = (fn, body) => sb('/rest/v1/rpc/' + fn, { method: 'POST', body: JSON.stringify(body), retry: fn === 'get_comments' });   // lecture : rejouable
 const cmMe = () => ({ av: state.profile.avatar, emoji: state.profile.emoji, fr: typeof myFr === 'function' ? myFr() : null, name: state.profile.name || 'Moi', me: true });
 /** Une discussion me concerne : c'est ma séance, ou j'y ai écrit. */
 const cmMine = (code, L) => code === myCode() || L.some(c => c.m);
@@ -245,7 +245,7 @@ async function cmSend() {
     const L = cmThread(code, k), i = L.indexOf(tmp); if (i >= 0) L.splice(i, 1);
     if (cmEl && cmS && cmS.code === code && cmS.k === k && !ta.value) { ta.value = text; cmS.reply = reply; }
     const m = String(e.message || e);
-    toast(/404|Could not find|schema cache/i.test(m) ? '⚠️ Commentaires pas encore installés sur le serveur' : /trop de commentaires/.test(m) ? 'Doucement 😅 Réessaie dans quelques minutes' : navigator.onLine ? '⚠️ ' + m.replace(/^Serveur \d+ : /, '') : 'Hors ligne : réessaie plus tard', 3500);
+    toast(/404|Could not find|schema cache/i.test(m) ? '⚠️ Commentaires pas encore installés sur le serveur' : /trop de commentaires/.test(m) ? 'Doucement 😅 Réessaie dans quelques minutes' : '⚠️ ' + userMsg(e, 'sync'), 3500);
   } finally { cmBusy = false; }
   cmPaint(true); render();
 }

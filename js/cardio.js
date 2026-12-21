@@ -197,6 +197,7 @@ Object.assign(actions, {
 /* ---------- « Quoi de neuf » : tout ce que l'utilisateur n'a pas encore vu depuis sa dernière visite ---------- */
 // Chaque entrée : version où c'est arrivé, raccourci (to), icône, titre, description. Les plus récentes en haut.
 const WN_LOG = [
+  { v: '1.27.0', to: 'cloud', ic: () => `<span class="wn-fl wn-sp">${ic('shield')}</span>`, t: 'Sauvegarde et mises à jour blindées', d: 'Deux téléphones avec la même sauvegarde cloud ne s\'écrasent plus : l\'app te demande laquelle garder, et la version d\'avant reste récupérable. Les mises à jour s\'installent d\'un bloc, avec retour automatique si besoin. Messages d\'erreur plus clairs.' },
   { v: '1.26.0', to: 'amis', ic: () => `<span class="wn-fl wn-sp">${ic('chat')}</span>`, t: 'Commentaires et réponses', d: 'Sous chaque séance, touche « Commenter » : félicite ton pote, chambre-le, et il peut te répondre. Les discussions sur tes séances sont en haut d\'Amis' },
   { v: '1.25.0', to: 'notifs', ic: () => `<span class="wn-fl wn-sp">${ic('bell')}</span>`, t: 'Notifications, sans spam', d: 'Réactions de ta team, relances de ton binôme, nouveaux amis : tu choisis lesquelles. 3 max par jour, jamais la nuit, rien quand l\'app est ouverte' },
   { v: '1.24.0', to: 'banner', ic: () => bnHtml('olympe'), t: 'Bannières à gagner illustrées', d: 'Olympe, Cité néon, Aurore polaire, Château écarlate… les 8 bannières à gagner sont maintenant de vraies illustrations' },
@@ -237,6 +238,8 @@ Object.assign(actions, {
     if (d.to === 'cadres') { actions['inv-open']({ f: 'tout' }); return; }
     if (d.to === 'banner') { ui.tab = 'amis'; ui.friend = null; ui.peek = null; ui.amisSetup = true; ui.bnPick = true; ui.emojiPick = false; render();
       setTimeout(() => document.querySelector('.prof-style')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
+    if (d.to === 'cloud') { ui.tab = 'reglages'; render();
+      setTimeout(() => [...document.querySelectorAll('.label')].find(x => /Sauvegarde cloud/.test(x.textContent))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
     if (d.to === 'notifs') { ui.tab = 'reglages'; render();
       setTimeout(() => [...document.querySelectorAll('.label')].find(x => x.textContent.trim() === 'Notifications')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); return; }
     if (d.to === 'amis') { ui.tab = 'amis'; ui.friend = null; ui.peek = null; render(); return; }

@@ -84,7 +84,7 @@ async function ntEnable() {
   } catch (e) {
     const m = String(e.message || e);
     // fonctions absentes de la base : le SQL des notifications n'est pas encore installé côté Supabase
-    toast(/404|Could not find the function|schema cache/i.test(m) ? '⚠️ Le serveur des notifications n\'est pas encore installé. Réessaie plus tard.' : '⚠️ Activation impossible : ' + m, 4500);
+    toast(/404|Could not find the function|schema cache/i.test(m) ? '⚠️ Le serveur des notifications n\'est pas encore installé. Réessaie plus tard.' : '⚠️ Activation impossible : ' + userMsg(e), 4500);
   } finally { ntBusy = false; render(); }
 }
 async function ntDisable() {
@@ -194,7 +194,7 @@ Object.assign(actions, {
   async 'nt-test'() {
     if (DEMO) return toast('En démo, rien n\'est envoyé');
     try { toast(await ntRpc('push_test') ? '🔔 Notif d\'essai envoyée : elle arrive dans la minute (verrouille l\'iPhone pour la voir)' : 'Déjà 3 essais aujourd\'hui : réessaie demain', 4000); }
-    catch (e) { toast('⚠️ ' + (e.message || e), 3500); }
+    catch (e) { toast('⚠️ ' + userMsg(e), 3500); }
   },
 });
 document.addEventListener('change', e => {

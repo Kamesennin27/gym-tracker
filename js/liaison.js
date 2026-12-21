@@ -30,32 +30,49 @@ async function sbAuth1() {
   const a = state.sync.auth;
   if (a && a.exp > Date.now() + 60e3) return a.access;
   const headers = { apikey: SYNC.key, 'Content-Type': 'application/json' };
-  let r;
+  const call = async (path, body) => { try { return await fetch(`${SYNC.url}${path}`, { method: 'POST', headers, body: JSON.stringify(body) }); } catch (e) { throw netError(e); } };
+  let r = null;
   if (a && a.refresh) {
-    r = await fetch(`${SYNC.url}/auth/v1/token?grant_type=refresh_token`, { method: 'POST', headers, body: JSON.stringify({ refresh_token: a.refresh }) });
+    r = await withRetry(async () => {
+      const x = await call('/auth/v1/token?grant_type=refresh_token', { refresh_token: a.refresh });
+      // panne ou surcharge du serveur : surtout PAS de nouveau compte (on perdrait le code ami) → on réessaie plus tard
+      if (x.status >= 500 || x.status === 429) throw new AppError(x.status === 429 ? 'busy' : 'server', `auth ${x.status}`);
+      return x;
+    });
   }
-  if (!r || !r.ok) r = await fetch(`${SYNC.url}/auth/v1/signup`, { method: 'POST', headers, body: JSON.stringify({ data: {} }) });
-  if (!r.ok) throw new Error('Connexion au serveur impossible');
+  // pas de compte, ou jeton refusé pour de bon (révoqué, expiré depuis longtemps) : nouveau compte invisible
+  if (!r || !r.ok) {
+    r = await call('/auth/v1/signup', { data: {} });
+    if (!r.ok) throw new AppError(r.status === 429 ? 'busy' : 'server', `signup ${r.status}`);
+  }
   const j = await r.json();
   state.sync.auth = { access: j.access_token, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 3600) * 1000 };
   save();
   return j.access_token;
 }
+/** Appel Supabase. Les erreurs sont des AppError (message technique gardé, texte lisible via userMsg).
+ *  opts.retry : nouvelle tentative automatique — UNIQUEMENT pour une opération sûre à rejouer (lecture, écriture idempotente). */
 async function sb(path, opts = {}) {
-  const token = await sbAuth();
-  const r = await fetch(`${SYNC.url}${path}`, {
-    ...opts,
-    headers: { apikey: SYNC.key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(opts.headers || {}) },
-  });
-  if (!r.ok) {
-    let msg = '';
-    try { const j = await r.json(); msg = j.message || j.msg || j.error_description || j.error || ''; } catch (e) { /* pas de JSON */ }
-    throw new Error(`Serveur ${r.status}${msg ? ' : ' + String(msg).slice(0, 90) : ''}`);
-  }
-  const txt = await r.text();
-  return txt ? JSON.parse(txt) : null;
+  const { retry, ...fo } = opts;
+  const once = async () => {
+    for (let auth = 0; ; auth++) {
+      const token = await sbAuth();
+      let r;
+      try {
+        r = await fetch(`${SYNC.url}${path}`, { ...fo, headers: { apikey: SYNC.key, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...(fo.headers || {}) } });
+      } catch (e) { throw netError(e); }
+      if (r.ok) { const txt = await r.text(); return txt ? JSON.parse(txt) : null; }
+      let j = {};
+      try { j = await r.json(); } catch (e) { /* pas de JSON */ }
+      const msg = j.message || j.msg || j.error_description || j.error || '';
+      // jeton expiré (téléphone resté en veille) : la requête n'a rien fait → nouveau jeton et on la rejoue une fois
+      if (r.status === 401 && !auth && state.sync.auth) { state.sync.auth.exp = 0; continue; }
+      throw new AppError(errKind(r.status, j.code, msg), `Serveur ${r.status}${msg ? ' : ' + String(msg).slice(0, 120) : ''}`, { status: r.status, code: j.code || null });
+    }
+  };
+  return retry ? withRetry(once) : once();
 }
-const getProfiles = codes => sb('/rest/v1/rpc/get_profiles', { method: 'POST', body: JSON.stringify({ ids: codes }) });
+const getProfiles = codes => sb('/rest/v1/rpc/get_profiles', { method: 'POST', body: JSON.stringify({ ids: codes }), retry: true });
 
 /* ---------- Publication / lecture ---------- */
 let pushing = null;
@@ -66,7 +83,7 @@ async function pushProfile(retry = false) {
     try {
       const L = liveInfo(), P = L ? { ...buildProfile(), lv: L } : buildProfile();
       await sb('/rest/v1/profiles?on_conflict=id', {
-        method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, retry: true,   // même fiche réécrite : sans risque
         body: JSON.stringify({ id: state.sync.code, data: P, updated_at: new Date().toISOString() }),
       });
       state.sync.pushedAt = Date.now(); state.sync.error = null; state.sync.pushErr = null; save();
@@ -74,7 +91,7 @@ async function pushProfile(retry = false) {
       // la fiche appartient à un ancien compte (restauration, import, nouveau téléphone, connexion perdue) :
       // elle ne peut plus être mise à jour → nouveau code ami, et les amis basculent dessus tout seuls
       if (!retry && /\b(401|403)\b|row-level|42501|violates/i.test(e.message)) { pushing = null; return rekey(); }
-      state.sync.error = state.sync.pushErr = e.message; save();
+      state.sync.error = state.sync.pushErr = userMsg(e, 'sync'); save();
     }
     finally { pushing = null; }
   })();
@@ -130,7 +147,7 @@ async function relinkFriends() {
   const pids = state.friends.map(f => f.id).filter(x => x && String(x).length >= 8).slice(0, 50);
   if (!pids.length) return false;
   let rows;
-  try { rows = await sb('/rest/v1/rpc/find_profiles', { method: 'POST', body: JSON.stringify({ pids }) }) || []; }
+  try { rows = await sb('/rest/v1/rpc/find_profiles', { method: 'POST', body: JSON.stringify({ pids }), retry: true }) || []; }
   catch (e) { if (/404|PGRST20/.test(e.message)) findOff = true; return false; }
   const seen = new Set(state.sync.seenFollowers || []);
   let ch = false;
@@ -168,7 +185,7 @@ async function pullFriends(silent = true) {
     state.sync.pulledAt = Date.now(); state.sync.error = state.sync.pushErr || null; save();
     if (!silent && changed) toast('Amis mis à jour 🔄');
     return changed;
-  } catch (e) { state.sync.error = e.message; save(); return false; }
+  } catch (e) { state.sync.error = userMsg(e, 'sync'); save(); return false; }
 }
 
 async function addFriendByCode(raw) {
@@ -185,7 +202,7 @@ async function addFriendByCode(raw) {
     save(); checkBadges(); ui.friend = P.id; render(); window.scrollTo(0, 0);
     toast(`${P.name} ajouté 🤝 · synchro auto`, 3000);
     declareFollow(code);
-  } catch (e) { toast(e.message, 3000); }
+  } catch (e) { toast(userMsg(e), 3500); }
 }
 
 /** Prévient le serveur qu'on a ajouté cet ami (pour qu'il nous voie aussi). Silencieux si la table n'existe pas. */
@@ -199,7 +216,7 @@ async function declareFollow(code) {
 /** Ajoute automatiquement ceux qui nous ont ajouté. */
 async function pullFollowers() {
   let rows;
-  try { rows = await sb('/rest/v1/rpc/my_followers', { method: 'POST', body: '{}' }) || []; } catch (e) { return false; }
+  try { rows = await sb('/rest/v1/rpc/my_followers', { method: 'POST', body: '{}', retry: true }) || []; } catch (e) { return false; }
   // codes déjà traités une fois (ajoutés, ou retirés exprès) : jamais re-proposés ni re-annoncés
   const seen = new Set(state.sync.seenFollowers || []);
   const known = new Set(state.friends.map(f => f.syncCode).filter(Boolean));
@@ -337,35 +354,89 @@ async function keyHash(k) {
 function backupPayload() {
   const s = JSON.parse(JSON.stringify(state));
   if (s.sync) delete s.sync.auth;
+  if (s.cloud) { delete s.cloud.conflict; delete s.cloud.error; }
   return { v: 1, at: Date.now(), app: APP_VERSION, state: s };
 }
+/* ---------- Versions ----------
+   Chaque sauvegarde porte une révision (rev). Ce téléphone écrit en disant de quelle révision il part :
+   si un autre téléphone a sauvegardé entre-temps, le serveur refuse d'écraser (conflit) et garde les deux versions.
+   Identifiant d'appareil : propre à cette installation, jamais copié par une sauvegarde ou un import. */
+function deviceId() {
+  let d = safeGet('gymtracker:device');
+  if (!d) { d = 'd-' + uid() + uid(); safeSet('gymtracker:device', d); }
+  return d;
+}
+/** Empreinte du contenu (sans les champs qui bougent tout seuls) : pas d'envoi si rien n'a changé. */
+async function backupHash(P) {
+  const s = { ...P.state }; delete s.cloud;
+  if (s.sync) { if (s.sync.enabled) s.sync = { enabled: true, code: s.sync.code }; else delete s.sync; }
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(s)));
+  return [...new Uint8Array(d)].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('');
+}
+const isMissingFn = e => e instanceof AppError && e.kind === 'missing';
 let backingUp = null;
-async function cloudBackup(force = false) {
+async function cloudBackup(force = false, { keepMine = false } = {}) {
   const c = state.cloud;
   if (DEMO || !c || !c.key || !syncConfigured() || !navigator.onLine) return;
+  if (c.conflict && !keepMine) return;                                  // en attente du choix de l'utilisateur
   if (!force && c.at && Date.now() - c.at < 2 * 60e3) return;
   if (backingUp) return backingUp;
   backingUp = (async () => {
     try {
-      await sb('/rest/v1/rpc/save_backup', { method: 'POST', body: JSON.stringify({ key_hash: await keyHash(c.key), payload: backupPayload() }) });
-      state.cloud.at = Date.now(); state.cloud.error = null; save();
-    } catch (e) { state.cloud.error = e.message; save(); }
+      const P = backupPayload(), h = await backupHash(P), kh = await keyHash(c.key);
+      if (!keepMine && c.hash === h && c.rev) { state.cloud.at = Date.now(); state.cloud.error = null; save(); return; }   // rien de neuf
+      let r;
+      try {
+        // écriture idempotente (même empreinte = même résultat) : nouvelle tentative sans risque
+        r = await sb('/rest/v1/rpc/backup_save', { method: 'POST', retry: true,
+          body: JSON.stringify({ key_hash: kh, payload: P, base_rev: c.rev || null, device: deviceId(), p_hash: h, force: !!keepMine }) });
+      } catch (e) {
+        if (!isMissingFn(e)) throw e;
+        // serveur pas encore mis à jour (SQL 20261221) : ancienne méthode, comme avant
+        await sb('/rest/v1/rpc/save_backup', { method: 'POST', body: JSON.stringify({ key_hash: kh, payload: P }) });
+        r = { status: 'ok', rev: null };
+      }
+      if (r && r.status === 'conflict') {
+        const first = !state.cloud.conflict;
+        state.cloud.conflict = { rev: r.rev, at: Date.parse(r.at) || Date.now() }; state.cloud.error = null; save();
+        if (first) { toast('⚠️ Sauvegarde cloud en pause : ' + ERR_TXT.conflict, 6000); if (ui.tab === 'reglages') render(); }
+        return;
+      }
+      state.cloud.rev = r && r.rev ? r.rev : null; state.cloud.hash = r && r.rev ? h : null;
+      state.cloud.at = Date.now(); state.cloud.error = null; state.cloud.conflict = null; save();
+    } catch (e) { state.cloud.error = userMsg(e, 'backup'); save(); }
     finally { backingUp = null; }
   })();
   return backingUp;
 }
-async function cloudRestore(rawKey) {
+/** Lit une version du cloud : 'cur' (dernière), 'prev' (celle d'avant), 'conflict' (mise de côté). */
+async function cloudLoad(key, slot = 'cur') {
+  const kh = await keyHash(key);
+  try {
+    const r = await sb('/rest/v1/rpc/backup_load', { method: 'POST', retry: true, body: JSON.stringify({ key_hash: kh, slot }) });
+    return r && r.data ? r : null;
+  } catch (e) {
+    if (!isMissingFn(e) || slot !== 'cur') throw e;
+    const rows = await sb('/rest/v1/rpc/load_backup', { method: 'POST', retry: true, body: JSON.stringify({ key_hash: kh }) }) || [];
+    return rows.length && rows[0].data ? { data: rows[0].data, at: rows[0].updated_at, rev: null, versions: [] } : null;
+  }
+}
+const vSummary = n => n ? `${plural(n.sessions || 0, 'séance')}, ${plural(n.programs || 0, 'programme')}, ${plural(n.weights || 0, 'pesée')}` : '';
+const vWhen = at => { const d = new Date(at); return isNaN(d) ? '—' : fmtDate(d, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); };
+async function cloudRestore(rawKey, slot = 'cur') {
   const key = cleanKey(rawKey);
   if (key.length !== 16) { toast('Clé invalide (16 caractères)', 3000); return; }
-  let rows;
-  try { rows = await sb('/rest/v1/rpc/load_backup', { method: 'POST', body: JSON.stringify({ key_hash: await keyHash(key) }) }) || []; }
-  catch (e) { toast(e.message, 3500); return; }
-  if (!rows.length || !rows[0].data || !rows[0].data.state) { toast('Aucune sauvegarde avec cette clé', 3500); return; }
-  const S = rows[0].data.state;
-  if (!await askConfirm(`Sauvegarde du ${fmtDate(rows[0].updated_at, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} :\n${plural((S.sessions || []).length, 'séance')}, ${plural((S.programs || []).length, 'programme')}, ${plural((S.weights || []).length, 'pesée')}.\n\nRemplacer les données de ce téléphone ?`)) return;
+  let R;
+  try { R = await cloudLoad(key, slot); }
+  catch (e) { toast(userMsg(e, 'backup'), 3500); return; }
+  if (!R || !R.data || !R.data.state) { toast('Aucune sauvegarde avec cette clé', 3500); return; }
+  const S = R.data.state, V = (R.versions || []).find(v => v.slot === slot);
+  const when = vWhen(V ? V.at : R.at);
+  if (!await askConfirm(`Sauvegarde du ${when} :\n${plural((S.sessions || []).length, 'séance')}, ${plural((S.programs || []).length, 'programme')}, ${plural((S.weights || []).length, 'pesée')}.\n\nRemplacer les données de ce téléphone ?`)) return;
   const auth = state.sync && state.sync.auth;
   state = hydrate(S); keepInstallTheme();
-  state.cloud = { key, at: Date.now() };
+  // on repart de la dernière révision du cloud : la prochaine sauvegarde s'appuie dessus (aucun conflit)
+  state.cloud = { key, at: Date.now(), rev: R.rev || null, hash: slot === 'cur' && R.rev ? await backupHash({ state }) : null };
   // sur un nouveau téléphone, le compte invisible change : nouveau code ami, on prévient ses amis
   if (state.sync && state.sync.enabled) {
     state.sync = { ...state.sync, auth, code: newFriendCode(), pushedAt: null };
@@ -373,8 +444,10 @@ async function cloudRestore(rawKey) {
     await pushProfile();
     state.friends.filter(f => f.syncCode).forEach(f => declareFollow(f.syncCode));
   } else { state.sync = { ...(state.sync || {}), auth }; save(); }
+  ui.cloudVers = null;
   ui.tab = 'seance'; render(); window.scrollTo(0, 0);
   toast('Données restaurées ✅', 3000);
+  if (slot !== 'cur') cloudBackup(true);   // la version choisie devient la dernière (l'autre reste en « précédente »)
 }
 
 function cloudCard() {
@@ -384,18 +457,33 @@ function cloudCard() {
       <p class="muted" style="margin-top:0;font-size:14px">Sauvegarde automatique de toutes tes données (séances, programmes, pesées, mensurations, badges, amis) après chaque séance. Nouveau téléphone ? Tu restaures tout avec ta clé. Les photos restent sur le téléphone.</p>
       <button class="btn primary" data-action="cloud-on" style="margin:0 0 8px">☁️ Activer la sauvegarde cloud</button>
       <button class="btn ghost" data-action="cloud-restore" style="margin:0">Restaurer depuis le cloud</button></div>`;
+  const vers = ui.cloudVers;
+  const versHtml = vers ? `<div class="cloud-vers">${vers.length ? vers.map(v => `<div class="cv-row">
+        <div><b>${v.slot === 'cur' ? 'Dernière sauvegarde' : v.slot === 'prev' ? 'Version précédente' : 'Version mise de côté'}</b>${v.device === deviceId() ? ' <span class="muted">(ce téléphone)</span>' : v.device && v.device !== 'ancienne-app' ? ' <span class="muted">(autre téléphone)</span>' : ''}
+          <span class="muted">${vWhen(v.at)} · ${vSummary(v.n)}</span></div>
+        <button class="btn small" data-action="cloud-pick" data-slot="${v.slot}">Restaurer</button></div>`).join('') : '<p class="muted">Aucune autre version.</p>'}</div>` : '';
+  const conflict = c.conflict ? `<div class="cloud-conflict" role="alert">
+      <b>⚠️ Une sauvegarde plus récente existe</b>
+      <p class="muted">Un autre téléphone a sauvegardé le ${vWhen(c.conflict.at)}. Pour ne rien perdre, la sauvegarde automatique est en pause et les deux versions sont gardées. Laquelle veux-tu garder ?</p>
+      <button class="btn small primary" data-action="cloud-pick" data-slot="cur" style="width:100%;margin-bottom:8px">Prendre celle du cloud (remplace ce téléphone)</button>
+      <button class="btn small" data-action="cloud-keep" style="width:100%;margin-bottom:8px">Garder celle de ce téléphone</button>
+      <button class="btn small ghost" data-action="cloud-versions" style="width:100%">Voir toutes les versions</button>
+    </div>` : '';
   return `<span class="label">☁️ Sauvegarde cloud</span><div class="card cloud-on">
-      <div class="ex-head"><b>✅ Sauvegarde automatique</b><span class="muted" style="font-size:13px">${c.error ? '⚠️ ' + esc(c.error) : c.at ? daysAgo(c.at) + ' ' + new Date(c.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'jamais'}</span></div>
+      ${conflict}
+      <div class="ex-head"><b>${c.conflict ? '⏸ Sauvegarde en pause' : '✅ Sauvegarde automatique'}</b><span class="muted" style="font-size:13px">${c.error ? '⚠️ ' + esc(c.error) : c.at ? daysAgo(c.at) + ' ' + new Date(c.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 'jamais'}</span></div>
       <div class="code-box"><span class="muted" style="font-size:13px">Ta clé de récupération</span>
         <b class="key">${ui.showKey ? fmtKey(c.key) : '••••-••••-••••-' + c.key.slice(12)}</b>
         <span class="muted" style="font-size:12px">À garder précieusement (capture d'écran, Notes…)</span></div>
       <div class="row">
         <button class="btn small" data-action="cloud-show" style="flex:1">${ui.showKey ? 'Masquer' : 'Afficher'} la clé</button>
         <button class="btn small" data-action="cloud-copy">📋 Copier</button>
-        <button class="btn small primary" data-action="cloud-now">Sauvegarder</button>
+        ${c.conflict ? '' : '<button class="btn small primary" data-action="cloud-now">Sauvegarder</button>'}
       </div>
-      <details style="margin-top:10px"><summary class="muted" style="font-size:13px">Options</summary>
-        <button class="btn small ghost" data-action="cloud-restore" style="margin-top:8px;width:100%">Restaurer une autre sauvegarde</button>
+      <details style="margin-top:10px"${vers ? ' open' : ''}><summary class="muted" style="font-size:13px">Options</summary>
+        <button class="btn small ghost" data-action="cloud-versions" style="margin-top:8px;width:100%">Versions sauvegardées</button>
+        ${versHtml}
+        <button class="btn small ghost" data-action="cloud-restore" style="margin-top:8px;width:100%">Restaurer une autre sauvegarde (autre clé)</button>
         <button class="btn small ghost danger" data-action="cloud-off" style="margin-top:8px;width:100%">Désactiver la sauvegarde cloud</button></details>
     </div>`;
 }
@@ -410,7 +498,20 @@ Object.assign(actions, {
   },
   'cloud-show'() { ui.showKey = !ui.showKey; render(); },
   async 'cloud-copy'() { try { await navigator.clipboard.writeText(fmtKey(state.cloud.key)); toast('Clé copiée 📋'); } catch (e) { await askPrompt('Ta clé :', fmtKey(state.cloud.key)); } },
-  async 'cloud-now'() { await cloudBackup(true); render(); toast(state.cloud.error ? '⚠️ ' + state.cloud.error : 'Sauvegardé ☁️'); },
+  async 'cloud-now'() { await cloudBackup(true); render(); toast(state.cloud.conflict ? '⚠️ ' + ERR_TXT.conflict : state.cloud.error ? '⚠️ ' + state.cloud.error : 'Sauvegardé ☁️', 3500); },
+  async 'cloud-versions'() {
+    if (!state.cloud || !state.cloud.key) return;
+    if (ui.cloudVers) { ui.cloudVers = null; render(); return; }
+    try { const R = await cloudLoad(state.cloud.key, 'cur'); ui.cloudVers = R ? (R.versions || []) : []; }
+    catch (e) { toast(userMsg(e, 'backup'), 3500); return; }
+    render();
+  },
+  async 'cloud-pick'(d) { if (state.cloud && state.cloud.key) await cloudRestore(state.cloud.key, d.slot || 'cur'); },
+  async 'cloud-keep'() {
+    if (!await askConfirm('Garder les données de ce téléphone ?\n\nElles deviennent la dernière sauvegarde. La version de l\'autre téléphone reste récupérable dans « Versions sauvegardées ».', { okText: 'Garder ce téléphone' })) return;
+    await cloudBackup(true, { keepMine: true }); ui.cloudVers = null; render();
+    toast(state.cloud.conflict || state.cloud.error ? '⚠️ ' + (state.cloud.error || ERR_TXT.conflict) : 'Ce téléphone est la référence ✅', 3500);
+  },
   async 'cloud-off'() {
     if (!await askConfirm('Désactiver la sauvegarde automatique ? (La dernière copie reste récupérable avec ta clé.)')) return;
     state.cloud = null; save(); render();

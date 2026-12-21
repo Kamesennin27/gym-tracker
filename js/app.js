@@ -2597,7 +2597,6 @@ setTimeout(() => { pushProfile(); syncTick(); if (syncOn() && ui.tab !== 'amis')
 render();
 if (state.active) requestWakeLock();
 
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { /* hors HTTPS */ }));
-}
+bootOk();
+if (document.readyState === 'complete') swRegister(); else window.addEventListener('load', swRegister);
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { /* rien */ });

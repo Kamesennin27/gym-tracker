@@ -469,7 +469,7 @@ Object.assign(actions, {
       save(); ui.friend = P.id; render(); window.scrollTo(0, 0);
       toast(i >= 0 ? `${P.name} mis à jour ✅` : `${P.name} ajouté 🤝`);
       if (sc && !DEMO && typeof syncOn === 'function' && syncOn()) { declareFollow(sc); pullFriends(true).then(ch => ch && render()); }
-    } catch (e) { toast(e.message || 'Code invalide', 3000); }
+    } catch (e) { toast(e instanceof AppError ? userMsg(e) : e.message || 'Code invalide', 3000); }
   },
   async 'friend-link'(d) {
     const f = state.friends.find(x => x.id === d.id); if (!f) return;
@@ -487,7 +487,7 @@ Object.assign(actions, {
       save(); ui.friend = rows[0].data.id; render();
       declareFollow(code);
       toast(`${rows[0].data.name} relié 🔄 ses séances se mettront à jour toutes seules`, 3500);
-    } catch (e) { toast(e.message, 3000); }
+    } catch (e) { toast(userMsg(e, 'sync'), 3500); }
   },
   'lv-open'(d) { ui.lvOpen = ui.lvOpen === d.id ? null : d.id; haptic(); render(); },
   'open-friend'(d) { ui.friend = d.id; ui.cmpEx = null; render(); window.scrollTo(0, 0); },
