@@ -156,6 +156,35 @@ test('nouveau téléphone : récupération sur confirmation, puis l\'ancien voit
   await A.context.close(); await B.context.close();
 });
 
+test("après une récupération, le secret est renouvelé une fois les 7 jours passés : l'ancien téléphone ne peut plus reprendre", async () => {
+  const F = fakeSupabase(), A = await phoneA(F);
+  await A.page.evaluate(async () => { await pushProfile(); await new Promise(r => setTimeout(r, 300)); await cloudBackup(true); });
+  const secret = await A.page.evaluate(() => state.sync.xfer.s);
+  const B = await fresh(F);
+  await B.page.evaluate(k => cloudRestore(k), KEY);
+  const uidB = F.profiles.AAAAAAAAAA.owner;
+  const ra = await B.page.evaluate(() => state.sync.xfer.renewAt);
+  assert.ok(ra > Date.now() + 6.9 * 864e5, 'renouvellement prévu après le délai de reprise');
+  // pendant les 7 jours : le serveur refuse (l'ancien propriétaire peut encore reprendre), on réessaie plus tard
+  await B.page.evaluate(() => { state.sync.xfer.renewAt = 1; state.sync.pushedAt = 0; return pushProfile(); });
+  await B.page.waitForFunction(() => state.sync.xfer.renewAt > Date.now());
+  assert.equal(await B.page.evaluate(() => state.sync.xfer.s), secret, 'secret inchangé pendant le délai');
+  // après 7 jours : renouvelé, et la sauvegarde cloud porte le nouveau
+  F.transfers.forEach(t => { t.old = true; });
+  await B.page.evaluate(() => { state.sync.xfer.renewAt = 1; state.sync.pushedAt = 0; return pushProfile(); });
+  await B.page.waitForFunction(s => state.sync.xfer.s !== s, secret);
+  const s2 = await B.page.evaluate(() => state.sync.xfer.s);
+  assert.equal(F.claims.AAAAAAAAAA, sha('gt-claim:' + s2));
+  assert.equal(await B.page.evaluate(() => state.sync.xfer.renewAt), undefined);
+  // l'ancien téléphone (ou quiconque a l'ancien secret) échoue
+  await A.page.evaluate(() => pushProfile());
+  await A.page.evaluate(() => { state.sync.claim = { code: 'AAAAAAAAAA', at: Date.now() }; return claimIdentity(); });
+  assert.equal(F.profiles.AAAAAAAAAA.owner, uidB, 'le code reste sur le nouveau téléphone');
+  assert.equal(F.transfers.length, 1, 'aucun nouveau transfert');
+  assert.ok(await A.page.evaluate(() => state.sync.noClaim.includes('AAAAAAAAAA')));
+  await A.context.close(); await B.context.close();
+});
+
 test('nouveau téléphone, « Plus tard » : nouveau code, la récupération reste proposée, rien d\'automatique', async () => {
   const F = fakeSupabase(), A = await phoneA(F);
   await A.page.evaluate(async () => { await pushProfile(); await new Promise(r => setTimeout(r, 300)); await cloudBackup(true); });

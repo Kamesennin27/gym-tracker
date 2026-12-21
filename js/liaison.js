@@ -120,6 +120,13 @@ async function xferEnsure() {
   if (DEMO || xferOff || !syncOn()) return;
   const sy = state.sync;
   if (!sy.xfer || !/^[0-9a-f]{64}$/.test(sy.xfer.s || '')) { sy.xfer = { s: newXferSecret() }; save(); }
+  if (sy.xfer.renewAt && Date.now() >= sy.xfer.renewAt) {   // après une récupération : l'ancien téléphone garde le secret,
+    try {                                                     // on le révoque dès que le délai de reprise (7 jours) est passé
+      const r = await xferRenew();
+      if (!r.ok) { if (r.reason === 'cooldown') sy.xfer.renewAt = Date.now() + 36e5; else delete sy.xfer.renewAt; save(); }
+    } catch (e) { if (isMissingFn(e)) xferOff = true; }
+    return;
+  }
   const h = await xferHash(sy.xfer.s), tag = sy.code + ':' + h.slice(0, 16);
   if (sy.xfer.set === tag) return;
   try {
@@ -168,6 +175,9 @@ async function claimIdentity() {
   catch (e) { toast(isMissingFn(e) ? 'Récupération pas encore disponible sur le serveur.' : userMsg(e, 'sync'), 4000); return false; }
   if (r && r.ok) {
     const was = state.sync.code;
+    // récupération normale : l'ancien téléphone peut encore dire « ce n'était pas moi » pendant 7 jours,
+    // ensuite le secret est renouvelé ici pour qu'il ne puisse plus jamais reprendre le code
+    if (r.kind === 'claim') state.sync.xfer.renewAt = Date.now() + 7 * 864e5 + 6e4;
     await pushLock(async () => {
       state.sync.code = c.code; state.sync.claim = null; state.sync.pushedAt = 0; state.sync.error = state.sync.pushErr = null; save();
       await pushOnce(true);
