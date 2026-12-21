@@ -178,7 +178,8 @@ test('connexion perdue sur le même téléphone : nouveau compte, récupération
   const F = fakeSupabase(), A = await phoneA(F);
   await A.page.evaluate(async () => { await pushProfile(); await new Promise(r => setTimeout(r, 300)); });
   F.refreshOk = false;
-  await A.page.evaluate(() => { state.sync.auth.exp = 0; state.sync.pushedAt = 0; return pushProfile(); });
+  // (un envoi de fond peut être en cours avec l'ancien jeton : on attend qu'il finisse)
+  await A.page.evaluate(async () => { while (pushing) await pushing; state.sync.auth.exp = 0; state.sync.pushedAt = 0; await pushProfile(); });
   let s = await A.page.evaluate(() => state.sync);
   assert.notEqual(s.code, 'AAAAAAAAAA'); assert.equal(s.claim.code, 'AAAAAAAAAA'); assert.ok(!s.claim.moved);
   assert.equal(claims(F), 0, 'rien d\'automatique');

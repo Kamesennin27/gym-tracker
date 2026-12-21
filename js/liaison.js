@@ -75,29 +75,37 @@ async function sb(path, opts = {}) {
 const getProfiles = codes => sb('/rest/v1/rpc/get_profiles', { method: 'POST', body: JSON.stringify({ ids: codes }), retry: true });
 
 /* ---------- Publication / lecture ---------- */
+// Un seul envoi à la fois, traitement d'un code perdu compris (sinon un envoi de fond pourrait changer le code
+// une deuxième fois pendant qu'on interroge le serveur).
 let pushing = null;
-async function pushProfile(retry = false) {
-  if (DEMO || !syncOn() || !navigator.onLine) return;
+function pushProfile(retry = false) {
+  if (DEMO || !syncOn() || !navigator.onLine) return Promise.resolve();
   if (pushing) return pushing;
-  pushing = (async () => {
-    try {
-      const L = liveInfo(), P = L ? { ...buildProfile(), lv: L } : buildProfile();
-      await sb('/rest/v1/profiles?on_conflict=id', {
-        method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, retry: true,   // même fiche réécrite : sans risque
-        body: JSON.stringify({ id: state.sync.code, data: P, updated_at: new Date().toISOString() }),
-      });
-      state.sync.pushedAt = Date.now(); state.sync.error = null; state.sync.pushErr = null; save();
-      xferEnsure();
-    } catch (e) {
-      // la fiche appartient à un ancien compte (restauration, import, nouveau téléphone, connexion perdue) :
-      // elle ne peut plus être mise à jour → nouveau code ami, et les amis basculent dessus tout seuls.
-      // L'ancien code reste récupérable à la demande de l'utilisateur (transfert d'identité), jamais automatiquement.
-      if (!retry && /\b(401|403)\b|row-level|42501|violates/i.test(e.message)) { pushing = null; return codeLost(); }
-      state.sync.error = state.sync.pushErr = userMsg(e, 'sync'); save();
-    }
-    finally { pushing = null; }
-  })();
+  pushing = pushOnce(retry).finally(() => { pushing = null; });
   return pushing;
+}
+/** Exécute fn sous le verrou des envois (après celui en cours). */
+async function pushLock(fn) {
+  while (pushing) await pushing.catch(() => {});
+  pushing = Promise.resolve().then(fn).finally(() => { pushing = null; });
+  return pushing;
+}
+async function pushOnce(retry) {
+  try {
+    const L = liveInfo(), P = L ? { ...buildProfile(), lv: L } : buildProfile();
+    await sb('/rest/v1/profiles?on_conflict=id', {
+      method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, retry: true,   // même fiche réécrite : sans risque
+      body: JSON.stringify({ id: state.sync.code, data: P, updated_at: new Date().toISOString() }),
+    });
+    state.sync.pushedAt = Date.now(); state.sync.error = null; state.sync.pushErr = null; save();
+    xferEnsure();
+  } catch (e) {
+    // la fiche appartient à un ancien compte (restauration, import, nouveau téléphone, connexion perdue) :
+    // elle ne peut plus être mise à jour → nouveau code ami, et les amis basculent dessus tout seuls.
+    // L'ancien code reste récupérable à la demande de l'utilisateur (transfert d'identité), jamais automatiquement.
+    if (!retry && /\b(401|403)\b|row-level|42501|violates/i.test(e.message)) return codeLost();
+    state.sync.error = state.sync.pushErr = userMsg(e, 'sync'); save();
+  }
 }
 /* ---------- Identité : secret de transfert ----------
    Un secret aléatoire (256 bits) propre à l'utilisateur, gardé dans ses données et sa sauvegarde cloud (jamais dans
@@ -132,7 +140,7 @@ let claimHold = false;   // pendant une restauration : on demande d'abord à l'u
 /** Le code ami n'appartient plus à ce compte : on garde de quoi le récupérer, puis nouveau code (sauf pendant une restauration). */
 async function codeLost() {
   const sy = state.sync, old = sy.code;
-  if (sy.xfer && sy.xfer.s && !xferOff) {
+  if (sy.xfer && sy.xfer.s && !xferOff && !(sy.noClaim || []).includes(old)) {
     sy.claim = { code: old, at: Date.now() };
     try {   // ce compte en était-il le propriétaire ? (un autre téléphone l'a récupéré)
       const st = await sb('/rest/v1/rpc/claim_status', { method: 'POST', body: JSON.stringify({ p_code: old }) });
@@ -160,8 +168,10 @@ async function claimIdentity() {
   catch (e) { toast(isMissingFn(e) ? 'Récupération pas encore disponible sur le serveur.' : userMsg(e, 'sync'), 4000); return false; }
   if (r && r.ok) {
     const was = state.sync.code;
-    state.sync.code = c.code; state.sync.claim = null; state.sync.pushedAt = 0; state.sync.error = state.sync.pushErr = null; save();
-    await pushProfile(true);
+    await pushLock(async () => {
+      state.sync.code = c.code; state.sync.claim = null; state.sync.pushedAt = 0; state.sync.error = state.sync.pushErr = null; save();
+      await pushOnce(true);
+    });
     if (r.kind === 'revert') {   // « ce n'était pas moi » : le secret a fuité → on le change tout de suite
       try { await xferRenew(); } catch (e) { /* réessayable depuis les options */ }
     }
@@ -172,7 +182,9 @@ async function claimIdentity() {
   }
   const why = (r && r.reason) || 'unknown';
   const until = r && r.until ? fmtDate(new Date(r.until), { day: 'numeric', month: 'long' }) : '';
-  if (['secret', 'nosecret', 'unknown'].includes(why)) { state.sync.claim = null; save(); }   // définitivement impossible
+  if (['secret', 'nosecret', 'unknown'].includes(why)) {   // définitivement impossible : on ne le reproposera plus
+    state.sync.noClaim = [...(state.sync.noClaim || []), c.code].slice(-20); state.sync.claim = null; save();
+  }
   await askAlert((CLAIM_WHY[why] || CLAIM_WHY.unknown).replace('{d}', until));
   render();
   return false;
@@ -193,10 +205,11 @@ function claimBox() {
       <button class="btn small primary" data-action="claim-go" style="width:100%;margin-bottom:8px">Récupérer mon code ami</button>
       <button class="btn small ghost" data-action="claim-drop" style="width:100%">Garder mon nouveau code</button></div>`;
 }
+/** Nouveau code ami. Appelée sous le verrou des envois (codeLost), ou via pushLock. */
 async function rekey() {
   const old = state.sync.code;
   state.sync.code = newFriendCode(); state.sync.pushedAt = 0; save();
-  await pushProfile(true);
+  await pushOnce(true);
   if (state.sync.pushErr) return;
   state.friends.filter(f => f.syncCode).forEach(f => declareFollow(f.syncCode));   // ils te retrouvent avec le nouveau code
   console.warn('code ami renouvelé', old, '→', state.sync.code);
@@ -559,14 +572,18 @@ async function cloudRestore(rawKey, slot = 'cur') {
     state.sync = { ...state.sync, auth, pushedAt: null, claim: null };
     if (state.sync.xfer) state.sync.xfer = { s: state.sync.xfer.s };   // à renvoyer au serveur pour ce compte
     save();
+    // tant que l'utilisateur n'a pas répondu, aucun envoi de fond ne change le code (un seul changement, à la fin)
     claimHold = true;
-    let lost;
-    try { lost = await pushProfile(); } finally { claimHold = false; }
-    if (lost === 'lost' || (state.sync.claim && state.sync.claim.code === state.sync.code)) {
-      const c = state.sync.claim;
-      const ok = c && !c.moved && await askConfirm(`Récupérer aussi ton identité sociale ?\n\nTon code ami ${fmtCode(c.code)}, tes commentaires, réactions et amis seront rattachés à ce téléphone. L'ancien téléphone (s'il existe encore) recevra un nouveau code.`, { okText: 'Récupérer', cancelText: 'Plus tard' });
-      if (!(ok && await claimIdentity())) { await rekey(); }
-    }
+    let lost, needKey = false;
+    try {
+      lost = await pushProfile();
+      if (lost === 'lost' || (state.sync.claim && state.sync.claim.code === state.sync.code)) {
+        const c = state.sync.claim;
+        const ok = c && !c.moved && await askConfirm(`Récupérer aussi ton identité sociale ?\n\nTon code ami ${fmtCode(c.code)}, tes commentaires, réactions et amis seront rattachés à ce téléphone. L'ancien téléphone (s'il existe encore) recevra un nouveau code.`, { okText: 'Récupérer', cancelText: 'Plus tard' });
+        needKey = !(ok && await claimIdentity());
+      }
+    } finally { claimHold = false; }
+    if (needKey) await pushLock(rekey);
   } else { state.sync = { ...(state.sync || {}), auth }; save(); }
   ui.cloudVers = null;
   ui.tab = 'seance'; render(); window.scrollTo(0, 0);

@@ -2502,7 +2502,7 @@ async function importFile(file) {
     // un import ne transfère jamais d'identité : ni secret, ni demande de récupération
     const keep = state.sync && state.sync.auth, xfer = state.sync && state.sync.xfer;
     state = hydrate(data); keepInstallTheme();
-    if (state.sync) { delete state.sync.claim; delete state.sync.xfer; }
+    if (state.sync) { delete state.sync.claim; delete state.sync.xfer; delete state.sync.noClaim; }
     if (keep || xfer) state.sync = { ...(state.sync || { enabled: false }), ...(keep ? { auth: keep } : {}), ...(xfer ? { xfer } : {}) };
     state.sessions.sort((a, b) => a.start - b.start);
     save(); render(); toast('Données importées');

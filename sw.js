@@ -13,7 +13,7 @@
 
    À chaque mise en ligne : changer CACHE, et VERSION = APP_VERSION de js/core.js (vérifié par tools/check.mjs). */
 const VERSION = '1.28.0';
-const CACHE = 'gym-tracker-v289';
+const CACHE = 'gym-tracker-v290';
 const META = 'gym-tracker-meta';          // petit cache d'état : version en cours, version de secours
 const META_KEY = './__gt-meta__';
 const ASSETS = [

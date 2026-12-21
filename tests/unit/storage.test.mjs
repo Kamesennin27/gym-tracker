@@ -146,6 +146,7 @@ test('aucune réécriture quand rien ne change', async () => {
   const { context, page } = await openApp(browser, srv.url, { state: full() });
   await page.waitForFunction(() => state.settings.wnVer, null, { timeout: 15000 });
   const n = await page.evaluate(() => {
+    save();   // état de départ enregistré (le fichier de test n'a pas exactement la forme « hydratée »)
     let w = 0; const o = Storage.prototype.setItem;
     Storage.prototype.setItem = function (k, v) { if (k === KEY) w++; return o.call(this, k, v); };
     save(); save(); render(); save();

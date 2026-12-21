@@ -75,12 +75,14 @@ export function sess(daysAgo, exercises, extra = {}) {
   };
 }
 /** État complet minimal : profil prêt (pas d'accueil ni de visite guidée). */
+const APP_VER = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
 export function baseState(over = {}) {
   return {
     profile: { id: 'test-profile', name: 'Testeur', emoji: '💪', goal: 'mixte', sex: 'H', hist: { y: 0, pw: 3 }, ...(over.profile || {}) },
     programs: over.programs || [], sessions: over.sessions || [], active: over.active || null,
     weights: over.weights || [], measures: [], exMeta: {}, friends: [],
-    settings: { defaultRest: 120, increment: 2.5, keepAwake: true, askRPE: true, bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25], weeklyGoal: 4, ...(over.settings || {}) },
+    // « Quoi de neuf » déjà vu pour cette version : sinon sa fenêtre peut s'ouvrir pendant un clic (machines lentes)
+    settings: { defaultRest: 120, increment: 2.5, keepAwake: true, askRPE: true, bar: 20, plates: [25, 20, 15, 10, 5, 2.5, 1.25], weeklyGoal: 4, wnVer: APP_VER, lastVer: APP_VER, ...(over.settings || {}) },
     tourDone: true, ...(over.extra || {}),
   };
 }
