@@ -8,7 +8,8 @@
     "test": "node --test --test-concurrency=2 \"tests/unit/*.test.mjs\" \"tests/e2e/*.test.mjs\" && npm run test:sw",
     "test:sw": "node --test tests/sw/update.test.mjs",
     "test:sql": "node tests/sql/run.mjs",
-    "test:all": "npm run check && npm test && npm run test:sql"
+    "test:all": "npm run check && npm test && npm run test:sql && npm run test:int",
+    "test:int": "node --test --test-concurrency=1 \"tests/integration/*.test.mjs\""
   },
   "devDependencies": {
     "playwright": "1.63.0"

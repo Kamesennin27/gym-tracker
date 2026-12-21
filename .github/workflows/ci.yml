@@ -73,3 +73,36 @@ jobs:
           node-version: 22
       - name: Base neuve → migrations → tests SQL → retour arrière → ré-application
         run: node tests/sql/run.mjs
+
+  integration:
+    name: Intégration Supabase (vrai PostgREST + PostgreSQL)
+    needs: coherence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Navigateur de test
+        run: npx playwright install --with-deps chromium
+      - name: PostgREST (version de Supabase, empreinte vérifiée)
+        run: tests/integration/get-postgrest.sh
+      - name: App ↔ PostgREST ↔ base avec toutes les migrations
+        run: npm run test:int
