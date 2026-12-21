@@ -2,58 +2,16 @@
 
 Une PWA perso pour suivre la musculation et le poids de corps sur iPhone. Elle fonctionne **hors connexion** et toutes les données restent sur le téléphone.
 
-## Fonctionnalités (v0.5)
+## Fonctionnalités
 
-**Nouveautés v0.5**
-- Séance : boutons − / + au pouce, **mode focus** (une série à la fois, chiffres géants), séries dégressives et rest-pause, remplacement intelligent (même muscle + ton historique), bibliothèque d'exercices, disques dessinés, confettis sur les records.
-- Coach : **bilan de forme** avant la séance (charges ajustées), **cycles de 4 à 6 semaines** avec récupération planifiée, **niveaux de force** (Initié → Élite).
-- Visuel : silhouette des muscles travaillés, calendrier d'activité sur 6 mois, **25 badges**, graphiques qu'on peut toucher pour lire les valeurs, choix de la période, écran de démarrage sombre.
-- Corps : **mensurations** avec courbes et **photos de progression** avec comparaison avant / après par curseur.
+Le détail complet est dans le **mode d'emploi intégré** (bouton « ? » en haut de l'app) et dans « Quoi de neuf » (`WN_LOG` dans `js/cardio.js`). En bref :
 
-**Mode d'emploi intégré** : bouton « ? » en haut, 12 rubriques (démarrage, objectifs, coach, RPE, records, progrès, amis, poids, conseils, données, FAQ) et liens d'aide contextuels dans l'app.
-
-**Coach de charge**
-- Objectif au choix : **Force** 🏋️, **Mixte** ⚡ ou **Hypertrophie** 💪. Il fixe les séries, les reps, le repos et le RPE cible, et peut adapter tous les programmes en un toucher.
-- **Charge conseillée** à chaque exercice, pré-remplie dans les séries :
-  - double progression : +1 rep jusqu'au haut de la fourchette, puis +2,5 kg (+5 kg si le RPE était bas) ;
-  - recalcul depuis le 1RM estimé quand la fourchette change (changement d'objectif) ;
-  - deload automatique à −10 % en cas de stagnation sur 3 séances.
-- **RPE** après chaque série. S'il est trop haut ou trop bas, les séries suivantes sont réajustées (≈ 3 % par point).
-- **Échauffement** selon l'objectif :
-  - série d'approche seulement si le muscle est déjà chaud ;
-  - lignes à cocher ;
-  - disques par côté.
-- **Tableau des charges** pour 1 à 15 reps (record réel, max théorique, charge au RPE cible).
-
-**En séance**
-- Série suivante surlignée avec défilement automatique, minuteur de repos et supersets.
-- Records 🏆 en direct, notes par exercice, menu ⋯ (déplacer, remplacer, retirer).
-- Écran maintenu allumé.
-
-**Progrès**
-- Vue d'ensemble :
-  - mouvements clés avec 1RM actuel, évolution sur 30 jours et mini-courbe ;
-  - volume et séances par semaine ;
-  - **séries par muscle** comparées à la zone recommandée pour l'objectif ;
-  - stagnations ;
-  - records récents.
-- Calendrier, détail des séances, fiche par exercice (courbes, records, historique).
-
-**Amis** 🤝
-- Profil avec pseudo et avatar.
-- **Envoyer mes progrès** génère un code compact. Tu l'envoies par message, ton ami le colle dans son app.
-- **Comparaison en duel** :
-  - séances, volume et records ;
-  - total Squat + Couché + Soulevé, en absolu et rapporté au poids de corps ;
-  - courbes 1RM superposées ;
-  - tableau des exercices en commun avec 👑.
-- **Classements** 🥇 sur chaque exercice, en absolu ou relatif au poids de corps.
-- Les courbes des amis apparaissent aussi sur tes fiches d'exercice.
-- Aucun serveur : chacun garde ses données sur son téléphone.
-
-**Poids de corps** : moyenne sur 7 jours, graphique, moyennes hebdomadaires.
-
-**Sauvegarde** : export / import JSON depuis les Réglages.
+- **Séance** : charges pré-remplies par le coach, RPE, minuteur de repos, supersets, mode focus, échauffement, records en direct, bilan de fin de séance.
+- **Coach automatique** (`js/coach.js`) : double progression, ajustement au RPE, allègement après une pause, estimations de départ, pré-fatigue, détection de stagnation. Couvert par `tests/unit/coach.test.mjs`.
+- **Coach IA** (optionnel) : questions et création de programmes via la fonction Supabase `coach` (Groq), avec quota.
+- **Progrès, corps, poids** : courbes, 1RM, volume par muscle, mensurations, photos (stockées **uniquement** sur le téléphone, IndexedDB).
+- **Amis** : synchro des progrès par code ami, réactions, commentaires, pacte à deux, défis, notifications.
+- **Données** : tout est sur le téléphone (`localStorage`), export/import JSON, sauvegarde cloud versionnée par clé de récupération.
 
 ## Installation sur iPhone
 
@@ -110,13 +68,24 @@ Les tests ouvrent la vraie app dans Chromium ; aucune requête ne part vers Supa
 
 - L'alimentation est volontairement laissée aux applis spécialisées (Yazio, MyFitnessPal…).
 
-## Synchro entre amis (optionnelle)
+## Supabase (synchro, sauvegarde cloud, coach IA, notifications)
 
-La synchro en temps réel utilise [Supabase](https://supabase.com) (offre gratuite) :
+Tout est optionnel : sans Supabase, l'app fonctionne entièrement hors ligne.
 
 1. Créer un projet Supabase.
-2. **Authentication → Sign In / Providers → Allow anonymous sign-ins** : activer.
-3. **SQL Editor** : coller le contenu de `supabase.sql`, puis **Run**.
-4. **Project Settings → API** : copier l'URL du projet et la clé `anon` `public` dans `js/config.js`.
+2. **Authentication → Sign In / Providers → Allow anonymous sign-ins** : activer. Dans **Authentication → Rate Limits**, garder une limite basse d'inscriptions anonymes par adresse IP (une personne n'en a besoin qu'une fois par téléphone).
+3. **SQL Editor** : exécuter **dans l'ordre** chaque fichier de `supabase/migrations/` qui n'a pas encore été appliqué. Chaque migration a son retour arrière dans `supabase/rollbacks/` quand elle modifie l'existant. Ne jamais recoller un ancien script : `supabase.sql` à la racine est obsolète et ne contient plus rien.
+4. **Edge Functions** :
+   - `coach` (Verify JWT **activé**), secret `GROQ_API_KEY` ;
+   - `push` (Verify JWT **désactivé** : elle est appelée par la base, protégée par un jeton vérifié en SQL).
+5. **Project Settings → API** : URL du projet et clé publiable (`sb_publishable_…`) dans `js/config.js`. Jamais de clé secrète ni `service_role` dans l'app.
 
-La clé `anon` est publique par conception. La sécurité vient des règles RLS : chacun n'écrit que sa fiche, et ne lit celles des autres que s'il connaît leur code ami.
+La clé publiable est publique par conception. La sécurité vient des règles RLS et des fonctions SQL : chacun n'écrit que sa fiche, ne lit celles des autres que s'il connaît leur code ami, et les sauvegardes ne sont accessibles qu'avec la clé de récupération (le serveur n'en stocke que l'empreinte SHA-256).
+
+## Sauvegarde et récupération
+
+- **Export** (Réglages → Données) : fichier JSON de toutes les données sauf les photos et les jetons de connexion.
+- **Sauvegarde cloud** : automatique, versionnée. Si deux téléphones écrivent en même temps, rien n'est écrasé : la sauvegarde se met en pause et l'utilisateur choisit la version à garder. La version précédente reste toujours restaurable (Réglages → Sauvegarde cloud → Versions sauvegardées).
+- **Nouveau téléphone** : Réglages → Sauvegarde cloud → Restaurer, avec la clé de récupération (16 caractères).
+- **Données locales illisibles** : une copie brute est gardée sous `gymtracker:v1:corrompu:<date>` et l'app propose de restaurer la sauvegarde.
+- **Retour arrière d'une migration** : exécuter le fichier correspondant de `supabase/rollbacks/` (lire son en-tête : ce qui est perdu y est indiqué).
