@@ -5484,3 +5484,12 @@ html.cm-lock .toast { z-index: 99; }
 .cv-row > div { display: grid; gap: 2px; font-size: 14px; min-width: 0; }
 .cv-row .muted { font-size: 12px; }
 .cv-row .btn { flex: none; }
+
+/* Stockage local : alerte persistante et jauge (v1.28) */
+#storage-alert { position: fixed; left: 8px; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 9999;
+  background: #3a1214; border: 1px solid #ef4444; color: #fff; border-radius: 14px; padding: 12px 14px; font-size: 14px;
+  display: flex; flex-direction: column; gap: 6px; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+#storage-alert .sa-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+#storage-alert .btn { margin: 0; }
+.storage-card .st-bar { height: 8px; border-radius: 6px; background: rgba(127,127,127,.25); overflow: hidden; margin-top: 8px; }
+.storage-card .st-bar i { display: block; height: 100%; background: var(--accent, #4ade80); border-radius: 6px; }

@@ -109,3 +109,84 @@ test("export puis import : fichier complet, sans jeton de connexion, restauré �
   assert.equal(bad.n, 2);
   await b.context.close();
 });
+
+test('stockage plein : alerte qui reste, rien perdu en mémoire, enregistrement repris dès que possible', async () => {
+  const { context, page } = await openApp(browser, srv.url, { state: full() });
+  await page.evaluate(() => { window.__orig = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('plein', 'QuotaExceededError'); }; });
+  await page.evaluate(() => { state.weights.push({ date: '2026-12-03', kg: 82 }); save(); });
+  await page.evaluate(() => { state.weights.push({ date: '2026-12-04', kg: 82.4 }); save(); render(); });
+  const al = page.locator('#storage-alert');
+  assert.match(await al.innerText(), /Stockage du téléphone plein/);
+  assert.equal(await al.locator('[data-action="export"]').count(), 1, 'export proposé tout de suite');
+  // toujours là après un changement d'écran
+  await page.evaluate(() => { ui.tab = 'progres'; render(); });
+  assert.equal(await al.count(), 1);
+  // de la place se libère : la modification suivante (ou « Réessayer ») enregistre TOUT
+  await page.evaluate(() => { Storage.prototype.setItem = window.__orig; actions['storage-retry'](); });
+  assert.equal(await page.locator('#storage-alert').count(), 0, 'alerte retirée');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem(KEY)).weights.map(w => w.kg));
+  assert.deepEqual(saved, [80.5, 82, 82.4], 'les deux pesées faites pendant la panne sont enregistrées');
+  await context.close();
+});
+
+test('écriture impossible (navigation privée) : message adapté, aucune donnée effacée', async () => {
+  const { context, page } = await openApp(browser, srv.url, { state: full() });
+  const n = await page.evaluate(() => {
+    Storage.prototype.setItem = function () { throw new DOMException('refus', 'SecurityError'); };
+    state.weights.push({ date: '2026-12-05', kg: 83 }); save();
+    return Object.keys(localStorage).length;
+  });
+  assert.match(await page.locator('#storage-alert').innerText(), /Enregistrement impossible/);
+  assert.ok(n >= 1);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(KEY)).sessions.length), 2, 'anciennes données intactes');
+  await context.close();
+});
+
+test('aucune réécriture quand rien ne change', async () => {
+  const { context, page } = await openApp(browser, srv.url, { state: full() });
+  await page.waitForFunction(() => state.settings.wnVer, null, { timeout: 15000 });
+  const n = await page.evaluate(() => {
+    let w = 0; const o = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (k, v) { if (k === KEY) w++; return o.call(this, k, v); };
+    save(); save(); render(); save();
+    state.weights.push({ date: '2026-12-06', kg: 81 }); save(); save();
+    Storage.prototype.setItem = o; return w;
+  });
+  assert.equal(n, 1, 'une seule écriture : celle de la vraie modification');
+  await context.close();
+});
+
+test("deux fenêtres de l'app ouvertes : la plus ancienne n'efface pas ce que l'autre a enregistré", async () => {
+  const { context, page: A } = await openApp(browser, srv.url, { state: full() });
+  const B = await context.newPage();
+  await B.goto(srv.url + '/index.html'); await B.waitForFunction(() => typeof render === 'function');
+  // A termine une séance ; B (resté ouvert, données anciennes) ajoute ensuite une pesée
+  await A.evaluate(() => { state.sessions.push({ id: 'nouvelle', name: 'Pull', start: Date.now() - 3600e3, end: Date.now(), exercises: [{ name: 'Tractions', sets: [{ w: 0, r: 8, done: true }] }] }); save(); });
+  await B.waitForFunction(() => state.sessions.some(s => s.id === 'nouvelle'), null, { timeout: 5000 });
+  await B.evaluate(() => { state.weights.push({ date: '2026-12-07', kg: 80 }); save(); });
+  const s = await A.evaluate(() => JSON.parse(localStorage.getItem(KEY)));
+  assert.ok(s.sessions.some(x => x.id === 'nouvelle'), 'la séance de A est toujours là');
+  assert.ok(s.weights.some(w => w.date === '2026-12-07'), 'la pesée de B aussi');
+  await context.close();
+});
+
+test("espace de stockage : affiché, copies de secours jamais effacées sans demande", async () => {
+  const { context, page } = await newContext(browser).then(async context => {
+    const page = await context.newPage();
+    await page.addInitScript(([st]) => {
+      if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', 1); localStorage.setItem('gymtracker:v1', st); localStorage.setItem('gymtracker:v1:corrompu:1797840000000', '{"abîmé'); }
+    }, [JSON.stringify(full())]);
+    await page.goto(srv.url + '/index.html'); await page.waitForFunction(() => typeof render === 'function');
+    return { context, page };
+  });
+  await page.reload(); await page.waitForFunction(() => typeof render === 'function');
+  assert.equal(await page.evaluate(() => localStorage.getItem('gymtracker:v1:corrompu:1797840000000')), '{"abîmé', 'copie gardée au démarrage');
+  await page.evaluate(() => { ui.tab = 'reglages'; render(); });
+  const t = await page.locator('.storage-card').innerText();
+  assert.match(t, /Tes données/); assert.match(t, /Mo/); assert.match(t, /Copies de secours/);
+  page.on('dialog', d => d.accept());
+  await page.locator('[data-action="storage-del"]').evaluate(b => b.click());
+  await page.waitForFunction(() => !localStorage.getItem('gymtracker:v1:corrompu:1797840000000'));
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(KEY)).sessions.length), 2, 'données principales intactes');
+  await context.close();
+});

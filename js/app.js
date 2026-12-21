@@ -1939,6 +1939,7 @@ function viewReglages() {
       <button class="btn primary" data-action="export">Exporter mes données</button>
       <label class="btn file-btn">Importer une sauvegarde<input type="file" id="import-file" accept="application/json,.json"></label>
     </div>
+    ${storageCard()}
     ${demoCard()}
     <span class="label">Zone dangereuse</span>
     <button class="btn ghost danger" data-action="reset">Tout effacer</button>
@@ -2463,6 +2464,31 @@ Object.assign(actions, {
     if (!await askConfirm('Effacer TOUTES les données (programmes, séances, pesées, amis) ?')) return;
     if (!await askConfirm('Vraiment ? Cette action est irréversible.')) return;
     state = defaultState(); stopTimer(); releaseWakeLock(); save(); ui.tab = 'seance'; render();
+  },
+});
+
+/** Réglages → espace occupé sur le téléphone ; les copies de secours ne sont effacées qu'à la demande. */
+function storageCard() {
+  const U = storageUsage(), LIMIT = 5 * 1048576, pct = Math.min(100, Math.round(U.total / LIMIT * 100));
+  return `<span class="label" id="storage-sec">Espace de stockage</span>
+    <div class="card storage-card">
+      <div class="setting"><span>Tes données</span><b>${fmtMo(U.main)}</b></div>
+      ${U.demo ? `<div class="setting"><span>Mode démo</span><b>${fmtMo(U.demo)}</b></div>` : ''}
+      <div class="st-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
+      <p class="muted" style="margin:6px 0 0;font-size:13px">${fmtMo(U.total)} utilisés sur environ 5 Mo permis par le navigateur (photos à part).${pct >= 80 ? ' <b>Presque plein : exporte tes données et efface les copies de secours inutiles.</b>' : ''}</p>
+      ${U.copies.length ? `<p class="muted" style="font-size:13px;margin:10px 0 4px">Copies de secours de données illisibles (gardées au cas où) :</p>
+        ${U.copies.map(c => `<div class="setting"><span>${c.at ? vWhen(c.at) : 'copie'} · ${fmtMo(c.n)}</span><button class="btn small ghost danger" data-action="storage-del" data-k="${esc(c.k)}">Effacer</button></div>`).join('')}` : ''}
+    </div>`;
+}
+Object.assign(actions, {
+  'storage-retry'() { if (save()) toast('Enregistré ✅'); else toast('Toujours impossible : exporte tes données', 3500); },
+  'storage-open'() { ui.tab = 'reglages'; render(); requestAnimationFrame(() => document.getElementById('storage-sec')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); },
+  async 'storage-del'(d) {
+    if (!d.k || !d.k.startsWith('gymtracker:v1:corrompu:')) return;
+    if (!await askConfirm('Effacer cette copie de secours ?\n\nElle contient des données qui étaient illisibles au démarrage de l\'app ; tes données actuelles ne sont pas touchées.', { okText: 'Effacer', danger: true })) return;
+    try { localStorage.removeItem(d.k); } catch (e) { /* rien */ }
+    if (saveFail) save();   // de la place a pu se libérer
+    render();
   },
 });
 

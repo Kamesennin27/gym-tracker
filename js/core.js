@@ -147,7 +147,7 @@ function hydrate(s) {
 }
 function load() {
   let raw = null;
-  try { raw = localStorage.getItem(KEY); const s = JSON.parse(raw); if (s) return hydrate(s); }
+  try { raw = localStorage.getItem(KEY); const s = JSON.parse(raw); if (s) { lastSaved = raw; return hydrate(s); } }
   catch (e) {
     // données illisibles : on garde une copie brute pour pouvoir les récupérer
     try { if (raw) localStorage.setItem(KEY + ':corrompu:' + Date.now(), raw); } catch (_) { /* plein */ }
@@ -167,11 +167,73 @@ function memo(fn, keyFn = (...a) => a.join('\u0001')) {
     const v = fn(...a); m.set(k, v); return v;
   };
 }
+/* ---------- Écriture locale ----------
+   localStorage reste le stockage principal (photos : IndexedDB, à part).
+   - pas de réécriture si rien n'a changé ;
+   - en cas d'échec (stockage plein, navigation privée) : alerte qui reste affichée tant que ce n'est pas réglé,
+     les données restent en mémoire et chaque modification suivante retente l'écriture. Rien n'est effacé tout seul. */
+let lastSaved = null, saveFail = null;
+const isQuotaErr = e => !!e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014);
 function save() {
   DATA_REV++;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); }
-  catch (e) { toast('⚠️ Erreur de sauvegarde'); }
+  let str;
+  try { str = JSON.stringify(state); } catch (e) { console.error('save', e); return false; }
+  if (str === lastSaved && !saveFail) return true;
+  try {
+    localStorage.setItem(KEY, str);
+    lastSaved = str;
+    if (saveFail) { saveFail = null; storageAlert(); toast('✅ Données de nouveau enregistrées sur le téléphone', 3000); }
+    return true;
+  } catch (e) {
+    const first = !saveFail;
+    saveFail = { quota: isQuotaErr(e), at: Date.now() };
+    console.error('save', e);
+    storageAlert();
+    if (first) toast(saveFail.quota ? '⚠️ Stockage plein : erreur de sauvegarde sur le téléphone' : '⚠️ Erreur de sauvegarde sur le téléphone', 5000);
+    return false;
+  }
 }
+/** Bandeau persistant tant que l'écriture échoue. */
+function storageAlert() {
+  let el = document.getElementById('storage-alert');
+  if (!saveFail) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'storage-alert'; el.setAttribute('role', 'alert');
+    (document.body || document.documentElement).appendChild(el);
+  }
+  el.innerHTML = `<b>⚠️ ${saveFail.quota ? 'Stockage du téléphone plein' : 'Enregistrement impossible'}</b>
+    <span>Tes dernières modifications ne sont pas enregistrées sur le téléphone${saveFail.quota ? '' : ' (navigation privée ?)'}. Exporte tes données maintenant${saveFail.quota ? ', puis libère de l\'espace (Réglages → Espace de stockage)' : ''}.</span>
+    <span class="sa-row"><button class="btn small primary" data-action="export">Exporter mes données</button>${saveFail.quota ? '<button class="btn small" data-action="storage-open">Espace de stockage</button>' : ''}<button class="btn small ghost" data-action="storage-retry">Réessayer</button></span>`;
+}
+/** Place occupée par l'app dans localStorage (caractères × 2 octets). */
+function storageUsage() {
+  const out = { main: 0, demo: 0, copies: [], other: 0 };
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i), n = (k.length + (localStorage.getItem(k) || '').length) * 2;
+      if (k === 'gymtracker:v1') out.main = n;
+      else if (k === 'gymtracker:demo') out.demo = n;
+      else if (k.startsWith('gymtracker:v1:corrompu:')) out.copies.push({ k, n, at: +k.split(':').pop() || 0 });
+      else out.other += n;
+    }
+  } catch (e) { /* stockage inaccessible */ }
+  out.total = out.main + out.demo + out.other + out.copies.reduce((a, c) => a + c.n, 0);
+  return out;
+}
+const fmtMo = n => `${(n / 1048576).toLocaleString('fr-FR', { maximumFractionDigits: n < 1048576 ? 2 : 1 })} Mo`;
+/* Un autre onglet / fenêtre de l'app a enregistré : on relit (sinon la prochaine écriture d'ici effacerait la sienne). */
+window.addEventListener('storage', e => {
+  if (e.key !== KEY || e.newValue == null || e.newValue === lastSaved) return;
+  try {
+    const s = JSON.parse(e.newValue);
+    if (!s) return;
+    state = hydrate(s); lastSaved = e.newValue; DATA_REV++;
+    if (typeof render === 'function') render();
+    toast('🔄 Données mises à jour depuis une autre fenêtre de l\'app', 3000);
+  } catch (err) { /* écriture incomplète ou illisible de l'autre côté : on garde nos données */ }
+});
+// demander au navigateur de ne pas effacer les données du site (sans effet si déjà accordé ou non supporté)
+try { if (navigator.storage && navigator.storage.persist && !DEMO) navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {}); } catch (e) { /* rien */ }
 function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* rien */ } }
 

@@ -52,7 +52,7 @@ const saves = F => F.calls.filter(c => c === 'backup_save').length;
 
 test('versions : écriture, rien de neuf = rien envoyé, puis révision suivante', async () => {
   const F = fakeSupabase(), { context, page } = await phone(F);
-  await page.waitForTimeout(2000);                                 // le démarrage finit d'écrire ses réglages
+  await page.waitForFunction(() => state.settings.wnVer, null, { timeout: 15000 });   // le démarrage finit d'écrire ses réglages
   await page.evaluate(() => cloudBackup(true));
   let c = await page.evaluate(() => state.cloud);
   assert.equal(c.rev, 1); assert.equal(c.error, null); assert.ok(c.hash);

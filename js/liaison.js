@@ -483,6 +483,8 @@ function deviceId() {
 /** Empreinte du contenu (sans les champs qui bougent tout seuls) : pas d'envoi si rien n'a changé. */
 async function backupHash(P) {
   const s = { ...P.state }; delete s.cloud;
+  // marqueurs « Quoi de neuf » : écrits au démarrage de chaque nouvelle version, sans intérêt pour la sauvegarde
+  if (s.settings) { s.settings = { ...s.settings }; delete s.settings.wnVer; delete s.settings.lastVer; delete s.settings.wnSeen; }
   if (s.sync) { if (s.sync.enabled) s.sync = { enabled: true, code: s.sync.code, x: s.sync.xfer && s.sync.xfer.s }; else delete s.sync; }
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(s)));
   return [...new Uint8Array(d)].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('');
