@@ -2446,7 +2446,8 @@ Object.assign(actions, {
   async export() {
     state.lastExport = Date.now(); save();
     const data = JSON.parse(JSON.stringify(state));
-    if (data.sync) delete data.sync.auth;   // jeton de connexion : inutile et à ne pas laisser traîner dans un fichier
+    // jeton de connexion et secret de transfert d'identité : jamais dans un fichier qu'on peut partager
+    if (data.sync) { delete data.sync.auth; delete data.sync.xfer; delete data.sync.claim; }
     const json = JSON.stringify({ app: 'gym-tracker', version: 3, exportedAt: new Date().toISOString(), data });
     const name = `gym-tracker-${todayISO()}.json`;
     const file = new File([json], name, { type: 'application/json' });
@@ -2471,7 +2472,12 @@ async function importFile(file) {
     const data = obj && obj.data ? obj.data : obj;
     if (!data || !Array.isArray(data.programs) || !Array.isArray(data.sessions)) throw new Error('format');
     if (!await askConfirm(`Importer ${data.programs.length} programmes, ${data.sessions.length} séances et ${(data.weights || []).length} pesées ? Les données actuelles seront remplacées.`)) return;
+    // le compte de synchro reste celui de CE téléphone (sinon un nouveau compte serait créé par accident) ;
+    // un import ne transfère jamais d'identité : ni secret, ni demande de récupération
+    const keep = state.sync && state.sync.auth, xfer = state.sync && state.sync.xfer;
     state = hydrate(data); keepInstallTheme();
+    if (state.sync) { delete state.sync.claim; delete state.sync.xfer; }
+    if (keep || xfer) state.sync = { ...(state.sync || { enabled: false }), ...(keep ? { auth: keep } : {}), ...(xfer ? { xfer } : {}) };
     state.sessions.sort((a, b) => a.start - b.start);
     save(); render(); toast('Données importées');
   } catch (e) { toast('Fichier invalide'); }

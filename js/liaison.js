@@ -87,15 +87,111 @@ async function pushProfile(retry = false) {
         body: JSON.stringify({ id: state.sync.code, data: P, updated_at: new Date().toISOString() }),
       });
       state.sync.pushedAt = Date.now(); state.sync.error = null; state.sync.pushErr = null; save();
+      xferEnsure();
     } catch (e) {
       // la fiche appartient à un ancien compte (restauration, import, nouveau téléphone, connexion perdue) :
-      // elle ne peut plus être mise à jour → nouveau code ami, et les amis basculent dessus tout seuls
-      if (!retry && /\b(401|403)\b|row-level|42501|violates/i.test(e.message)) { pushing = null; return rekey(); }
+      // elle ne peut plus être mise à jour → nouveau code ami, et les amis basculent dessus tout seuls.
+      // L'ancien code reste récupérable à la demande de l'utilisateur (transfert d'identité), jamais automatiquement.
+      if (!retry && /\b(401|403)\b|row-level|42501|violates/i.test(e.message)) { pushing = null; return codeLost(); }
       state.sync.error = state.sync.pushErr = userMsg(e, 'sync'); save();
     }
     finally { pushing = null; }
   })();
   return pushing;
+}
+/* ---------- Identité : secret de transfert ----------
+   Un secret aléatoire (256 bits) propre à l'utilisateur, gardé dans ses données et sa sauvegarde cloud (jamais dans
+   l'export). Le serveur n'en connaît que l'empreinte. Il permet, sur demande explicite, de récupérer son code ami
+   (et ce qui a été publié avec) sur un nouveau téléphone ou après la perte de la connexion. */
+const hexOf = b => [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+function newXferSecret() { const b = new Uint8Array(32); crypto.getRandomValues(b); return hexOf(b); }
+async function xferHash(s) { return hexOf(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('gt-claim:' + s)))); }
+let xferOff = false;
+/** Le serveur connaît l'empreinte du secret pour le code actuel (une seule fois par code et par secret). */
+async function xferEnsure() {
+  if (DEMO || xferOff || !syncOn()) return;
+  const sy = state.sync;
+  if (!sy.xfer || !/^[0-9a-f]{64}$/.test(sy.xfer.s || '')) { sy.xfer = { s: newXferSecret() }; save(); }
+  const h = await xferHash(sy.xfer.s), tag = sy.code + ':' + h.slice(0, 16);
+  if (sy.xfer.set === tag) return;
+  try {
+    const r = await sb('/rest/v1/rpc/claim_set', { method: 'POST', retry: true, body: JSON.stringify({ p_code: sy.code, p_hash: h }) });
+    if (r && r.ok) { sy.xfer.set = tag; save(); }
+  } catch (e) { if (isMissingFn(e)) xferOff = true; }   // serveur pas encore à jour : rien à faire
+}
+/** Renouvelle le secret (révoque toutes les anciennes copies). L'ancien n'est remplacé que si le serveur accepte. */
+async function xferRenew() {
+  const s = newXferSecret();
+  const r = await sb('/rest/v1/rpc/claim_set', { method: 'POST', body: JSON.stringify({ p_code: state.sync.code, p_hash: await xferHash(s) }) });
+  if (!r || !r.ok) return r || { ok: false };
+  state.sync.xfer = { s, set: state.sync.code + ':' + (await xferHash(s)).slice(0, 16) }; save();
+  if (state.cloud && state.cloud.key) cloudBackup(true);   // la sauvegarde cloud porte désormais le nouveau secret
+  return r;
+}
+let claimHold = false;   // pendant une restauration : on demande d'abord à l'utilisateur, sans changer de code
+/** Le code ami n'appartient plus à ce compte : on garde de quoi le récupérer, puis nouveau code (sauf pendant une restauration). */
+async function codeLost() {
+  const sy = state.sync, old = sy.code;
+  if (sy.xfer && sy.xfer.s && !xferOff) {
+    sy.claim = { code: old, at: Date.now() };
+    try {   // ce compte en était-il le propriétaire ? (un autre téléphone l'a récupéré)
+      const st = await sb('/rest/v1/rpc/claim_status', { method: 'POST', body: JSON.stringify({ p_code: old }) });
+      if (st && st.moved) sy.claim.moved = { at: Date.parse(st.at) || Date.now(), until: st.revert_until ? Date.parse(st.revert_until) : 0, kind: st.kind };
+    } catch (e) { if (isMissingFn(e)) { xferOff = true; sy.claim = null; } }
+    save();
+  }
+  if (claimHold) return 'lost';
+  return rekey();
+}
+const CLAIM_WHY = {
+  secret: 'Ce code ami est protégé par un autre secret (il a été renouvelé). Impossible de le récupérer avec ces données.',
+  nosecret: 'Ce code ami vient d\'une ancienne version de l\'app : il ne peut pas être récupéré. Tes amis te retrouvent avec ton nouveau code.',
+  unknown: 'Ce code ami n\'existe plus sur le serveur.',
+  cooldown: 'Ce code ami vient de changer de téléphone. Réessaie après le {d}.',
+  locked: 'Récupération bloquée temporairement pour ce code. Réessaie plus tard.',
+  busy: 'Trop de tentatives. Réessaie dans une heure.',
+};
+/** Récupération explicite de l'identité (bouton ou confirmation). Rien n'est effacé, ni ici ni sur le serveur. */
+async function claimIdentity() {
+  const c = state.sync && state.sync.claim, s = state.sync && state.sync.xfer && state.sync.xfer.s;
+  if (!c || !s) return false;
+  let r;
+  try { r = await sb('/rest/v1/rpc/claim_profile', { method: 'POST', body: JSON.stringify({ p_code: c.code, p_secret: s }) }); }
+  catch (e) { toast(isMissingFn(e) ? 'Récupération pas encore disponible sur le serveur.' : userMsg(e, 'sync'), 4000); return false; }
+  if (r && r.ok) {
+    const was = state.sync.code;
+    state.sync.code = c.code; state.sync.claim = null; state.sync.pushedAt = 0; state.sync.error = state.sync.pushErr = null; save();
+    await pushProfile(true);
+    if (r.kind === 'revert') {   // « ce n'était pas moi » : le secret a fuité → on le change tout de suite
+      try { await xferRenew(); } catch (e) { /* réessayable depuis les options */ }
+    }
+    if (was !== c.code) state.friends.filter(f => f.syncCode).forEach(f => declareFollow(f.syncCode));
+    toast(`✅ Code ami ${fmtCode(c.code)} récupéré : commentaires, réactions et amis sont de retour`, 4500);
+    if (ui.tab === 'amis' || ui.tab === 'reglages') render();
+    return true;
+  }
+  const why = (r && r.reason) || 'unknown';
+  const until = r && r.until ? fmtDate(new Date(r.until), { day: 'numeric', month: 'long' }) : '';
+  if (['secret', 'nosecret', 'unknown'].includes(why)) { state.sync.claim = null; save(); }   // définitivement impossible
+  await askAlert((CLAIM_WHY[why] || CLAIM_WHY.unknown).replace('{d}', until));
+  render();
+  return false;
+}
+function claimBox() {
+  const c = state.sync && state.sync.claim;
+  if (!c || !state.sync.xfer) return '';
+  if (c.moved) {
+    const canTake = c.moved.until > Date.now();
+    return `<div class="cloud-conflict" role="alert"><b>⚠️ Ton ancien code ami a changé de téléphone</b>
+      <p class="muted">Le code ${fmtCode(c.code)} a été récupéré sur un autre téléphone le ${vWhen(c.moved.at)}. Ce téléphone a reçu un nouveau code ami ; rien n'a été effacé.</p>
+      ${canTake ? `<p class="muted">Ce n'était pas toi ? Tu peux le reprendre jusqu'au ${fmtDate(new Date(c.moved.until), { day: 'numeric', month: 'long' })} ; le secret de transfert sera alors changé.</p>
+      <button class="btn small primary" data-action="claim-go" style="width:100%;margin-bottom:8px">Ce n'était pas moi : reprendre mon code</button>` : ''}
+      <button class="btn small ghost" data-action="claim-drop" style="width:100%">C'était moi</button></div>`;
+  }
+  return `<div class="cloud-conflict"><b>🔑 Récupérer ton code ami ?</b>
+      <p class="muted">Ton ancien code ${fmtCode(c.code)} peut être rattaché à ce téléphone, avec tes commentaires, réactions et amis. L'autre téléphone ne pourra plus publier sous ce code.</p>
+      <button class="btn small primary" data-action="claim-go" style="width:100%;margin-bottom:8px">Récupérer mon code ami</button>
+      <button class="btn small ghost" data-action="claim-drop" style="width:100%">Garder mon nouveau code</button></div>`;
 }
 async function rekey() {
   const old = state.sync.code;
@@ -261,6 +357,7 @@ function syncCard() {
     </div>`;
   const ago = s.pushedAt ? daysAgo(s.pushedAt) : 'jamais';
   return `<div class="card sync-card on art-card">${art('duo-proche', 'faint')}
+      ${claimBox()}
       <div class="ex-head"><b>🔄 Synchro activée</b><span class="muted" style="font-size:13px">${s.error ? '⚠️ ' + esc(s.error) : 'envoi : ' + ago}</span></div>
       <div class="code-box"><span class="muted" style="font-size:13px">Ton code ami</span><b>${fmtCode(s.code)}</b></div>
       <div class="row">
@@ -271,6 +368,7 @@ function syncCard() {
       <div class="row" style="margin-top:0"><input id="sync-code" class="txt" placeholder="XXXX-XXXX-XX" autocapitalize="characters" style="flex:1">
         <button class="btn small primary" data-action="sync-add">Ajouter</button></div>
       <details style="margin-top:10px"><summary class="muted" style="font-size:13px">Options</summary>
+        ${s.xfer && s.xfer.set ? `<button class="btn small ghost" data-action="xfer-renew" style="margin-top:8px;width:100%">Renouveler le secret de transfert</button>` : ''}
         <button class="btn small ghost danger" data-action="sync-off" style="margin-top:8px;width:100%">Désactiver et effacer mes données du serveur</button></details>
     </div>`;
 }
@@ -310,6 +408,22 @@ Object.assign(actions, {
     try { await sb(`/rest/v1/profiles?id=eq.${state.sync.code}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); } catch (e) { /* hors ligne : tant pis */ }
     state.sync = { enabled: false, code: null, auth: state.sync.auth };
     save(); render(); toast('Synchro désactivée');
+  },
+  async 'claim-go'() {
+    const c = state.sync && state.sync.claim; if (!c) return;
+    const msg = c.moved ? `Reprendre le code ${fmtCode(c.code)} sur ce téléphone ?\n\nL'autre téléphone ne pourra plus publier sous ce code, et le secret de transfert sera changé.`
+      : `Récupérer le code ami ${fmtCode(c.code)} sur ce téléphone ?\n\nTes commentaires, réactions et amis suivent. L'autre téléphone (s'il existe encore) recevra un nouveau code.`;
+    if (!await askConfirm(msg, { okText: 'Récupérer' })) return;
+    await claimIdentity();
+  },
+  'claim-drop'() { if (state.sync) { state.sync.claim = null; save(); render(); } },
+  async 'xfer-renew'() {
+    if (!await askConfirm('Renouveler le secret de transfert ?\n\nLes anciennes sauvegardes ne permettront plus de récupérer ton code ami sur un autre téléphone. La sauvegarde cloud reçoit le nouveau secret.', { okText: 'Renouveler' })) return;
+    let r;
+    try { r = await xferRenew(); } catch (e) { toast(userMsg(e, 'sync'), 3500); return; }
+    if (r.ok) { toast('Secret de transfert renouvelé 🔑', 3000); render(); return; }
+    const until = r.until ? fmtDate(new Date(r.until), { day: 'numeric', month: 'long' }) : '';
+    toast(r.reason === 'cooldown' ? `Possible à partir du ${until} (code récupéré récemment).` : r.reason === 'locked' ? 'Code verrouillé temporairement, réessaie plus tard.' : 'Ce téléphone n\'est pas propriétaire de ce code.', 4000);
   },
   async 'sync-now'() { await pushProfile(); await pullFriends(false); render(); if (!state.sync.error) toast('À jour ✅'); },
   async 'sync-add'() { await addFriendByCode($('#sync-code').value); },
@@ -353,7 +467,7 @@ async function keyHash(k) {
 }
 function backupPayload() {
   const s = JSON.parse(JSON.stringify(state));
-  if (s.sync) delete s.sync.auth;
+  if (s.sync) { delete s.sync.auth; delete s.sync.claim; if (s.sync.xfer) s.sync.xfer = { s: s.sync.xfer.s }; }
   if (s.cloud) { delete s.cloud.conflict; delete s.cloud.error; }
   return { v: 1, at: Date.now(), app: APP_VERSION, state: s };
 }
@@ -369,7 +483,7 @@ function deviceId() {
 /** Empreinte du contenu (sans les champs qui bougent tout seuls) : pas d'envoi si rien n'a changé. */
 async function backupHash(P) {
   const s = { ...P.state }; delete s.cloud;
-  if (s.sync) { if (s.sync.enabled) s.sync = { enabled: true, code: s.sync.code }; else delete s.sync; }
+  if (s.sync) { if (s.sync.enabled) s.sync = { enabled: true, code: s.sync.code, x: s.sync.xfer && s.sync.xfer.s }; else delete s.sync; }
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(s)));
   return [...new Uint8Array(d)].slice(0, 16).map(x => x.toString(16).padStart(2, '0')).join('');
 }
@@ -437,12 +551,20 @@ async function cloudRestore(rawKey, slot = 'cur') {
   state = hydrate(S); keepInstallTheme();
   // on repart de la dernière révision du cloud : la prochaine sauvegarde s'appuie dessus (aucun conflit)
   state.cloud = { key, at: Date.now(), rev: R.rev || null, hash: slot === 'cur' && R.rev ? await backupHash({ state }) : null };
-  // sur un nouveau téléphone, le compte invisible change : nouveau code ami, on prévient ses amis
+  // même téléphone : le code ami est gardé. Nouveau téléphone : le code appartient à l'ancien compte →
+  // on PROPOSE de le récupérer (action explicite) ; sinon nouveau code ami, et on prévient ses amis.
   if (state.sync && state.sync.enabled) {
-    state.sync = { ...state.sync, auth, code: newFriendCode(), pushedAt: null };
+    state.sync = { ...state.sync, auth, pushedAt: null, claim: null };
+    if (state.sync.xfer) state.sync.xfer = { s: state.sync.xfer.s };   // à renvoyer au serveur pour ce compte
     save();
-    await pushProfile();
-    state.friends.filter(f => f.syncCode).forEach(f => declareFollow(f.syncCode));
+    claimHold = true;
+    let lost;
+    try { lost = await pushProfile(); } finally { claimHold = false; }
+    if (lost === 'lost' || (state.sync.claim && state.sync.claim.code === state.sync.code)) {
+      const c = state.sync.claim;
+      const ok = c && !c.moved && await askConfirm(`Récupérer aussi ton identité sociale ?\n\nTon code ami ${fmtCode(c.code)}, tes commentaires, réactions et amis seront rattachés à ce téléphone. L'ancien téléphone (s'il existe encore) recevra un nouveau code.`, { okText: 'Récupérer', cancelText: 'Plus tard' });
+      if (!(ok && await claimIdentity())) { await rekey(); }
+    }
   } else { state.sync = { ...(state.sync || {}), auth }; save(); }
   ui.cloudVers = null;
   ui.tab = 'seance'; render(); window.scrollTo(0, 0);
