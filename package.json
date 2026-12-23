@@ -1,6 +1,6 @@
 {
   "name": "gym-tracker",
-  "version": "1.28.1",
+  "version": "1.28.2",
   "private": true,
   "description": "PWA de suivi de musculation. Aucune étape de build : ce fichier ne sert qu'aux contrôles et aux tests.",
   "scripts": {

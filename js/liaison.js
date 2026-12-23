@@ -517,7 +517,8 @@ let backingUp = null;
 async function cloudBackup(force = false, { keepMine = false } = {}) {
   const c = state.cloud;
   if (DEMO || !c || !c.key || !syncConfigured() || !navigator.onLine) return;
-  if (c.conflict && !keepMine) return;                                  // en attente du choix de l'utilisateur
+  // en attente du choix de l'utilisateur (un conflit d'avant la v1.28.2, sans « other », est revérifié une fois)
+  if (c.conflict && c.conflict.other && !keepMine) return;
   if (!force && c.at && Date.now() - c.at < 2 * 60e3) return;
   if (backingUp) return backingUp;
   backingUp = (async () => {
@@ -525,10 +526,15 @@ async function cloudBackup(force = false, { keepMine = false } = {}) {
       const P = backupPayload(), h = await backupHash(P), kh = await keyHash(c.key);
       if (!keepMine && c.hash === h && c.rev) { state.cloud.at = Date.now(); state.cloud.error = null; save(); return; }   // rien de neuf
       let r;
+      // écriture idempotente (même empreinte = même résultat) : nouvelle tentative sans risque
+      const send = force => sb('/rest/v1/rpc/backup_save', { method: 'POST', retry: true,
+        body: JSON.stringify({ key_hash: kh, payload: P, base_rev: c.rev || null, device: deviceId(), p_hash: h, force }) });
       try {
-        // écriture idempotente (même empreinte = même résultat) : nouvelle tentative sans risque
-        r = await sb('/rest/v1/rpc/backup_save', { method: 'POST', retry: true,
-          body: JSON.stringify({ key_hash: kh, payload: P, base_rev: c.rev || null, device: deviceId(), p_hash: h, force: !!keepMine }) });
+        r = await send(!!keepMine);
+        // la version « plus récente » du cloud vient de CE téléphone : une sauvegarde dont la réponse s'est perdue
+        // (app fermée ou mise en veille pendant l'envoi). Ce téléphone a tout ce qu'elle contient, et plus :
+        // on la remplace (elle reste récupérable en « précédente »), sans rien demander.
+        if (r && r.status === 'conflict' && r.device && r.device === deviceId()) r = await send(true);
       } catch (e) {
         if (!isMissingFn(e)) throw e;
         // serveur pas encore mis à jour (SQL 20261221) : ancienne méthode, comme avant
@@ -537,12 +543,14 @@ async function cloudBackup(force = false, { keepMine = false } = {}) {
       }
       if (r && r.status === 'conflict') {
         const first = !state.cloud.conflict;
-        state.cloud.conflict = { rev: r.rev, at: Date.parse(r.at) || Date.now() }; state.cloud.error = null; save();
+        state.cloud.conflict = { rev: r.rev, at: Date.parse(r.at) || Date.now(), other: true }; state.cloud.error = null; save();
         if (first) { toast('⚠️ Sauvegarde cloud en pause : ' + ERR_TXT.conflict, 6000); if (ui.tab === 'reglages') render(); }
         return;
       }
       state.cloud.rev = r && r.rev ? r.rev : null; state.cloud.hash = r && r.rev ? h : null;
+      const was = state.cloud.conflict;
       state.cloud.at = Date.now(); state.cloud.error = null; state.cloud.conflict = null; save();
+      if (was && ui.tab === 'reglages') render();
     } catch (e) { state.cloud.error = userMsg(e, 'backup'); save(); }
     finally { backingUp = null; }
   })();

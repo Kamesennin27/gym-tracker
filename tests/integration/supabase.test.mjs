@@ -68,6 +68,24 @@ test('coupure réseau après écriture : nouvelle tentative sans double révisio
   await A.context.close();
 });
 
+test("réponse perdue pour de bon (app mise en veille) : la sauvegarde suivante du même téléphone passe, sans faux conflit", { skip: SKIP }, async () => {
+  ST.sql(`delete from public.backups`);
+  const A = await phone(withData());
+  await A.page.waitForFunction(() => state.settings.wnVer, null, { timeout: 15000 });
+  await A.page.evaluate(() => cloudBackup(true));
+  await A.page.evaluate(() => { state.weights.push({ date: '2026-12-24', kg: 80 }); save(); });
+  hook = p => (p.endsWith('/backup_save') ? 'abort-after' : null);   // écrit, mais aucune réponse n'arrive
+  await A.page.evaluate(() => cloudBackup(true));
+  hook = null;
+  assert.equal(ST.sql(`select rev from public.backups`), '2');
+  assert.equal(await A.page.evaluate(() => state.cloud.rev), 1, 'le téléphone croit être resté en rév. 1');
+  await A.page.evaluate(() => { state.weights.push({ date: '2026-12-25', kg: 81 }); save(); return cloudBackup(true); });
+  const c = await A.page.evaluate(() => state.cloud);
+  assert.ok(!c.conflict, 'pas de faux conflit'); assert.equal(c.rev, 3);
+  assert.equal(ST.sql(`select prev_rev || '/' || (conflict_data is null) from public.backups`), '2/true', 'rév. 2 gardée en précédente, rien de mis à part');
+  await A.context.close();
+});
+
 test("ancienne version de l'app (save_backup) : la nouvelle détecte le changement, la version écrasée reste récupérable", { skip: SKIP }, async () => {
   ST.sql(`delete from public.backups`);
   const A = await phone(withData());

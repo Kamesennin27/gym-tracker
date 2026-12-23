@@ -12,8 +12,8 @@
    - Les données (localStorage, IndexedDB) ne sont jamais touchées par ce fichier.
 
    À chaque mise en ligne : changer CACHE, et VERSION = APP_VERSION de js/core.js (vérifié par tools/check.mjs). */
-const VERSION = '1.28.1';
-const CACHE = 'gym-tracker-v293';
+const VERSION = '1.28.2';
+const CACHE = 'gym-tracker-v294';
 const META = 'gym-tracker-meta';          // petit cache d'état : version en cours, version de secours
 const META_KEY = './__gt-meta__';
 const ASSETS = [

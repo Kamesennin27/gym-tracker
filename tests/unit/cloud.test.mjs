@@ -114,6 +114,34 @@ test("conflit entre deux téléphones : rien n'est écrasé, alerte, choix, les 
   await A.context.close(); await B.context.close();
 });
 
+test("réponse perdue sur le même téléphone : pas de faux conflit, rien n'est perdu", async () => {
+  const F = fakeSupabase(), A = await phone(F);
+  await A.page.evaluate(() => cloudBackup(true));                                   // rév. 1
+  // l'envoi suivant arrive au serveur, mais la réponse se perd (app mise en veille) : le téléphone reste en rév. 1
+  await A.page.evaluate(() => { state.weights.push({ date: '2026-12-21', kg: 80 }); save(); });
+  const P = await A.page.evaluate(async () => { const P = backupPayload(); return { P, h: await backupHash(P), kh: await keyHash(state.cloud.key), d: deviceId() }; });
+  const k = Object.keys(F.rows)[0];
+  F.rows[k] = { ...F.rows[k], prev: { ...F.rows[k] }, data: P.P, rev: 2, at: new Date().toISOString(), device: P.d, hash: P.h };
+  // plus tard, nouvelle séance et sauvegarde : le serveur voit une base en retard… mais c'est le même téléphone
+  await A.page.evaluate(() => { state.weights.push({ date: '2026-12-22', kg: 81 }); save(); return cloudBackup(true); });
+  const c = await A.page.evaluate(() => state.cloud);
+  assert.equal(c.conflict, null, 'aucun conflit affiché'); assert.equal(c.rev, 3);
+  assert.deepEqual(F.rows[k].data.state.weights.map(w => w.kg), [80, 81]);
+  assert.equal(F.rows[k].prev.rev, 2, 'la version remplacée reste en « précédente »');
+  await A.context.close();
+});
+
+test("conflit déjà affiché par une ancienne version alors qu'il venait de ce téléphone : réglé tout seul", async () => {
+  const F = fakeSupabase(), A = await phone(F);
+  await A.page.evaluate(() => cloudBackup(true));
+  const d = await A.page.evaluate(() => deviceId()), k = Object.keys(F.rows)[0];
+  F.rows[k] = { ...F.rows[k], prev: { ...F.rows[k] }, rev: 2, device: d, hash: 'x' };
+  await A.page.evaluate(() => { state.cloud.conflict = { rev: 2, at: Date.now() }; state.weights.push({ date: '2026-12-22', kg: 81 }); save(); return cloudBackup(true); });
+  assert.equal(await A.page.evaluate(() => state.cloud.conflict), null);
+  assert.equal(F.rows[k].rev, 3);
+  await A.context.close();
+});
+
 test('restaurer la version précédente : elle redevient la dernière, sans conflit', async () => {
   const F = fakeSupabase(), { context, page } = await phone(F);
   await page.evaluate(() => cloudBackup(true));
